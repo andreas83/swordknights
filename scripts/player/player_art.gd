@@ -129,6 +129,7 @@ var _flash: float = 0.0 ## How white the figure burns after a hit.
 ## Whether this airborne spell began as a running jump, so an acrobatic figure
 ## flips through it (Acrobatics). Cosmetic, like the squash spring.
 var _flipping := false
+var _blend := PoseBlend.new() ## Eases poses between states; see pose_blend.gd.
 
 # Scratch, filled by _rig() and read by the _draw_* helpers.
 var _f: float = 1.0 ## facing as a float, the mirror multiplier
@@ -219,6 +220,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_impulse_t += delta
 	_flash = maxf(0.0, _flash - delta / FLASH_TIME)
+	_blend.tick(delta)
 	if _has_body():
 		var motion := _body_motion()
 		var target := Vector2(clampf(motion.x, -1.5, 1.5), clampf(motion.y, -1.2, 1.2))
@@ -275,7 +277,7 @@ func _draw() -> void:
 	if _skip_frame():
 		return
 
-	var pose := _posture()
+	var pose := _blend.apply(_player.state if _player != null else -1, _posture())
 	_rig(pose)
 
 	if _grounded():
