@@ -569,20 +569,26 @@ thumb lives:
 - **A run's thumb rolled.** See *The stick*.
 
 **Why the arc was not matched.** The prince's arc is longer (39 frames against
-21) and floats at the apex. The duel now floats too, for a few frames at the top
-(`DuelTuning.apex_threshold`), but it keeps about the old peak -- 32 px against
-33 -- and stays quick at 23 frames: a longer jump would stretch every gap on
-every strip -- a three-tile moat would become a jump, and the alley under a
-clash's knock-back a step -- and slow the fighting.
+21) and floats at the apex. The duel now floats too, by the prince's own two
+numbers, but it keeps the 33 px peak it always had and stays quick at 22
+frames: a longer jump would stretch every gap on every strip -- a three-tile
+moat would become a jump, and the alley under a clash's knock-back a step --
+and slow the fighting.
 
-**What caps the float.** Not feel: the strips. The fighter keeps running while
-it hangs, so hang buys horizontal reach, and the mound tops on a strip are one
-tile wide. A band of 120 px/s at half gravity -- 25 frames of airtime -- pushes
-the hop clean over that tile, `DuelFeet.leap()` calls the landing unfooted, and
-the computer then refuses to jump at all: it backs up, re-approaches, and loops
-there while the match clock runs out. 0.5 over a band of 80 is the most hang
-that still lands on the mound. See the header of
-[`duel_tuning.gd`](../scripts/duel/duel_tuning.gd) for the arithmetic. `tests/fighter_profile_test.gd` asserts a jump under 0.45 s, about two
+**What caps the float.** Not feel: the strips, and from both sides. Widen the
+band and the hang buys horizontal reach, because the fighter keeps running
+while it hangs -- and a mound top is one tile wide. A band of 120 px/s at half
+gravity (25 frames) carries the hop clean over that tile, `DuelFeet.leap()`
+calls the landing unfooted, and the computer then refuses to jump at all: it
+backs up, re-approaches and loops there until the match clock runs out.
+Narrow the band and hold the peak down to compensate, and it is the height
+that goes instead: a 2-tile climb is 32 px, a 32.2 px peak is not enough once
+the integration's 2 px loss is counted, and the climbs on floodgates and roofs
+stall instead. The hang gives; the height must not. Three suites between them
+catch it -- [`test_duel_cpu_feet.gd`](../tests/unit/test_duel_cpu_feet.gd),
+[`test_duel_cpu_bouts.gd`](../tests/unit/test_duel_cpu_bouts.gd) and
+[`test_duel_strip_cpu.gd`](../tests/unit/test_duel_strip_cpu.gd), the last
+being the only one that plays every strip. `tests/fighter_profile_test.gd` asserts a jump under 0.45 s, about two
 tiles high, shorter than the adventure's. The forgiveness changes no held arc,
 so no strip needed re-proving; `tests/unit/test_duel_cpu_feet.gd` still crosses
 every hazard from a run and a standstill, and `tests/match_fighter_test.gd`

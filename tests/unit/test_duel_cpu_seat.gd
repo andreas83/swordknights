@@ -81,8 +81,13 @@ func test_every_byte_is_one_a_human_could_press() -> void:
 	var buttons := PlayerInput.BIT_LEFT | PlayerInput.BIT_RIGHT | PlayerInput.BIT_UP \
 		| PlayerInput.BIT_DOWN | PlayerInput.BIT_JUMP | PlayerInput.BIT_ATTACK \
 		| PlayerInput.BIT_WALK | PlayerInput.BIT_THROW
+	# `played < 3` keeps the loop going until every level has had a bout, which
+	# is what the assertion below checks. Without it the loop stopped as soon as
+	# three thousand frames had been read, and whether that took three bouts or
+	# two was a matter of how long a match happened to last -- so a retune that
+	# lengthened a bout failed this test with nothing wrong in the game.
 	var played := 0
-	while (frames <= 3000 or pressed & buttons != buttons) and played < 12:
+	while (played < 3 or frames <= 3000 or pressed & buttons != buttons) and played < 12:
 		var level := played % 3
 		var seed_value := 70 + played
 		played += 1
