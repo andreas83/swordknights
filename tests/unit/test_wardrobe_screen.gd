@@ -104,3 +104,25 @@ func test_the_rows_stay_clear_of_the_thumb_buttons() -> void:
 				clampf(b.y, rect.position.y, rect.end.y))
 			assert_gt(near.distance_to(Vector2(b.x, b.y)), b.z,
 				"row %s is clear of a thumb button" % rect)
+
+
+## The caption stands beside the arch now that the list is three rows. Under
+## six it sat below the sill, where it could run on as far as it liked; cut to
+## three it ran behind the arch, the end of every line lost in it, and nothing
+## here could see a line of text. So: for every row of both players it stops
+## short of the niche.
+func test_the_caption_stops_short_of_the_arch() -> void:
+	var seen := 0
+	for player: int in 2:
+		for step: int in _screen.rows().size():
+			_screen.move(1)
+			await wait_process_frames(2)
+			var caption := _screen.caption_rect()
+			assert_gt(caption.size.x, 0.0, "a caption is drawn")
+			assert_false(caption.intersects(_screen.niche_rect()),
+				"player %d, row %d: the caption is clear of the arch" % [
+					player + 1, _screen.index()])
+			seen += 1
+		_screen.move(_row("player") - _screen.index())
+		_screen.adjust(1)
+	assert_eq(seen, 2 * _screen.rows().size(), "every row of both players was looked at")

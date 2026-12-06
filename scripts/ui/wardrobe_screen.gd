@@ -72,6 +72,8 @@ var _hold := 0.0
 var _time := 0.0
 var _row_rects: Array[Rect2] = []
 var _value_rects: Array[Rect2] = []
+var _caption_rect := Rect2()
+var _niche_rect := Rect2()
 var _preview: FigurePreview
 var _actual: FigurePreview
 
@@ -103,6 +105,18 @@ func _ready() -> void:
 
 func rows() -> Array[Dictionary]:
 	return ROWS
+
+
+## Where the caption was last drawn and the niche the arch stands in; both
+## empty until the page has been drawn. For the test that keeps one out of
+## the other: a line of text running behind an arch is not otherwise a thing a
+## test can see.
+func caption_rect() -> Rect2:
+	return _caption_rect
+
+
+func niche_rect() -> Rect2:
+	return _niche_rect
 
 
 func index() -> int:
@@ -297,11 +311,20 @@ func _draw() -> void:
 	# under the arch's sill: the sill is the only thing there.
 	# With the thumbs up the JUMP button sits at the end of that line, so the
 	# caption keeps to the list's own width.
+	# And a line that is not under the sill is beside the arch, and stops
+	# short of it. That was no line while the list had six rows and ended
+	# below the sill; at three it ends above, and the caption ran on behind
+	# the arch with the end of every sentence lost in it.
 	var surface := get_node_or_null(^"TouchControls/Surface") as Control
 	var room := list.size.x + 8.0 if surface != null and surface.visible else wide - 8.0
+	var caption_at := Vector2(list.position.x + 8.0, list.end.y + 5.0)
+	if caption_at.y < SILL_Y:
+		room = minf(room, niche.position.x - caption_at.x - 4.0)
 	var caption := UiFont.fit(_caption(), room, UiFont.Cut.MICRO)
-	UiFont.draw_text(self, caption, Vector2(list.position.x + 8.0, list.end.y + 5.0),
+	var used := UiFont.draw_text(self, caption, caption_at,
 		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.LEFT, 0.6)
+	_caption_rect = Rect2(caption_at, Vector2(used, UiFont.cap(UiFont.Cut.MICRO)))
+	_niche_rect = niche
 
 	_draw_niche(niche)
 	_draw_hint(content, cx, rail)
