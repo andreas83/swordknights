@@ -254,17 +254,15 @@ func row_rect(row: int) -> Rect2:
 ## emulated mouse click -- so listening to the touch alone is what makes one
 ## tap open the browser, or a row, once.
 func _input(event: InputEvent) -> void:
-	if _settings != null and _settings.visible:
-		return
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed:
-		return
-	var local := (make_input_local(touch) as InputEventScreenTouch).position
-	if not _offer.is_empty() and _offer_rect.has_point(local):
-		get_viewport().set_input_as_handled()
+	if _settings == null or not _settings.visible:
+		TouchControls.tapped(self, event, _touched)
+
+
+func _touched(at: Vector2) -> bool:
+	if not _offer.is_empty() and _offer_rect.has_point(at):
 		take_offer()
-	elif tap(local):
-		get_viewport().set_input_as_handled()
+		return true
+	return tap(at)
 
 
 ## Android's Back: closes the settings page, as SWORD does, or -- on the
@@ -291,20 +289,15 @@ func _open_settings() -> void:
 ## before a scene is built and never under one (GameTheme.use()), so the title
 ## does not re-light itself: it is taken down, the theme is set, and it is
 ## built again -- what the player sees is the title come back in the place
-## they chose.
-##
-## Not from inside this signal. The page that just closed is still in its own
-## input handler, and after a tap on BACK it goes on to tell its viewport the
-## tap is handled; taken out of the tree under it, it has no viewport to tell.
-## That is a script error on the touch screen alone -- the keys close the page
-## from _process -- which is the screen this game is made for. Deferred, the
-## rebuild runs once the handler has returned and still before the frame is
-## drawn, so the standing title is never shown in a ramp it was not built in.
+## they chose. At once, from inside the page's own signal: the standing title
+## is out of the tree before it can be drawn in a ramp it was not built in,
+## and whatever closed the page -- a key, Back, a tap (TouchControls.tapped())
+## -- asks nothing more of it afterwards.
 func _close_settings() -> void:
 	_settings.visible = false
 	queue_redraw()
 	if _settings.chosen_theme() != GameTheme.current:
-		_rebuild_in.call_deferred(_settings.chosen_theme())
+		_rebuild_in(_settings.chosen_theme())
 
 
 ## Uses and keeps the theme `id`, and builds the title again in it. Only a

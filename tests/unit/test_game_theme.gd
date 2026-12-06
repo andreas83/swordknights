@@ -185,10 +185,11 @@ func _running_title() -> MenuScene:
 
 
 ## The whole of it as a thumb does it: tap THEME, tap it again for the next
-## one, tap BACK twice. The title that stood in the old theme is gone and
-## another stands in the new one -- and the page, which finishes handling the
-## tap after it has closed, still had a viewport to finish in
-## (MenuScene._close_settings() says why the rebuild is deferred).
+## one, tap BACK twice. The title that stood in the old theme is gone at once
+## and another stands in the new one -- and the page, which finishes handling
+## the tap after it has left the tree with its title, still had a viewport to
+## tell (TouchControls.tapped() asks for it first; an error there is GUT's to
+## fail this on).
 func test_a_running_title_is_built_again_in_the_theme_tapped() -> void:
 	var menu: MenuScene = await _running_title()
 	var first := menu.get_instance_id()
@@ -200,7 +201,7 @@ func test_a_running_title_is_built_again_in_the_theme_tapped() -> void:
 	assert_eq(panel.chosen_theme(), &"city_night", "the second tap on THEME is the next theme")
 	_touch(panel, back_row)
 	_touch(panel, back_row)
-	assert_true(GameTheme.is_reference(), "not from inside the page's own handler")
+	assert_false(menu.is_inside_tree(), "the title that stood in the old theme is taken down")
 	await wait_process_frames(3)
 
 	var rebuilt := get_tree().current_scene

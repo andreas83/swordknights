@@ -149,6 +149,33 @@ func test_a_hidden_page_takes_no_taps() -> void:
 	assert_false(panel.tap(rect.get_center()), "nothing to tap on a page not shown")
 
 
+## A tap that opens a row takes the page out of the tree before the page's
+## handler has finished: change_scene_to_file() removes the running scene at
+## once. Every page's handler then told its viewport the tap was handled --
+## and a node that has left the tree has no viewport to tell, so each mode
+## opened by a thumb was a script error, on the screen this game is made for.
+## Nothing saw it: no test sent a touch through _input to a scene that was
+## running. This one does, and the verdict is GUT's -- an error in the
+## handler fails the test.
+func test_a_tap_that_opens_a_scene_is_still_handled() -> void:
+	var menu := MENU.instantiate() as MenuScene
+	menu.quit_app = func() -> void: pass
+	get_tree().root.add_child(menu)
+	get_tree().current_scene = menu
+	await wait_process_frames(3)
+	var at := menu.row_rect(_row_of(menu, "wardrobe")).get_center()
+	_touch(menu, at)
+	assert_true(menu.is_inside_tree(), "the first tap selects")
+	_touch(menu, at)
+	assert_false(menu.is_inside_tree(), "the second opens, and the title is gone at once")
+	await wait_process_frames(2)
+	var opened := get_tree().current_scene
+	assert_true(opened is WardrobeScreen, "with the row's page in its place")
+	if opened != null:
+		opened.queue_free()
+		await wait_process_frames(1)
+
+
 ## --- helpers ------------------------------------------------------------------
 
 func _menu() -> MenuScene:

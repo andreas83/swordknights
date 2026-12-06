@@ -71,10 +71,9 @@ func _notification(what: int) -> void:
 		leave()
 
 
+## A tap anywhere is either button.
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch != null and touch.pressed and leave():
-		get_viewport().set_input_as_handled()
+	TouchControls.tapped(self, event, func(_at: Vector2) -> bool: return leave())
 
 
 func _draw() -> void:

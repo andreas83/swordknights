@@ -437,10 +437,9 @@ by name -- lit while it is not the theme the title is standing in. That
 distinction is the whole design. A theme is set before a scene is built and
 never under one, and this page is drawn over a standing title, so the row
 only chooses; closing the page is what uses the choice, by taking the title
-down and building it again (`MenuScene._close_settings()`). The rebuild is
-deferred out of the page's own input handler, or a tap on BACK finds itself
-out of the tree with no viewport to mark the tap handled in -- on touch
-alone, which is the screen the game is for. The choice is saved to
+down and building it again (`MenuScene._close_settings()`), at once, so the
+standing title is never drawn in a ramp it was not built in. The choice is
+saved to
 `user://theme.cfg` when it is used and read at boot; `-- --theme <id>` on the
 command line outranks it without changing it. Eight rows made the pitch 12
 and the drop 26, for the reason seven made them 13 and 30. Twelve is as tight
@@ -596,9 +595,12 @@ or the seat stops claiming the head.
 
 **The caption** under the rows speaks for the selected one. It is level with
 the arch now that the list is three rows -- under six it sat below the sill,
-where it could run on -- so it stops short of the niche and falls back to its
-shorter wording (`UiFont.fit`); `tests/unit/test_wardrobe_screen.gd` holds it
-clear of the arch for every row of both players.
+where it could run on -- so it stops short of the niche and falls back to a
+shorter wording (`UiFont.fit`). `fit` draws a caption's last wording whatever
+the room, so the last of each is written for the narrowest screen: 240 units,
+a 4:3 tablet, where the room beside the arch is 99.
+`tests/unit/test_wardrobe_screen.gd` holds every row of both players clear of
+the arch at 240, 320 and 440 units.
 
 **The preview** is the real figure — `FigurePreview` is a `PlayerArt` driven
 through the same body seam as `FighterArt`, posed by a clock instead of a
@@ -675,6 +677,15 @@ goes to anything but the nearest ring.
 A page whose rows can be tapped asks `TouchControls.claims(screen, point)`
 first: a tap that presses a thumb button is that button's, not also a tap on
 a row under it.
+
+And the whole of such a page's `_input()` is one call,
+`TouchControls.tapped(page, event, tap)`: a touch going down is handed to
+`tap` in the page's coordinates, and one that landed is marked handled. It
+asks for the viewport *before* the tap. A tap may open another scene, which
+takes the page out of the tree at once, and a page that has left the tree has
+no viewport to tell -- each page used to ask afterwards, in six lines of its
+own, and every mode opened by a thumb was a script error
+(`tests/unit/test_title_taps.gd`).
 
 ### What the buttons say
 

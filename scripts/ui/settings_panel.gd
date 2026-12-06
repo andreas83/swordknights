@@ -248,12 +248,8 @@ func _set_from_cell(row: Dictionary, gauge: Rect2, x: float) -> void:
 ## Touch only, as the title screen listens: the emulated mouse click a real
 ## touch also makes would be a second tap.
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed or not visible:
-		return
-	var local := make_input_local(touch) as InputEventScreenTouch
-	if tap(local.position):
-		get_viewport().set_input_as_handled()
+	if visible:
+		TouchControls.tapped(self, event, tap)
 
 
 ## What JUMP does on the selected row, for the thumb button's word: a gauge

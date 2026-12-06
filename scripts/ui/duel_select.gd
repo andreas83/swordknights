@@ -281,12 +281,7 @@ func strip_rect() -> Rect2:
 
 
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed:
-		return
-	var local := make_input_local(touch) as InputEventScreenTouch
-	if tap(local.position):
-		get_viewport().set_input_as_handled()
+	TouchControls.tapped(self, event, tap)
 
 
 func _process(delta: float) -> void:
