@@ -74,14 +74,30 @@ extends Node2D
 ## How much larger than his body he is drawn (above).
 const SCALE := 1.25
 
-const ROBE := Palette.SHADOW
-const ROBE_SHADE := Palette.SHADOW_DEEP
-const MANTLE := Palette.SHADOW_DEEP
-const MANTLE_SHADE := Palette.INK
-const RIM := Palette.LIGHT_WARM
-const TRIM := Palette.LIGHT_WARM
-const GOLD := Palette.LIGHT
-const BRONZE := Palette.MID
+static var robe: Color:
+	get:
+		return Palette.shadow
+static var robe_shade: Color:
+	get:
+		return Palette.shadow_deep
+static var mantle: Color:
+	get:
+		return Palette.shadow_deep
+static var mantle_shade: Color:
+	get:
+		return Palette.ink
+static var rim_colour: Color:
+	get:
+		return Palette.light_warm
+static var trim: Color:
+	get:
+		return Palette.light_warm
+static var gold: Color:
+	get:
+		return Palette.light
+static var bronze: Color:
+	get:
+		return Palette.mid
 
 ## --- proportions, pixels up from the feet --------------------------------------
 
@@ -170,7 +186,7 @@ func _lay_darkness() -> void:
 func _c(base: Color) -> Color:
 	if _flash <= 0.0:
 		return base
-	return base.lerp(Palette.PAPER, _flash * 0.8)
+	return base.lerp(Palette.paper, _flash * 0.8)
 
 
 ## Where the kept sun hangs, in this node's space; straight up if there is none.
@@ -219,7 +235,7 @@ func _draw_contact_shadow() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-w, lift - 0.4), Vector2(w, lift - 0.4),
 		Vector2(w - 1.4, lift + 1.2), Vector2(-w + 1.4, lift + 1.2),
-	]), Palette.with_alpha(Palette.INK, 0.35))
+	]), Palette.with_alpha(Palette.ink, 0.35))
 
 
 ## A plane split down `_chest.x`: lit on the side facing the kept sun, shade on
@@ -228,7 +244,7 @@ func _draw_contact_shadow() -> void:
 func _plane(points: PackedVector2Array, lit: Color, shade: Color, rim := false) -> void:
 	if points.size() < 3 or Geometry2D.triangulate_polygon(points).is_empty():
 		return
-	draw_colored_polygon(points, _c(shade if not _dark else Palette.INK))
+	draw_colored_polygon(points, _c(shade if not _dark else Palette.ink))
 	if not _dark:
 		var half := PackedVector2Array([
 			Vector2(_chest.x, -96.0), Vector2(_chest.x + 96.0 * _side, -96.0),
@@ -241,7 +257,7 @@ func _plane(points: PackedVector2Array, lit: Color, shade: Color, rim := false) 
 		return
 	var toward := _side if not _dark else _f
 	var shifted := Transform2D(0.0, Vector2((-0.9 if not _dark else -1.2) * toward, 0.0)) * points
-	var color := RIM if not _dark else Palette.SHADOW_WARM
+	var color := rim_colour if not _dark else Palette.shadow_warm
 	for part: PackedVector2Array in Geometry2D.clip_polygons(points, shifted):
 		if part.size() >= 3:
 			draw_colored_polygon(part, _c(color))
@@ -260,12 +276,12 @@ func _draw_mantle(pose: Dictionary) -> void:
 		hem,
 		Vector2(_hip.x + back * 1.0, -0.5),
 		_chest + Vector2(back * 1.0, 0.0),
-	]), MANTLE, MANTLE_SHADE, true)
+	]), mantle, mantle_shade, true)
 
 
 func _draw_back_arm(pose: Dictionary) -> void:
 	var hand := _shoulder + Vector2(-_f * 2.5, 9.0).rotated(float(pose["arm_back"]) * _f)
-	_limb(_shoulder + Vector2(-_f * 4.0, 0.5), hand, 3.0, 2.4, ROBE, ROBE_SHADE)
+	_limb(_shoulder + Vector2(-_f * 4.0, 0.5), hand, 3.0, 2.4, robe, robe_shade)
 
 
 ## Boots under the hem: the toe is what says he is walking.
@@ -275,7 +291,7 @@ func _draw_feet() -> void:
 			foot + Vector2(-1.8 * _f, -2.0), foot + Vector2(1.6 * _f, -2.0),
 			foot + Vector2(3.0 * _f, -0.8), foot + Vector2(2.8 * _f, 0.0),
 			foot + Vector2(-1.8 * _f, 0.0),
-		]), _c(ROBE_SHADE))
+		]), _c(robe_shade))
 
 
 ## The robe: shoulders to a floor-length hem, gold at the hem and the belt.
@@ -288,17 +304,17 @@ func _draw_robe() -> void:
 		hem + Vector2(HW_HEM, 0.0), hem + Vector2(-HW_HEM, 0.0),
 		_waist + Vector2(-HW_WAIST, 0.0), _chest + Vector2(-HW_CHEST, 0.0),
 	])
-	_plane(outline, ROBE, ROBE_SHADE, true)
+	_plane(outline, robe, robe_shade, true)
 	# A gold border along the hem and a belt: the warm bands across a dark
 	# column, where the eye finds his height.
-	draw_rect(Rect2(hem.x - HW_HEM + 0.5, hem.y - 1.0, HW_HEM * 2.0 - 1.0, 1.0), _c(TRIM))
+	draw_rect(Rect2(hem.x - HW_HEM + 0.5, hem.y - 1.0, HW_HEM * 2.0 - 1.0, 1.0), _c(trim))
 	draw_rect(Rect2(_waist.x - HW_WAIST - 0.3, _waist.y - 0.6, HW_WAIST * 2.0 + 0.6, 1.2),
-		_c(RIM))
+		_c(rim_colour))
 	# The collar: a broad gold yoke over the shoulders.
 	draw_colored_polygon(PackedVector2Array([
 		_shoulder + Vector2(-HW_SHOULDER + 1.0, -0.6), _shoulder + Vector2(HW_SHOULDER - 1.0, -0.6),
 		_shoulder + Vector2(HW_SHOULDER - 2.0, 1.2), _shoulder + Vector2(-HW_SHOULDER + 2.0, 1.2),
-	]), _c(TRIM if not _dark else RIM))
+	]), _c(trim if not _dark else rim_colour))
 
 
 ## The face, in the shadow of the crown: ink, and two eyes that are embers
@@ -309,15 +325,15 @@ func _draw_head(pose: Dictionary) -> void:
 	for i: int in 12:
 		var a := TAU * float(i) / 12.0
 		face.append(c + Vector2(cos(a) * HEAD_R, sin(a) * HEAD_R * 1.15).rotated(_tilt * _f))
-	_plane(face, Palette.SHADOW_DEEP, Palette.INK, true)
+	_plane(face, Palette.shadow_deep, Palette.ink, true)
 	var ignite := float(pose["eyes"])
-	var eye := Palette.MID.lerp(Palette.PAPER, ignite)
+	var eye := Palette.mid.lerp(Palette.paper, ignite)
 	var size := 1.0 + roundf(ignite)
 	var ex := c.x + _f * 1.2
 	draw_rect(Rect2(ex - size * 0.5, c.y - 0.5, size, size), eye)
 	draw_rect(Rect2(ex + _f * 2.0 - size * 0.5, c.y - 0.5, size, size), eye)
 	if ignite > 0.6:
-		draw_circle(Vector2(ex + _f, c.y), 3.0, Palette.with_alpha(Palette.LIGHT_SOFT, 0.25))
+		draw_circle(Vector2(ex + _f, c.y), 3.0, Palette.with_alpha(Palette.light_soft, 0.25))
 
 
 ## Nine gold spikes in a fan, a band under them. A spike is put out for every
@@ -337,17 +353,17 @@ func _draw_crown(pose: Dictionary) -> void:
 		var side := Vector2(-dir.y, dir.x) * 0.8
 		draw_colored_polygon(PackedVector2Array([
 			root - side, root + dir * length, root + side,
-		]), _c(GOLD if lit else Palette.SHADOW_DEEP))
+		]), _c(gold if lit else Palette.shadow_deep))
 		if lit and flare > 0.5:
 			draw_rect(Rect2((root + dir * length).round() - Vector2(0.5, 0.5), Vector2.ONE),
-				Palette.PAPER)
-	draw_rect(Rect2(base.x - 3.4, base.y - 0.8, 6.8, 1.4), _c(TRIM))
+				Palette.paper)
+	draw_rect(Rect2(base.x - 3.4, base.y - 0.8, 6.8, 1.4), _c(trim))
 
 
 func _draw_front_arm() -> void:
 	var elbow := _shoulder.lerp(_disc, 0.5) + Vector2(-0.8 * _f, 1.6)
-	_limb(_shoulder + Vector2(_f * 3.6, 0.5), elbow, 3.2, 2.8, ROBE, ROBE_SHADE)
-	_limb(elbow, _disc, 2.8, 2.4, ROBE, ROBE_SHADE)
+	_limb(_shoulder + Vector2(_f * 3.6, 0.5), elbow, 3.2, 2.8, robe, robe_shade)
+	_limb(elbow, _disc, 2.8, 2.4, robe, robe_shade)
 
 
 ## --- the disc ------------------------------------------------------------------
@@ -358,14 +374,14 @@ func _draw_front_arm() -> void:
 func _draw_black_disc(pose: Dictionary) -> void:
 	var at := _disc
 	var radius := DISC_R * float(pose["disc_scale"])
-	draw_circle(at, radius + 0.5, _c(Palette.INK))
-	draw_circle(at, radius, _c(Palette.SHADOW_WARM))
+	draw_circle(at, radius + 0.5, _c(Palette.ink))
+	draw_circle(at, radius, _c(Palette.shadow_warm))
 	# The rim is lit on the half that faces the kept sun: an arc of bronze
 	# from the top round to the bottom on that side.
 	var from := -PI * 0.5 if _side > 0.0 else PI * 0.5
-	draw_arc(at, radius - 0.6, from, from + PI, 14, _c(BRONZE), 1.2)
-	draw_circle(at, radius - 1.6, _c(Palette.INK))
-	draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), _c(Palette.SHADOW_WARM))
+	draw_arc(at, radius - 0.6, from, from + PI, 14, _c(bronze), 1.2)
+	draw_circle(at, radius - 1.6, _c(Palette.ink))
+	draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), _c(Palette.shadow_warm))
 	_draw_cracks(at, radius)
 	var glint := float(pose["glint"])
 	if glint > 0.0:
@@ -384,8 +400,8 @@ func _draw_cracks(at: Vector2, radius: float) -> void:
 		var mid := at + Vector2(cos(a), sin(a)) * radius * 0.45
 		var bend := a + (0.5 if i % 2 == 0 else -0.5)
 		var end := mid + Vector2(cos(bend), sin(bend)) * radius * 0.55
-		draw_line(at, mid, Palette.LIGHT_SOFT, 1.0)
-		draw_line(mid, end, Palette.LIGHT, 1.0)
+		draw_line(at, mid, Palette.light_soft, 1.0)
+		draw_line(mid, end, Palette.light, 1.0)
 
 
 ## The polished face, tipped up to the kept sun: an ellipse of the sun's own
@@ -395,17 +411,17 @@ func _draw_polished_disc(pose: Dictionary) -> void:
 	var tip := float(pose["tip"])
 	var squash := lerpf(0.32, 0.9, tip)
 	var burn := int(floorf(float(pose["burn"]) * 3.0 + 0.0001))
-	var rims: Array[Color] = [Palette.MID, Palette.LIGHT, Palette.LIGHT_SOFT, Palette.PAPER]
+	var rims: Array[Color] = [Palette.mid, Palette.light, Palette.light_soft, Palette.paper]
 	var rim := rims[clampi(burn, 0, 3)]
 	var angle := lerpf(0.0, 0.5 * _f, tip)
-	_ellipse(at, DISC_R + 1.0, (DISC_R + 1.0) * squash, angle, _c(Palette.SHADOW_WARM))
+	_ellipse(at, DISC_R + 1.0, (DISC_R + 1.0) * squash, angle, _c(Palette.shadow_warm))
 	_ellipse(at, DISC_R, DISC_R * squash, angle, rim)
-	_ellipse(at, DISC_R - 2.0, (DISC_R - 2.0) * squash, angle, Palette.LIGHT_SOFT)
+	_ellipse(at, DISC_R - 2.0, (DISC_R - 2.0) * squash, angle, Palette.light_soft)
 	_ellipse(at + Vector2(-2.0 * _f, -1.0), DISC_R * 0.4, DISC_R * 0.4 * squash, angle,
-		Palette.PAPER)
+		Palette.paper)
 	if burn >= 3:
 		draw_circle(at, DISC_R + 3.0 + float(int(_time * FPS) % 2),
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.3))
+			Palette.with_alpha(Palette.light_soft, 0.3))
 
 
 ## The light the disc drinks: a hard shaft from the kept sun down to its face.
@@ -419,8 +435,8 @@ func _draw_shaft(pose: Dictionary) -> void:
 		sun + Vector2(-width, 0.0), sun + Vector2(width, 0.0),
 		at + Vector2(width * 1.4, 0.0), at + Vector2(-width * 1.4, 0.0),
 	])
-	draw_colored_polygon(shaft, Palette.with_alpha(Palette.LIGHT, 0.22))
-	draw_line(sun, at, Palette.with_alpha(Palette.LIGHT_SOFT, 0.45), 1.0)
+	draw_colored_polygon(shaft, Palette.with_alpha(Palette.light, 0.22))
+	draw_line(sun, at, Palette.with_alpha(Palette.light_soft, 0.45), 1.0)
 
 
 ## Held up before the light: a black circle ringed with fire. `corona` is the
@@ -441,16 +457,16 @@ func _draw_eclipse_disc(pose: Dictionary) -> void:
 			var root := at + dir * ring
 			draw_colored_polygon(PackedVector2Array([
 				root - side, root + dir * reach, root + side,
-			]), Palette.LIGHT if i % 2 == 0 else Palette.MID)
-		draw_arc(at, ring, 0.0, TAU, 28, Palette.LIGHT_SOFT, 1.5)
+			]), Palette.light if i % 2 == 0 else Palette.mid)
+		draw_arc(at, ring, 0.0, TAU, 28, Palette.light_soft, 1.5)
 	var radius := DISC_R * (1.0 - 0.25 * contract)
-	draw_circle(at, radius + 0.8, Palette.SHADOW_WARM)
-	draw_circle(at, radius, Palette.INK)
+	draw_circle(at, radius + 0.8, Palette.shadow_warm)
+	draw_circle(at, radius, Palette.ink)
 	_draw_cracks(at, radius)
 	if contract > 0.0:
 		_star(at, 1.0 + 3.0 * contract)
 		if contract > 0.75:
-			draw_circle(at, 2.0 + 2.0 * contract, Palette.with_alpha(Palette.PAPER, 0.5))
+			draw_circle(at, 2.0 + 2.0 * contract, Palette.with_alpha(Palette.paper, 0.5))
 
 
 ## The disc after the last blow: four pieces of bronze falling from where it
@@ -468,7 +484,7 @@ func _draw_shards(pose: Dictionary) -> void:
 		draw_colored_polygon(PackedVector2Array([
 			at, at + Vector2(cos(spin), sin(spin)) * r,
 			at + Vector2(cos(spin + 0.9), sin(spin + 0.9)) * r,
-		]), Palette.INK if i % 2 == 0 else Palette.SHADOW_DEEP)
+		]), Palette.ink if i % 2 == 0 else Palette.shadow_deep)
 
 
 func _ellipse(at: Vector2, rx: float, ry: float, angle: float, color: Color) -> void:
@@ -481,8 +497,8 @@ func _ellipse(at: Vector2, rx: float, ry: float, angle: float, color: Color) -> 
 
 ## A hard four-point star of PAPER: a glint.
 func _star(at: Vector2, arm: float) -> void:
-	draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.PAPER)
-	draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.PAPER)
+	draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.paper)
+	draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.paper)
 
 
 func _limb(from: Vector2, to: Vector2, w0: float, w1: float, lit: Color, shade: Color) -> void:

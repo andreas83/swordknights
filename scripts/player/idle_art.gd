@@ -614,14 +614,14 @@ func _draw_sword(hilt: Vector2, angle: float) -> void:
 	var tip := hilt + dir * 9.0
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,
-	]), Palette.STEEL)
+	]), Palette.steel)
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip, hilt + side * 0.1,
-	]), Palette.STEEL_DARK)
+	]), Palette.steel_dark)
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 2.0 - dir * 0.5, hilt + side * 2.0 + dir * 0.5,
 		hilt - side * 2.0 + dir * 0.5, hilt - side * 2.0 - dir * 0.5,
-	]), Palette.LIGHT_WARM)
+	]), Palette.light_warm)
 
 
 ## Where the fly is, from the centre of the hood, in forward space. In front of
@@ -657,9 +657,9 @@ func _fly_phase(phase: int, t: float) -> Vector2:
 
 ## Body ink, and wings that flicker. One pixel is a fly; two is a bird.
 func _draw_fly(at: Vector2) -> void:
-	draw_rect(Rect2(at.x - 0.6, at.y - 0.6, 1.2, 1.2), Palette.INK)
+	draw_rect(Rect2(at.x - 0.6, at.y - 0.6, 1.2, 1.2), Palette.ink)
 	if int(_clock * 40.0) % 2 == 0:
-		draw_rect(Rect2(at.x - 1.2, at.y - 1.4, 2.4, 0.7), Palette.with_alpha(Palette.PAPER, 0.7))
+		draw_rect(Rect2(at.x - 1.2, at.y - 1.4, 2.4, 0.7), Palette.with_alpha(Palette.paper, 0.7))
 
 
 ## The sleeper's "z"s: one every DOZE_Z_EVERY, drifting up and forward from
@@ -681,7 +681,7 @@ func _draw_sleep(t: float) -> void:
 
 
 func _draw_z(at: Vector2, size: float, alpha: float) -> void:
-	var c := Palette.with_alpha(Palette.PAPER, alpha)
+	var c := Palette.with_alpha(Palette.paper, alpha)
 	var stroke := 0.7
 	draw_rect(Rect2(at.x, at.y, size, stroke), c)
 	draw_rect(Rect2(at.x, at.y + size - stroke, size, stroke), c)

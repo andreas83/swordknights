@@ -55,10 +55,12 @@ extends Control
 ## the scene rings round one itself, since no round starts a match.
 
 ## Each seat's mark on the rope, the arrow, the tags and the rings: the bright
-## step of the colour it is dressed in (FighterArt.SEAT_CLOTH). These were the
+## step of the colour it is dressed in (FighterArt.seat_cloth). These were the
 ## blood's colours until blood became red for both seats; the HUD keeps them,
 ## because the HUD is where a seat is told apart and blood is not.
-const SEAT: Array[Color] = [Palette.CLOTH, Palette.WATER]
+static var seat_colours: Array[Color]:
+	get:
+		return [Palette.cloth, Palette.water]
 const PIP := 4.0
 const PIP_GAP := 13.0
 const ARROW := 13.0
@@ -192,8 +194,8 @@ func _draw_rope(content: Rect2) -> float:
 		var at := origin + Vector2(float(zone) * PIP_GAP, 0.0)
 		var is_here := zone == fight.zone_index
 		var is_gate := zone == 0 or zone == zones - 1
-		var colour := Palette.LIGHT_SOFT if is_here else Palette.with_alpha(
-			Palette.LIGHT, 0.30
+		var colour := Palette.light_soft if is_here else Palette.with_alpha(
+			Palette.light, 0.30
 		)
 		if is_here:
 			draw_circle(at, PIP, colour)
@@ -203,13 +205,13 @@ func _draw_rope(content: Rect2) -> float:
 			# The two ends are gates, not stops: a thicker ring says so.
 			var seat := 0 if zone == 0 else 1
 			draw_arc(at, PIP + 2.4, 0.0, TAU, 20,
-				Palette.with_alpha(SEAT[seat], 0.75), 1.2)
+				Palette.with_alpha(seat_colours[seat], 0.75), 1.2)
 
 	var below := origin.y + PIP + 4.0
 	_draw_tags(origin, span, below)
 	if leader < 0:
 		UiFont.draw_text(self, "NEUTRAL", Vector2(cx, below), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.PAPER, 0.6), UiFont.Align.CENTER, 0.6)
+			Palette.with_alpha(Palette.paper, 0.6), UiFont.Align.CENTER, 0.6)
 		return below + UiFont.line(UiFont.Cut.MICRO)
 
 	# The arrow: the leader's colour, pointing the way the world is open.
@@ -217,7 +219,7 @@ func _draw_rope(content: Rect2) -> float:
 	var tip := origin + Vector2(
 		roundf(span * 0.5 + direction * (span * 0.5 + ARROW + 8.0)), 0.0
 	)
-	var colour := SEAT[leader]
+	var colour := seat_colours[leader]
 	var arrow := PackedVector2Array([
 		tip,
 		tip - Vector2(direction * ARROW, -ARROW * 0.52),
@@ -226,7 +228,7 @@ func _draw_rope(content: Rect2) -> float:
 	var cast := PackedVector2Array()
 	for point: Vector2 in arrow:
 		cast.append(point + UiMarks.CAST)
-	draw_colored_polygon(cast, Palette.with_alpha(Palette.INK, 0.6))
+	draw_colored_polygon(cast, Palette.with_alpha(Palette.ink, 0.6))
 	draw_colored_polygon(arrow, colour)
 
 	# The words are paper, not the seat's colour: crimson type on a crimson
@@ -241,7 +243,7 @@ func _draw_rope(content: Rect2) -> float:
 		# to: a longer one runs into the tags' second lines at 320 units.
 		said = "YOU LEAD" if leader == your_slot else "%s LEADS" % seat_name(leader)
 	UiFont.draw_text(self, said, Vector2(cx, below), UiFont.Cut.MICRO,
-		Palette.PAPER, UiFont.Align.CENTER, 0.8)
+		Palette.paper, UiFont.Align.CENTER, 0.8)
 	return below + UiFont.line(UiFont.Cut.MICRO)
 
 
@@ -269,14 +271,14 @@ func _draw_tags(origin: Vector2, span: float, below: float) -> void:
 		var mark := Vector2(roundf(end + side * TAG_OFFSET), origin.y)
 		# A rim of light under the seat's colour: crimson on a crimson sky is
 		# otherwise a mark nobody can find.
-		UiMarks.lozenge(self, mark, 4.4, Palette.with_alpha(Palette.LIGHT_SOFT, 0.85), 0.8)
-		UiMarks.lozenge(self, mark, 3.0, SEAT[slot])
+		UiMarks.lozenge(self, mark, 4.4, Palette.with_alpha(Palette.light_soft, 0.85), 0.8)
+		UiMarks.lozenge(self, mark, 3.0, seat_colours[slot])
 		var at := Vector2(mark.x + side * 6.0, name_y)
 		var align := UiFont.Align.RIGHT if slot == 0 else UiFont.Align.LEFT
-		UiFont.draw_text(self, tag[0], at, cut, Palette.PAPER, align, 0.8)
+		UiFont.draw_text(self, tag[0], at, cut, Palette.paper, align, 0.8)
 		if tag.size() > 1:
 			UiFont.draw_text(self, tag[1], Vector2(at.x, below), cut,
-				Palette.with_alpha(Palette.LIGHT_SOFT, 0.85), align, 0.6)
+				Palette.with_alpha(Palette.light_soft, 0.85), align, 0.6)
 
 
 ## The connection, for an online match. Returns the y below it.
@@ -285,7 +287,7 @@ func _draw_status(content: Rect2, y: float) -> float:
 		return y
 	var cx := content.position.x + content.size.x * 0.5
 	UiFont.draw_text(self, session.status_line(), Vector2(cx, y), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.8 if session.desync_count > 0 else 0.55),
+		Palette.with_alpha(Palette.light_soft, 0.8 if session.desync_count > 0 else 0.55),
 		UiFont.Align.CENTER, 0.6)
 	return y + UiFont.line(UiFont.Cut.MICRO)
 
@@ -301,7 +303,7 @@ func _draw_hint(content: Rect2, y: float) -> void:
 		lines = footer.split(HINT_BREAK, false)
 	for line: String in lines:
 		UiFont.draw_text(self, line, Vector2(cx, y), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.PAPER, 0.5), UiFont.Align.CENTER, 0.5)
+			Palette.with_alpha(Palette.paper, 0.5), UiFont.Align.CENTER, 0.5)
 		y += UiFont.line(UiFont.Cut.MICRO)
 
 
@@ -323,7 +325,7 @@ func _draw_respawns(content: Rect2) -> void:
 			content.position.x + 8.0 if slot == 0 else content.end.x - 8.0,
 			content.end.y - 8.0
 		)
-		var colour := SEAT[slot]
+		var colour := seat_colours[slot]
 		var radius := 8.0
 		if camera != null and beacon != null:
 			var pointer := pointer_for(beacon.spot(slot), content)
@@ -332,11 +334,11 @@ func _draw_respawns(content: Rect2) -> void:
 			at = pointer["at"]
 			radius = 10.0
 			_draw_arrow(at, pointer["direction"], colour)
-		draw_circle(at, radius + 1.5, Palette.with_alpha(Palette.INK, 0.55))
+		draw_circle(at, radius + 1.5, Palette.with_alpha(Palette.ink, 0.55))
 		draw_arc(at, radius, 0.0, TAU, 24, Palette.with_alpha(colour, 0.35), 1.5)
 		draw_arc(at, radius, -PI * 0.5, -PI * 0.5 + TAU * done, 24, colour, 2.5)
 		if slot == your_slot:
-			draw_circle(at, 2.0, Palette.PAPER)
+			draw_circle(at, 2.0, Palette.paper)
 
 
 ## A living fighter outside the view: an arrow at the edge and a dot of their
@@ -348,9 +350,9 @@ func _draw_offscreen(slot: int, content: Rect2) -> void:
 	if pointer.is_empty():
 		return
 	var at: Vector2 = pointer["at"]
-	draw_circle(at, 5.5, Palette.with_alpha(Palette.INK, 0.55))
-	draw_circle(at, 4.0, SEAT[slot])
-	_draw_arrow(at, pointer["direction"], SEAT[slot])
+	draw_circle(at, 5.5, Palette.with_alpha(Palette.ink, 0.55))
+	draw_circle(at, 4.0, seat_colours[slot])
+	_draw_arrow(at, pointer["direction"], seat_colours[slot])
 
 
 ## Where the HUD points at a spot in the world -- a respawn's, or a fighter's
@@ -401,7 +403,7 @@ func _draw_flash(band: Rect2) -> void:
 	UiFont.draw_text(self, said,
 		Vector2(band.position.x + band.size.x * 0.5,
 			band.position.y + (band.size.y - UiFont.cap(cut)) * 0.5),
-		cut, Palette.with_alpha(Palette.PAPER, alpha), UiFont.Align.CENTER, alpha * 0.8)
+		cut, Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.8)
 
 
 ## Who was taken through which gate, on the carved plate the adventure HUD
@@ -413,7 +415,7 @@ func _draw_result(band: Rect2) -> void:
 	var winner := maxi(fight.winner, 0)
 	var cx := band.position.x + band.size.x * 0.5
 	var room := band.size.x - UiLayout.GUTTER * 2.0
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.with_alpha(Palette.INK, 0.45))
+	draw_rect(Rect2(Vector2.ZERO, size), Palette.with_alpha(Palette.ink, 0.45))
 	_band_plate(band, 0.6)
 
 	var you := winner == your_slot
@@ -428,21 +430,21 @@ func _draw_result(band: Rect2) -> void:
 		])
 	var title := UiFont.fit(options, room, UiFont.Cut.DISPLAY)
 	UiFont.draw_text(self, title, Vector2(cx, band.position.y + 3.0),
-		UiFont.Cut.DISPLAY, Palette.PAPER, UiFont.Align.CENTER, 0.8)
+		UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.CENTER, 0.8)
 	_draw_score_rule(Vector2(cx, band.position.y + 20.0), room,
-		Palette.with_alpha(SEAT[winner], 0.9))
+		Palette.with_alpha(seat_colours[winner], 0.9))
 	var gate := "WEST" if ZoneStrip.goal_direction(winner) < 0 else "EAST"
 	var how := UiFont.fit(PackedStringArray([
 		"TAKEN THROUGH THE %s GATE" % gate, "THROUGH THE %s GATE" % gate,
 	]), room, UiFont.Cut.TEXT)
 	UiFont.draw_text(self, how, Vector2(cx, band.position.y + 27.0),
-		UiFont.Cut.TEXT, Palette.LIGHT_SOFT, UiFont.Align.CENTER, 0.6)
+		UiFont.Cut.TEXT, Palette.light_soft, UiFont.Align.CENTER, 0.6)
 	if footer != "" and fight.phase == DuelMatch.Phase.MATCH_OVER:
 		var hint := UiFont.fit(PackedStringArray([
 			footer, footer.replace(HINT_BREAK, "  "),
 		]), room, UiFont.Cut.MICRO)
 		UiFont.draw_text(self, hint, Vector2(cx, band.position.y + 39.0),
-			UiFont.Cut.MICRO, Palette.with_alpha(Palette.PAPER, 0.8),
+			UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.8),
 			UiFont.Align.CENTER, 0.6)
 
 
@@ -455,13 +457,13 @@ func _draw_round(band: Rect2) -> void:
 	var room := band.size.x - UiLayout.GUTTER * 2.0
 	_band_plate(band, 0.45 * alpha)
 	UiFont.draw_text(self, round_title(), Vector2(cx, band.position.y + 3.0),
-		UiFont.Cut.DISPLAY, Palette.with_alpha(Palette.PAPER, alpha), UiFont.Align.CENTER,
+		UiFont.Cut.DISPLAY, Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER,
 		0.8 * alpha)
 	var y := band.position.y + 22.0
 	if _round > 1:
 		var leader := 0 if fight.series[0] >= fight.series[1] else 1
 		_draw_score_rule(Vector2(cx, y), room,
-			Palette.with_alpha(SEAT[leader], 0.9 * alpha))
+			Palette.with_alpha(seat_colours[leader], 0.9 * alpha))
 		y += 8.0
 	if stance_hint == "":
 		return
@@ -470,7 +472,7 @@ func _draw_round(band: Rect2) -> void:
 		lines = stance_hint.split(HINT_BREAK, false)
 	for line: String in lines:
 		UiFont.draw_text(self, line, Vector2(cx, y), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.LIGHT_SOFT, alpha), UiFont.Align.CENTER, 0.6 * alpha)
+			Palette.with_alpha(Palette.light_soft, alpha), UiFont.Align.CENTER, 0.6 * alpha)
 		y += UiFont.line(UiFont.Cut.MICRO)
 
 
@@ -484,7 +486,7 @@ func _draw_score_rule(at: Vector2, room: float, colour: Color) -> void:
 	var half := minf(room * 0.5, 72.0)
 	var side := (half - width * 0.5 - 10.0) * 0.5
 	UiFont.draw_text(self, said, Vector2(at.x, roundf(at.y + 1.5 - UiFont.cap(cut) * 0.5)),
-		cut, Palette.PAPER, UiFont.Align.CENTER, 0.6)
+		cut, Palette.paper, UiFont.Align.CENTER, 0.6)
 	if side < 6.0:
 		return
 	for way: float in [-1.0, 1.0]:
@@ -497,16 +499,16 @@ func _draw_score_rule(at: Vector2, room: float, colour: Color) -> void:
 func _draw_desync(band: Rect2) -> void:
 	var pulse := 0.55 + sin(_time * 7.0) * 0.2
 	var strip := Rect2(0.0, band.position.y + band.size.y * 0.5 - 9.0, size.x, 18.0)
-	draw_rect(strip, Palette.with_alpha(Palette.SHADOW_DEEP, pulse))
+	draw_rect(strip, Palette.with_alpha(Palette.shadow_deep, pulse))
 	UiFont.draw_text(self, "SIMULATIONS DIVERGED",
 		Vector2(strip.position.x + strip.size.x * 0.5, strip.position.y + 6.0),
-		UiFont.Cut.TEXT, Palette.PAPER, UiFont.Align.CENTER, 0.8)
+		UiFont.Cut.TEXT, Palette.paper, UiFont.Align.CENTER, 0.8)
 
 
 ## The carved plate an overlay is set on: the same band the adventure HUD uses.
 func _band_plate(band: Rect2, opacity: float) -> void:
-	draw_rect(band, Palette.with_alpha(Palette.SHADOW_DEEP, opacity))
+	draw_rect(band, Palette.with_alpha(Palette.shadow_deep, opacity))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 1.0)),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.8))
+		Palette.with_alpha(Palette.light_warm, 0.8))
 	draw_rect(Rect2(band.position.x, band.end.y - 1.0, band.size.x, 1.0),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.5))
+		Palette.with_alpha(Palette.light_warm, 0.5))

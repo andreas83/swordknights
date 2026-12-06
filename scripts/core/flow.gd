@@ -378,14 +378,14 @@ func _paint(veil: Control) -> void:
 	var trail := _trail * span - RIM
 
 	if lead > trail:
-		_band(veil, trail, lead, rake, Palette.INK)
-		_band(veil, maxf(trail, lead - SHADE), lead, rake, Palette.SHADOW_DEEP)
+		_band(veil, trail, lead, rake, Palette.ink)
+		_band(veil, maxf(trail, lead - SHADE), lead, rake, Palette.shadow_deep)
 	# The rim is the edge of the light, so it only exists while there is light
 	# on that side of the shadow to be cut off or handed back.
 	if _lead < 1.0:
-		_band(veil, lead, lead + RIM, rake, Palette.LIGHT)
+		_band(veil, lead, lead + RIM, rake, Palette.light)
 	if _trail > 0.0:
-		_band(veil, trail - RIM, trail, rake, Palette.LIGHT_WARM)
+		_band(veil, trail - RIM, trail, rake, Palette.light_warm)
 
 
 func _band(veil: Control, from_x: float, to_x: float, rake: float, color: Color) -> void:

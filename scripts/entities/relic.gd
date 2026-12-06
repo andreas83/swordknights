@@ -76,24 +76,24 @@ func _draw() -> void:
 	var r := 4.5
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(0.0, cy - r), Vector2(r * 0.72, cy), Vector2(0.0, cy + r), Vector2(-r * 0.72, cy),
-	]), Palette.LIGHT_SOFT)
+	]), Palette.light_soft)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(0.0, cy - r), Vector2(r * 0.72, cy), Vector2(0.0, cy),
-	]), Palette.PAPER)
+	]), Palette.paper)
 
 
 func _draw_burst(at: Vector2, t: float) -> void:
 	# The star: long on the vertical, opening fast and thinning out.
 	var reach := roundf(lerpf(5.0, 11.0, sqrt(t)))
-	var star := Palette.PAPER if t < 0.5 else Palette.LIGHT_SOFT
+	var star := Palette.paper if t < 0.5 else Palette.light_soft
 	if t < 0.8:
 		draw_rect(Rect2(at.x - 0.5, at.y - reach, 1.0, reach * 2.0), star)
 		draw_rect(Rect2(at.x - reach * 0.6, at.y - 0.5, reach * 1.2, 1.0), star)
 	if t < 0.35:
-		draw_rect(Rect2(at.x - 1.5, at.y - 1.5, 3.0, 3.0), Palette.PAPER)
+		draw_rect(Rect2(at.x - 1.5, at.y - 1.5, 3.0, 3.0), Palette.paper)
 	# Sparks along the diagonals, cooling from gold to orange as they fly.
 	for i: int in 6:
 		var angle := PI * 0.25 + PI * 0.5 * float(i % 4) + (0.3 if i >= 4 else 0.0)
 		var flight := Vector2(cos(angle), sin(angle)) * lerpf(3.0, 13.0 - float(i % 3), t)
 		var spark := (at + flight).round()
-		draw_rect(Rect2(spark, Vector2.ONE), Palette.LIGHT if t < 0.6 else Palette.MID)
+		draw_rect(Rect2(spark, Vector2.ONE), Palette.light if t < 0.6 else Palette.mid)

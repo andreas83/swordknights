@@ -184,21 +184,21 @@ class Sheet extends Node2D:
 
 	func _draw() -> void:
 		var night := TimeOfDay.NIGHT
-		draw_rect(Rect2(Vector2.ZERO, Vector2(COLS, ROWS) * CELL), Palette.INK)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(COLS, ROWS) * CELL), Palette.ink)
 		for row: int in ROWS:
 			for col: int in COLS:
 				var cell := Vector2(col, row) * CELL
 				# The lower half of each cell is stone under the night grade.
 				draw_rect(Rect2(cell + Vector2(0.0, FEET_Y), Vector2(CELL.x, CELL.y - FEET_Y)),
-					Palette.SHADOW * night)
+					Palette.shadow * night)
 				draw_rect(Rect2(cell + Vector2(0.0, FEET_Y), Vector2(CELL.x, 1.0)),
-					Palette.SHADOW_WARM * night)
+					Palette.shadow_warm * night)
 		# A lintel over each doorway, down to the top of its two cells.
 		for feet: Vector2 in doorways:
 			var top := feet.y - 2.0 * TILE
 			var cell_top := floorf(feet.y / CELL.y) * CELL.y
 			draw_rect(Rect2(feet.x - TILE * 0.5, cell_top, TILE, top - cell_top),
-				Palette.SHADOW * night)
+				Palette.shadow * night)
 		for label: Dictionary in labels:
 			UiFont.draw_text(self, String(label["text"]), label["at"] as Vector2,
-				UiFont.Cut.MICRO, Palette.PAPER, UiFont.Align.CENTER, 0.0)
+				UiFont.Cut.MICRO, Palette.paper, UiFont.Align.CENTER, 0.0)

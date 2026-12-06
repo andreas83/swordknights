@@ -102,9 +102,9 @@ func _draw() -> void:
 	# below the floor by even at rest: a loose stone is a stone that has
 	# already given a little. Pressed, the recess opens to its full sink.
 	for x: float in [x0, x1 - 1.0]:
-		draw_rect(Rect2(x, y, 1.0, TILE), Palette.SHADOW_PIT)
+		draw_rect(Rect2(x, y, 1.0, TILE), Palette.shadow_pit)
 	var gap := 1.0 + sink
-	draw_rect(Rect2(x0 + 1.0, y, x1 - x0 - 2.0, gap), Palette.SHADOW_PIT)
-	draw_rect(Rect2(x0 + 1.0, y + gap, x1 - x0 - 2.0, 1.0), Palette.LIGHT)
+	draw_rect(Rect2(x0 + 1.0, y, x1 - x0 - 2.0, gap), Palette.shadow_pit)
+	draw_rect(Rect2(x0 + 1.0, y + gap, x1 - x0 - 2.0, 1.0), Palette.light)
 	if _mark.x >= 0:
 		MasonsMark.draw(self, Vector2(_mark) * TILE - o, String(channel))

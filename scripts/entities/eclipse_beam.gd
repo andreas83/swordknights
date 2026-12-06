@@ -98,11 +98,11 @@ func _ray(x0: float, x1: float, band: float) -> void:
 		return
 	var step := int(_time * 12.0) % 2
 	var half := roundf(band * 0.5)
-	draw_rect(Rect2(from, -half, length, half * 2.0), Palette.LIGHT)
+	draw_rect(Rect2(from, -half, length, half * 2.0), Palette.light)
 	var inner := maxf(1.0, half - 2.0)
-	draw_rect(Rect2(from, -inner, length, inner * 2.0), Palette.LIGHT_SOFT)
+	draw_rect(Rect2(from, -inner, length, inner * 2.0), Palette.light_soft)
 	var core := maxf(1.0, inner - 2.0 - float(step))
-	draw_rect(Rect2(from, -core, length, core * 2.0), Palette.PAPER)
+	draw_rect(Rect2(from, -core, length, core * 2.0), Palette.paper)
 
 
 ## The head: a flared disc where the light meets the air, larger once it is
@@ -110,9 +110,9 @@ func _ray(x0: float, x1: float, band: float) -> void:
 func _head(turned: float) -> void:
 	var flare := 2.0 + float(int(_time * 12.0) % 2)
 	var radius := roundf(BEAM_BAND * 0.5 + flare + turned * 2.0)
-	draw_circle(Vector2.ZERO, radius, Palette.with_alpha(Palette.LIGHT, 0.35))
-	draw_circle(Vector2.ZERO, roundf(radius * 0.7), Palette.LIGHT_SOFT)
-	draw_circle(Vector2.ZERO, roundf(radius * 0.4), Palette.PAPER)
+	draw_circle(Vector2.ZERO, radius, Palette.with_alpha(Palette.light, 0.35))
+	draw_circle(Vector2.ZERO, roundf(radius * 0.7), Palette.light_soft)
+	draw_circle(Vector2.ZERO, roundf(radius * 0.4), Palette.paper)
 	if turned > 0.0:
 		var dir := signf(velocity.x)
-		draw_rect(Rect2(-radius * 0.5 * dir - 0.5, -radius, 1.0, radius * 2.0), Palette.STEEL)
+		draw_rect(Rect2(-radius * 0.5 * dir - 0.5, -radius, 1.0, radius * 2.0), Palette.steel)

@@ -83,9 +83,9 @@ func _draw() -> void:
 ## The grille cut into the floor's lip: ink, three bars of shade across it.
 func _grille(box: Rect2) -> void:
 	var lip := box.end.y
-	draw_rect(Rect2(box.position.x + 1.0, lip, box.size.x - 2.0, 3.0), Palette.INK)
+	draw_rect(Rect2(box.position.x + 1.0, lip, box.size.x - 2.0, 3.0), Palette.ink)
 	for i: int in 4:
-		draw_rect(Rect2(box.position.x + 2.0 + 4.0 * float(i), lip, 1.0, 3.0), Palette.SHADOW_DEEP)
+		draw_rect(Rect2(box.position.x + 2.0 + 4.0 * float(i), lip, 1.0, 3.0), Palette.shadow_deep)
 
 
 ## Four points to a cell, as the spike tile draws them: steel, darker on the
@@ -97,9 +97,9 @@ func _points(box: Rect2, height: float) -> void:
 		var h := roundf(height)
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(cx - 2.0, lip), Vector2(cx, lip - h), Vector2(cx + 2.0, lip),
-		]), Palette.STEEL)
+		]), Palette.steel)
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(cx - 2.0, lip), Vector2(cx, lip - h), Vector2(cx, lip),
-		]), Palette.STEEL_DARK)
+		]), Palette.steel_dark)
 		if is_telling():
-			draw_rect(Rect2(cx, lip - h, 1.0, 1.0), Palette.PAPER)
+			draw_rect(Rect2(cx, lip - h, 1.0, 1.0), Palette.paper)

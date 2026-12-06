@@ -127,7 +127,7 @@ static func draw_text(
 
 	if shadow > 0.0:
 		_run(into, font, text, origin + SHADOW_STEP, size, track,
-			Palette.with_alpha(Palette.INK, shadow))
+			Palette.with_alpha(Palette.ink, shadow))
 	_run(into, font, text, origin, size, track, colour)
 	return total
 

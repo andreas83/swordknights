@@ -7,8 +7,10 @@ re-lighting the world (night, interior, storm) is a palette edit plus a re-run
 of this script rather than an art pass.
 
     python3 tools/generate_tiles_png.py
+    python3 tools/generate_tiles_png.py --ramp <theme>.json --out <theme>/tiles.png
 
-Writes assets/tiles.png. Run tools/build_tileset.gd afterwards to rebuild the
+Writes assets/tiles.png, in the ramp scripts/core/palette.gd declares; with
+--ramp, another theme's atlas from that theme's ramp file, wherever --out says. Run tools/build_tileset.gd afterwards to rebuild the
 TileSet resource that references it.
 
 THE ATLAS HAS TWO HALVES.
@@ -26,8 +28,27 @@ SHADE_MAP; main() fails loudly if one does not.
 """
 from __future__ import annotations
 
+import argparse
 import pathlib
+
 from PIL import Image
+
+import palette_ramp
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Bake the tile atlas from a ramp.")
+    parser.add_argument("--ramp", help="a theme's ramp file; the reference ramp without it")
+    parser.add_argument("--out", default=str(ROOT / "assets" / "tiles.png"),
+                        help="where the atlas is written (assets/tiles.png)")
+    return parser.parse_args()
+
+
+# Read once, here, because the tables below are built from the ramp as the
+# module loads: this is a script, and nothing imports it.
+_ARGS = _arguments()
 
 TILE = 16
 COLUMNS = 16
@@ -36,60 +57,76 @@ SHADE_ROW_OFFSET = LIT_ROWS
 ROWS = LIT_ROWS * 2
 
 # --- the palette ----------------------------------------------------------
-# Mirrors scripts/core/palette.gd. Names say how a surface faces the light.
+# Read from scripts/core/palette.gd, or from a theme's ramp file when --ramp
+# names one (tools/palette_ramp.py). This file used to carry its own copy.
+# Names say how a surface faces the light.
 
-INK = (0x2B, 0x0A, 0x14, 255)
-SHADOW_DEEP = (0x7A, 0x12, 0x30, 255)
-SHADOW = (0xB3, 0x21, 0x42, 255)
-SHADOW_WARM = (0xD8, 0x45, 0x2C, 255)
-MID = (0xE8, 0x70, 0x2A, 255)
-LIGHT_WARM = (0xF2, 0xA8, 0x29, 255)
-LIGHT = (0xF7, 0xCE, 0x2E, 255)
-LIGHT_SOFT = (0xFF, 0xE8, 0x73, 255)
-PAPER = (0xFF, 0xF4, 0xC2, 255)
+_RAMP = palette_ramp.load(_ARGS.ramp)
 
-WATER = (0x46, 0xC7, 0xB0, 255)
-WATER_DEEP = (0x1F, 0x8F, 0x86, 255)
-WATER_INK = (0x14, 0x5A, 0x58, 255)
-FOLIAGE = (0x5F, 0xBF, 0x7A, 255)
-FOLIAGE_DARK = (0x2F, 0x7A, 0x4C, 255)
-CLOTH = (0xC6, 0x35, 0x4F, 255)
-CLOTH_DARK = (0x8E, 0x1F, 0x38, 255)
-STEEL = (0x8C, 0x8F, 0xA3, 255)
-STEEL_DARK = (0x5A, 0x5D, 0x70, 255)
-STEEL_INK = (0x39, 0x3B, 0x4A, 255)
+INK = _RAMP["ink"]
+SHADOW_DEEP = _RAMP["shadow_deep"]
+SHADOW = _RAMP["shadow"]
+SHADOW_WARM = _RAMP["shadow_warm"]
+MID = _RAMP["mid"]
+LIGHT_WARM = _RAMP["light_warm"]
+LIGHT = _RAMP["light"]
+LIGHT_SOFT = _RAMP["light_soft"]
+PAPER = _RAMP["paper"]
+
+WATER = _RAMP["water"]
+WATER_DEEP = _RAMP["water_deep"]
+WATER_INK = _RAMP["water_ink"]
+FOLIAGE = _RAMP["foliage"]
+FOLIAGE_DARK = _RAMP["foliage_dark"]
+CLOTH = _RAMP["cloth"]
+CLOTH_DARK = _RAMP["cloth_dark"]
+STEEL = _RAMP["steel"]
+STEEL_DARK = _RAMP["steel_dark"]
+STEEL_INK = _RAMP["steel_ink"]
 ## One tone below SHADOW_DEEP, and the darkest a SURFACE is allowed to go.
 ## Black is reserved for joints, voids and the foreground silhouette: a
 ## shadowed wall that goes to INK stops being crimson and the duotone breaks.
-SHADOW_PIT = (0x4A, 0x0D, 0x1E, 255)
+SHADOW_PIT = _RAMP["shadow_pit"]
 CLEAR = (0, 0, 0, 0)
 
 # One step down the ramp. A surface in cast shadow is not "the same colour,
 # darker" -- it is the next tone down, which is what keeps the world duotone
 # instead of muddy. Nothing here brightens.
-SHADE_MAP = {
-    CLEAR: CLEAR,
-    PAPER: MID,
-    LIGHT_SOFT: SHADOW_WARM,
-    LIGHT: SHADOW,
-    LIGHT_WARM: SHADOW_DEEP,
-    MID: SHADOW_DEEP,
-    SHADOW_WARM: SHADOW_DEEP,
-    SHADOW: SHADOW_DEEP,
-    SHADOW_DEEP: SHADOW_PIT,
-    SHADOW_PIT: SHADOW_PIT,
-    INK: INK,
-    WATER: WATER_DEEP,
-    WATER_DEEP: WATER_INK,
-    WATER_INK: WATER_INK,
-    FOLIAGE: FOLIAGE_DARK,
-    FOLIAGE_DARK: FOLIAGE_DARK,
-    CLOTH: CLOTH_DARK,
-    CLOTH_DARK: INK,
-    STEEL: STEEL_DARK,
-    STEEL_DARK: STEEL_INK,
-    STEEL_INK: STEEL_INK,
-}
+_SHADE_STEPS = (
+    (CLEAR, CLEAR),
+    (PAPER, MID),
+    (LIGHT_SOFT, SHADOW_WARM),
+    (LIGHT, SHADOW),
+    (LIGHT_WARM, SHADOW_DEEP),
+    (MID, SHADOW_DEEP),
+    (SHADOW_WARM, SHADOW_DEEP),
+    (SHADOW, SHADOW_DEEP),
+    (SHADOW_DEEP, SHADOW_PIT),
+    (SHADOW_PIT, SHADOW_PIT),
+    (INK, INK),
+    (WATER, WATER_DEEP),
+    (WATER_DEEP, WATER_INK),
+    (WATER_INK, WATER_INK),
+    (FOLIAGE, FOLIAGE_DARK),
+    (FOLIAGE_DARK, FOLIAGE_DARK),
+    (CLOTH, CLOTH_DARK),
+    (CLOTH_DARK, INK),
+    (STEEL, STEEL_DARK),
+    (STEEL_DARK, STEEL_INK),
+    (STEEL_INK, STEEL_INK),
+)
+
+# Keyed by colour, because that is what a painted pixel is. So two tones that
+# step down to different tones must not be the same colour, or the second
+# would take the first's shade with nothing said. The reference ramp has no
+# such pair; a theme's ramp might, and is refused here if it does.
+SHADE_MAP: dict[tuple, tuple] = {}
+for _lit, _shade in _SHADE_STEPS:
+    if SHADE_MAP.setdefault(_lit, _shade) != _shade:
+        raise SystemExit(
+            "this ramp gives one colour, #%02x%02x%02x, to two tones that shade differently"
+            % _lit[:3]
+        )
 
 # The sun. Low from the left: two pixels across for every one down, which is
 # the same vector scripts/render/sun_shadow.gd casts with. Surfaces whose
@@ -1125,7 +1162,7 @@ def main() -> None:
             % ", ".join("#%02x%02x%02x" % c[:3] for c in sorted(unknown))
         )
 
-    out = pathlib.Path(__file__).resolve().parent.parent / "assets" / "tiles.png"
+    out = pathlib.Path(_ARGS.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     image.save(out)
     print("wrote %s (%dx%d, %d tiles + %d shade twins)"

@@ -367,13 +367,13 @@ func _seam_point(cell: Vector2i, step: Vector2i, phase: float) -> Vector2:
 ## carry: a LIGHT_SOFT pixel in crimson shadow would be a spark, not dust.
 func _dust_colour(at: Vector2) -> Color:
 	if _live == null:
-		return Palette.LIGHT_SOFT
+		return Palette.light_soft
 	var scale := float(_live.get_width()) / float(data.cols * _tile)
 	var mx := int(at.x * scale)
 	var my := int(at.y * scale)
 	if mx < 0 or my < 0 or mx >= _live.get_width() or my >= _live.get_height():
-		return Palette.LIGHT_SOFT
-	return Palette.SHADOW_WARM if _live.get_pixel(mx, my).r > 0.5 else Palette.LIGHT_SOFT
+		return Palette.light_soft
+	return Palette.shadow_warm if _live.get_pixel(mx, my).r > 0.5 else Palette.light_soft
 
 
 ## The seal's stones, thrown away from the blow: a few per cell, in the
@@ -381,7 +381,7 @@ func _dust_colour(at: Vector2) -> Color:
 func _throw_stones(secret: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(secret["seal"])
-	var colours := [Palette.SHADOW, Palette.SHADOW_DEEP, Palette.SHADOW_WARM, Palette.MID]
+	var colours := [Palette.shadow, Palette.shadow_deep, Palette.shadow_warm, Palette.mid]
 	for cell: Vector2i in secret["seal"]:
 		var away := Vector2.ZERO
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:

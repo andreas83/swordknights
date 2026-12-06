@@ -332,9 +332,9 @@ func _draw() -> void:
 	# The city is already behind us; this only stops it shouting over the type.
 	# Heaviest at the top, where the title is, and again at the foot.
 	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.45),
-		Palette.with_alpha(Palette.INK, 0.46), Palette.with_alpha(Palette.INK, 0.26))
+		Palette.with_alpha(Palette.ink, 0.46), Palette.with_alpha(Palette.ink, 0.26))
 	UiMarks.wash(self, Rect2(0.0, view.y * 0.45, view.x, view.y * 0.55),
-		Palette.with_alpha(Palette.INK, 0.26), Palette.with_alpha(Palette.INK, 0.5))
+		Palette.with_alpha(Palette.ink, 0.26), Palette.with_alpha(Palette.ink, 0.5))
 
 	var lintel := _lintel(safe)
 	var soffit := _draw_soffit(view, lintel)
@@ -350,9 +350,9 @@ func _draw() -> void:
 
 	var title_top := soffit + 8.0
 	UiFont.draw_text(self, "SWORDKNIGHTS", Vector2(cx, title_top),
-		UiFont.Cut.DISPLAY, Palette.PAPER, UiFont.Align.CENTER, 0.85)
+		UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.CENTER, 0.85)
 	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0),
-		minf(view.x * 0.26, 76.0), Palette.with_alpha(Palette.LIGHT_SOFT, 0.8))
+		minf(view.x * 0.26, 76.0), Palette.with_alpha(Palette.light_soft, 0.8))
 
 	var list_top := title_top + 29.0
 	var pitch := _row_pitch(list_top, rail)
@@ -372,7 +372,7 @@ func _draw() -> void:
 		if not bool(row["enabled"]):
 			caption = "COMING SOON"
 		UiFont.draw_text(self, caption, Vector2(cx, caption_y), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.8), UiFont.Align.CENTER, 0.6)
+			Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.CENTER, 0.6)
 
 	_draw_hint(content, cx, rail)
 
@@ -400,7 +400,7 @@ func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
 		at.x = content.position.x
 		align = UiFont.Align.LEFT
 	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.66), align)
+		Palette.with_alpha(Palette.paper, 0.66), align)
 
 
 ## The y the lintel's face ends at, above its fringe. It may run under a notch —
@@ -416,10 +416,10 @@ func _lintel(safe: Rect2) -> float:
 ## forty of the hundred and eighty units this screen has, and the list needs
 ## them more. The foreground balustrade does the heavy lifting.
 func _draw_soffit(view: Vector2, bottom: float) -> float:
-	var ink := Palette.with_alpha(Palette.INK, 0.88)
+	var ink := Palette.with_alpha(Palette.ink, 0.88)
 	draw_rect(Rect2(0.0, 0.0, view.x, bottom), ink)
 	draw_rect(Rect2(0.0, bottom - 1.0, view.x, 1.0),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.45))
+		Palette.with_alpha(Palette.light_warm, 0.45))
 
 	var step := 10.0
 	var x := roundf(fposmod(view.x * 0.5, step) - step)
@@ -449,19 +449,19 @@ func _draw_plaque(safe: Rect2, lintel: float, cx: float) -> void:
 	var plate := Rect2(roundf(cx - wide * 0.5 - PLAQUE_PAD), 0.0,
 		roundf(wide + PLAQUE_PAD * 2.0), lintel + PLAQUE_DROP)
 
-	var edge := Palette.with_alpha(Palette.LIGHT_WARM, 0.55)
-	draw_rect(plate, Palette.with_alpha(Palette.INK, 0.94))
+	var edge := Palette.with_alpha(Palette.light_warm, 0.55)
+	draw_rect(plate, Palette.with_alpha(Palette.ink, 0.94))
 	draw_rect(Rect2(plate.position.x, plate.end.y - 1.0, plate.size.x, 1.0), edge)
 	draw_rect(Rect2(plate.position.x, lintel - 1.0, 1.0, plate.end.y - lintel), edge)
 	draw_rect(Rect2(plate.end.x - 1.0, lintel - 1.0, 1.0, plate.end.y - lintel), edge)
 
 	var text_y := plate.end.y - 3.0 - UiFont.cap(UiFont.Cut.MICRO)
 	UiFont.draw_text(self, label, Vector2(cx, text_y), UiFont.Cut.MICRO,
-		Palette.LIGHT, UiFont.Align.CENTER, 0.6)
+		Palette.light, UiFont.Align.CENTER, 0.6)
 	var mark_y := text_y + UiFont.cap(UiFont.Cut.MICRO) * 0.5
 	for x: float in [plate.position.x + 4.5, plate.end.x - 4.5]:
 		UiMarks.lozenge(self, Vector2(x, mark_y), 2.0,
-			Palette.with_alpha(Palette.LIGHT, 0.7))
+			Palette.with_alpha(Palette.light, 0.7))
 
 	_offer_rect = Rect2(plate.position.x - 4.0, 0.0, plate.size.x + 8.0,
 		maxf(plate.end.y + 8.0, safe.position.y + PLAQUE_TOUCH))
@@ -482,14 +482,14 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> void
 	if selected:
 		var pulse := 0.17 + sin(_time * 3.4) * 0.05
 		draw_rect(Rect2(column.position.x, y - 3.0, column.size.x, 13.0),
-			Palette.with_alpha(Palette.LIGHT_SOFT, pulse))
-		UiMarks.caret(self, Vector2(column.position.x - 6.0, y + 3.5), 4.0, Palette.LIGHT)
+			Palette.with_alpha(Palette.light_soft, pulse))
+		UiMarks.caret(self, Vector2(column.position.x - 6.0, y + 3.5), 4.0, Palette.light)
 		UiMarks.lozenge(self, Vector2(column.end.x - 4.0, y + 3.5), 3.0,
-			Palette.with_alpha(Palette.LIGHT, 0.8))
+			Palette.with_alpha(Palette.light, 0.8))
 
-	var colour := Palette.with_alpha(Palette.PAPER, 0.28)
+	var colour := Palette.with_alpha(Palette.paper, 0.28)
 	if enabled:
-		colour = Palette.PAPER if selected else Palette.with_alpha(Palette.PAPER, 0.74)
+		colour = Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
 	UiFont.draw_text(self, label, Vector2(column.position.x + 12.0, y),
 		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.7 if enabled else 0.3)
 

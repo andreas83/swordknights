@@ -61,7 +61,7 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(0.0, -72.0),
 		Vector2(out * SPAN * 0.7, -62.0), Vector2(out * SPAN * 0.7, 0.0),
-	]), Palette.with_alpha(Palette.INK, 0.55))
+	]), Palette.with_alpha(Palette.ink, 0.55))
 
 	for head: Vector3 in _heads:
 		var bob := sin(_time * 2.4 + head.z) * 1.6 + consuming * sin(_time * 9.0) * 2.5
@@ -70,14 +70,14 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([
 			at + Vector2(-3.4, 19.0), at + Vector2(-2.6, -2.0),
 			at + Vector2(2.6, -2.0), at + Vector2(3.4, 19.0),
-		]), Palette.INK)
-		draw_circle(at + Vector2(0.0, -3.6), 2.9, Palette.INK)
+		]), Palette.ink)
+		draw_circle(at + Vector2(0.0, -3.6), 2.9, Palette.ink)
 		# One arm up per head, raised further while they have someone to carry.
 		var reach := 7.0 + consuming * 7.0
 		draw_line(
 			at + Vector2(1.6, 1.0),
 			at + Vector2(1.6 + out * 2.0, 1.0 - reach),
-			Palette.INK, 1.6
+			Palette.ink, 1.6
 		)
 
 	if consuming <= 0.0:
@@ -92,6 +92,6 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		carried + Vector2(-7.0, 3.0), carried + Vector2(-5.0, -3.0),
 		carried + Vector2(7.0, -2.0), carried + Vector2(6.0, 4.0),
-	]), Palette.with_alpha(Palette.CLOTH, fade * 0.9))
+	]), Palette.with_alpha(Palette.cloth, fade * 0.9))
 	draw_circle(carried + Vector2(0.0, -6.0), 3.2,
-		Palette.with_alpha(Palette.PAPER, fade))
+		Palette.with_alpha(Palette.paper, fade))

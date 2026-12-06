@@ -242,7 +242,7 @@ func _draw_vitals(content: Rect2) -> void:
 	var pen := content.position
 	for i: int in max_health:
 		UiMarks.tally(self, Vector2(pen.x + i * TALLY_STRIDE, pen.y),
-			_tally_lit(i), Palette.PAPER if _tally_burning(i) else Palette.LIGHT_SOFT)
+			_tally_lit(i), Palette.paper if _tally_burning(i) else Palette.light_soft)
 
 	if relics_total <= 0:
 		return
@@ -253,10 +253,10 @@ func _draw_vitals(content: Rect2) -> void:
 	var pop := ceilf(2.0 * _relic_pulse / PULSE_TIME)
 	var lit := relics >= relics_total or _relic_pulse > 0.0
 	UiMarks.lozenge(self, Vector2(x + 3.0, middle), 4.5 + pop,
-		Palette.PAPER if lit else Palette.LIGHT, 0.5)
+		Palette.paper if lit else Palette.light, 0.5)
 	UiFont.draw_text(self, "%d/%d" % [relics, relics_total],
 		Vector2(x + 10.0 + pop, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
-		UiFont.Cut.TEXT, Palette.LIGHT_SOFT if _relic_pulse > 0.0 else Palette.PAPER,
+		UiFont.Cut.TEXT, Palette.light_soft if _relic_pulse > 0.0 else Palette.paper,
 		UiFont.Align.LEFT, 0.6)
 
 
@@ -296,14 +296,14 @@ func _draw_secret(band: Rect2) -> void:
 	var top := band.position.y + (band.size.y - UiFont.cap(UiFont.Cut.TEXT)) * 0.5 - 6.0
 	var wide := UiFont.width("SECRET FOUND", UiFont.Cut.TEXT)
 	UiMarks.rule(self, Vector2(cx, top - 5.0), roundf(maxf(12.0, wide * 0.6) * open),
-		Palette.with_alpha(Palette.LIGHT_SOFT, alpha * 0.8))
+		Palette.with_alpha(Palette.light_soft, alpha * 0.8))
 	if open < 1.0:
 		return
 	UiFont.draw_text(self, "SECRET FOUND", Vector2(cx, top), UiFont.Cut.TEXT,
-		Palette.with_alpha(Palette.PAPER, alpha), UiFont.Align.CENTER, alpha * 0.75)
+		Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.75)
 	UiFont.draw_text(self, _secret_text,
 		Vector2(cx, top + UiFont.line(UiFont.Cut.TEXT) + 2.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.LIGHT_SOFT, alpha), UiFont.Align.CENTER, alpha * 0.6)
+		Palette.with_alpha(Palette.light_soft, alpha), UiFont.Align.CENTER, alpha * 0.6)
 
 
 ## The level name, in the reserved band, over the picture rather than in a box.
@@ -311,9 +311,9 @@ func _draw_title_card(band: Rect2, alpha: float) -> void:
 	var cx := band.position.x + band.size.x * 0.5
 	var top := band.position.y + (band.size.y - UiFont.cap(UiFont.Cut.DISPLAY)) * 0.5 - 5.0
 	var wide := UiFont.draw_text(self, _title, Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.with_alpha(Palette.PAPER, alpha), UiFont.Align.CENTER, alpha * 0.75)
+		Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.75)
 	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 6.0),
-		maxf(24.0, wide * 0.5), Palette.with_alpha(Palette.LIGHT_SOFT, alpha * 0.8))
+		maxf(24.0, wide * 0.5), Palette.with_alpha(Palette.light_soft, alpha * 0.8))
 
 
 ## The chapter card, in the reserved band: the name in DISPLAY, the rule
@@ -338,7 +338,7 @@ func _draw_chapter_card(band: Rect2, alpha: float) -> void:
 	elif _numeral != "":
 		gap = roundf(UiFont.width(_numeral, UiFont.Cut.TEXT) * 0.5) + 5.0
 	_rule_with_mark(Vector2(cx, rule_y), roundf(maxf(32.0, wide * 0.5) * open), gap,
-		Palette.with_alpha(Palette.LIGHT_SOFT, alpha * 0.8))
+		Palette.with_alpha(Palette.light_soft, alpha * 0.8))
 	if open < 1.0:
 		return
 	var set_in := alpha
@@ -346,14 +346,14 @@ func _draw_chapter_card(band: Rect2, alpha: float) -> void:
 		set_in = minf(alpha, clampf((_title_time - CARD_RULE_AT - CARD_RULE_OPEN)
 			/ CARD_NAME_FADE, 0.0, 1.0))
 	UiFont.draw_text(self, _title, Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.with_alpha(Palette.PAPER, set_in), UiFont.Align.CENTER, set_in * 0.75)
+		Palette.with_alpha(Palette.paper, set_in), UiFont.Align.CENTER, set_in * 0.75)
 	var mark_y := rule_y + 1.0
 	if _finale:
 		_draw_eclipse(Vector2(cx, mark_y), set_in)
 	elif _numeral != "":
 		UiFont.draw_text(self, _numeral,
 			Vector2(cx, mark_y - roundf(UiFont.cap(UiFont.Cut.TEXT) * 0.5)), UiFont.Cut.TEXT,
-			Palette.with_alpha(Palette.LIGHT_SOFT, set_in), UiFont.Align.CENTER, set_in * 0.7)
+			Palette.with_alpha(Palette.light_soft, set_in), UiFont.Align.CENTER, set_in * 0.7)
 	if _epigraph == "":
 		return
 	var line := alpha
@@ -361,7 +361,7 @@ func _draw_chapter_card(band: Rect2, alpha: float) -> void:
 		line = minf(alpha, clampf((_title_time - CARD_EPIGRAPH_AT) / CARD_EPIGRAPH_FADE,
 			0.0, 1.0))
 	UiFont.draw_text(self, _epigraph, Vector2(cx, rule_y + 10.0), UiFont.Cut.TEXT,
-		Palette.with_alpha(Palette.PAPER, line * 0.92), UiFont.Align.CENTER, line * 0.8)
+		Palette.with_alpha(Palette.paper, line * 0.92), UiFont.Align.CENTER, line * 0.8)
 
 
 ## UiMarks.rule with its middle left open by `gap` either side of `at.x`, for
@@ -385,23 +385,23 @@ func _rule_with_mark(at: Vector2, half: float, gap: float, colour: Color) -> voi
 ## an ink face, cast like every raised mark.
 func _draw_eclipse(at: Vector2, alpha: float) -> void:
 	var centre := Vector2(roundf(at.x), roundf(at.y))
-	draw_circle(centre + UiMarks.CAST, 5.0, Palette.with_alpha(Palette.INK, alpha * 0.7))
-	draw_circle(centre, 5.0, Palette.with_alpha(Palette.LIGHT, alpha))
-	draw_circle(centre, 3.6, Palette.with_alpha(Palette.INK, alpha))
+	draw_circle(centre + UiMarks.CAST, 5.0, Palette.with_alpha(Palette.ink, alpha * 0.7))
+	draw_circle(centre, 5.0, Palette.with_alpha(Palette.light, alpha))
+	draw_circle(centre, 3.6, Palette.with_alpha(Palette.ink, alpha))
 
 
 ## ESCAPED. The game is stopped, so this one gets weight: a scrim over the
 ## world and a carved band across the reserved area. Pause is not drawn here
 ## any more: it is a list, and a page of its own (scripts/ui/pause_menu.gd).
 func _draw_overlay(view: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.INK, 0.62))
+	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.62))
 
 	var band := UiLayout.banner(view)
-	draw_rect(band, Palette.with_alpha(Palette.SHADOW_DEEP, 0.55))
+	draw_rect(band, Palette.with_alpha(Palette.shadow_deep, 0.55))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 1.0)),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.8))
+		Palette.with_alpha(Palette.light_warm, 0.8))
 	draw_rect(Rect2(band.position.x, band.end.y - 1.0, band.size.x, 1.0),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.5))
+		Palette.with_alpha(Palette.light_warm, 0.5))
 
 	var cx := band.position.x + band.size.x * 0.5
 	# --- secrets --- a subtitle may carry a second line (the complete screen
@@ -410,14 +410,14 @@ func _draw_overlay(view: Vector2) -> void:
 	var lines := _overlay_subtitle.split("\n", false)
 	var top := band.position.y + 9.0 - 4.0 * float(maxi(0, lines.size() - 1))
 	UiFont.draw_text(self, _overlay_title, Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.PAPER, UiFont.Align.CENTER, 0.8)
+		Palette.paper, UiFont.Align.CENTER, 0.8)
 
 	var rule_y := top + UiFont.cap(UiFont.Cut.DISPLAY) + 6.0
 	UiMarks.rule(self, Vector2(cx, rule_y), minf(band.size.x * 0.36, 60.0),
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.55))
+		Palette.with_alpha(Palette.light_soft, 0.55))
 
 	for i: int in lines.size():
 		UiFont.draw_text(self, lines[i],
 			Vector2(cx, rule_y + 8.0 + float(i) * UiFont.line(UiFont.Cut.MICRO)),
-			UiFont.Cut.MICRO, Palette.with_alpha(Palette.PAPER, 0.85),
+			UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.85),
 			UiFont.Align.CENTER, 0.6)

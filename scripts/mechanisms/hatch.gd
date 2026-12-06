@@ -31,12 +31,24 @@ extends Mechanism
 ## What is true of the sun is true of all light: a mirror's beam and a bolt
 ## pass the bars too (SunField.stops_light_at()), though the cell is a floor.
 
-const BAR := Palette.INK
-const BAR_LIT := Palette.SHADOW_WARM
-const FRAME_LIT := Palette.LIGHT_WARM
-const GAP := Palette.SHADOW_PIT
-const SHAFT := Palette.LIGHT_SOFT
-const PATCH := Palette.LIGHT
+static var bar: Color:
+	get:
+		return Palette.ink
+static var bar_lit: Color:
+	get:
+		return Palette.shadow_warm
+static var frame_lit: Color:
+	get:
+		return Palette.light_warm
+static var gap: Color:
+	get:
+		return Palette.shadow_pit
+static var shaft: Color:
+	get:
+		return Palette.light_soft
+static var patch: Color:
+	get:
+		return Palette.light
 ## Pixels from one bar to the next.
 const PITCH := 4.0
 ## How deep the grate is drawn into its cell: the rest is open.
@@ -103,27 +115,27 @@ func _draw() -> void:
 	var x0 := left() - o.x
 	var x1 := right() - o.x
 	var y := float(cells[0].y) * TILE - o.y
-	draw_rect(Rect2(x0, y + 2.0, x1 - x0, DEPTH - 2.0), GAP)
+	draw_rect(Rect2(x0, y + 2.0, x1 - x0, DEPTH - 2.0), gap)
 	var x := x0 + 1.0
 	while x < x1 - 1.0:
-		draw_rect(Rect2(x, y, 2.0, DEPTH), BAR)
-		draw_rect(Rect2(x, y + 1.0, 1.0, DEPTH - 1.0), BAR_LIT)
+		draw_rect(Rect2(x, y, 2.0, DEPTH), bar)
+		draw_rect(Rect2(x, y + 1.0, 1.0, DEPTH - 1.0), bar_lit)
 		x += PITCH
-	draw_rect(Rect2(x0, y, x1 - x0, 1.0), FRAME_LIT)
-	draw_rect(Rect2(x0, y + 1.0, x1 - x0, 1.0), BAR)
-	draw_rect(Rect2(x0, y + DEPTH - 1.0, x1 - x0, 1.0), BAR)
+	draw_rect(Rect2(x0, y, x1 - x0, 1.0), frame_lit)
+	draw_rect(Rect2(x0, y + 1.0, x1 - x0, 1.0), bar)
+	draw_rect(Rect2(x0, y + DEPTH - 1.0, x1 - x0, 1.0), bar)
 
 
 func _draw_shaft(o: Vector2) -> void:
 	var band := PackedVector2Array()
 	for corner: Vector2 in _shaft:
 		band.append(corner - o)
-	draw_colored_polygon(band, Palette.with_alpha(SHAFT, 0.2))
+	draw_colored_polygon(band, Palette.with_alpha(shaft, 0.2))
 	draw_rect(Rect2(band[3].x, band[3].y - 2.0, band[2].x - band[3].x, 2.0),
-		Palette.with_alpha(PATCH, 0.55))
+		Palette.with_alpha(patch, 0.55))
 	var fall := band[3].y - band[0].y
 	for i: int in MOTES:
 		var k := fmod(_time * 0.18 + float(i) / float(MOTES), 1.0)
 		var across := fmod(float(i) * 0.37 + 0.2, 1.0)
 		var at := band[0].lerp(band[1], across) + Vector2(2.0 * fall * k, fall * k)
-		draw_rect(Rect2(at.floor(), Vector2.ONE), Palette.with_alpha(Palette.PAPER, 0.8))
+		draw_rect(Rect2(at.floor(), Vector2.ONE), Palette.with_alpha(Palette.paper, 0.8))

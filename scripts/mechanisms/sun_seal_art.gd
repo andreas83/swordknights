@@ -52,16 +52,16 @@ func _draw() -> void:
 		var to := (centre + dir * RAY_TO).round()
 		if maxf(from.y, to.y) >= floor_y:
 			continue
-		var colour := Palette.SHADOW_PIT
+		var colour := Palette.shadow_pit
 		if i < lit:
-			colour = Palette.PAPER if i == SunSeal.RAYS - 1 else Palette.LIGHT_SOFT
+			colour = Palette.paper if i == SunSeal.RAYS - 1 else Palette.light_soft
 		draw_line(from, to, colour, 1.0)
 	if centre.y + SUN_R < floor_y:
-		var core := Palette.SHADOW_PIT
+		var core := Palette.shadow_pit
 		if lit >= SunSeal.RAYS:
-			core = Palette.PAPER
+			core = Palette.paper
 		elif lit > SunSeal.RAYS / 2:
-			core = Palette.MID
+			core = Palette.mid
 		elif lit > 0:
-			core = Palette.SHADOW_WARM
+			core = Palette.shadow_warm
 		draw_circle(centre, SUN_R - 0.5, core)

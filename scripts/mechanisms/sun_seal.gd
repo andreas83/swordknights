@@ -233,19 +233,19 @@ func _draw() -> void:
 	# The slab: a recessed door in shade, its sun-facing edge lit, its frame
 	# ink. The carving is drawn here in the stone's own dark; the light that
 	# fills it is the lifted art's.
-	draw_rect(slab, Palette.SHADOW_DEEP)
-	draw_rect(Rect2(slab.position, Vector2(1.0, slab.size.y)), Palette.SHADOW_WARM)
+	draw_rect(slab, Palette.shadow_deep)
+	draw_rect(Rect2(slab.position, Vector2(1.0, slab.size.y)), Palette.shadow_warm)
 	draw_rect(Rect2(Vector2(slab.end.x - 1.0, slab.position.y), Vector2(1.0, slab.size.y)),
-		Palette.INK)
+		Palette.ink)
 	if drop <= 0.0:
-		draw_rect(Rect2(slab.position, Vector2(slab.size.x, 1.0)), Palette.INK)
+		draw_rect(Rect2(slab.position, Vector2(slab.size.x, 1.0)), Palette.ink)
 	# Courses of masonry across the slab, every half tile.
 	var y := float(TILE) * 0.5
 	while y < size.y:
 		if y > drop:
-			draw_rect(Rect2(1.0, y, size.x - 2.0, 1.0), Palette.SHADOW_PIT)
+			draw_rect(Rect2(1.0, y, size.x - 2.0, 1.0), Palette.shadow_pit)
 		y += float(TILE) * 0.5
 	var centre := SunSealArt.sun_centre(size) + Vector2(0.0, drop)
 	if centre.y + SunSealArt.SUN_R + 1.0 <= size.y:
-		draw_circle(centre, SunSealArt.SUN_R + 1.0, Palette.INK)
-		draw_circle(centre, SunSealArt.SUN_R, Palette.SHADOW_PIT)
+		draw_circle(centre, SunSealArt.SUN_R + 1.0, Palette.ink)
+		draw_circle(centre, SunSealArt.SUN_R, Palette.shadow_pit)

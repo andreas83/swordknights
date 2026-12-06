@@ -156,7 +156,7 @@ class Sheet extends Node2D:
 		z_index = -10
 
 	func _draw() -> void:
-		var night := Palette.SHADOW_PIT * TimeOfDay.NIGHT
+		var night := Palette.shadow_pit * TimeOfDay.NIGHT
 		draw_rect(Rect2(Vector2.ZERO, Vector2(COLS, ROWS) * CELL), Color(night, 1.0))
 		for dark: Rect2 in darks:
 			var black := night * WorldGrade.DARK
@@ -165,9 +165,9 @@ class Sheet extends Node2D:
 			for col: int in COLS:
 				var cell := Vector2(col, row) * CELL
 				draw_rect(Rect2(cell + Vector2(4.0, FEET_Y), Vector2(CELL.x - 8.0, 1.0)),
-					Palette.LIGHT_WARM)
+					Palette.light_warm)
 				draw_rect(Rect2(cell + Vector2(4.0, FEET_Y + 1.0), Vector2(CELL.x - 8.0, 2.0)),
-					Palette.SHADOW_DEEP)
+					Palette.shadow_deep)
 		for label: Dictionary in labels:
 			UiFont.draw_text(self, String(label["text"]), label["at"] as Vector2,
-				UiFont.Cut.MICRO, Palette.PAPER, UiFont.Align.CENTER, 0.0)
+				UiFont.Cut.MICRO, Palette.paper, UiFont.Align.CENTER, 0.0)

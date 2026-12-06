@@ -28,26 +28,30 @@ const FIGURES: Array[Dictionary] = [
 
 ## The body's colour: lit cloth, shade cloth and the darker plane behind. The
 ## adventure's choice; the duel swaps in the seat's team colour.
-const OUTFITS: Array[Dictionary] = [
-	{"id": "crimson", "name": "CRIMSON",
-		"cloth": Palette.CLOTH, "dark": Palette.CLOTH_DARK, "back": Palette.SHADOW_DEEP},
-	{"id": "ember", "name": "EMBER",
-		"cloth": Palette.SHADOW_WARM, "dark": Palette.SHADOW, "back": Palette.SHADOW_PIT},
-	{"id": "saffron", "name": "SAFFRON",
-		"cloth": Palette.MID, "dark": Palette.SHADOW_WARM, "back": Palette.SHADOW_PIT},
-	{"id": "wine", "name": "WINE",
-		"cloth": Palette.SHADOW, "dark": Palette.SHADOW_PIT, "back": Palette.INK},
-]
+static var outfits: Array[Dictionary]:
+	get:
+		return [
+			{"id": "crimson", "name": "CRIMSON",
+				"cloth": Palette.cloth, "dark": Palette.cloth_dark, "back": Palette.shadow_deep},
+			{"id": "ember", "name": "EMBER",
+				"cloth": Palette.shadow_warm, "dark": Palette.shadow, "back": Palette.shadow_pit},
+			{"id": "saffron", "name": "SAFFRON",
+				"cloth": Palette.mid, "dark": Palette.shadow_warm, "back": Palette.shadow_pit},
+			{"id": "wine", "name": "WINE",
+				"cloth": Palette.shadow, "dark": Palette.shadow_pit, "back": Palette.ink},
+		]
 
 ## The head's colour, lit and shaded, on the same gold-to-crimson scale as the
 ## world, so a face under this sun is lit by it like every other surface.
-const SKINS: Array[Dictionary] = [
-	{"id": "crimson", "name": "CRIMSON", "lit": Palette.CLOTH, "shade": Palette.CLOTH_DARK},
-	{"id": "sand", "name": "SAND", "lit": Palette.LIGHT_SOFT, "shade": Palette.LIGHT_WARM},
-	{"id": "amber", "name": "AMBER", "lit": Palette.LIGHT_WARM, "shade": Palette.MID},
-	{"id": "copper", "name": "COPPER", "lit": Palette.MID, "shade": Palette.SHADOW_WARM},
-	{"id": "umber", "name": "UMBER", "lit": Palette.SHADOW_WARM, "shade": Palette.SHADOW},
-]
+static var skins: Array[Dictionary]:
+	get:
+		return [
+			{"id": "crimson", "name": "CRIMSON", "lit": Palette.cloth, "shade": Palette.cloth_dark},
+			{"id": "sand", "name": "SAND", "lit": Palette.light_soft, "shade": Palette.light_warm},
+			{"id": "amber", "name": "AMBER", "lit": Palette.light_warm, "shade": Palette.mid},
+			{"id": "copper", "name": "COPPER", "lit": Palette.mid, "shade": Palette.shadow_warm},
+			{"id": "umber", "name": "UMBER", "lit": Palette.shadow_warm, "shade": Palette.shadow},
+		]
 
 ## The keys a look is saved under, in the order the editor lists them.
 const FIELDS: Array[String] = ["figure", "outfit", "skin"]
@@ -64,9 +68,9 @@ static func options(field: String) -> Array[Dictionary]:
 		"figure":
 			return FIGURES
 		"outfit":
-			return OUTFITS
+			return outfits
 		"skin":
-			return SKINS
+			return skins
 	return []
 
 
@@ -152,7 +156,7 @@ func dress(art: PlayerArt) -> void:
 	art.cloth = body["cloth"]
 	art.cloth_dark = body["dark"]
 	art.cloak_shade = body["back"]
-	art.accent = Palette.LIGHT_WARM
+	art.accent = Palette.light_warm
 	var stick := StickCostume.new()
 	stick.head_lit = head["lit"]
 	stick.head_shade = head["shade"]

@@ -65,15 +65,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var x := -WIDTH * 0.5
 	var y := -HEIGHT
-	_arch(x - 2.0, y - 2.0, WIDTH + 4.0, HEIGHT + 2.0, Palette.SHADOW_DEEP)
-	_arch(x, y, WIDTH, HEIGHT, Palette.LIGHT_SOFT if is_open else Palette.INK)
+	_arch(x - 2.0, y - 2.0, WIDTH + 4.0, HEIGHT + 2.0, Palette.shadow_deep)
+	_arch(x, y, WIDTH, HEIGHT, Palette.light_soft if is_open else Palette.ink)
 	if is_open:
-		_arch(x + 2.0, y + 3.0, WIDTH - 4.0, HEIGHT - 3.0, Palette.PAPER)
-		draw_circle(Vector2(0.0, y + HEIGHT * 0.5), 5.0 + sin(_time * 3.0) * 1.5, Palette.PAPER)
+		_arch(x + 2.0, y + 3.0, WIDTH - 4.0, HEIGHT - 3.0, Palette.paper)
+		draw_circle(Vector2(0.0, y + HEIGHT * 0.5), 5.0 + sin(_time * 3.0) * 1.5, Palette.paper)
 	else:
-		draw_rect(Rect2(-0.5, y + 6.0, 1.0, HEIGHT - 10.0), Palette.SHADOW_WARM)
-		draw_circle(Vector2(-2.5, y + HEIGHT * 0.55), 1.2, Palette.LIGHT_WARM)
-		draw_circle(Vector2(2.5, y + HEIGHT * 0.55), 1.2, Palette.LIGHT_WARM)
+		draw_rect(Rect2(-0.5, y + 6.0, 1.0, HEIGHT - 10.0), Palette.shadow_warm)
+		draw_circle(Vector2(-2.5, y + HEIGHT * 0.55), 1.2, Palette.light_warm)
+		draw_circle(Vector2(2.5, y + HEIGHT * 0.55), 1.2, Palette.light_warm)
 
 
 func _arch(x: float, y: float, w: float, h: float, color: Color) -> void:

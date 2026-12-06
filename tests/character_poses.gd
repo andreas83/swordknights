@@ -153,11 +153,11 @@ class Backdrop:
 	var ground_y: float = 124.0
 
 	func _draw() -> void:
-		draw_rect(Rect2(0.0, 0.0, 320.0, 180.0), Palette.SHADOW)
-		draw_rect(Rect2(0.0, 0.0, 320.0, 64.0), Palette.SHADOW_DEEP)
-		draw_rect(Rect2(0.0, 64.0, 320.0, ground_y - 64.0), Palette.MID)
+		draw_rect(Rect2(0.0, 0.0, 320.0, 180.0), Palette.shadow)
+		draw_rect(Rect2(0.0, 0.0, 320.0, 64.0), Palette.shadow_deep)
+		draw_rect(Rect2(0.0, 64.0, 320.0, ground_y - 64.0), Palette.mid)
 		for i: int in 9:
 			var x := 8.0 + i * 36.0
-			draw_rect(Rect2(x, 72.0, 14.0, 30.0), Palette.SHADOW_DEEP)
-		draw_rect(Rect2(0.0, ground_y, 320.0, 4.0), Palette.SURFACE_LIT)
-		draw_rect(Rect2(0.0, ground_y + 4.0, 320.0, 56.0), Palette.SURFACE_SHADE_DEEP)
+			draw_rect(Rect2(x, 72.0, 14.0, 30.0), Palette.shadow_deep)
+		draw_rect(Rect2(0.0, ground_y, 320.0, 4.0), Palette.surface_lit)
+		draw_rect(Rect2(0.0, ground_y + 4.0, 320.0, 56.0), Palette.surface_shade_deep)

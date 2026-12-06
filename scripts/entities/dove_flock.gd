@@ -41,8 +41,12 @@ const LEAVE_FRAMES := 60
 const AWAY_FRAMES := 420
 const FLIGHT_HEIGHT := 26.0
 const GROUP := &"doves"
-const BIRD := Palette.LIGHT_SOFT
-const BIRD_SHADE := Palette.LIGHT_WARM
+static var bird_colour: Color:
+	get:
+		return Palette.light_soft
+static var bird_shade: Color:
+	get:
+		return Palette.light_warm
 ## Wingbeats when a flock goes up: the `cloth` voice, high and quiet.
 const BEATS := [0, 5, 10]
 
@@ -224,17 +228,17 @@ func _draw_pecking(bird: Dictionary, feet: Vector2) -> void:
 	var f: float = bird["facing"]
 	var t := float(_clock) / 60.0 * float(bird["rate"]) + float(bird["phase"])
 	var down := fmod(t, TAU) < 0.9
-	draw_rect(Rect2(feet + Vector2(-1.5, -2.0), Vector2(3.0, 2.0)), BIRD)
-	draw_rect(Rect2(feet + Vector2(-1.5, -1.0), Vector2(3.0, 1.0)), BIRD_SHADE)
+	draw_rect(Rect2(feet + Vector2(-1.5, -2.0), Vector2(3.0, 2.0)), bird_colour)
+	draw_rect(Rect2(feet + Vector2(-1.5, -1.0), Vector2(3.0, 1.0)), bird_shade)
 	var head := feet + Vector2(1.5 * f, -1.0 if down else -3.0)
-	draw_rect(Rect2(head - Vector2(0.5, 0.0), Vector2(1.0, 1.0)), BIRD)
-	draw_rect(Rect2(feet + Vector2(-2.5 * f - 0.5, -2.0), Vector2(1.0, 1.0)), BIRD_SHADE)
+	draw_rect(Rect2(head - Vector2(0.5, 0.0), Vector2(1.0, 1.0)), bird_colour)
+	draw_rect(Rect2(feet + Vector2(-2.5 * f - 0.5, -2.0), Vector2(1.0, 1.0)), bird_shade)
 
 
 ## A body and two wings that beat: up for four frames, down for four.
 func _draw_flying(i: int, at: Vector2) -> void:
 	var up := (_clock / 4 + i) % 2 == 0
-	draw_rect(Rect2(at + Vector2(-1.0, -1.0), Vector2(2.0, 1.0)), BIRD)
+	draw_rect(Rect2(at + Vector2(-1.0, -1.0), Vector2(2.0, 1.0)), bird_colour)
 	var tip_y := -3.0 if up else 1.0
-	draw_line(at + Vector2(-1.0, -1.0), at + Vector2(-3.0, tip_y), BIRD, 1.0)
-	draw_line(at + Vector2(1.0, -1.0), at + Vector2(3.0, tip_y), BIRD, 1.0)
+	draw_line(at + Vector2(-1.0, -1.0), at + Vector2(-3.0, tip_y), bird_colour, 1.0)
+	draw_line(at + Vector2(1.0, -1.0), at + Vector2(3.0, tip_y), bird_colour, 1.0)

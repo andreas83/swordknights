@@ -124,6 +124,36 @@ table edit. The terrain atlas is generated from that same palette by
 `tools/generate_tiles_png.py`, and `tools/build_tileset.gd` turns it into a
 TileSet with the collision shapes and custom data above.
 
+### The ramp is set, not compiled in
+
+The tones are static variables, and `Palette.apply(ramp)` replaces all of
+them at once; `Palette.reset()` puts back the ramp the game was drawn in. A
+ramp is every tone or it is refused whole. That is the seam a theme comes in
+by, and it rests on three rules:
+
+- **A ramp is applied before a scene is built, never under one.** Drawing
+  code reads its tones as it draws or as it is made, so a scene built after
+  `apply()` is in the new ramp throughout. There is deliberately no "palette
+  changed" signal for a standing scene to answer: nothing needs one, and
+  every node would have to be right about it.
+- **Nothing keeps a tone.** What an art script calls its colours
+  (`BastionArt.armour`, `FighterArt.seat_cloth`) are getters over the
+  palette. They were `const` until the tones stopped being constants, and a
+  `const` cannot come back, because the compiler now refuses it. A `static
+  var` with a value could, and `tests/unit/test_palette_theme.gd` reads the
+  source for it. Anything that bakes tones into a texture or a cache keys the
+  bake on `Palette.version`.
+- **There is one ramp, in one file.** The Python tools that paint the atlas,
+  the icon and the documentation sheets read `palette.gd` through
+  `tools/palette_ramp.py`. A theme's ramp is a JSON file, tone name to
+  `"rrggbb"`, that both sides read: `Palette.ramp_from_json()` for the game
+  and `generate_tiles_png.py --ramp` for that theme's atlas, each refusing a
+  file that is not a whole ramp.
+
+What does not follow the ramp yet: the atlas the
+level loads is still the one baked from the reference, and the hour's grade
+(`TimeOfDay`, `WorldGrade`) multiplies toward crimson whatever the ramp is.
+
 One subtlety worth knowing if you edit the atlas generator: PIL's `fill`
 **replaces** a pixel including its alpha rather than compositing onto it, so
 painting a translucent tint directly would punch a transparent hole in the

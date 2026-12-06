@@ -216,9 +216,9 @@ func _dress_previews() -> void:
 			continue
 		_look.dress(art)
 		if _player == Wardrobe.PLAYER_TWO:
-			art.cloth = FighterArt.SEAT_CLOTH[1]
-			art.cloth_dark = FighterArt.SEAT_CLOTH_DARK[1]
-			art.cloak_shade = FighterArt.SEAT_CLOAK[1]
+			art.cloth = FighterArt.seat_cloth[1]
+			art.cloth_dark = FighterArt.seat_cloth_dark[1]
+			art.cloak_shade = FighterArt.seat_cloak[1]
 
 
 ## --- input ------------------------------------------------------------------
@@ -275,17 +275,17 @@ func _draw() -> void:
 		SILL_Y - content.position.y - 26.0)
 
 	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.INK, 0.5), Palette.with_alpha(Palette.INK, 0.3))
+		Palette.with_alpha(Palette.ink, 0.5), Palette.with_alpha(Palette.ink, 0.3))
 	UiMarks.wash(self, Rect2(0.0, view.y * 0.5, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.INK, 0.3), Palette.with_alpha(Palette.INK, 0.5))
+		Palette.with_alpha(Palette.ink, 0.3), Palette.with_alpha(Palette.ink, 0.5))
 	var rail := UiMarks.balustrade(self, view)
 
 	var cx := roundf(left + wide * 0.5)
 	var title_top := content.position.y + 2.0
 	UiFont.draw_text(self, "WARDROBE", Vector2(cx, title_top), UiFont.Cut.DISPLAY,
-		Palette.PAPER, UiFont.Align.CENTER, 0.85)
+		Palette.paper, UiFont.Align.CENTER, 0.85)
 	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
-		minf(wide * 0.3, 64.0), Palette.with_alpha(Palette.LIGHT_SOFT, 0.8))
+		minf(wide * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
 
 	_row_rects.clear()
 	_value_rects.clear()
@@ -301,7 +301,7 @@ func _draw() -> void:
 	var room := list.size.x + 8.0 if surface != null and surface.visible else wide - 8.0
 	var caption := UiFont.fit(_caption(), room, UiFont.Cut.MICRO)
 	UiFont.draw_text(self, caption, Vector2(list.position.x + 8.0, list.end.y + 5.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.LIGHT_SOFT, 0.8), UiFont.Align.LEFT, 0.6)
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.LEFT, 0.6)
 
 	_draw_niche(niche)
 	_draw_hint(content, cx, rail)
@@ -319,12 +319,12 @@ func _draw_row(row: int, rect: Rect2) -> void:
 	if selected:
 		var pulse := 0.16 + sin(_time * 3.4) * 0.05
 		draw_rect(Rect2(rect.position.x, rect.position.y + 1.0, rect.size.x, 13.0),
-			Palette.with_alpha(Palette.LIGHT_SOFT, pulse))
-		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.LIGHT)
+			Palette.with_alpha(Palette.light_soft, pulse))
+		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.light)
 
-	var ink := Palette.with_alpha(Palette.PAPER, 0.3)
+	var ink := Palette.with_alpha(Palette.paper, 0.3)
 	if open:
-		ink = Palette.PAPER if selected else Palette.with_alpha(Palette.PAPER, 0.74)
+		ink = Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
 	UiFont.draw_text(self, String(ROWS[row]["label"]), Vector2(rect.position.x + 8.0, y),
 		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6 if open else 0.3)
 
@@ -341,7 +341,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 			swatch as Color if open else Palette.with_alpha(swatch as Color, 0.45),
 			0.6 if open else 0.0)
 	if open:
-		var arrow := Palette.LIGHT if selected else Palette.with_alpha(Palette.LIGHT, 0.45)
+		var arrow := Palette.light if selected else Palette.with_alpha(Palette.light, 0.45)
 		UiMarks.caret(self, Vector2(right, y + 3.5), 2.5, arrow)
 		UiMarks.caret(self, Vector2(text_left - 4.0, y + 3.5), -2.5, arrow)
 
@@ -350,7 +350,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 func _swatch(row: int) -> Variant:
 	var id := String(ROWS[row]["id"])
 	if id == "outfit":
-		return _look.option(id)["cloth"] if is_open(row) else FighterArt.SEAT_CLOTH[1]
+		return _look.option(id)["cloth"] if is_open(row) else FighterArt.seat_cloth[1]
 	if id == "skin":
 		return _look.option(id)["lit"]
 	return null
@@ -391,12 +391,12 @@ func _draw_niche(niche: Rect2) -> void:
 	var radius := minf(span * 0.5 - ARCH_WALL, niche.size.y * 0.5)
 	var centre := Vector2(roundf(niche.position.x + span * 0.5),
 		niche.position.y + radius + ARCH_WALL)
-	_draw_arch(centre, radius, niche.end.y, Palette.with_alpha(Palette.INK, 0.86))
+	_draw_arch(centre, radius, niche.end.y, Palette.with_alpha(Palette.ink, 0.86))
 	var outer := radius + ARCH_WALL
 	var sill := Rect2(centre.x - outer - 3.0, niche.end.y, outer * 2.0 + AT_SIZE_ROOM, 1.0)
-	draw_rect(sill, Palette.with_alpha(Palette.LIGHT, 0.9))
+	draw_rect(sill, Palette.with_alpha(Palette.light, 0.9))
 	draw_rect(Rect2(sill.position.x, sill.end.y, sill.size.x, 3.0),
-		Palette.with_alpha(Palette.SHADOW_DEEP, 0.9))
+		Palette.with_alpha(Palette.shadow_deep, 0.9))
 
 	if _preview != null:
 		_preview.position = Vector2(centre.x - 3.0, niche.end.y)
@@ -444,4 +444,4 @@ func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
 		at.x = content.position.x
 		align = UiFont.Align.LEFT
 	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.66), align)
+		Palette.with_alpha(Palette.paper, 0.66), align)

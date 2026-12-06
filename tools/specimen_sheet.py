@@ -20,15 +20,19 @@ import sys
 
 from PIL import Image
 
+import palette_ramp
+
 HERE = pathlib.Path(__file__).resolve().parent
 CANVAS_H = 180
 
-INK = (0x2B, 0x0A, 0x14, 255)
-SHADOW_DEEP = (0x7A, 0x12, 0x30, 255)
-PAPER = (0xFF, 0xF4, 0xC2, 255)
-LIGHT = (0xF7, 0xCE, 0x2E, 255)
-LIGHT_SOFT = (0xFF, 0xE8, 0x73, 255)
-DIM = (0xE8, 0x70, 0x2A, 255)
+# The palette's tones, read from scripts/core/palette.gd and not copied here.
+_RAMP = palette_ramp.reference()
+INK = _RAMP["ink"]
+SHADOW_DEEP = _RAMP["shadow_deep"]
+PAPER = _RAMP["paper"]
+LIGHT = _RAMP["light"]
+LIGHT_SOFT = _RAMP["light_soft"]
+DIM = _RAMP["mid"]
 
 SHEET_W = 1180
 PAD = 18
@@ -93,7 +97,7 @@ def heading(pen: Pen, image, text: str, y: int, note: str = "") -> int:
     return y + 24
 
 
-def rule(image, x: int, y: int, w: int, colour=(0x7A, 0x12, 0x30, 255)) -> None:
+def rule(image, x: int, y: int, w: int, colour=SHADOW_DEEP) -> None:
     pixels = image.load()
     for i in range(w):
         if 0 <= x + i < image.size[0] and 0 <= y < image.size[1]:

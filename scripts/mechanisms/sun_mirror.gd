@@ -231,10 +231,18 @@ static func _mount_of(data: AsciiLevel, at: Vector2i) -> Mount:
 
 ## --- drawing -----------------------------------------------------------------
 
-const BRONZE_LIT := Palette.LIGHT_WARM
-const BRONZE_SHADE := Palette.SHADOW_WARM
-const IRON := Palette.SHADOW_DEEP
-const IRON_SHADE := Palette.INK
+static var bronze_lit: Color:
+	get:
+		return Palette.light_warm
+static var bronze_shade: Color:
+	get:
+		return Palette.shadow_warm
+static var iron: Color:
+	get:
+		return Palette.shadow_deep
+static var iron_shade: Color:
+	get:
+		return Palette.ink
 
 
 func _draw() -> void:
@@ -248,17 +256,17 @@ func _draw() -> void:
 	for i: int in 12:
 		var a := TAU * float(i) / 12.0
 		back.append(along * cos(a) * r + normal * (sin(a) * 1.6 - 0.6))
-	draw_colored_polygon(back, IRON_SHADE)
+	draw_colored_polygon(back, iron_shade)
 	# The bronze rim, the world-left half in the sun.
 	var rim := PackedVector2Array([
 		along * r + normal * 0.4, along * r - normal * 1.4,
 		-along * r - normal * 1.4, -along * r + normal * 0.4,
 	])
-	draw_colored_polygon(rim, BRONZE_SHADE)
+	draw_colored_polygon(rim, bronze_shade)
 	if great:
 		_draw_rays(r, normal, along)
 	# The axle.
-	draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), BRONZE_LIT)
+	draw_rect(Rect2(-1.0, -1.0, 2.0, 2.0), bronze_lit)
 
 
 func _draw_mount() -> void:
@@ -266,16 +274,16 @@ func _draw_mount() -> void:
 	match _mount:
 		Mount.FLOOR:
 			# A two-pixel post from the floor to the axle, and its foot.
-			draw_rect(Rect2(-1.0, 0.0, 2.0, tile * 0.5), IRON)
-			draw_rect(Rect2(-1.0, 0.0, 1.0, tile * 0.5), BRONZE_SHADE)
-			draw_rect(Rect2(-3.0, tile * 0.5 - 2.0, 6.0, 2.0), IRON_SHADE)
-			draw_rect(Rect2(-3.0, tile * 0.5 - 2.0, 3.0, 1.0), BRONZE_SHADE)
+			draw_rect(Rect2(-1.0, 0.0, 2.0, tile * 0.5), iron)
+			draw_rect(Rect2(-1.0, 0.0, 1.0, tile * 0.5), bronze_shade)
+			draw_rect(Rect2(-3.0, tile * 0.5 - 2.0, 6.0, 2.0), iron_shade)
+			draw_rect(Rect2(-3.0, tile * 0.5 - 2.0, 3.0, 1.0), bronze_shade)
 		Mount.WALL_LEFT:
-			draw_rect(Rect2(-tile * 0.5, -1.0, tile * 0.5, 2.0), IRON)
-			draw_rect(Rect2(-tile * 0.5, -1.0, tile * 0.5, 1.0), BRONZE_SHADE)
+			draw_rect(Rect2(-tile * 0.5, -1.0, tile * 0.5, 2.0), iron)
+			draw_rect(Rect2(-tile * 0.5, -1.0, tile * 0.5, 1.0), bronze_shade)
 		Mount.WALL_RIGHT:
-			draw_rect(Rect2(0.0, -1.0, tile * 0.5, 2.0), IRON)
-			draw_rect(Rect2(0.0, -1.0, tile * 0.5, 1.0), BRONZE_SHADE)
+			draw_rect(Rect2(0.0, -1.0, tile * 0.5, 2.0), iron)
+			draw_rect(Rect2(0.0, -1.0, tile * 0.5, 1.0), bronze_shade)
 		Mount.HUNG:
 			_draw_hanger()
 
@@ -297,14 +305,14 @@ func _draw_hanger() -> void:
 		# A bracket springing from the corner of the stone below.
 		var foot := Vector2(side * tile * 0.5, tile * 0.5)
 		var knee := Vector2(side * tile * 0.25, tile * 0.25)
-		draw_line(foot, knee, IRON, 2.0)
-		draw_line(knee, Vector2.ZERO, IRON, 2.0)
+		draw_line(foot, knee, iron, 2.0)
+		draw_line(knee, Vector2.ZERO, iron, 2.0)
 		draw_line(foot + Vector2(-side * 0.5, -0.5), knee + Vector2(-side * 0.5, -0.5),
-			BRONZE_SHADE, 1.0)
+			bronze_shade, 1.0)
 		return
 	var y := -tile * 0.5
 	while y < -2.0:
-		draw_rect(Rect2(-1.0, y, 2.0, 2.0), IRON)
+		draw_rect(Rect2(-1.0, y, 2.0, 2.0), iron)
 		y += 3.0
 
 
@@ -316,4 +324,4 @@ func _draw_rays(r: float, normal: Vector2, along: Vector2) -> void:
 		var dir := along * cos(a) + normal * sin(a) * 0.35
 		var from := dir * (r + 1.0)
 		var to := dir * (r + 3.0)
-		draw_line(from, to, BRONZE_LIT if dir.x < 0.0 else BRONZE_SHADE, 1.0)
+		draw_line(from, to, bronze_lit if dir.x < 0.0 else bronze_shade, 1.0)

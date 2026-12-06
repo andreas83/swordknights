@@ -27,9 +27,15 @@ extends PlayerArt
 ## art binds to its fighter, so an outfit can never stand in for a team colour.
 ## The look's other colours are drawn from steps neither team uses
 ## (CharacterLook), which is the other half of keeping the seats apart.
-const SEAT_CLOTH: Array[Color] = [Palette.CLOTH, Palette.WATER_DEEP]
-const SEAT_CLOTH_DARK: Array[Color] = [Palette.CLOTH_DARK, Palette.WATER_SHADE]
-const SEAT_CLOAK: Array[Color] = [Palette.SHADOW_DEEP, Palette.WATER_NIGHT]
+static var seat_cloth: Array[Color]:
+	get:
+		return [Palette.cloth, Palette.water_deep]
+static var seat_cloth_dark: Array[Color]:
+	get:
+		return [Palette.cloth_dark, Palette.water_shade]
+static var seat_cloak: Array[Color]:
+	get:
+		return [Palette.shadow_deep, Palette.water_night]
 
 static var show_hitboxes := OS.get_cmdline_user_args().has("--hitboxes")
 
@@ -37,9 +43,9 @@ var seat := 0:
 	set(value):
 		seat = value
 		var which := absi(value) % 2
-		cloth = SEAT_CLOTH[which]
-		cloth_dark = SEAT_CLOTH_DARK[which]
-		cloak_shade = SEAT_CLOAK[which]
+		cloth = seat_cloth[which]
+		cloth_dark = seat_cloth_dark[which]
+		cloak_shade = seat_cloak[which]
 		# The stick's head is the team's colour too, whatever skin was chosen.
 		if costume is StickCostume:
 			(costume as StickCostume).head_lit = cloth
@@ -597,11 +603,11 @@ func _draw_weapon(pose: Dictionary) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		hilt - side * thick * 0.5, shoulder - side * thick * 0.5, tip,
 		shoulder + side * thick * 0.5, hilt + side * thick * 0.5,
-	]), Palette.STEEL)
+	]), Palette.steel)
 	# The edge the sun catches: the top of the blade, gold on a live thrust,
 	# and pale on a held guard, so the line reads against a night sky too.
 	var edge := -side if side.y > 0.0 else side
-	var lit := Palette.LIGHT_SOFT if hot else Palette.with_alpha(Palette.PAPER, 0.55)
+	var lit := Palette.light_soft if hot else Palette.with_alpha(Palette.paper, 0.55)
 	draw_colored_polygon(PackedVector2Array([
 		hilt + edge * thick * 0.5, shoulder + edge * thick * 0.5,
 		shoulder + edge * (thick * 0.5 - 0.6), hilt + edge * (thick * 0.5 - 0.6),
@@ -611,7 +617,7 @@ func _draw_weapon(pose: Dictionary) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		hilt + cross - dir * 0.7, hilt + cross + dir * 0.7,
 		hilt - cross + dir * 0.7, hilt - cross - dir * 0.7,
-	]), Palette.LIGHT_WARM)
+	]), Palette.light_warm)
 
 
 ## --- drawing ----------------------------------------------------------------
@@ -678,8 +684,8 @@ func _draw_spark() -> void:
 	var age := 1.0 - _spark / SPARK_TIME
 	var size := SPARK_SIZE * (0.5 + age * 0.7)
 	var alpha := clampf(1.2 - age, 0.0, 1.0)
-	var hot := Palette.with_alpha(Palette.LIGHT_SOFT, alpha)
-	var core := Palette.with_alpha(Palette.PAPER, alpha)
+	var hot := Palette.with_alpha(Palette.light_soft, alpha)
+	var core := Palette.with_alpha(Palette.paper, alpha)
 	for ray: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(0.7, 0.7), Vector2(0.7, -0.7)]:
 		var straight := absf(ray.x) < 0.01 or absf(ray.y) < 0.01
 		var length := size if straight else size * 0.6
@@ -695,7 +701,7 @@ func _draw_open_hands() -> void:
 		return
 	for hand: Vector2 in [_hand_back, _hand_front]:
 		draw_rect(Rect2(hand.x - 0.9, hand.y - 2.2, 1.8, 2.8), _c(ink))
-		draw_rect(Rect2(hand.x - 0.9, hand.y - 2.2, 1.8, 0.7), Palette.LIGHT_SOFT)
+		draw_rect(Rect2(hand.x - 0.9, hand.y - 2.2, 1.8, 0.7), Palette.light_soft)
 
 
 ## A sword that is not in a hand: flying, or on the floor. Drawn along the
@@ -709,23 +715,23 @@ func _draw_loose() -> void:
 	var flying := blade.mode == DuelBlade.Mode.FLYING
 	var mid := local.position.y + local.size.y * 0.5
 	draw_rect(Rect2(local.position.x, mid - 0.7, local.size.x, 1.4),
-		Palette.PAPER if flying else Palette.STEEL)
-	draw_rect(Rect2(local.position.x, mid - 0.7, local.size.x, 0.5), Palette.STEEL_DARK)
+		Palette.paper if flying else Palette.steel)
+	draw_rect(Rect2(local.position.x, mid - 0.7, local.size.x, 0.5), Palette.steel_dark)
 	var guard_x := local.position.x + local.size.x * (0.2 if blade.velocity.x >= 0.0 else 0.8)
-	draw_rect(Rect2(guard_x - 0.6, mid - 1.8, 1.2, 3.6), Palette.LIGHT_WARM)
+	draw_rect(Rect2(guard_x - 0.6, mid - 1.8, 1.2, 3.6), Palette.light_warm)
 
 
 func _draw_hitboxes() -> void:
 	var origin := _fighter.position
 	var body := _fighter.hurt_rect()
 	if body.size != Vector2.ZERO:
-		draw_rect(Rect2(body.position - origin, body.size), Palette.PAPER, false, 0.5)
+		draw_rect(Rect2(body.position - origin, body.size), Palette.paper, false, 0.5)
 	var blade := _fighter.blade_rect()
 	if blade.size != Vector2.ZERO:
-		draw_rect(Rect2(blade.position - origin, blade.size), Palette.LIGHT, false, 0.5)
+		draw_rect(Rect2(blade.position - origin, blade.size), Palette.light, false, 0.5)
 	var strike := _fighter.strike_rect()
 	if strike.size != Vector2.ZERO:
-		draw_rect(Rect2(strike.position - origin, strike.size), Palette.WATER, false, 0.5)
+		draw_rect(Rect2(strike.position - origin, strike.size), Palette.water, false, 0.5)
 	var hands := _fighter.catch_rect()
 	if hands.size != Vector2.ZERO:
-		draw_rect(Rect2(hands.position - origin, hands.size), Palette.LIGHT_WARM, false, 0.5)
+		draw_rect(Rect2(hands.position - origin, hands.size), Palette.light_warm, false, 0.5)

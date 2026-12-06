@@ -81,9 +81,9 @@ func _draw() -> void:
 		if marked(slot):
 			var done := 1.0 - clampf(fight.respawn_left(slot) / DuelMatch.RESPAWN_DELAY,
 				0.0, 1.0)
-			_draw_column(spot(slot), FighterArt.SEAT_CLOTH[slot], done)
+			_draw_column(spot(slot), FighterArt.seat_cloth[slot], done)
 		if _burst[slot] > 0.0:
-			_draw_burst(_burst_at[slot], FighterArt.SEAT_CLOTH[slot],
+			_draw_burst(_burst_at[slot], FighterArt.seat_cloth[slot],
 				1.0 - _burst[slot] / BURST_TIME)
 
 
@@ -100,12 +100,12 @@ func _draw_column(foot: Vector2, colour: Color, done: float) -> void:
 	var filled := HEIGHT * maxf(done, 0.08)
 	var core := lerpf(1.5, 4.0, done)
 	draw_rect(Rect2(foot.x - core, foot.y - filled, core * 2.0, filled),
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.6 + 0.35 * done))
+		Palette.with_alpha(Palette.light_soft, 0.6 + 0.35 * done))
 	draw_rect(Rect2(foot.x - HALF_WIDTH * 1.6, foot.y - 1.5, HALF_WIDTH * 3.2, 3.0),
 		Palette.with_alpha(colour, 0.75 + 0.25 * pulse))
 	var chest := foot + Vector2(0.0, -14.0)
-	draw_arc(chest, RING_RADIUS, 0.0, TAU, 24, Palette.with_alpha(Palette.INK, 0.5), 2.4)
-	draw_arc(chest, RING_RADIUS, -PI * 0.5, -PI * 0.5 + TAU * done, 24, Palette.PAPER, 1.8)
+	draw_arc(chest, RING_RADIUS, 0.0, TAU, 24, Palette.with_alpha(Palette.ink, 0.5), 2.4)
+	draw_arc(chest, RING_RADIUS, -PI * 0.5, -PI * 0.5 + TAU * done, 24, Palette.paper, 1.8)
 
 
 ## The arrival: the column flares up the body and fades, and a ring runs out
@@ -114,9 +114,9 @@ func _draw_burst(foot: Vector2, colour: Color, age: float) -> void:
 	var alpha := 1.0 - age
 	var width := HALF_WIDTH * (1.0 + age * 0.6)
 	draw_rect(Rect2(foot.x - width, foot.y - HEIGHT, width * 2.0, HEIGHT),
-		Palette.with_alpha(Palette.PAPER, 0.45 * alpha))
+		Palette.with_alpha(Palette.paper, 0.45 * alpha))
 	draw_rect(Rect2(foot.x - 2.0, foot.y - HEIGHT, 4.0, HEIGHT),
-		Palette.with_alpha(Palette.PAPER, 0.8 * alpha))
+		Palette.with_alpha(Palette.paper, 0.8 * alpha))
 	var spread := lerpf(4.0, 26.0, age)
 	draw_rect(Rect2(foot.x - spread, foot.y - 1.5, spread * 2.0, 3.0),
 		Palette.with_alpha(colour, alpha))

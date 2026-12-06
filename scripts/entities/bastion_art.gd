@@ -36,17 +36,35 @@ extends Node2D
 ## | STAGGER | driven down from above, the hat knocked askew, burned white |
 ## | DYING | the board falls flat; he kneels, topples and flickers out |
 
-const ARMOUR := Palette.SHADOW_DEEP
-const ARMOUR_SHADE := Palette.INK
-const RIM := Palette.SHADOW_WARM
+static var armour: Color:
+	get:
+		return Palette.shadow_deep
+static var armour_shade: Color:
+	get:
+		return Palette.ink
+static var rim_colour: Color:
+	get:
+		return Palette.shadow_warm
 ## The board's two planes are the dark figure's, not the wall's: a crimson
 ## face vanished into every crimson wall it stood against.
-const BOARD_LIT := Palette.SHADOW_DEEP
-const BOARD_SHADE := Palette.INK
-const BOARD_EDGE := Palette.LIGHT_WARM
-const RIVET := Palette.LIGHT
-const HAT := Palette.INK
-const BRIM_LIT := Palette.LIGHT_WARM
+static var board_lit: Color:
+	get:
+		return Palette.shadow_deep
+static var board_shade: Color:
+	get:
+		return Palette.ink
+static var board_edge: Color:
+	get:
+		return Palette.light_warm
+static var rivet: Color:
+	get:
+		return Palette.light
+static var hat: Color:
+	get:
+		return Palette.ink
+static var brim_lit: Color:
+	get:
+		return Palette.light_warm
 
 const FLASH_TIME := 0.14
 const KNEEL_AT := 0.18
@@ -80,7 +98,7 @@ func _process(delta: float) -> void:
 
 
 func _c(base: Color) -> Color:
-	return base if _flash <= 0.0 else base.lerp(Palette.PAPER, _flash * 0.85)
+	return base if _flash <= 0.0 else base.lerp(Palette.paper, _flash * 0.85)
 
 
 ## --- the pose -----------------------------------------------------------------
@@ -173,7 +191,7 @@ func _draw() -> void:
 	if not dying:
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(-7.0, -0.4), Vector2(7.0, -0.4), Vector2(5.6, 1.2), Vector2(-5.6, 1.2),
-		]), Palette.with_alpha(Palette.INK, 0.3))
+		]), Palette.with_alpha(Palette.ink, 0.3))
 	var behind := bool(p["back"])
 	if dying:
 		_draw_fallen_board(death)
@@ -192,7 +210,7 @@ func _draw_boots(stance: float) -> void:
 		_plane(PackedVector2Array([
 			Vector2(x - 2.2, -3.0), Vector2(x + 2.2, -3.0), Vector2(x + 2.6, 0.0),
 			Vector2(x - 2.4, 0.0),
-		]), ARMOUR_SHADE, ARMOUR_SHADE)
+		]), armour_shade, armour_shade)
 
 
 ## Short, broad and armoured: a coat of plates from the knees to the
@@ -206,16 +224,16 @@ func _draw_body(p: Dictionary, sink: float) -> void:
 		Vector2(4.4 + lean * 0.6, -15.5), Vector2(-4.0 + lean * 0.6, -15.5), Vector2(-4.8, -10.0),
 	]:
 		points.append(_tilt(q + Vector2(0.0, sink * (1.0 if q.y < -4.0 else 0.4)), tilt))
-	_plane(points, ARMOUR, ARMOUR_SHADE, true)
+	_plane(points, armour, armour_shade, true)
 	# A belt of plate across the middle: the one warm band, where the eye
 	# finds the waist.
 	var belt := _tilt(Vector2(0.0, -9.0 + sink), tilt)
-	draw_rect(Rect2(belt.x - 4.6, belt.y - 0.5, 9.2, 1.0), _c(RIM))
+	draw_rect(Rect2(belt.x - 4.6, belt.y - 0.5, 9.2, 1.0), _c(rim_colour))
 	# The veiled face under the brim.
 	var face := _tilt(Vector2(lean * 0.8 + 0.6 * _f, -17.0 + sink), tilt)
-	draw_rect(Rect2(face.x - 2.4, face.y - 1.5, 4.8, 3.0), _c(ARMOUR_SHADE))
+	draw_rect(Rect2(face.x - 2.4, face.y - 1.5, 4.8, 3.0), _c(armour_shade))
 	if not bool(p["back"]):
-		draw_rect(Rect2(face.x + 0.4 * _f - 0.6, face.y - 0.6, 1.4, 1.0), Palette.LIGHT_SOFT)
+		draw_rect(Rect2(face.x + 0.4 * _f - 0.6, face.y - 0.6, 1.4, 1.0), Palette.light_soft)
 
 
 ## The broad flat brim -- the read -- and a low crown on it. The brim's top
@@ -228,13 +246,13 @@ func _draw_hat(p: Dictionary, sink: float) -> void:
 	for q: Vector2 in [Vector2(-6.8, y), Vector2(6.8, y), Vector2(6.8, y + 1.4),
 			Vector2(-6.8, y + 1.4)]:
 		brim.append(_tilt(q + Vector2(lean, 0.0), tilt))
-	draw_colored_polygon(brim, _c(HAT))
-	draw_line(brim[0], brim[1], _c(BRIM_LIT), 1.0)
+	draw_colored_polygon(brim, _c(hat))
+	draw_line(brim[0], brim[1], _c(brim_lit), 1.0)
 	var crown := PackedVector2Array()
 	for q: Vector2 in [Vector2(-3.4, y), Vector2(3.4, y), Vector2(2.8, y - 2.8),
 			Vector2(-2.8, y - 2.8)]:
 		crown.append(_tilt(q + Vector2(lean, 0.0), tilt))
-	_plane(crown, ARMOUR, HAT, true)
+	_plane(crown, armour, hat, true)
 
 
 ## The pavise: from the shin to above the head, set `board` px in front of
@@ -248,35 +266,35 @@ func _draw_board(p: Dictionary, sink: float) -> void:
 	var y1: float = -24.0 + float(p["board_y"]) + sink * 0.5
 	var near := x - width * 0.5
 	var far := x + width * 0.5
-	var face := BOARD_LIT if _guard.facing < 0 else BOARD_SHADE
+	var face := board_lit if _guard.facing < 0 else board_shade
 	var outline := PackedVector2Array([
 		Vector2(near, y0), Vector2(far, y0), Vector2(far, y1 + 1.2),
 		Vector2(x, y1), Vector2(near, y1 + 1.2),
 	])
 	draw_colored_polygon(outline, _c(face))
-	draw_line(Vector2(near, y1 + 1.2), Vector2(x, y1), _c(BOARD_EDGE), 1.0)
-	draw_line(Vector2(x, y1), Vector2(far, y1 + 1.2), _c(BOARD_EDGE), 1.0)
+	draw_line(Vector2(near, y1 + 1.2), Vector2(x, y1), _c(board_edge), 1.0)
+	draw_line(Vector2(x, y1), Vector2(far, y1 + 1.2), _c(board_edge), 1.0)
 	# The sun-facing edge, whichever side that is in the world.
 	var lit_x := near
-	draw_rect(Rect2(lit_x, y1 + 1.0, 1.0, y0 - y1 - 1.0), _c(BOARD_EDGE))
-	draw_rect(Rect2(far - 1.0, y1 + 1.0, 1.0, y0 - y1 - 1.0), _c(ARMOUR_SHADE))
+	draw_rect(Rect2(lit_x, y1 + 1.0, 1.0, y0 - y1 - 1.0), _c(board_edge))
+	draw_rect(Rect2(far - 1.0, y1 + 1.0, 1.0, y0 - y1 - 1.0), _c(armour_shade))
 	# The rivet line, and a ridge down the middle.
 	if width >= 3.0:
 		var ridge := floorf(x)
 		draw_rect(Rect2(ridge, y1 + 2.0, 1.0, y0 - y1 - 3.0), _c(Palette.with_alpha(
-			ARMOUR_SHADE, 0.6)))
+			armour_shade, 0.6)))
 		var ry := floorf((y0 + y1) * 0.5) - 1.0
 		var at := near + 1.0
 		while at < far - 1.0:
-			draw_rect(Rect2(at, ry, 1.0, 1.0), _c(RIVET))
+			draw_rect(Rect2(at, ry, 1.0, 1.0), _c(rivet))
 			at += 2.0
 	var glint: float = float(p["glint"])
 	if glint >= 0.0:
 		var rim_x := far if _f > 0.0 else near
 		var at := Vector2(rim_x, lerpf(y0, y1, glint))
 		var arm := 1.0 + 1.6 * sin(glint * PI)
-		draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.PAPER)
-		draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.PAPER)
+		draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.paper)
+		draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.paper)
 
 
 ## After the killing blow the board tips forward and lies flat on the stone.
@@ -289,8 +307,8 @@ func _draw_fallen_board(death: float) -> void:
 	var points := PackedVector2Array()
 	for q: Vector2 in corners:
 		points.append(hinge + q.rotated(angle))
-	draw_colored_polygon(points, BOARD_SHADE)
-	draw_polyline(PackedVector2Array([points[0], points[3]]), BOARD_EDGE, 1.0)
+	draw_colored_polygon(points, board_shade)
+	draw_polyline(PackedVector2Array([points[0], points[3]]), board_edge, 1.0)
 
 
 func _tilt(point: Vector2, tilt: float) -> Vector2:
@@ -317,4 +335,4 @@ func _plane(points: PackedVector2Array, lit: Color, shade: Color, rim := false) 
 	var shifted := Transform2D(0.0, Vector2(0.9, 0.0)) * points
 	for part: PackedVector2Array in Geometry2D.clip_polygons(points, shifted):
 		if part.size() >= 3:
-			draw_colored_polygon(part, _c(RIM))
+			draw_colored_polygon(part, _c(rim_colour))

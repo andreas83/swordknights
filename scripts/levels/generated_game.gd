@@ -229,18 +229,18 @@ class Readout extends Control:
 
 		if failure != "":
 			UiFont.draw_text(self, failure, Vector2(left, bottom - 15.0),
-				UiFont.Cut.TEXT, Palette.PAPER, UiFont.Align.LEFT, 0.7)
+				UiFont.Cut.TEXT, Palette.paper, UiFont.Align.LEFT, 0.7)
 			UiFont.draw_text(self, "SEED %d" % seed_value, Vector2(left, bottom - 5.0),
-				UiFont.Cut.MICRO, Palette.LIGHT_SOFT, UiFont.Align.LEFT, 0.7)
+				UiFont.Cut.MICRO, Palette.light_soft, UiFont.Align.LEFT, 0.7)
 			if failure_hint != "":
 				UiFont.draw_text(self, failure_hint, Vector2(left, bottom - 25.0),
-					UiFont.Cut.MICRO, Palette.PAPER, UiFont.Align.LEFT, 0.7)
+					UiFont.Cut.MICRO, Palette.paper, UiFont.Align.LEFT, 0.7)
 			return
 
 		UiFont.draw_text(self, "RUIN %d  ·  SEED %d" % [depth, seed_value],
 			Vector2(left, bottom - 14.0),
-			UiFont.Cut.TEXT, Palette.PAPER, UiFont.Align.LEFT, 0.7)
+			UiFont.Cut.TEXT, Palette.paper, UiFont.Align.LEFT, 0.7)
 		UiFont.draw_text(self,
 			"%d COLS  %d BEATS  DIFF %.2f" % [columns, beats, difficulty],
 			Vector2(left, bottom - 5.0), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.75), UiFont.Align.LEFT, 0.7)
+			Palette.with_alpha(Palette.light_soft, 0.75), UiFont.Align.LEFT, 0.7)

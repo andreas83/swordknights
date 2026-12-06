@@ -18,8 +18,10 @@ extends GutTest
 
 const ATLAS := "res://assets/tiles.png"
 ## The light: a pixel this bright, across a row, reads as the top of a floor.
-const LIGHTS: Array[Color] = [Palette.LIGHT_WARM, Palette.LIGHT, Palette.LIGHT_SOFT,
-	Palette.PAPER]
+static var lights: Array[Color]:
+	get:
+		return [Palette.light_warm, Palette.light, Palette.light_soft,
+			Palette.paper]
 ## How much of a row is a cap: three quarters of the tile.
 const CAP_WIDTH := 12
 ## Decoration drawn over a floor's own cap, which may show that cap.
@@ -89,7 +91,7 @@ func _widest_light(coords: Vector2i) -> int:
 
 
 func _is_light(pixel: Color) -> bool:
-	for light: Color in LIGHTS:
+	for light: Color in lights:
 		if pixel.is_equal_approx(Color(light.r, light.g, light.b, pixel.a)):
 			return true
 	return false

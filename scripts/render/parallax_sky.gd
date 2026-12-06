@@ -26,7 +26,7 @@ var camera: Camera2D
 ## the horizon and burns, and the city becomes a silhouette in front of it.
 ## Driven by MatchDusk in the duel and by WorldGrade from a level's hour.
 var dusk: float = 0.0
-## 0 by day, 1 at night: the bands go on from dusk to Palette.NIGHT_SKY_STOPS
+## 0 by day, 1 at night: the bands go on from dusk to Palette.night_sky_stops
 ## and there is no sun. Set by WorldGrade; the duel never does.
 var night: float = 0.0
 
@@ -114,15 +114,15 @@ func _draw() -> void:
 	_draw_flock(view, cam)
 
 	var colors: Array[Color] = [
-		Palette.with_alpha(Palette.SHADOW, 0.55).lerp(
-			Palette.with_alpha(Palette.SHADOW_DEEP, 0.9), dusk),
-		Palette.with_alpha(Palette.SHADOW_WARM, 0.72).lerp(
-			Palette.with_alpha(Palette.INK, 0.82), dusk),
-		Palette.MID.lerp(Palette.INK, dusk),
+		Palette.with_alpha(Palette.shadow, 0.55).lerp(
+			Palette.with_alpha(Palette.shadow_deep, 0.9), dusk),
+		Palette.with_alpha(Palette.shadow_warm, 0.72).lerp(
+			Palette.with_alpha(Palette.ink, 0.82), dusk),
+		Palette.mid.lerp(Palette.ink, dusk),
 	]
-	var haze := Palette.with_alpha(Palette.MID, 0.35).lerp(
-		Palette.with_alpha(Palette.SHADOW_WARM, 0.5), dusk).lerp(
-		Palette.with_alpha(Palette.SHADOW_PIT, 0.55), night)
+	var haze := Palette.with_alpha(Palette.mid, 0.35).lerp(
+		Palette.with_alpha(Palette.shadow_warm, 0.5), dusk).lerp(
+		Palette.with_alpha(Palette.shadow_pit, 0.55), night)
 
 	var tower_drawn := tower <= 0.0
 	for index: int in _layers.size():
@@ -149,7 +149,7 @@ func _draw() -> void:
 func _draw_sky(view: Vector2) -> void:
 	# Four flat bands rather than a gradient: the art direction is hard edges.
 	var offsets := Palette.SKY_OFFSETS
-	for i: int in Palette.SKY_STOPS.size():
+	for i: int in Palette.sky_stops.size():
 		var top := view.y * (0.0 if i == 0 else offsets[i - 1])
 		var bottom := view.y * offsets[i]
 		draw_rect(Rect2(0.0, top, view.x, bottom - top + 1.0), _band(i))
@@ -157,8 +157,8 @@ func _draw_sky(view: Vector2) -> void:
 
 ## The colour of sky band `index`, between noon and dusk, and on to night.
 func _band(index: int) -> Color:
-	var day := Palette.SKY_STOPS[index].lerp(Palette.DUSK_SKY_STOPS[index], dusk)
-	return day.lerp(Palette.NIGHT_SKY_STOPS[index], night)
+	var day := Palette.sky_stops[index].lerp(Palette.dusk_sky_stops[index], dusk)
+	return day.lerp(Palette.night_sky_stops[index], night)
 
 
 ## Whether the disc is drawn: not at night.
@@ -186,14 +186,14 @@ func _draw_sun(view: Vector2, cam: Vector2) -> void:
 	var y := at.y
 	var pulse := 1.0 + sin(_time * lerpf(0.6, 1.4, dusk)) * lerpf(0.02, 0.035, dusk)
 	draw_circle(at, lerpf(52.0, 96.0, dusk) * pulse,
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.10).lerp(
-			Palette.with_alpha(Palette.SHADOW_WARM, 0.32), dusk))
+		Palette.with_alpha(Palette.light_warm, 0.10).lerp(
+			Palette.with_alpha(Palette.shadow_warm, 0.32), dusk))
 	draw_circle(at, lerpf(34.0, 62.0, dusk) * pulse,
-		Palette.with_alpha(Palette.LIGHT, 0.14).lerp(
-			Palette.with_alpha(Palette.MID, 0.55), dusk))
+		Palette.with_alpha(Palette.light, 0.14).lerp(
+			Palette.with_alpha(Palette.mid, 0.55), dusk))
 	var core := lerpf(17.0, 46.0, dusk) * pulse
 	draw_circle(at, core,
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.40).lerp(Palette.LIGHT, dusk))
+		Palette.with_alpha(Palette.light_soft, 0.40).lerp(Palette.light, dusk))
 	if dusk <= 0.05:
 		return
 	# Heat bands across the lower half, thickening toward the horizon.
@@ -244,8 +244,8 @@ func _draw_building(b: Dictionary, x: float, baseline: float, color: Color) -> v
 ## A window: cut in ink, or lit from inside at the dawn.
 func _window_colour() -> Color:
 	if windows_lit:
-		return Palette.with_alpha(Palette.LIGHT_SOFT, 0.75)
-	return Palette.with_alpha(Palette.INK, 0.28)
+		return Palette.with_alpha(Palette.light_soft, 0.75)
+	return Palette.with_alpha(Palette.ink, 0.28)
 
 
 func _draw_arch(x: float, y: float, w: float, h: float, color: Color) -> void:
@@ -274,7 +274,7 @@ func _draw_flock(view: Vector2, cam: Vector2) -> void:
 	if heading < 0.0:
 		lead_x = view.x - lead_x
 	lead_x -= cam.x * 0.08
-	var color := Palette.with_alpha(Palette.SHADOW_DEEP, 0.8).lerp(Palette.INK, dusk)
+	var color := Palette.with_alpha(Palette.shadow_deep, 0.8).lerp(Palette.ink, dusk)
 	for i: int in FLOCK_SIZE:
 		var bx := roundf(lead_x - heading * (6.0 + rng.randf() * 4.0) * float(i))
 		var by := roundf(y + absf(float(i) - 1.0) * 2.0 + rng.randf() * 3.0
@@ -376,9 +376,9 @@ func _baseline_at(depth: float) -> float:
 func tower_colour(view: Vector2, top: float) -> Color:
 	var behind := sky_at(top + 1.0, view)
 	var near := 1.0 - clampf(tower, 0.0, 1.0)
-	var tone := behind.lerp(Palette.INK, 0.5)
+	var tone := behind.lerp(Palette.ink, 0.5)
 	if behind.get_luminance() < TOWER_DARK_SKY:
-		tone = behind.lerp(Palette.SHADOW_DEEP.lerp(Palette.SHADOW_PIT, night * 0.5),
+		tone = behind.lerp(Palette.shadow_deep.lerp(Palette.shadow_pit, night * 0.5),
 			lerpf(0.75, 1.0, night))
 	return Palette.with_alpha(tone, lerpf(0.88, 1.0, near))
 
@@ -437,8 +437,8 @@ func _draw_great_mirror(shaft: Rect2, colour: Color, step: float) -> void:
 	var arm_from := minf(centre.x, shaft.end.x)
 	var arm_to := maxf(centre.x, shaft.position.x)
 	draw_rect(Rect2(arm_from, arm_y - 1.0, arm_to - arm_from, maxf(1.0, step)), colour)
-	var back := Palette.with_alpha(Palette.INK, minf(1.0, colour.a + 0.1)).lerp(
-		Palette.with_alpha(Palette.SHADOW_DEEP, colour.a), 0.35 * (1.0 - dusk))
+	var back := Palette.with_alpha(Palette.ink, minf(1.0, colour.a + 0.1)).lerp(
+		Palette.with_alpha(Palette.shadow_deep, colour.a), 0.35 * (1.0 - dusk))
 	draw_circle(centre, radius, back)
 	if not tower_lit:
 		return
@@ -448,9 +448,9 @@ func _draw_great_mirror(shaft: Rect2, colour: Color, step: float) -> void:
 	# what paper white is kept for. No halo and no pulse: those are the
 	# sun's, and a mirror that glowed would be a second one.
 	var toward := 1.0 if east else -1.0
-	draw_circle(centre, radius - 1.0, Palette.LIGHT_WARM)
+	draw_circle(centre, radius - 1.0, Palette.light_warm)
 	draw_rect(Rect2(roundf(centre.x + toward * radius * 0.4) - 1.0,
-		roundf(centre.y - radius * 0.4) - 1.0, 2.0, 2.0), Palette.PAPER)
+		roundf(centre.y - radius * 0.4) - 1.0, 2.0, 2.0), Palette.paper)
 
 
 ## From sunset on: the sun is going under the city but not yet under the
@@ -462,6 +462,6 @@ func _draw_tower_last_light(shaft: Rect2) -> void:
 	if lit <= 0.0:
 		return
 	var courses := roundf(shaft.size.y * 0.22)
-	var rim := Palette.with_alpha(Palette.LIGHT_WARM, 0.7 * lit)
+	var rim := Palette.with_alpha(Palette.light_warm, 0.7 * lit)
 	var side := shaft.end.x - 2.0 if east else shaft.position.x
 	draw_rect(Rect2(side, shaft.position.y - 2.0, 2.0, courses), rim)

@@ -60,19 +60,19 @@ func _draw() -> void:
 		PrinceBlade.Mode.RETURNING:
 			var back := blade.velocity.normalized() * -10.0
 			draw_line(box.get_center(), box.get_center() + back,
-				Palette.with_alpha(Palette.LIGHT, 0.5), 1.4)
+				Palette.with_alpha(Palette.light, 0.5), 1.4)
 			draw_rect(Rect2(box.get_center() - Vector2(1.5, 1.5), Vector2(3.0, 3.0)),
-				Palette.LIGHT_SOFT)
+				Palette.light_soft)
 			return
 		PrinceBlade.Mode.FLYING:
 			var trail_x := box.position.x - 6.0 if dir > 0.0 else box.end.x
-			draw_rect(Rect2(trail_x, mid, 6.0, 1.0), Palette.with_alpha(Palette.LIGHT, 0.4))
+			draw_rect(Rect2(trail_x, mid, 6.0, 1.0), Palette.with_alpha(Palette.light, 0.4))
 	var flying := blade.is_flying()
 	draw_rect(Rect2(box.position.x, mid - 0.7, box.size.x, 1.4),
-		Palette.PAPER if flying else Palette.STEEL)
-	draw_rect(Rect2(box.position.x, mid - 0.7, box.size.x, 0.5), Palette.STEEL_DARK)
+		Palette.paper if flying else Palette.steel)
+	draw_rect(Rect2(box.position.x, mid - 0.7, box.size.x, 0.5), Palette.steel_dark)
 	var guard_x := box.position.x + box.size.x * (0.2 if dir > 0.0 else 0.8)
-	draw_rect(Rect2(guard_x - 0.6, mid - 1.8, 1.2, 3.6), Palette.LIGHT_WARM)
+	draw_rect(Rect2(guard_x - 0.6, mid - 1.8, 1.2, 3.6), Palette.light_warm)
 	if not flying and fmod(_time, 0.5) < 0.08:
 		var tip_x := box.end.x - 1.0 if dir > 0.0 else box.position.x
-		draw_rect(Rect2(tip_x, mid - 1.5, 1.0, 3.0), Palette.LIGHT)
+		draw_rect(Rect2(tip_x, mid - 1.5, 1.0, 3.0), Palette.light)

@@ -162,8 +162,8 @@ func _draw_dust(canvas: CanvasItem, p: Dictionary, t: float) -> void:
 	var at: Vector2 = p["p"]
 	var r := lerpf(float(p["from"]), float(p["to"]), _ease_out(t))
 	var fade := (1.0 - t) * (1.0 - t)
-	var body := Palette.with_alpha(Palette.MID, fade * 0.45)
-	var lit := Palette.with_alpha(Palette.LIGHT_WARM, fade * 0.6)
+	var body := Palette.with_alpha(Palette.mid, fade * 0.45)
+	var lit := Palette.with_alpha(Palette.light_warm, fade * 0.6)
 	canvas.draw_circle(at, r, body)
 	canvas.draw_circle(at + Vector2(-r * 0.3, -r * 0.3), r * 0.6, lit)
 	canvas.draw_circle(at + Vector2(r * 0.35, r * 0.1), r * 0.45, body)
@@ -180,8 +180,8 @@ func _draw_ring(canvas: CanvasItem, p: Dictionary, t: float) -> void:
 		var k := float(i) / 12.0
 		points.append(Vector2(at.x + (k * 2.0 - 1.0) * reach,
 			at.y - sin(k * PI) * reach * 0.22))
-	canvas.draw_polyline(points, Palette.with_alpha(Palette.MID, fade * 0.35), 2.0)
-	canvas.draw_polyline(points, Palette.with_alpha(Palette.LIGHT_SOFT, fade * 0.85), 1.0)
+	canvas.draw_polyline(points, Palette.with_alpha(Palette.mid, fade * 0.35), 2.0)
+	canvas.draw_polyline(points, Palette.with_alpha(Palette.light_soft, fade * 0.85), 1.0)
 
 
 ## A spark: a short streak along its way, hottest at birth and cooling to amber
@@ -191,12 +191,12 @@ func _draw_spark(canvas: CanvasItem, p: Dictionary, t: float) -> void:
 	var v: Vector2 = p["v"]
 	var tail := at - v.normalized() * clampf(v.length() * 0.02, 1.0, 3.0)
 	# Opaque colours, not alpha: alpha over the dusk turns a spark brown.
-	var hot := Palette.LIGHT_SOFT if t < 0.4 else Palette.LIGHT_WARM
+	var hot := Palette.light_soft if t < 0.4 else Palette.light_warm
 	if t > 0.7:
-		hot = Palette.SHADOW_WARM
+		hot = Palette.shadow_warm
 	canvas.draw_line(tail, at, hot, 1.0)
 	if t < 0.25:
-		canvas.draw_circle(at, 1.0, Palette.with_alpha(Palette.PAPER, 1.0 - t * 4.0))
+		canvas.draw_circle(at, 1.0, Palette.with_alpha(Palette.paper, 1.0 - t * 4.0))
 
 
 ## The flash where a heel meets stone: a glow, a white core, long rays and a
@@ -205,22 +205,22 @@ func _draw_flare(canvas: CanvasItem, p: Dictionary, t: float) -> void:
 	var at: Vector2 = p["p"]
 	var size := lerpf(float(p["from"]), float(p["to"]), _ease_out(t))
 	var alpha := 1.0 - t
-	canvas.draw_circle(at, size * 1.2, Palette.with_alpha(Palette.LIGHT_WARM, alpha * 0.12))
+	canvas.draw_circle(at, size * 1.2, Palette.with_alpha(Palette.light_warm, alpha * 0.12))
 	canvas.draw_arc(at, size * (0.8 + t), PI, TAU, 12,
-		Palette.with_alpha(Palette.LIGHT_SOFT, alpha * 0.7), 1.0)
-	canvas.draw_circle(at, size * 0.45, Palette.with_alpha(Palette.PAPER, alpha))
+		Palette.with_alpha(Palette.light_soft, alpha * 0.7), 1.0)
+	canvas.draw_circle(at, size * 0.45, Palette.with_alpha(Palette.paper, alpha))
 	for ray: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(0.7, -0.7), Vector2(0.7, 0.7)]:
 		var len := size * (1.0 if absf(ray.y) < 0.01 or absf(ray.x) < 0.01 else 0.6)
 		canvas.draw_line(at - ray * len, at + ray * len,
-			Palette.with_alpha(Palette.LIGHT_SOFT, alpha), 1.0)
+			Palette.with_alpha(Palette.light_soft, alpha), 1.0)
 
 
 func _draw_trail(canvas: CanvasItem, p: Dictionary, t: float) -> void:
 	var from: Vector2 = p["p"]
 	var to := from + (p["v"] as Vector2)
 	# A faint halo, and an opaque core that cools: alpha alone turns it brown.
-	canvas.draw_line(from, to, Palette.with_alpha(Palette.MID, (1.0 - t) * 0.25), 3.0)
-	var core := Palette.PAPER if t < 0.5 else Palette.LIGHT_SOFT
+	canvas.draw_line(from, to, Palette.with_alpha(Palette.mid, (1.0 - t) * 0.25), 3.0)
+	var core := Palette.paper if t < 0.5 else Palette.light_soft
 	canvas.draw_line(from, to, core, 1.0)
 
 

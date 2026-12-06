@@ -45,24 +45,30 @@ import pathlib
 
 from PIL import Image
 
+import palette_ramp
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # --- the palette ----------------------------------------------------------
-# Mirrors scripts/core/palette.gd.
+# Read from scripts/core/palette.gd (tools/palette_ramp.py); this file used to
+# carry its own copy. The icon is the game's mark and is always in the
+# reference ramp, whatever theme a level is played in.
 
-INK = (0x2B, 0x0A, 0x14, 255)
-SHADOW_DEEP = (0x7A, 0x12, 0x30, 255)
-SHADOW = (0xB3, 0x21, 0x42, 255)
-SHADOW_WARM = (0xD8, 0x45, 0x2C, 255)
-MID = (0xE8, 0x70, 0x2A, 255)
-LIGHT_WARM = (0xF2, 0xA8, 0x29, 255)
-LIGHT = (0xF7, 0xCE, 0x2E, 255)
-LIGHT_SOFT = (0xFF, 0xE8, 0x73, 255)
-PAPER = (0xFF, 0xF4, 0xC2, 255)
-STEEL = (0x8C, 0x8F, 0xA3, 255)
+_RAMP = palette_ramp.reference()
+
+INK = _RAMP["ink"]
+SHADOW_DEEP = _RAMP["shadow_deep"]
+SHADOW = _RAMP["shadow"]
+SHADOW_WARM = _RAMP["shadow_warm"]
+MID = _RAMP["mid"]
+LIGHT_WARM = _RAMP["light_warm"]
+LIGHT = _RAMP["light"]
+LIGHT_SOFT = _RAMP["light_soft"]
+PAPER = _RAMP["paper"]
+STEEL = _RAMP["steel"]
 CLEAR = (0, 0, 0, 0)
-## The darkest a surface may go -- tools/generate_tiles_png.py's SHADOW_PIT.
-SHADOW_PIT = (0x4A, 0x0D, 0x1E, 255)
+## The darkest a surface may go.
+SHADOW_PIT = _RAMP["shadow_pit"]
 
 # --- the composition, in unit coordinates ---------------------------------
 

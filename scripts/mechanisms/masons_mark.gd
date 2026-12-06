@@ -28,8 +28,12 @@ const SIGNS := {
 	"8": [[Vector2(0, 0), Vector2(6, 0), Vector2(6, 6), Vector2(0, 6), Vector2(0, 0)]],
 	"9": [[Vector2(0, 0), Vector2(6, 0), Vector2(0, 6), Vector2(6, 6), Vector2(0, 0)]],
 }
-const CUT := Palette.SHADOW_PIT
-const CATCH := Palette.LIGHT_WARM
+static var cut: Color:
+	get:
+		return Palette.shadow_pit
+static var catch: Color:
+	get:
+		return Palette.light_warm
 ## Where the sign sits in its 16 px cell.
 const INSET := Vector2(4.5, 4.5)
 
@@ -45,7 +49,7 @@ static func draw(canvas: CanvasItem, corner: Vector2, digit: String) -> void:
 			var line := PackedVector2Array()
 			for point: Vector2 in stroke:
 				line.append(corner + INSET + point + shift)
-			canvas.draw_polyline(line, CATCH if lit else CUT, 1.0)
+			canvas.draw_polyline(line, catch if lit else cut, 1.0)
 
 
 ## The mason's mark cell that wires a mechanism made of `cells` on `channel`,

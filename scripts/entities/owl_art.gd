@@ -30,11 +30,21 @@ extends Node2D
 ## bar tilted along its own line, wings swept, talons out; a kill flickers out
 ## in whole frames, the hard-edged way to go.
 
-const BODY := Palette.INK
-const EDGE := Palette.SHADOW_DEEP
-const RIM := Palette.SHADOW
-const EYE := Palette.LIGHT_SOFT
-const BEAK := Palette.SHADOW_WARM
+static var body: Color:
+	get:
+		return Palette.ink
+static var edge: Color:
+	get:
+		return Palette.shadow_deep
+static var rim_colour: Color:
+	get:
+		return Palette.shadow
+static var eye_colour: Color:
+	get:
+		return Palette.light_soft
+static var beak: Color:
+	get:
+		return Palette.shadow_warm
 const FLAP_FPS := 10.0
 const FLASH_TIME := 0.14
 
@@ -56,7 +66,7 @@ func _process(delta: float) -> void:
 
 
 func _c(base: Color) -> Color:
-	return base if _flash <= 0.0 else base.lerp(Palette.PAPER, _flash * 0.85)
+	return base if _flash <= 0.0 else base.lerp(Palette.paper, _flash * 0.85)
 
 
 func _draw() -> void:
@@ -91,33 +101,33 @@ func _perched(open: float, glint: bool = false) -> void:
 			var root := Vector2(side * 3.0, -1.0)
 			var tip := Vector2(side * span, -2.0 - 4.0 * open)
 			_quad(root + Vector2(0.0, -2.0), tip, tip + Vector2(-side * 2.0, 3.0),
-				root + Vector2(0.0, 3.0), EDGE)
-			draw_line(root + Vector2(0.0, -2.0), tip, _c(RIM), 1.0)
+				root + Vector2(0.0, 3.0), edge)
+			draw_line(root + Vector2(0.0, -2.0), tip, _c(rim_colour), 1.0)
 	# The oval, outlined.
 	_outlined(_oval(5.0, 6.0, Vector2.ZERO))
-	draw_line(Vector2(-3.0, -5.4), Vector2(3.0, -5.4), _c(RIM), 1.0)
+	draw_line(Vector2(-3.0, -5.4), Vector2(3.0, -5.4), _c(rim_colour), 1.0)
 	# Folded wings along the flanks: shade down each side, the rim on the
 	# leading one.
-	draw_line(Vector2(-4.6, -2.0), Vector2(-3.4, 4.6), _c(EDGE), 1.6)
-	draw_line(Vector2(4.6, -2.0), Vector2(3.4, 4.6), _c(EDGE), 1.6)
-	draw_line(Vector2(-5.0 * f, -1.0), Vector2(-4.2 * f, 3.0), _c(RIM), 1.0)
+	draw_line(Vector2(-4.6, -2.0), Vector2(-3.4, 4.6), _c(edge), 1.6)
+	draw_line(Vector2(4.6, -2.0), Vector2(3.4, 4.6), _c(edge), 1.6)
+	draw_line(Vector2(-5.0 * f, -1.0), Vector2(-4.2 * f, 3.0), _c(rim_colour), 1.0)
 	# The tufts: up higher when it is about to go.
 	var lift := 1.5 * open
 	for side: float in [-1.0, 1.0]:
 		var tip := Vector2(side * (3.4 + lift * 0.4), -8.6 - lift)
-		_tri(Vector2(side * 1.0, -5.6), tip + Vector2(0.0, -1.0), Vector2(side * 5.0, -4.0), EDGE)
-		_tri(Vector2(side * 1.6, -5.4), tip, Vector2(side * 4.2, -4.4), BODY)
+		_tri(Vector2(side * 1.0, -5.6), tip + Vector2(0.0, -1.0), Vector2(side * 5.0, -4.0), edge)
+		_tri(Vector2(side * 1.6, -5.4), tip, Vector2(side * 4.2, -4.4), body)
 	# The eyes, turned toward him; a beak between.
 	var turn := roundf(_owl.look * 1.4)
 	for side: float in [-1.0, 1.0]:
 		var at := Vector2(side * 2.0 + turn, -2.4)
-		draw_circle(at, 1.25 + 0.25 * open, _c(EYE))
+		draw_circle(at, 1.25 + 0.25 * open, _c(eye_colour))
 		if glint:
-			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2.ONE), Palette.PAPER)
-	draw_rect(Rect2(turn - 0.5, -1.4, 1.0, 1.6), _c(BEAK))
+			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2.ONE), Palette.paper)
+	draw_rect(Rect2(turn - 0.5, -1.4, 1.0, 1.6), _c(beak))
 	# Talons on the stone.
-	draw_rect(Rect2(-2.5, 5.2, 1.5, 1.0), _c(EDGE))
-	draw_rect(Rect2(1.0, 5.2, 1.5, 1.0), _c(EDGE))
+	draw_rect(Rect2(-2.5, 5.2, 1.5, 1.0), _c(edge))
+	draw_rect(Rect2(1.0, 5.2, 1.5, 1.0), _c(edge))
 
 
 ## The bar of wing, tilted along `heading`: `flap` lifts the tips.
@@ -135,18 +145,18 @@ func _flying(heading: Vector2, flap: float, talons: bool) -> void:
 	])
 	_outlined(xf * bar)
 	# Shade under each wing, rim along the leading edges.
-	draw_line(xf * Vector2(-half + 2.0, 1.5 + flap * 0.5), xf * Vector2(-3.0, 3.0), _c(EDGE), 1.0)
-	draw_line(xf * Vector2(half - 2.0, 1.5 + flap * 0.5), xf * Vector2(3.0, 3.0), _c(EDGE), 1.0)
-	draw_line(xf * Vector2(-half, -1.0 + flap), xf * Vector2(-3.0, -3.0), _c(RIM), 1.0)
-	draw_line(xf * Vector2(half, -1.0 + flap), xf * Vector2(3.0, -3.0), _c(RIM), 1.0)
+	draw_line(xf * Vector2(-half + 2.0, 1.5 + flap * 0.5), xf * Vector2(-3.0, 3.0), _c(edge), 1.0)
+	draw_line(xf * Vector2(half - 2.0, 1.5 + flap * 0.5), xf * Vector2(3.0, 3.0), _c(edge), 1.0)
+	draw_line(xf * Vector2(-half, -1.0 + flap), xf * Vector2(-3.0, -3.0), _c(rim_colour), 1.0)
+	draw_line(xf * Vector2(half, -1.0 + flap), xf * Vector2(3.0, -3.0), _c(rim_colour), 1.0)
 	# The head bump and the two eyes on the front of the bar.
-	draw_circle(xf * Vector2(0.0, -2.5), 3.6, _c(EDGE))
-	draw_circle(xf * Vector2(0.0, -2.5), 2.6, _c(BODY))
+	draw_circle(xf * Vector2(0.0, -2.5), 3.6, _c(edge))
+	draw_circle(xf * Vector2(0.0, -2.5), 2.6, _c(body))
 	for side: float in [-1.0, 1.0]:
-		draw_circle(xf * Vector2(side * 1.3 + along.x * 0.6, -2.4), 0.9, _c(EYE))
+		draw_circle(xf * Vector2(side * 1.3 + along.x * 0.6, -2.4), 0.9, _c(eye_colour))
 	if talons:
 		for side: float in [-1.0, 1.0]:
-			draw_line(xf * Vector2(side * 1.5, 3.0), xf * Vector2(side * 2.2, 5.6), _c(EDGE), 1.0)
+			draw_line(xf * Vector2(side * 1.5, 3.0), xf * Vector2(side * 2.2, 5.6), _c(edge), 1.0)
 
 
 ## Thrown off the line: the body tumbling, a few feathers.
@@ -157,7 +167,7 @@ func _fallen() -> void:
 	for i: int in 4:
 		var t := _owl.state_time + float(i) * 0.37
 		var at := Vector2(sin(float(i) * 2.1 + t * 3.0) * (4.0 + t * 8.0), -t * 10.0 + float(i))
-		draw_rect(Rect2(at.round(), Vector2.ONE), EDGE)
+		draw_rect(Rect2(at.round(), Vector2.ONE), edge)
 
 
 ## `points` in INK inside a one-pixel SHADOW_DEEP edge: the shape grown by a
@@ -167,8 +177,8 @@ func _outlined(points: PackedVector2Array) -> void:
 		return
 	for grown: PackedVector2Array in Geometry2D.offset_polygon(points, 1.0):
 		if grown.size() >= 3 and not Geometry2D.triangulate_polygon(grown).is_empty():
-			draw_colored_polygon(grown, _c(EDGE))
-	draw_colored_polygon(points, _c(BODY))
+			draw_colored_polygon(grown, _c(edge))
+	draw_colored_polygon(points, _c(body))
 
 
 static func _oval(rx: float, ry: float, at: Vector2) -> PackedVector2Array:

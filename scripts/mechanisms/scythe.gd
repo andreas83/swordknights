@@ -224,10 +224,10 @@ func _draw() -> void:
 		var start := _cut_start()
 		for ghost: int in [2, 1]:
 			var behind := lerpf(degrees, start, float(ghost) * 0.25)
-			_crescent(pivot, behind, length, Palette.STEEL_DARK, false)
+			_crescent(pivot, behind, length, Palette.steel_dark, false)
 	if length > 0.5:
 		_arm(pivot, degrees, length)
-		_crescent(pivot, degrees, length, Palette.STEEL, is_telling())
+		_crescent(pivot, degrees, length, Palette.steel, is_telling())
 	_hub(pivot)
 
 
@@ -247,8 +247,8 @@ func _toward(degrees: float) -> Vector2:
 ## nobody sees, and the arm is what makes the crescent read as a pendulum.
 func _arm(pivot: Vector2, degrees: float, length: float) -> void:
 	var tip := pivot + _toward(degrees) * length
-	draw_line(pivot, tip, Palette.SHADOW_DEEP, 4.0)
-	draw_line(pivot, tip, Palette.INK, 2.0)
+	draw_line(pivot, tip, Palette.shadow_deep, 4.0)
+	draw_line(pivot, tip, Palette.ink, 2.0)
 
 
 ## The crescent at the end of the arm, across it, bellied outward. `glint`
@@ -272,14 +272,14 @@ func _crescent(pivot: Vector2, degrees: float, length: float, steel: Color,
 	draw_colored_polygon(points, steel)
 	# The back of the blade in the darker steel: the edge is the bright side.
 	draw_line(tip + across * -CRESCENT * 0.82, tip + across * CRESCENT * 0.82,
-		Palette.STEEL_DARK, 1.0)
+		Palette.steel_dark, 1.0)
 	if glint:
 		var a := lerpf(-0.8, 0.8, tell_progress())
 		var at := (tip + across * a * CRESCENT + along * (1.0 - a * a) * 3.0).round()
-		draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2.ONE), Palette.PAPER)
+		draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2.ONE), Palette.paper)
 
 
 func _hub(pivot: Vector2) -> void:
-	draw_circle(pivot, 3.5, Palette.SHADOW_DEEP)
-	draw_circle(pivot, 2.5, Palette.INK)
-	draw_rect(Rect2(pivot - Vector2(0.5, 0.5), Vector2.ONE), Palette.SHADOW_WARM)
+	draw_circle(pivot, 3.5, Palette.shadow_deep)
+	draw_circle(pivot, 2.5, Palette.ink)
+	draw_rect(Rect2(pivot - Vector2(0.5, 0.5), Vector2.ONE), Palette.shadow_warm)

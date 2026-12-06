@@ -49,13 +49,27 @@ extends Node2D
 ## does, and reaches the helm's trailing cloth and the coat's hem. That and
 ## the hit flash are the only state this node keeps, all of it cosmetic.
 
-const ARMOUR := Palette.SHADOW_DEEP
-const ARMOUR_SHADE := Palette.INK
-const CLOTH := Palette.SHADOW
-const CLOTH_SHADE := Palette.SHADOW_DEEP
-const RIM := Palette.SHADOW_WARM
-const TRIM := Palette.LIGHT_WARM
-const EYE := Palette.LIGHT_SOFT
+static var armour: Color:
+	get:
+		return Palette.shadow_deep
+static var armour_shade: Color:
+	get:
+		return Palette.ink
+static var cloth: Color:
+	get:
+		return Palette.shadow
+static var cloth_shade: Color:
+	get:
+		return Palette.shadow_deep
+static var rim_colour: Color:
+	get:
+		return Palette.shadow_warm
+static var trim: Color:
+	get:
+		return Palette.light_warm
+static var eye_colour: Color:
+	get:
+		return Palette.light_soft
 
 ## --- proportions, pixels up from the feet ----------------------------------
 
@@ -135,7 +149,7 @@ func _process(delta: float) -> void:
 func _c(base: Color) -> Color:
 	if _flash <= 0.0:
 		return base
-	return base.lerp(Palette.PAPER, _flash * 0.85)
+	return base.lerp(Palette.paper, _flash * 0.85)
 
 
 ## --- drawing ---------------------------------------------------------------
@@ -163,13 +177,13 @@ func _draw() -> void:
 	var in_front := bool(pose["blade_front"])
 	if not in_front and not dying:
 		_draw_blade(pose)
-	_draw_arm(_hand_back, ARMOUR_SHADE, ARMOUR_SHADE)
-	_draw_leg(_knee_back, _foot_back, ARMOUR_SHADE, ARMOUR_SHADE)
-	_draw_leg(_knee_front, _foot_front, ARMOUR, ARMOUR_SHADE)
+	_draw_arm(_hand_back, armour_shade, armour_shade)
+	_draw_leg(_knee_back, _foot_back, armour_shade, armour_shade)
+	_draw_leg(_knee_front, _foot_front, armour, armour_shade)
 	_draw_coat(pose)
 	_draw_pauldrons()
 	_draw_head(pose)
-	_draw_arm(_hand_front, ARMOUR, ARMOUR_SHADE)
+	_draw_arm(_hand_front, armour, armour_shade)
 	if in_front and not dying:
 		_draw_blade(pose)
 
@@ -177,7 +191,7 @@ func _draw() -> void:
 func _draw_contact_shadow() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-5.6, -0.4), Vector2(5.6, -0.4), Vector2(4.4, 1.2), Vector2(-4.4, 1.2),
-	]), Palette.with_alpha(Palette.INK, 0.3))
+	]), Palette.with_alpha(Palette.ink, 0.3))
 
 
 ## Draws a plane lit on its world-left half and in shade on the rest. Every
@@ -204,7 +218,7 @@ func _plane(points: PackedVector2Array, lit: Color, shade: Color, rim := false) 
 	var shifted := Transform2D(0.0, Vector2(0.9, 0.0)) * points
 	for part: PackedVector2Array in Geometry2D.clip_polygons(points, shifted):
 		if part.size() >= 3:
-			draw_colored_polygon(part, _c(RIM))
+			draw_colored_polygon(part, _c(rim_colour))
 
 
 ## The cloth that hangs from the back of the helm. The slowest thing on the
@@ -220,7 +234,7 @@ func _draw_tail(pose: Dictionary) -> void:
 		Vector2(-2.2, 4.4), Vector2(-0.8, 2.2),
 	]:
 		outline.append(_head + Vector2(p.x * _f, p.y))
-	_plane(outline, CLOTH, CLOTH_SHADE, true)
+	_plane(outline, cloth, cloth_shade, true)
 
 
 func _draw_leg(knee: Vector2, foot: Vector2, lit: Color, shade: Color) -> void:
@@ -232,14 +246,14 @@ func _draw_leg(knee: Vector2, foot: Vector2, lit: Color, shade: Color) -> void:
 		foot + Vector2(-1.4 * _f, -2.0), foot + Vector2(1.0 * _f, -2.0),
 		foot + Vector2(2.4 * _f, -0.8), foot + Vector2(2.2 * _f, 0.0),
 		foot + Vector2(-1.5 * _f, 0.0),
-	]), ARMOUR_SHADE, ARMOUR_SHADE)
+	]), armour_shade, armour_shade)
 
 
 func _draw_arm(hand: Vector2, lit: Color, shade: Color) -> void:
 	var elbow := _shoulder.lerp(hand, 0.5) + Vector2(-0.4 * _f, 0.9)
 	_limb(_shoulder, elbow, 2.6, 2.2, lit, shade)
 	_limb(elbow, hand, 2.2, 1.8, lit, shade)
-	draw_rect(Rect2(hand.x - 1.0, hand.y - 1.0, 2.0, 2.0), _c(ARMOUR_SHADE))
+	draw_rect(Rect2(hand.x - 1.0, hand.y - 1.0, 2.0, 2.0), _c(armour_shade))
 
 
 ## The coat: shoulders to a knee-length hem, the hem dragged by `_sway`.
@@ -255,17 +269,17 @@ func _draw_coat(pose: Dictionary) -> void:
 		hem_c + Vector2(-hw_hem, 0.0), _hip + Vector2(-HW_HIP, 0.0),
 		_belt + Vector2(-HW_BELT, 0.0), _chest + Vector2(-HW_CHEST, 0.0),
 	])
-	_plane(outline, ARMOUR, ARMOUR_SHADE, true)
+	_plane(outline, armour, armour_shade, true)
 	# The skirt's split up the front, so a step opens it.
 	var slit := hem_c + Vector2(0.6 * _f, 0.0)
-	draw_line(slit, slit.lerp(_hip, 0.7), _c(ARMOUR_SHADE), 1.0)
+	draw_line(slit, slit.lerp(_hip, 0.7), _c(armour_shade), 1.0)
 	# A gold belt with a buckle: the one warm band across a dark figure, and
 	# where the eye finds the waist.
 	draw_colored_polygon(PackedVector2Array([
 		_belt + Vector2(-HW_BELT - 0.3, -0.6), _belt + Vector2(HW_BELT + 0.3, -0.6),
 		_belt + Vector2(HW_BELT + 0.3, 0.6), _belt + Vector2(-HW_BELT - 0.3, 0.6),
-	]), _c(Palette.SHADOW_WARM))
-	draw_rect(Rect2(_belt.x + 0.6 * _f - 0.8, _belt.y - 0.9, 1.6, 1.8), _c(TRIM))
+	]), _c(Palette.shadow_warm))
+	draw_rect(Rect2(_belt.x + 0.6 * _f - 0.8, _belt.y - 0.9, 1.6, 1.8), _c(trim))
 
 
 ## Pauldrons: the widest hard edge on the guard, and the first thing that
@@ -280,10 +294,10 @@ func _draw_pauldrons() -> void:
 		Vector2(_shoulder.x - HW_PAULDRON + 0.6, y + 2.0),
 		Vector2(_shoulder.x - HW_PAULDRON, y + 0.4),
 	])
-	_plane(outline, ARMOUR, ARMOUR_SHADE, true)
+	_plane(outline, armour, armour_shade, true)
 	# Gold along the top of the lit half only: the sun catches one shoulder.
 	draw_rect(Rect2(_shoulder.x - HW_PAULDRON + 0.8, y - 1.2, HW_PAULDRON - 0.8, 0.9),
-		_c(TRIM))
+		_c(trim))
 
 
 ## A veiled face under a dome helm with a spike. Upright where the prince's
@@ -294,7 +308,7 @@ func _draw_head(pose: Dictionary) -> void:
 	# The veil: a block of ink, the face entirely hidden.
 	_plane(_turn(c, [
 		Vector2(-2.4, -1.0), Vector2(2.4, -1.0), Vector2(2.2, 2.6), Vector2(-2.2, 2.6),
-	]), ARMOUR_SHADE, ARMOUR_SHADE)
+	]), armour_shade, armour_shade)
 	# The eye slit, on whichever side it is looking.
 	var burn: float = float(pose["burn"])
 	var eye_w := 1.6 + burn * 1.2
@@ -303,22 +317,22 @@ func _draw_head(pose: Dictionary) -> void:
 		Vector2(ex, -0.2), Vector2(ex + eye_w * _f, -0.2),
 		Vector2(ex + eye_w * _f, 0.7 + burn * 0.3), Vector2(ex, 0.7 + burn * 0.3),
 	])
-	draw_colored_polygon(eye, EYE.lerp(Palette.PAPER, burn))
+	draw_colored_polygon(eye, eye_colour.lerp(Palette.paper, burn))
 
 	# The dome, then a band of gold round its rim, then the spike.
 	var dome: Array[Vector2] = []
 	for i: int in 9:
 		var a := PI + PI * float(i) / 8.0
 		dome.append(Vector2(cos(a) * HELM_R, -1.0 + sin(a) * HELM_R * 1.05))
-	_plane(_turn(c, dome), ARMOUR, ARMOUR_SHADE, true)
+	_plane(_turn(c, dome), armour, armour_shade, true)
 	var w := HELM_R + 0.3
 	draw_colored_polygon(_turn(c, [
 		Vector2(-w, -1.6), Vector2(w, -1.6), Vector2(w, -0.7), Vector2(-w, -0.7),
-	]), _c(TRIM))
+	]), _c(trim))
 	var top := -1.0 - HELM_R * 1.05
 	draw_colored_polygon(_turn(c, [
 		Vector2(-0.9, top + 0.4), Vector2(0.0, top - SPIKE), Vector2(0.9, top + 0.4),
-	]), _c(TRIM))
+	]), _c(trim))
 
 
 ## Head-local points, turned with the body. The head keeps its shape whatever
@@ -353,20 +367,20 @@ func _sabre(hand: Vector2, angle: float, hot: float, glint: float) -> void:
 	var body := spine.duplicate()
 	for i: int in range(edge.size() - 1, -1, -1):
 		body.append(edge[i])
-	draw_colored_polygon(body, Palette.STEEL)
-	draw_polyline(spine, Palette.STEEL_DARK, 0.8)
+	draw_colored_polygon(body, Palette.steel)
+	draw_polyline(spine, Palette.steel_dark, 0.8)
 	if hot > 0.0:
-		draw_polyline(edge, Palette.PAPER, 0.8)
+		draw_polyline(edge, Palette.paper, 0.8)
 	# Crossguard and pommel.
-	draw_line(hilt + side * 1.8, hilt - side * 1.8, _c(TRIM), 1.1)
-	draw_rect(Rect2(hand.x - dir.x * 1.6 - 0.6, hand.y - dir.y * 1.6 - 0.6, 1.2, 1.2), _c(TRIM))
+	draw_line(hilt + side * 1.8, hilt - side * 1.8, _c(trim), 1.1)
+	draw_rect(Rect2(hand.x - dir.x * 1.6 - 0.6, hand.y - dir.y * 1.6 - 0.6, 1.2, 1.2), _c(trim))
 	if glint > 0.0:
 		# A star of light running from hilt to point: the telegraph's second
 		# voice, after the eye. Hard pixels, no glow.
 		var at := hilt + dir * BLADE_LEN * clampf(glint, 0.0, 1.0)
 		var arm := 1.0 + 1.6 * sin(clampf(glint, 0.0, 1.0) * PI)
-		draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.PAPER)
-		draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.PAPER)
+		draw_rect(Rect2(at.x - arm, at.y - 0.5, arm * 2.0, 1.0), Palette.paper)
+		draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.paper)
 
 
 ## The sabre after the killing blow: it leaves the hand, turns over in the air
@@ -399,7 +413,7 @@ func _draw_death_dust(death: float) -> void:
 		var y := -1.0 - t * (2.0 + float(i % 3) * 1.4)
 		var size := 2.0 * (1.0 - t) + 0.6
 		draw_rect(Rect2(x - size * 0.5, y - size * 0.5, size, size),
-			Palette.LIGHT_WARM if i % 3 == 0 else Palette.SHADOW_WARM)
+			Palette.light_warm if i % 3 == 0 else Palette.shadow_warm)
 
 
 func _limb(from: Vector2, to: Vector2, w0: float, w1: float, lit: Color, shade: Color) -> void:
