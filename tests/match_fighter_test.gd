@@ -26,6 +26,10 @@ const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter.tscn")
 ## Frames of random play for the determinism checks. Long enough to see deaths,
 ## respawns and thrown swords; short enough to run in a second or two.
 const RANDOM_FRAMES := 600
+## The rewind's seeds: the first it tries, and how many before it gives up on
+## finding a stretch with a death in it (_a_rewind_replays_the_same_frames).
+const REWIND_FIRST_SEED := 23
+const REWIND_SEEDS := 8
 
 var _s := Support.new()
 var _strip: ZoneStrip
@@ -246,12 +250,31 @@ func _two_runs_on_the_same_inputs_agree() -> void:
 ## and run the same inputs again. Every frame after the rewind must match the
 ## first pass in state and checksum. This is what a client does every time a
 ## correction arrives.
+##
+## A replay that covers no death has not replayed the frame that matters most,
+## so one stretch must hold one. Which seeds kill moves with every change to
+## the rules (see _duellist), and a retune of the jump took seed 23's death
+## without touching the replay at all -- so no single seed is trusted with it.
+## Seeds are tried in turn until a stretch holds a death, and every stretch
+## tried is held to the replay: trying more can only test more.
 func _a_rewind_replays_the_same_frames() -> void:
+	var kills := 0
+	var tried := 0
+	while kills == 0 and tried < REWIND_SEEDS:
+		kills = _rewind_once(REWIND_FIRST_SEED + tried)
+		tried += 1
+	_s.check(kills > 0,
+		"a replayed stretch included at least one death (%d seeds tried)" % tried)
+
+
+## One stretch from one seed, replayed. Returns the kills it held, or -1 when
+## the match would not build (which _open_match has already failed).
+func _rewind_once(seed_value: int) -> int:
 	var fight := _open_match()
 	if fight == null:
-		return
+		return -1
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 23
+	rng.seed = seed_value
 	for i: int in 200:
 		fight.step(_duellist(fight, 0, rng), _duellist(fight, 1, rng))
 
@@ -273,10 +296,11 @@ func _a_rewind_replays_the_same_frames() -> void:
 		if fight.write_state() != states[i] or fight.checksum() != sums[i]:
 			first_bad = i
 			break
-	_s.equal(first_bad, -1, "300 frames replayed from a snapshot: identical state")
-	_s.check(fight.kills[0] + fight.kills[1] > 0,
-		"the replayed stretch included at least one death")
+	_s.equal(first_bad, -1,
+		"300 frames replayed from a snapshot: identical state (seed %d)" % seed_value)
+	var kills := fight.kills[0] + fight.kills[1]
 	fight.free()
+	return kills
 
 
 ## Random buttons for one seat, always closing on the other, attacking on about

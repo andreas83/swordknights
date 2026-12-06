@@ -98,8 +98,11 @@ const DUCKED := 3
 ## instead of falling off it at once. Without it a duel jump was the same height
 ## and twice as fast, and read as chunky.
 ##
-## These are the adventure's own two numbers (`Tuning.APEX_GRAVITY_SCALE` and
-## `APEX_THRESHOLD`), which is the point: the duel floats as the prince does.
+## These are the adventure's own two numbers (APEX_GRAVITY_SCALE and
+## APEX_THRESHOLD in scripts/core/tuning.gd), which is the point: the duel
+## floats as the prince does. They are copied here, not read from there: this
+## file may not name the adventure's table (tests/fighter_profile_test.gd holds
+## it to that), so a retune of the prince never moves a duel by accident.
 ## jump_speed is left where it was, so the peak is the 33 px it always was and
 ## only the hang is new -- 22 frames of airtime against 20 without it.
 ##
