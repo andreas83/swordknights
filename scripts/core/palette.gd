@@ -169,6 +169,12 @@ static func ramp() -> Dictionary:
 	return out
 
 
+## One tone by its name, for a theme's recipe, which names tones as data
+## (GameTheme.CATALOGUE, "sky").
+static func tone(tone_name: StringName) -> Color:
+	return (Palette as Script).get(tone_name)
+
+
 ## Sets every tone from `theme_ramp` (tone name -> Color). All of it or none:
 ## a ramp missing a tone, carrying one this palette does not have, or holding
 ## something that is not a colour is refused whole, with the palette untouched,

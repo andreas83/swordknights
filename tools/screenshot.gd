@@ -38,6 +38,12 @@ extends SceneTree
 ##
 ##     ... --script tools/screenshot.gd -- --chapter 3 --out /tmp/iv --shots 0.6,1.8
 ##
+## --theme plays the scene in a theme of the catalogue (GameTheme): its ramp,
+## its atlas, its skyline.
+##
+##     ... --script tools/screenshot.gd -- --theme city_night \
+##       --level res://levels/roofs_01.txt --out /tmp/city --shots 1.5,3.5 --hold move_right
+##
 ## --ramp sets another theme's ramp (a JSON file, tone name to "rrggbb";
 ## Palette.ramp_from_json()) before anything is built, which is the only time
 ## Palette allows it. --atlas puts that theme's atlas, baked from the same file
@@ -62,6 +68,7 @@ var _ending := false
 var _drive := ""
 var _driving := false
 var _ramp_path := ""
+var _theme_id := ""
 var _atlas_path := ""
 
 var _elapsed := 0.0
@@ -135,6 +142,8 @@ func _capture(index: int) -> void:
 ## --ramp and --atlas, before the scene is loaded: Palette's contract is that
 ## a ramp is applied before anything is built, and a scene builds as it loads.
 func _set_the_theme() -> bool:
+	if _theme_id != "" and not GameTheme.use(StringName(_theme_id)):
+		return false
 	if _ramp_path != "":
 		var ramp := Palette.ramp_from_json(FileAccess.get_file_as_string(_ramp_path))
 		if not Palette.apply(ramp):
@@ -263,6 +272,9 @@ func _parse_args() -> void:
 				i += 1
 			"--drive":
 				_drive = value
+				i += 2
+			"--theme":
+				_theme_id = value
 				i += 2
 			"--ramp":
 				_ramp_path = value

@@ -8,6 +8,8 @@ of this script rather than an art pass.
 
     python3 tools/generate_tiles_png.py
     python3 tools/generate_tiles_png.py --ramp <theme>.json --out <theme>/tiles.png
+    python3 tools/generate_tiles_png.py --style city \
+        --ramp themes/city_night/ramp.json --out themes/city_night/tiles.png
 
 Writes assets/tiles.png, in the ramp scripts/core/palette.gd declares; with
 --ramp, another theme's atlas from that theme's ramp file, wherever --out says. Run tools/build_tileset.gd afterwards to rebuild the
@@ -37,12 +39,19 @@ import palette_ramp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Whose architecture is painted. The cells, their order and their collision
+# are the same in every style -- a style repaints the cells that say where
+# the place is and leaves the rest. See "another place: the city" below.
+STYLES = ("alcazar", "city")
+
 
 def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Bake the tile atlas from a ramp.")
     parser.add_argument("--ramp", help="a theme's ramp file; the reference ramp without it")
     parser.add_argument("--out", default=str(ROOT / "assets" / "tiles.png"),
                         help="where the atlas is written (assets/tiles.png)")
+    parser.add_argument("--style", default="alcazar", choices=sorted(STYLES),
+                        help="whose set pieces are painted in the cells (alcazar)")
     return parser.parse_args()
 
 
@@ -1074,6 +1083,198 @@ NAMES = [
 ]
 
 
+# --- another place: the city ----------------------------------------------
+# The horseshoe arch, the turned balustrade, the capital on its column, the
+# hanging cloth and the palm are what say "the Alcazar"; a ramp alone left a
+# blue Alcazar. These repaint those cells, and only those, as a block of New
+# York: sash windows where the arcade was, an iron rail, a steel post, a sign
+# in tube light, a water tank on its legs. Ashlar stays ashlar -- at this size
+# a course of stone and a course of brick are the same two lines.
+
+def _sash(p: Patch, x0: int, y0: int, lit: bool) -> None:
+    """A double-hung window, nine by nine under its lintel and over its sill.
+    Lit, the lower sash is a blind half drawn; dark, the glass keeps one glint."""
+    p.hline(y0, x0 - 1, x0 + 9, LIGHT_WARM)
+    p.rect(x0, y0 + 1, x0 + 8, y0 + 9, LIGHT_SOFT if lit else INK)
+    if lit:
+        p.rect(x0, y0 + 6, x0 + 8, y0 + 9, LIGHT)
+    else:
+        p.set(x0 + 1, y0 + 2, SHADOW_WARM)
+        p.set(x0 + 2, y0 + 3, SHADOW_WARM)
+    bar = SHADOW_DEEP if lit else SHADOW_PIT
+    p.vline(x0 + 4, y0 + 1, y0 + 9, bar)
+    p.hline(y0 + 5, x0, x0 + 8, bar)
+    p.hline(y0 + 10, x0 - 1, x0 + 9, SHADOW_WARM)
+    p.hline(y0 + 11, x0 - 1, x0 + 9, SHADOW_DEEP)
+
+
+def city_block_sheet() -> Patch:
+    """Where the arch stood: six windows of a tenement front, some of them
+    lit, and the fire escape across it -- a landing under the middle pair and
+    the ladder down from it."""
+    p = Patch(ARCH_W, ARCH_H)
+    for y in range(ARCH_H):
+        for x in range(ARCH_W):
+            p.set(x, y, SHADOW)
+            ashlar_pixel(p, x, y)
+    lit = ((True, False), (False, True), (True, False))
+    for row in range(3):
+        for col in range(2):
+            _sash(p, col * TILE + 3, row * TILE + 2, lit[row][col])
+    landing = 2 * TILE - 2
+    p.rect(0, landing, ARCH_W - 1, landing + 1, INK)
+    for x in range(1, ARCH_W, 5):
+        p.rect(x, landing - 5, x + 1, landing - 1, INK)
+    p.hline(landing - 6, 0, ARCH_W - 1, INK)
+    for step in range(TILE - 1):
+        x = 4 + step * 3 // 2
+        p.rect(x, landing + 2 + step, x + 1, landing + 2 + step, INK)
+    return p
+
+
+def city_rail(_unused=None) -> Patch:
+    """An iron railing: the balustrade's height and its two-pixel posts, for
+    the reasons balustrade() gives, and nothing turned about it."""
+    p = Patch(TILE, TILE)
+    p.hline(3, 0, TILE - 1, SHADOW_DEEP)
+    p.hline(4, 0, TILE - 1, INK)
+    for px0 in (1, 6, 11):
+        p.rect(px0, 5, px0 + 1, 13, INK)
+    p.hline(9, 0, TILE - 1, INK)
+    p.hline(13, 0, TILE - 1, INK)
+    p.rect(0, 14, TILE - 1, TILE - 1, SHADOW_DEEP)
+    return p
+
+
+def city_post(part: str) -> Patch:
+    """A riveted steel post: the column's cells, with a plate where the
+    capital and the base were."""
+    p = Patch(TILE, TILE)
+    p.vline(6, 0, TILE - 1, SHADOW_WARM)
+    p.rect(7, 0, 8, TILE - 1, SHADOW_DEEP)
+    p.vline(9, 0, TILE - 1, INK)
+    for y in range(2, TILE, 5):
+        p.set(7, y, SHADOW_WARM)
+    if part == "cap":
+        p.rect(3, 0, 12, 2, SHADOW_DEEP)
+        p.hline(0, 3, 12, LIGHT_WARM)
+        p.hline(3, 4, 11, INK)
+    elif part == "base":
+        p.rect(3, 13, 12, 15, SHADOW_DEEP)
+        p.hline(13, 3, 12, SHADOW_WARM)
+    return p
+
+
+def city_sign(_unused=None) -> Patch:
+    """A sign in tube light where the cloth hung: the one place the city's
+    two accents, teal and red, are spent on the wall."""
+    p = Patch(TILE, TILE)
+    p.rect(2, 2, 13, 13, INK)
+    for x0, y0, x1, y1 in ((3, 3, 12, 3), (3, 12, 12, 12), (3, 3, 3, 12), (12, 3, 12, 12)):
+        p.rect(x0, y0, x1, y1, WATER)
+    p.hline(6, 5, 10, CLOTH)
+    p.hline(8, 5, 8, CLOTH)
+    p.hline(10, 5, 10, LIGHT_SOFT)
+    return p
+
+
+def city_tank_sheet() -> Patch:
+    """A rooftop water tank where the palm stood: cone, staved barrel with its
+    two hoops, and legs two pixels wide so that they cast whole shadows."""
+    p = Patch(TILE, TILE * 2)
+    for i in range(4):
+        p.hline(5 + i, 7 - i * 5 // 4, 8 + i * 5 // 4, SHADOW_DEEP)
+    p.rect(3, 9, 12, 22, SHADOW_DEEP)
+    p.vline(3, 9, 22, SHADOW_WARM)
+    p.vline(12, 9, 22, INK)
+    for hoop in (12, 18):
+        p.hline(hoop, 3, 12, INK)
+    for x in (6, 9):
+        p.vline(x, 10, 21, SHADOW_PIT)
+    p.hline(23, 2, 13, INK)
+    for x0 in (3, 11):
+        p.rect(x0, 24, x0 + 1, 31, INK)
+    for step in range(7):
+        p.set(5 + step, 25 + step, INK)
+    return p
+
+
+def city_backdrop(_unused=None) -> Patch:
+    """The wall behind the play, where the blind arcade was: one dark window
+    to a cell, so that a run of them is the front of a building across the
+    street. Dark on purpose -- two figures have to read against it, and the
+    lit windows are the far skyline's and the set pieces' to spend."""
+    p = Patch(TILE, TILE)
+    p.fill(SHADOW_DEEP)
+    ashlar(p, SHADOW_DEEP)
+    p.rect(4, 3, 11, 12, INK)
+    p.vline(8, 3, 12, SHADOW_PIT)
+    p.hline(7, 4, 11, SHADOW_PIT)
+    p.set(5, 4, SHADOW_WARM)
+    p.set(6, 5, SHADOW_WARM)
+    p.hline(2, 3, 12, SHADOW)
+    p.hline(13, 3, 12, SHADOW)
+    p.hline(14, 3, 12, SHADOW_PIT)
+    return p
+
+
+def city_gusset() -> Patch:
+    """The corner of a steel frame passing in front of the camera, where the
+    arch's soffit was: a straight brace and its plate, not a curve. The left
+    one of the pair, as fore_soffit() is."""
+    p = Patch(TILE, TILE)
+    for y in range(TILE):
+        for x in range(TILE):
+            if x + y < 9:
+                p.set(x, y, INK)
+            elif x + y < 11:
+                p.set(x, y, SHADOW_DEEP)
+    p.rect(0, 0, TILE - 1, 1, INK)
+    p.rect(0, 0, 1, TILE - 1, INK)
+    return p
+
+
+def city_hydrant(_unused=None) -> Patch:
+    """A fire hydrant where the urn stood."""
+    p = Patch(TILE, TILE)
+    p.rect(6, 6, 9, 14, CLOTH_DARK)
+    p.vline(6, 6, 14, CLOTH)
+    p.rect(7, 4, 8, 5, CLOTH_DARK)
+    p.hline(6, 5, 10, CLOTH)
+    p.rect(4, 9, 5, 10, CLOTH_DARK)
+    p.rect(10, 9, 11, 10, INK)
+    p.hline(15, 5, 10, INK)
+    return p
+
+
+def city_patches() -> dict:
+    block = city_block_sheet()
+    tank = city_tank_sheet()
+    lit, dark = Patch(TILE, TILE), Patch(TILE, TILE)
+    _sash(lit, 3, 2, True)
+    _sash(dark, 3, 2, False)
+    out = {
+        "window": lit,
+        "niche": dark,
+        "balustrade": city_rail(),
+        "balustrade_rug": city_rail(),
+        "backdrop": city_backdrop(),
+        "fore_soffit_l": city_gusset().mirror(),
+        "fore_soffit_r": city_gusset(),
+        "urn": city_hydrant(),
+        "column_shaft": city_post("shaft"),
+        "column_cap": city_post("cap"),
+        "column_base": city_post("base"),
+        "banner": city_sign(),
+        "palm_top": tank.sub(0, 0, TILE, TILE),
+        "palm_pot": tank.sub(0, TILE, TILE, TILE),
+    }
+    for i, part in enumerate(("arch_top_l", "arch_top_r", "arch_mid_l",
+                              "arch_mid_r", "arch_leg_l", "arch_leg_r")):
+        out[part] = block.sub((i % 2) * TILE, (i // 2) * TILE, TILE, TILE)
+    return out
+
+
 def build_patches() -> dict:
     sheet = arch_sheet()
     basin = fountain_sheet()
@@ -1136,6 +1337,8 @@ def build_patches() -> dict:
 
 def main() -> None:
     patches = build_patches()
+    if _ARGS.style == "city":
+        patches.update(city_patches())
     missing = [n for n in NAMES if n not in patches]
     if missing:
         raise SystemExit("no painter for %s" % ", ".join(missing))

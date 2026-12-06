@@ -70,9 +70,11 @@ var shadow_build_ms: float = 0.0
 const TILE_SET: TileSet = preload("res://assets/tiles.tres")
 const SUN_SHADER: Shader = preload("res://assets/world_shadow.gdshader")
 
-## The atlas as an image, which the shadow solve reads tile opacity from. The
-## atlas does not change while the game runs, so it is read once.
+## The atlas as an image, which the shadow solve reads tile opacity from. It
+## is read once for each ramp that is set: a theme brings its own atlas with
+## its ramp (GameTheme.use()), and a railing there is not shaped as one here.
 static var _atlas_image: Image
+static var _atlas_version := -1
 
 ## --- mechanisms --- cell -> Tiles.Kind, and cell -> the instance id that set
 ## it. See "The overlay" above.
@@ -182,12 +184,13 @@ func _apply_sun(seen: AsciiLevel, mid_decor: Dictionary, props: Dictionary) -> v
 
 ## The atlas image the shadow solve reads, or null with an error.
 static func atlas_image() -> Image:
-	if _atlas_image == null:
+	if _atlas_image == null or _atlas_version != Palette.version:
 		var atlas := TILE_SET.get_source(0) as TileSetAtlasSource
 		if atlas == null or atlas.texture == null:
 			push_error("Level: tile set has no atlas texture; no shadows")
 			return null
 		_atlas_image = atlas.texture.get_image()
+		_atlas_version = Palette.version
 	return _atlas_image
 
 

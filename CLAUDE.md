@@ -24,7 +24,9 @@ Other entry points:
 godot --headless --path . --import                               # rebuild .godot/ and the class cache
 godot --headless --path . --script tools/configure_project.gd    # regenerate project.godot
 python3 tools/generate_tiles_png.py                              # assets/tiles.png from the palette
-python3 tools/generate_tiles_png.py --ramp T.json --out T.png    # another theme's atlas from its ramp
+python3 tools/generate_tiles_png.py --style city --ramp themes/city_night/ramp.json \
+  --out themes/city_night/tiles.png                              # a theme's atlas from its ramp
+godot --path . -- --theme city_night                             # play in a theme (GameTheme)
 godot --headless --path . --script tools/build_tileset.gd        # assets/tiles.tres
 xvfb-run -a godot --path . --rendering-driver opengl3 \
   --script tools/screenshot.gd -- --scene res://scenes/game.tscn --out /tmp/shots --shots 1,3,6
@@ -88,6 +90,9 @@ value, which compiles, lints, and holds the first ramp it saw for the life of
 the process. Python tools read the ramp out of `palette.gd` through
 `tools/palette_ramp.py`; a hex value pasted into a second file is a second
 palette, and the atlas had grown three tones the first had never heard of.
+A theme is set through `GameTheme.use()`, which brings its atlas and its
+skyline with its ramp; a bare `Palette.apply()` is for judging a ramp, not
+for playing in one.
 
 **A hazard narrower than grab reach is not a hazard.** The ledge-grab probe
 runs every falling frame, so a 2-tile spike pit is free passage. A pit must be

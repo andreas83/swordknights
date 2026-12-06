@@ -109,6 +109,22 @@ A theme is a directory of data, not code: a ramp, the atlas baked from it,
 and a recipe for the four things below. (Not a class called `Theme`: Godot's
 UI already has one.)
 
+**Started, with City Night.** `GameTheme` is the catalogue and `use()` the one
+door. City Night has its ramp (blue-black and sodium amber), its atlas, and
+its skyline: towers with their windows lit, setbacks and spires, water tanks,
+a moon. The first attempt was a ramp alone, and the owner's verdict on it was
+exact -- a blue Alcázar is still the Alcázar -- so the cells that said so were
+repainted: the arcade is a tenement front, the balustrade an iron rail, the
+column a steel post, the palm a water tank. Of the list below, 1 and 3 are
+done for it. It is reached with `godot --path . -- --theme city_night` and
+with `--theme` in the screenshot tool, and **not yet from the menu**.
+
+Known to be wrong in City Night today: the hour's grade still pulls toward
+crimson (2); the brazier is still a brazier; the HUD's dim lines were tuned
+against a crimson sky and are faint on this one; the campaign's tower is not
+drawn; the bricked-up doorways keep their arched heads; and it has the
+Alcázar's music.
+
 What still ignores the ramp, in the order it should stop:
 
 1. **The atlas.** Bake one per theme in the build (`--ramp`), and have `Level`

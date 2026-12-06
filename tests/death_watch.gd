@@ -46,7 +46,8 @@ extends GutHookScript
 ## after it a game drawn in another theme, where a colour assert fails -- or
 ## passes -- for a reason that is not the code under it, in an order nobody
 ## chose. So a test that ends themed is failed here, by name, and the
-## reference is put back before the next begins.
+## reference is put back before the next begins -- the whole theme, its atlas
+## with its ramp (GameTheme.reset()), since a test may have set either.
 ## tests/unit/test_palette_theme.gd proves that verdict goes red.
 ##
 ## Not a `class_name`, for the reason tests/duel_support.gd gives: test support
@@ -125,8 +126,8 @@ func close_test() -> void:
 		)
 	_expected = 0
 	_deaths.clear()
-	if not Palette.is_reference():
-		Palette.reset()
+	if not GameTheme.is_reference():
+		GameTheme.reset()
 		_report.call(
 			"the test ended with a theme's ramp still applied. The palette is static, "
 			+ "so every test after this one would have run in it: call Palette.reset() "

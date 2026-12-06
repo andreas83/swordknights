@@ -150,9 +150,25 @@ by ([`roadmap.md`](roadmap.md)), and it rests on three rules:
   and `generate_tiles_png.py --ramp` for that theme's atlas, each refusing a
   file that is not a whole ramp.
 
-What does not follow the ramp yet is listed in the roadmap: the atlas the
-level loads is still the one baked from the reference, and the hour's grade
-(`TimeOfDay`, `WorldGrade`) multiplies toward crimson whatever the ramp is.
+### A theme is a ramp and what a ramp cannot say
+
+`GameTheme` is the catalogue of themes and `GameTheme.use(id)` the one door:
+it applies the theme's ramp, puts the atlas baked from that ramp into the
+game's one `TileSet`, and names the recipe `ParallaxSky` builds its skyline
+from -- domes and minarets under a sun for the Alcázar, flat-roofed towers
+with lit windows under a moon for City Night. All of it or none: a ramp over
+another theme's atlas is a look nobody designed.
+
+Every theme's atlas has the same tiles in the same cells, so the `TileSet`'s
+collision and custom data are the reference's, untouched. A theme repaints
+the cells that say where the place is -- the arch, the balustrade, the
+column, the hanging cloth -- with `generate_tiles_png.py --style`, and leaves
+the rest. That is what keeps a theme from being a realm: nothing a jump can
+measure moves ([`roadmap.md`](roadmap.md)).
+
+What does not follow a theme yet is listed in the roadmap: above all the
+hour's grade (`TimeOfDay`, `WorldGrade`, `MatchDusk`), which multiplies
+toward crimson whatever the ramp is.
 
 One subtlety worth knowing if you edit the atlas generator: PIL's `fill`
 **replaces** a pixel including its alpha rather than compositing onto it, so
