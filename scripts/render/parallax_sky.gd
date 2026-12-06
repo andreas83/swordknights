@@ -74,6 +74,11 @@ var east := false
 var windows_lit := false
 
 var _layers: Array = []
+## Which skyline _layers holds. Drawn by this and not by the theme in use: a
+## house has none of a tower's parts, so a sky that asked the theme again on
+## every frame failed on every block the moment a theme was set under it.
+## That is not allowed (GameTheme.use()), and it still must not be a crash.
+var _towers := false
 var _time: float = 0.0
 
 
@@ -93,12 +98,12 @@ func _build() -> void:
 	_layers.clear()
 
 	var span := 1600.0
-	var towers: bool = GameTheme.recipe()["skyline"] == &"towers"
+	_towers = GameTheme.recipe()["skyline"] == &"towers"
 	for index: int in _DEPTHS.size():
 		var scale := 0.55 + _DEPTHS[index]
 		var buildings: Array = []
 		var x := -320.0
-		while towers and x < span:
+		while _towers and x < span:
 			var block := _tower_block(rng, scale, index)
 			block["x"] = x
 			buildings.append(block)
@@ -126,7 +131,7 @@ func _draw() -> void:
 	elif shows_sun():
 		_draw_sun(view, cam)
 	_draw_flock(view, cam)
-	if recipe["skyline"] == &"towers":
+	if _towers:
 		_draw_towers(view, cam)
 		return
 
@@ -350,8 +355,13 @@ func _draw_tower_block(b: Dictionary, x: float, baseline: float, color: Color,
 ## The moon: one hard pale disc high on the far side of the sky from where the
 ## reference hangs its sun, a ring of thin light about it, and two seas.
 func _draw_moon(view: Vector2, cam: Vector2) -> void:
+	# To the right, and never as far in as the middle: the disc is paper, which
+	# is the tone of everything written across the top of a screen -- the
+	# title's wordmark, a duel's zone caption -- and at 0.74 it sat on the
+	# wordmark's last letter and drifted under the caption. The farthest
+	# thing in the sky has the least business moving, besides.
 	var at := Vector2(
-		maxf(view.x * 0.74 - cam.x * SUN_DRIFT, view.x * 0.42), view.y * 0.2)
+		maxf(view.x * 0.86 - cam.x * SUN_DRIFT, view.x * 0.68), view.y * 0.2)
 	draw_circle(at, 30.0, Palette.with_alpha(Palette.light_soft, 0.05))
 	draw_circle(at, 19.0, Palette.with_alpha(Palette.light_soft, 0.08))
 	draw_circle(at, 11.0, Palette.paper)

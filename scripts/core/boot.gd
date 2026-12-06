@@ -12,8 +12,9 @@ func _ready() -> void:
 	# never boots the game -- a test, the trace tool -- plays unassisted.
 	Assist.load_saved()
 	# A theme is set here, before the first scene is built: the only time the
-	# palette allows it (GameTheme.use()). Until the menu has a row for it
-	# (docs/roadmap.md, phase 1) it is asked for on the command line:
+	# palette allows it (GameTheme.use()). The player's choice (SETTINGS,
+	# THEME) is a save and loads here for the reason the assists do; the
+	# command line outranks it, for a look at a theme without choosing it:
 	#     godot --path . -- --theme city_night
 	_use_the_theme_asked_for()
 	# Deferred: the tree is still building children while _ready runs, and
@@ -26,6 +27,10 @@ func _use_the_theme_asked_for() -> void:
 	var at := args.find("--theme")
 	if at >= 0 and at + 1 < args.size():
 		GameTheme.use(StringName(args[at + 1]))
+		return
+	var saved := GameTheme.saved_choice()
+	if saved != GameTheme.current:
+		GameTheme.use(saved)
 
 
 func _go() -> void:

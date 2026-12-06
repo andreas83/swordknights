@@ -430,6 +430,22 @@ looks for anything they can set. Off by default, saved at once to
 boots the game plays unassisted, whatever a developer last chose. Six rows
 made the pitch 15 rather than 16, or the build line landed on the rail's hint.
 
+**THEME** chooses the place the game is in (`GameTheme`, `docs/roadmap.md`).
+It is the page's one row that is neither a gauge nor a switch: left, right,
+JUMP and a tap each step through the catalogue, and the row shows the theme
+by name -- lit while it is not the theme the title is standing in. That
+distinction is the whole design. A theme is set before a scene is built and
+never under one, and this page is drawn over a standing title, so the row
+only chooses; closing the page is what uses the choice, by taking the title
+down and building it again (`MenuScene._close_settings()`). The rebuild is
+deferred out of the page's own input handler, or a tap on BACK finds itself
+out of the tree with no viewport to mark the tap handled in -- on touch
+alone, which is the screen the game is for. The choice is saved to
+`user://theme.cfg` when it is used and read at boot; `-- --theme <id>` on the
+command line outranks it without changing it. Eight rows made the pitch 12
+and the drop 26, for the reason seven made them 13 and 30. Twelve is as tight
+as rows of seven-unit capitals go: a ninth row means a second page.
+
 ### Chapter select
 
 The title screen's ADVENTURE opens *The Last Light*'s chapter select

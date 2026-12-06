@@ -42,13 +42,16 @@ const REPEAT_DELAY := 0.22
 const REPEAT_FIRST := 0.42
 const STEP := 0.1
 const GAUGE_CELLS := 10
-## Thirteen since HAPTICS made it seven rows: at fifteen (six rows) the build
-## line under a seventh landed on the rail. Thirteen is the selection band's
-## own height, so the bands meet and a tap has no gap between rows to fall in.
-const ROW_HEIGHT := 13.0
-## From the top of the title to the first row: four units tighter than six
-## rows had, for the same reason.
-const LIST_DROP := 30.0
+## Twelve since THEME made it eight rows, and for the reason it was thirteen
+## when HAPTICS made it seven: at thirteen the build line under an eighth row
+## landed on the rail, on top of the hint. It is the selection band's height
+## as well, so the bands meet and a tap has no gap between rows to fall in.
+## The cap of the text is seven, so twelve still leaves a row its air; a ninth
+## row will not fit this way, and the page will have to turn instead.
+const ROW_HEIGHT := 12.0
+## From the top of the title to the first row: four units tighter again, which
+## with the row's one puts the build line a unit from where seven rows had it.
+const LIST_DROP := 26.0
 ## The gauge's cells, as drawn and as tapped.
 const GAUGE_CELL := Vector2(4.0, 7.0)
 ## How long the stick is ignored after a tap: the same thumb is now on the
@@ -59,7 +62,7 @@ const TAP_HOLD := 0.42
 const SWORD_REACH := Vector2(110.0, 50.0)
 const COLUMN_WIDTH := 168.0
 
-enum Kind { GAUGE, TOGGLE, ACTION }
+enum Kind { GAUGE, TOGGLE, ACTION, CHOICE }
 
 ## Test seam: set before _ready to drive a panel without the autoload.
 var audio: Node
@@ -68,6 +71,7 @@ var _index := 0
 var _repeat := 0.0
 var _hold := 0.0
 var _settings: AudioSettings
+var _theme: StringName = GameTheme.current
 ## Where each row, and each gauge's cells, can be tapped, as last drawn.
 var _row_rects: Array[Rect2] = []
 var _gauge_rects: Dictionary = {}
@@ -78,6 +82,7 @@ var _rows: Array[Dictionary] = [
 	{"id": "mute", "label": "MUTE", "kind": Kind.TOGGLE, "bus": &""},
 	{"id": "haptics", "label": "HAPTICS", "kind": Kind.TOGGLE, "bus": &""},
 	{"id": "warnings", "label": "LONGER WARNINGS", "kind": Kind.TOGGLE, "bus": &""},
+	{"id": "theme", "label": "THEME", "kind": Kind.CHOICE, "bus": &""},
 	{"id": "back", "label": "BACK", "kind": Kind.ACTION, "bus": &""},
 ]
 
@@ -112,6 +117,15 @@ func index() -> int:
 
 ## The value a row shows, 0..1 for a gauge and 0/1 for the switch. Public so a
 ## test can read the panel without reading pixels.
+## The theme the THEME row stands on. Not yet the theme in use: a theme is set
+## before a scene is built and never under one (GameTheme.use()), and this
+## page is drawn over a standing title. So the row only chooses, and the title
+## is built again in the choice when the page closes
+## (MenuScene._close_settings()).
+func chosen_theme() -> StringName:
+	return _theme
+
+
 func value_of(row: Dictionary) -> float:
 	match int(row["kind"]):
 		Kind.GAUGE:
@@ -157,6 +171,9 @@ func adjust(by: int) -> void:
 			# "on" is silence.
 			if (by > 0) != is_on(row):
 				_flip(row)
+		Kind.CHOICE:
+			_theme = GameTheme.step(_theme, by)
+			_play("ui_move")
 		_:
 			return
 	queue_redraw()
@@ -172,6 +189,8 @@ func confirm() -> void:
 		Kind.TOGGLE:
 			_flip(row)
 			queue_redraw()
+		Kind.CHOICE:
+			adjust(1)
 		_:
 			# A gauge has nothing to confirm; nudge it so the press is felt.
 			adjust(1)
@@ -246,6 +265,8 @@ func jump_word() -> String:
 			return "LOUDER|MORE"
 		Kind.TOGGLE:
 			return "SWITCH"
+		Kind.CHOICE:
+			return "NEXT"
 		_:
 			return "BACK"
 
@@ -389,7 +410,7 @@ func _draw() -> void:
 func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect2:
 	var left := column.position.x + 12.0
 	var right := column.end.x
-	var band := Rect2(column.position.x + 4.0, y - 3.0, column.size.x - 8.0, 13.0)
+	var band := Rect2(column.position.x + 4.0, y - 3.0, column.size.x - 8.0, ROW_HEIGHT)
 
 	if selected:
 		draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
@@ -411,6 +432,14 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 			UiFont.draw_text(self, "ON" if on else "OFF", Vector2(right - 2.0, y + 1.0),
 				UiFont.Cut.MICRO,
 				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55),
+				UiFont.Align.RIGHT, 0.5)
+		Kind.CHOICE:
+			# The choice by name; lit while it differs from the theme the
+			# title is standing in, which is the one it will be rebuilt in.
+			var waiting := _theme != GameTheme.current
+			UiFont.draw_text(self, String(GameTheme.CATALOGUE[_theme]["name"]),
+				Vector2(right - 2.0, y + 1.0), UiFont.Cut.MICRO,
+				Palette.light if waiting else Palette.with_alpha(Palette.paper, 0.7),
 				UiFont.Align.RIGHT, 0.5)
 		_:
 			pass

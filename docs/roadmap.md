@@ -116,8 +116,11 @@ a moon. The first attempt was a ramp alone, and the owner's verdict on it was
 exact -- a blue Alcázar is still the Alcázar -- so the cells that said so were
 repainted: the arcade is a tenement front, the balustrade an iron rail, the
 column a steel post, the palm a water tank. Of the list below, 1 and 3 are
-done for it. It is reached with `godot --path . -- --theme city_night` and
-with `--theme` in the screenshot tool, and **not yet from the menu**.
+done for it, and of 5 the first half: it is chosen under **Settings, Theme**
+on the title screen, the choice is saved, and the title is built again in it
+when the page closes -- a theme is never set under a standing scene. A duel
+or a run cannot yet name its own theme, and online it is each player's own,
+which is allowed because a theme changes nothing two peers must agree on.
 
 Known to be wrong in City Night today: the hour's grade still pulls toward
 crimson (2); the brazier is still a brazier; the HUD's dim lines were tuned

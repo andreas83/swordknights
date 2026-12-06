@@ -287,9 +287,39 @@ func _open_settings() -> void:
 	queue_redraw()
 
 
+## Closing the page is when a theme chosen on it is used. A theme is set
+## before a scene is built and never under one (GameTheme.use()), so the title
+## does not re-light itself: it is taken down, the theme is set, and it is
+## built again -- what the player sees is the title come back in the place
+## they chose.
+##
+## Not from inside this signal. The page that just closed is still in its own
+## input handler, and after a tap on BACK it goes on to tell its viewport the
+## tap is handled; taken out of the tree under it, it has no viewport to tell.
+## That is a script error on the touch screen alone -- the keys close the page
+## from _process -- which is the screen this game is made for. Deferred, the
+## rebuild runs once the handler has returned and still before the frame is
+## drawn, so the standing title is never shown in a ramp it was not built in.
 func _close_settings() -> void:
 	_settings.visible = false
 	queue_redraw()
+	if _settings.chosen_theme() != GameTheme.current:
+		_rebuild_in.call_deferred(_settings.chosen_theme())
+
+
+## Uses and keeps the theme `id`, and builds the title again in it. Only a
+## title that is the running scene can be built again, and a theme is not set
+## under one that cannot: a menu something else holds -- a test, a tool --
+## stays in the theme it was built in, and nothing is kept.
+func _rebuild_in(id: StringName) -> void:
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	if not GameTheme.use(id):
+		return
+	var err := GameTheme.save_choice(id)
+	if err != OK:
+		push_warning("theme: could not save the choice: %s" % error_string(err))
+	get_tree().reload_current_scene()
 
 
 func _process(delta: float) -> void:
