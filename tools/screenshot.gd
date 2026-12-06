@@ -37,6 +37,18 @@ extends SceneTree
 ## dawn after the last entry.
 ##
 ##     ... --script tools/screenshot.gd -- --chapter 3 --out /tmp/iv --shots 0.6,1.8
+##
+## --ramp sets another theme's ramp (a JSON file, tone name to "rrggbb";
+## Palette.ramp_from_json()) before anything is built, which is the only time
+## Palette allows it. --atlas puts that theme's atlas, baked from the same file
+## by tools/generate_tiles_png.py --ramp, into the game's one TileSet. Together
+## they are how a ramp is judged on a real level before the game can load a
+## theme itself (docs/roadmap.md, phase 1); what still shows the reference's
+## colours in such a shot is what does not follow the ramp yet.
+##
+##     python3 tools/generate_tiles_png.py --ramp city.json --out /tmp/city.png
+##     ... --script tools/screenshot.gd -- --ramp city.json --atlas /tmp/city.png \
+##       --out /tmp/city --shots 1.0,3.0 --hold move_right
 
 var _scene_path := "res://scenes/game.tscn"
 var _out_dir := "user://shots"
@@ -49,6 +61,8 @@ var _chapter := -1
 var _ending := false
 var _drive := ""
 var _driving := false
+var _ramp_path := ""
+var _atlas_path := ""
 
 var _elapsed := 0.0
 var _taken := 0
@@ -56,6 +70,9 @@ var _taken := 0
 
 func _initialize() -> void:
 	_parse_args()
+	if not _set_the_theme():
+		quit(1)
+		return
 
 	if _chapter >= 0 or _ending:
 		_scene_path = "res://scenes/campaign_game.tscn"
@@ -113,6 +130,24 @@ func _capture(index: int) -> void:
 		push_error("could not write %s: %d" % [path, err])
 		return
 	print("wrote %s (%dx%d) at t=%.2f" % [path, image.get_width(), image.get_height(), _elapsed])
+
+
+## --ramp and --atlas, before the scene is loaded: Palette's contract is that
+## a ramp is applied before anything is built, and a scene builds as it loads.
+func _set_the_theme() -> bool:
+	if _ramp_path != "":
+		var ramp := Palette.ramp_from_json(FileAccess.get_file_as_string(_ramp_path))
+		if not Palette.apply(ramp):
+			push_error("screenshot: %s is not a whole ramp" % _ramp_path)
+			return false
+	if _atlas_path != "":
+		var image := Image.load_from_file(_atlas_path)
+		var source := Level.TILE_SET.get_source(0) as TileSetAtlasSource
+		if image == null or source == null:
+			push_error("screenshot: could not put %s into the tile set" % _atlas_path)
+			return false
+		source.texture = ImageTexture.create_from_image(image)
+	return true
 
 
 ## --drive's player, once the scene is in the tree and its prince exists.
@@ -228,6 +263,12 @@ func _parse_args() -> void:
 				i += 1
 			"--drive":
 				_drive = value
+				i += 2
+			"--ramp":
+				_ramp_path = value
+				i += 2
+			"--atlas":
+				_atlas_path = value
 				i += 2
 			_:
 				i += 1
