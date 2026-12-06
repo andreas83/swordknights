@@ -1,16 +1,15 @@
 class_name Acrobatics
 extends RefCounted
-## The stick avatar's flourishes: a front flip on a running jump, a backflip
-## out of the backstep, a flip into the dive kick and a spinning air slash.
+## The stick's flourishes: a front flip on a running jump, a backflip out of
+## the backstep, a flip into the dive kick, a spinning air slash and the roll
+## turned right over.
 ##
-## The owner made the stick avatar the default and asked for poses a stick
-## figure can do and a robe cannot: loops and flips. They are a layer over the
-## shared pose (PlayerArt._posture()), not new poses, so every state keeps its
-## read -- the backstep still leans away, the kick still leads with the heel --
-## and only turns the whole body about the waist while it happens (the pose
-## field `spin`, applied once in PlayerArt._rig()). A costume opts in
-## (`Costume.acrobatic()`); the robed figures do not, because a cowl and a
-## floor-length robe drawn on horizontal rungs fall apart upside down.
+## The owner made the stick the default and asked for poses a stick figure can
+## do and a robe could not: loops and flips. They are a layer over the shared
+## pose (PlayerArt._posture()), not new poses, so every state keeps its read
+## -- the backstep still leans away, the kick still leads with the heel -- and
+## only turns the whole body about the waist while it happens (the pose field
+## `spin`, applied once in PlayerArt._rig()).
 ##
 ## Nothing here touches play. The hitbox, the timings, the grab probe and the
 ## sword's reach are the same with or without a flip; the blade turns with the

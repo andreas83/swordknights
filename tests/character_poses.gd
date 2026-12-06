@@ -13,16 +13,17 @@ extends SceneTree
 ## the character's feet pinned to FEET so a fixed crop lands on it every time.
 ## tests/character_contact_sheet.py turns the frames into docs/character-states.png.
 ##
-## `--figure heroine` dresses the player as the heroine (CharacterLook) instead
-## of the prince, so both figures are rendered through every pose in this one
-## table -- a pose added to it is a pose checked on both. Those two runs side by
-## side are docs/heroine-poses.png. The table is PoseCatalogue.prince_table()
+## `--figure <id>` dresses the player as that figure of CharacterLook.FIGURES,
+## so every figure is rendered through every pose in this one table. The stick
+## is the one there is, and an id that names no figure is the stick:
+## docs/heroine-poses.png, the robed prince and the heroine side by side, is a
+## record (docs/character.md). The table is PoseCatalogue.prince_table()
 ## (scripts/ui/pose_catalogue.gd), which the pose lab browses on the phone, and
 ## the pinning is PoseCatalogue.pin_player(), so the sheet and the lab cannot
 ## pose a moment two different ways.
 
 const FEET := Vector2(160.0, 124.0)
-## Long enough for the cloth lag and the squash spring to settle on the pose.
+## Long enough for the blend and the squash spring to settle on the pose.
 const SETTLE_FRAMES := 14
 ## Effects are fired this many frames before the shutter, so the dust is still
 ## in the air when the frame is taken.

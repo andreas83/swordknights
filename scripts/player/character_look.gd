@@ -26,19 +26,19 @@ const FIGURES: Array[Dictionary] = [
 	{"id": "stick", "name": "STICK"},
 ]
 
-## The body's colour: lit cloth, shade cloth and the darker plane behind. The
-## adventure's choice; the duel swaps in the seat's team colour.
+## The body's colour: lit cloth for the near limbs and shade cloth for the
+## far. The adventure's choice; the duel swaps in the seat's team colour.
 static var outfits: Array[Dictionary]:
 	get:
 		return [
 			{"id": "crimson", "name": "CRIMSON",
-				"cloth": Palette.cloth, "dark": Palette.cloth_dark, "back": Palette.shadow_deep},
+				"cloth": Palette.cloth, "dark": Palette.cloth_dark},
 			{"id": "ember", "name": "EMBER",
-				"cloth": Palette.shadow_warm, "dark": Palette.shadow, "back": Palette.shadow_pit},
+				"cloth": Palette.shadow_warm, "dark": Palette.shadow},
 			{"id": "saffron", "name": "SAFFRON",
-				"cloth": Palette.mid, "dark": Palette.shadow_warm, "back": Palette.shadow_pit},
+				"cloth": Palette.mid, "dark": Palette.shadow_warm},
 			{"id": "wine", "name": "WINE",
-				"cloth": Palette.shadow, "dark": Palette.shadow_pit, "back": Palette.ink},
+				"cloth": Palette.shadow, "dark": Palette.shadow_pit},
 		]
 
 ## The head's colour, lit and shaded, on the same gold-to-crimson scale as the
@@ -155,8 +155,6 @@ func dress(art: PlayerArt) -> void:
 	var head := option("skin")
 	art.cloth = body["cloth"]
 	art.cloth_dark = body["dark"]
-	art.cloak_shade = body["back"]
-	art.accent = Palette.light_warm
 	var stick := StickCostume.new()
 	stick.head_lit = head["lit"]
 	stick.head_shade = head["shade"]

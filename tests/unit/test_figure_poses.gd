@@ -1,30 +1,28 @@
 extends GutTest
 ## Every pose renders as every figure: every Player state and every Fighter
-## state, the prince, the heroine and the stick avatar, with no
-## engine error and inside the box a figure of that size can occupy
+## state, on each figure of the list -- the stick is the one there is -- with
+## no engine error and inside the box a figure of that size can occupy
 ## (scripts/player/costume.gd).
 ##
 ## The states are read from the enums, not listed here. A pose added to
 ## player_art.gd or sword_poses.gd is a state added to Player.State, and so a
 ## pose this test draws on every figure without anyone remembering to add it --
 ## which is the promise the costume layer makes, held. The figures are read
-## from CharacterLook.FIGURES for the same reason: a fifth figure is drawn
+## from CharacterLook.FIGURES for the same reason: a second figure is drawn
 ## through every pose here the day it is added to the list.
 ##
 ## Godot refuses to triangulate a polygon that crosses itself and says so as an
 ## engine error, which GUT fails the test on; that is how a costume plane that
 ## folds over in some pose shows up here. The frame counter is the guard that
 ## the drawing happened at all: a headless run that never called _draw() would
-## otherwise pass having drawn nothing.
-##
-## The prince draws through PlayerArt's own helpers and so keeps no box; every
-## other costume records what it drew, and that box is held to the envelope.
+## otherwise pass having drawn nothing. A costume records the box round what
+## it drew, and that box is held to the envelope.
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const FIGHTER_SCENE := preload("res://scenes/fighter.tscn")
 ## Around the feet, in the art's own units. The figure is 22 tall and its
-## widest pose -- a lunge with the cloth streaming -- reaches about 20 either
-## side; a plane outside this box has come loose from the rig.
+## widest pose, a lunge, reaches about 20 either side; a stroke outside this
+## box has come loose from the rig.
 const ENVELOPE := Rect2(-30.0, -34.0, 60.0, 40.0)
 ## The costume class each figure id is dressed in.
 var costumes := {
@@ -96,8 +94,7 @@ func _drew(art: PlayerArt, what: String) -> int:
 	await wait_process_frames(2)
 	var drew := art.costume.frames_drawn > before
 	assert_true(drew, "%s was drawn" % what)
-	if art.costume.get_script() != Costume:
-		var box := art.costume.drawn
-		assert_true(box.has_area(), "%s drew some planes" % what)
-		assert_true(ENVELOPE.encloses(box), "%s stays on its rig: %s" % [what, box])
+	var box := art.costume.drawn
+	assert_true(box.has_area(), "%s drew something" % what)
+	assert_true(ENVELOPE.encloses(box), "%s stays on its rig: %s" % [what, box])
 	return 1 if drew else 0

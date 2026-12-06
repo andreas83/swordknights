@@ -21,7 +21,7 @@ extends Node2D
 
 enum Body { ADVENTURE, FIGHTER }
 
-## Long enough for the cloth lag and the squash spring to settle on a pose,
+## Long enough for the blend and the squash spring to settle on a pose,
 ## as tests/character_poses.gd waits.
 const SETTLE := 14
 ## Frames into a pose before the dust it asks for is raised.

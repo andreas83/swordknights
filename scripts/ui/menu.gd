@@ -148,7 +148,7 @@ func _build_rows() -> Array[Dictionary]:
 	out.append({
 		"id": "wardrobe",
 		"title": "WARDROBE",
-		"subtitle": "PRINCE OR HEROINE, AND WHAT THEY WEAR",
+		"subtitle": "EACH PLAYER'S COLOURS",
 		"scene": WARDROBE_SCENE,
 		"enabled": true,
 	})

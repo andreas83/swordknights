@@ -8,7 +8,7 @@ extends Node2D
 ## Standing still with nothing pressed starts a clock, `still`. Nothing happens
 ## for FIDGET_AFTER seconds — a player who has stopped to look at a gap must not
 ## be interrupted by a performance. Then a **fidget**, short and small: a glance
-## over the shoulder, a tug at the sash. Then at BIT_AFTER a **bit**, long
+## over the shoulder, a tug at the waist. Then at BIT_AFTER a **bit**, long
 ## enough to have a beginning, a middle and a punchline, chosen pseudo-randomly
 ## from LONG and never the same one twice in a row, followed every CYCLE
 ## seconds by another, with a fidget in each gap. The full table is in
@@ -127,63 +127,59 @@ const TAP_HZ := 3.0
 ## Poses a track holds or returns to.
 const SEATED := {
 	"sink": 6.0, "squash": 0.86, "lean": -0.2, "stance": 1.9, "knee": 0.6,
-	"hem_lift": -1.2, "hem_spread": 3.4, "hood_tilt": 0.05,
+	"shadow_spread": 3.4,
 	"arm_a": 0.9, "arm_a_len": 4.6, "arm_b": 0.7, "arm_b_len": 4.6,
-	"cloak_sweep": 1.4, "cloak_rise": -0.6, "cloak_flare": 1.4, "blade": INF,
+	"blade": INF,
 }
 const YAWN := {
 	"sink": 6.0, "squash": 0.92, "lean": -0.6, "stance": 1.9, "knee": 0.6,
-	"hem_lift": -1.2, "hem_spread": 3.4, "hood_tilt": -0.42, "glint": 0.0,
+	"shadow_spread": 3.4, "glint": 0.0,
 	"arm_a": -1.35, "arm_a_len": 6.8, "arm_b": -1.75, "arm_b_len": 6.6,
-	"cloak_sweep": 1.4, "cloak_rise": -0.2, "cloak_flare": 1.4, "blade": INF,
+	"blade": INF,
 }
 const NODDING := {
 	"sink": 6.0, "squash": 0.86, "lean": 0.2, "stance": 1.9, "knee": 0.6,
-	"hem_lift": -1.2, "hem_spread": 3.4, "hood_tilt": 0.42, "glint": 0.2,
+	"shadow_spread": 3.4, "glint": 0.2,
 	"arm_a": 0.9, "arm_a_len": 4.6, "arm_b": 0.7, "arm_b_len": 4.6,
-	"cloak_sweep": 1.4, "cloak_rise": -0.6, "cloak_flare": 1.4, "blade": INF,
+	"blade": INF,
 }
-const HAND_UP := {"arm_a": -0.4, "arm_a_len": 6.2, "blade": INF, "hood_tilt": -0.3}
-const HAND_HIGH := {"arm_a": -0.6, "arm_a_len": 6.4, "blade": INF, "hood_tilt": -0.45,
+const HAND_UP := {"arm_a": -0.4, "arm_a_len": 6.2, "blade": INF}
+const HAND_HIGH := {"arm_a": -0.6, "arm_a_len": 6.4, "blade": INF,
 	"lean": 0.2}
 const LUNGE := {
 	"arm_a": 1.25, "arm_a_len": 7.4, "blade": INF, "lean": 3.6, "sink": 3.0,
-	"stride": 2.0, "stance": 1.4, "knee": 1.0, "hood_tilt": 0.55, "hem_lift": 1.2,
-	"cloak_sweep": 2.0, "cloak_rise": 1.0,
+	"stride": 2.0, "stance": 1.4, "knee": 1.0,
 }
 const SNATCHED := {
 	"arm_a": 1.25, "arm_a_len": 7.4, "blade": 1.55, "lean": 3.6, "sink": 3.0,
-	"stride": 2.0, "stance": 1.4, "knee": 1.0, "hood_tilt": 0.55, "hem_lift": 1.2,
-	"cloak_sweep": 2.0, "cloak_rise": 1.0,
+	"stride": 2.0, "stance": 1.4, "knee": 1.0,
 }
 const BONK := {
-	"arm_a": -1.65, "arm_a_len": 4.0, "squash": 0.93, "hood_tilt": 0.5, "sink": 0.6,
+	"arm_a": -1.65, "arm_a_len": 4.0, "squash": 0.93, "sink": 0.6,
 	"glint": 0.0, "blade": -2.0,
 }
 const ASLEEP := {
 	"blade": 1.57, "arm_a": 1.15, "arm_a_len": 7.0, "arm_b": 1.0, "arm_b_len": 6.6,
-	"lean": 1.4, "sink": 0.6, "hood_tilt": 0.45, "glint": 0.0, "stance": 1.0,
-	"cloak_sweep": 0.3,
+	"lean": 1.4, "sink": 0.6, "glint": 0.0, "stance": 1.0,
 }
 const SAGGED := {
 	"blade": 1.57, "arm_a": 1.15, "arm_a_len": 7.0, "arm_b": 1.0, "arm_b_len": 6.6,
-	"lean": 2.0, "sink": 1.2, "hood_tilt": 0.6, "glint": 0.0, "stance": 1.0,
-	"cloak_sweep": 0.3,
+	"lean": 2.0, "sink": 1.2, "glint": 0.0, "stance": 1.0,
 }
 const STARTLED := {
-	"squash": 1.1, "bob": -1.6, "lean": -0.6, "hood_tilt": -0.35, "glint": 1.0,
+	"squash": 1.1, "bob": -1.6, "lean": -0.6, "glint": 1.0,
 	"arm_a": 1.15, "arm_a_len": 7.0, "arm_b": -0.7, "arm_b_len": 6.4, "blade": 1.3,
-	"cloak_rise": 2.2, "cloak_flare": 1.4, "stance": 1.3,
+	"stance": 1.3,
 }
 const AKIMBO := {
-	"hood_face": 0.3, "twist": 1.1, "lean": 0.0, "stance": 1.1, "hem_lift": 1.6,
+	"face": 0.3, "lean": 0.0, "stance": 1.1,
 	"arm_a": 0.85, "arm_a_len": 4.6, "arm_b": 2.25, "arm_b_len": 4.6,
-	"blade": 1.75, "hood_tilt": -0.04, "cloak_sweep": 0.3,
+	"blade": 1.75,
 }
 const SIGH := {
-	"hood_face": 0.3, "twist": 1.0, "lean": 0.3, "stance": 1.1, "sink": 0.4,
+	"face": 0.3, "lean": 0.3, "stance": 1.1, "sink": 0.4,
 	"arm_a": 0.85, "arm_a_len": 4.6, "arm_b": 2.25, "arm_b_len": 4.6,
-	"blade": 1.75, "hood_tilt": 0.3, "squash": 0.965, "cloak_sweep": 0.3,
+	"blade": 1.75, "squash": 0.965,
 }
 
 ## Keyframes: [seconds, overrides]. A field missing from a key is the resting
@@ -192,30 +188,30 @@ const SIGH := {
 const TRACKS := {
 	Bit.GLANCE: [
 		[0.0, {}],
-		[0.3, {"hood_face": -1.0, "lean": 0.1, "twist": 0.86, "cloak_sweep": 0.2}],
-		[0.95, {"hood_face": -1.0, "lean": 0.1, "twist": 0.86, "hood_tilt": 0.12}],
-		[1.3, {"hood_face": 1.0, "hood_tilt": -0.04}],
+		[0.3, {"face": -1.0, "lean": 0.1}],
+		[0.95, {"face": -1.0, "lean": 0.1}],
+		[1.3, {"face": 1.0}],
 		[1.6, {}],
 	],
 	Bit.SASH: [
 		[0.0, {}],
-		[0.3, {"arm_a": 1.18, "arm_a_len": 5.0, "hood_tilt": 0.32, "lean": 0.8, "blade": 2.0}],
-		[0.55, {"arm_a": 0.95, "arm_a_len": 5.9, "hood_tilt": 0.34, "lean": 0.6,
+		[0.3, {"arm_a": 1.18, "arm_a_len": 5.0, "lean": 0.8, "blade": 2.0}],
+		[0.55, {"arm_a": 0.95, "arm_a_len": 5.9, "lean": 0.6,
 			"squash": 0.985, "blade": 2.0}],
-		[0.75, {"arm_a": 1.18, "arm_a_len": 5.0, "hood_tilt": 0.3, "lean": 0.8, "blade": 2.0}],
-		[0.95, {"arm_a": 0.95, "arm_a_len": 5.9, "hood_tilt": 0.34, "lean": 0.6,
+		[0.75, {"arm_a": 1.18, "arm_a_len": 5.0, "lean": 0.8, "blade": 2.0}],
+		[0.95, {"arm_a": 0.95, "arm_a_len": 5.9, "lean": 0.6,
 			"squash": 0.985, "blade": 2.0}],
-		[1.2, {"hood_tilt": -0.08, "squash": 1.015, "lean": 0.2}],
+		[1.2, {"squash": 1.015, "lean": 0.2}],
 		[1.5, {}],
 	],
 	Bit.SIT: [
 		[0.0, {}],
-		[0.3, {"sink": 2.5, "squash": 0.95, "lean": 1.8, "hood_tilt": 0.3, "arm_a": 1.2,
+		[0.3, {"sink": 2.5, "squash": 0.95, "lean": 1.8, "arm_a": 1.2,
 			"arm_a_len": 7.0, "blade": 0.3}],
-		[0.55, {"sink": 4.5, "squash": 0.9, "lean": 1.2, "hood_tilt": 0.25, "arm_a": 1.25,
-			"arm_a_len": 7.0, "blade": 0.0, "stance": 1.5, "hem_spread": 1.8}],
-		[SIT_SWORD_DOWN, {"sink": 4.5, "squash": 0.9, "lean": 1.2, "hood_tilt": 0.25,
-			"arm_a": 1.25, "arm_a_len": 7.0, "blade": INF, "stance": 1.5, "hem_spread": 1.8}],
+		[0.55, {"sink": 4.5, "squash": 0.9, "lean": 1.2, "arm_a": 1.25,
+			"arm_a_len": 7.0, "blade": 0.0, "stance": 1.5, "shadow_spread": 1.8}],
+		[SIT_SWORD_DOWN, {"sink": 4.5, "squash": 0.9, "lean": 1.2,
+			"arm_a": 1.25, "arm_a_len": 7.0, "blade": INF, "stance": 1.5, "shadow_spread": 1.8}],
 		[0.9, SEATED],
 		[1.9, SEATED],
 		[2.3, YAWN],
@@ -224,31 +220,31 @@ const TRACKS := {
 		[4.2, NODDING],
 		[4.5, SEATED],
 		[5.0, SEATED],
-		[5.31, {"sink": 4.5, "squash": 0.9, "lean": 1.6, "hood_tilt": 0.3, "arm_a": 1.2,
+		[5.31, {"sink": 4.5, "squash": 0.9, "lean": 1.6, "arm_a": 1.2,
 			"arm_a_len": 7.0, "blade": INF, "stance": 1.5}],
-		[SIT_SWORD_UP, {"sink": 4.5, "squash": 0.9, "lean": 1.6, "hood_tilt": 0.3,
+		[SIT_SWORD_UP, {"sink": 4.5, "squash": 0.9, "lean": 1.6,
 			"arm_a": 1.2, "arm_a_len": 7.0, "blade": 0.1, "stance": 1.5}],
 		[6.0, {}],
 	],
 	Bit.JUGGLE: [
 		[0.0, {}],
 		[0.35, {"arm_a": 0.35, "arm_a_len": 5.6, "blade": -1.25, "lean": 0.6}],
-		[0.5, {"arm_a": 0.05, "arm_a_len": 6.0, "blade": -1.35, "hood_tilt": -0.15}],
+		[0.5, {"arm_a": 0.05, "arm_a_len": 6.0, "blade": -1.35}],
 		[JUGGLE_TOSS, HAND_UP],
 		[JUGGLE_CATCH, HAND_UP],
-		[1.22, {"arm_a": -0.2, "blade": -1.35, "hood_tilt": -0.2}],
-		[1.4, {"arm_a": 0.15, "arm_a_len": 5.8, "blade": -1.3, "hood_tilt": -0.1,
+		[1.22, {"arm_a": -0.2, "blade": -1.35}],
+		[1.4, {"arm_a": 0.15, "arm_a_len": 5.8, "blade": -1.3,
 			"squash": 0.98}],
-		[1.55, {"arm_a": -0.1, "blade": -1.4, "hood_tilt": -0.2}],
+		[1.55, {"arm_a": -0.1, "blade": -1.4}],
 		[JUGGLE_TOSS_HIGH, HAND_HIGH],
 		[JUGGLE_FUMBLE, HAND_HIGH],
-		[2.57, {"arm_a": -0.2, "arm_a_len": 6.6, "blade": INF, "hood_tilt": -0.2,
+		[2.57, {"arm_a": -0.2, "arm_a_len": 6.6, "blade": INF,
 			"lean": 1.2}],
 		[3.05, LUNGE],
 		[JUGGLE_SNATCH, SNATCHED],
 		[3.6, SNATCHED],
-		[3.95, {"hood_face": 0.3, "lean": 0.4, "blade": 2.2, "hood_tilt": 0.1}],
-		[4.3, {"hood_face": 0.3, "blade": 2.3}],
+		[3.95, {"face": 0.3, "lean": 0.4, "blade": 2.2}],
+		[4.3, {"face": 0.3, "blade": 2.3}],
 		[4.6, {}],
 	],
 	Bit.SWAT: [
@@ -256,35 +252,34 @@ const TRACKS := {
 		[1.3, {"arm_a": 1.3, "lean": 0.7}],
 		[1.36, {"arm_a": 1.55, "arm_a_len": 6.4, "lean": 0.9}],
 		[1.46, {"arm_a": -1.2, "arm_a_len": 6.8, "lean": 1.4, "stride": 0.8,
-			"blade": -0.6, "cloak_sweep": 1.2}],
+			"blade": -0.6}],
 		[1.56, {"arm_a": 0.4, "arm_a_len": 6.6, "lean": 1.6, "stride": 0.8, "blade": 0.9}],
 		[1.95, {"arm_a": 1.2, "lean": 0.6}],
-		[2.1, {"arm_a": 1.6, "arm_a_len": 6.4, "twist": 0.8, "lean": 0.0}],
-		[2.2, {"arm_a": -2.2, "arm_a_len": 6.6, "twist": 0.8, "lean": -0.6, "blade": -2.4,
-			"cloak_sweep": -0.6}],
-		[2.32, {"arm_a": -2.6, "arm_a_len": 6.2, "twist": 0.8, "lean": -0.4, "blade": -2.9}],
+		[2.1, {"arm_a": 1.6, "arm_a_len": 6.4, "lean": 0.0}],
+		[2.2, {"arm_a": -2.2, "arm_a_len": 6.6, "lean": -0.6, "blade": -2.4}],
+		[2.32, {"arm_a": -2.6, "arm_a_len": 6.2, "lean": -0.4, "blade": -2.9}],
 		[2.75, {}],
 		[3.3, {"arm_a": 1.3}],
 		[3.42, {"arm_a": -0.9, "arm_a_len": 5.4}],
 		[3.5, BONK],
-		[3.8, {"arm_a": -1.65, "arm_a_len": 4.0, "squash": 0.97, "hood_tilt": 0.3,
+		[3.8, {"arm_a": -1.65, "arm_a_len": 4.0, "squash": 0.97,
 			"glint": 0.0, "blade": -2.0}],
-		[4.25, {"hood_tilt": -0.3, "lean": 0.9}],
+		[4.25, {"lean": 0.9}],
 		[4.8, {}],
 	],
 	Bit.DOZE: [
 		[0.0, {}],
 		[0.6, {"blade": 1.57, "arm_a": 1.15, "arm_a_len": 7.0, "arm_b": 1.0, "arm_b_len": 6.6,
-			"lean": 1.4, "sink": 0.6, "hood_tilt": 0.2, "glint": 0.5, "stance": 1.0}],
+			"lean": 1.4, "sink": 0.6, "glint": 0.5, "stance": 1.0}],
 		[DOZE_Z_FROM, ASLEEP],
 		[DOZE_Z_UNTIL, SAGGED],
 		[4.9, SAGGED],
 		[5.0, STARTLED],
-		[5.25, {"hood_face": -1.0, "lean": 0.2, "arm_a": 1.3, "blade": 2.0}],
-		[5.6, {"hood_face": -1.0, "lean": 0.2, "arm_a": 1.3, "blade": 2.0}],
-		[5.85, {"hood_face": 1.0, "lean": 0.6, "hood_tilt": 0.05}],
-		[6.15, {"hood_face": 0.3, "hood_tilt": 0.05}],
-		[6.6, {"hood_face": 0.3}],
+		[5.25, {"face": -1.0, "lean": 0.2, "arm_a": 1.3, "blade": 2.0}],
+		[5.6, {"face": -1.0, "lean": 0.2, "arm_a": 1.3, "blade": 2.0}],
+		[5.85, {"face": 1.0, "lean": 0.6}],
+		[6.15, {"face": 0.3}],
+		[6.6, {"face": 0.3}],
 		[7.0, {}],
 	],
 	Bit.TAP: [
@@ -537,22 +532,16 @@ func _flourish(out: Dictionary) -> void:
 				var tap := maxf(0.0, sin(TAU * TAP_HZ * (t - TAP_FROM)))
 				out["knee"] = float(out["knee"]) + tap * 1.8
 				out["stride"] = float(out["stride"]) + tap * 0.6
-				out["hood_tilt"] = float(out["hood_tilt"]) + tap * 0.04
 		Bit.DOZE:
 			if t >= DOZE_Z_FROM and t < DOZE_Z_UNTIL:
 				var breath := sin((t - DOZE_Z_FROM) * 2.2)
 				out["squash"] = float(out["squash"]) + breath * 0.02
-				out["hood_tilt"] = float(out["hood_tilt"]) + breath * 0.06
 		Bit.SIT:
 			if t >= 2.3 and t < 3.2:
 				out["arm_a"] = float(out["arm_a"]) + sin(t * 40.0) * 0.05
 		Bit.SWAT:
 			if t < SWAT_FLY_LANDS:
-				var fly := _fly(t)
-				out["hood_face"] = clampf(fly.x / 2.0, -1.0, 1.0)
-				out["hood_tilt"] = clampf(fly.y / 10.0, -0.45, 0.25)
-			elif t < SWAT_FLY_ESCAPES:
-				out["hood_tilt"] = -0.42
+				out["face"] = clampf(_fly(t).x / 2.0, -1.0, 1.0)
 
 
 ## --- props -----------------------------------------------------------------
@@ -624,9 +613,9 @@ func _draw_sword(hilt: Vector2, angle: float) -> void:
 	]), Palette.light_warm)
 
 
-## Where the fly is, from the centre of the hood, in forward space. In front of
+## Where the fly is, from the centre of the head, in forward space. In front of
 ## the face, then behind the head after the first swat, then over it after the
-## second, then sitting on the crest of the hood, then away.
+## second, then sitting on top of it, then away.
 func _fly(t: float) -> Vector2:
 	var phase := 0
 	var starts: Array[float] = [0.0, SWAT_FLY_DARTS, SWAT_FLY_RISES, SWAT_FLY_LANDS,
@@ -650,9 +639,9 @@ func _fly_phase(phase: int, t: float) -> Vector2:
 		2:
 			return Vector2(1.5 * sin(t * 8.0), -8.0 + 1.2 * sin(t * 12.0))
 		3:
-			return Vector2(0.8, -PlayerArt.HOOD_HH - 1.0)
+			return Vector2(0.8, -PlayerArt.HEAD_HH - 1.0)
 	var away := t - SWAT_FLY_ESCAPES
-	return Vector2(0.8 + away * 12.0 + sin(t * 17.0), -PlayerArt.HOOD_HH - 1.0 - away * 26.0)
+	return Vector2(0.8 + away * 12.0 + sin(t * 17.0), -PlayerArt.HEAD_HH - 1.0 - away * 26.0)
 
 
 ## Body ink, and wings that flicker. One pixel is a fly; two is a bird.
@@ -663,7 +652,7 @@ func _draw_fly(at: Vector2) -> void:
 
 
 ## The sleeper's "z"s: one every DOZE_Z_EVERY, drifting up and forward from
-## the hood and fading, each a little bigger than the last.
+## the head and fading, each a little bigger than the last.
 func _draw_sleep(t: float) -> void:
 	if t >= DOZE_STARTLE:
 		return

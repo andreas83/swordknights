@@ -42,7 +42,7 @@ shade.
 `_posture()` turns `(state, state_time)` into a **pose**: a flat dictionary of
 named quantities. A pose contains no coordinates. `_rig()` turns a pose into
 points, applying squash, lean, sink and the mirror for `facing` exactly once,
-and the `_draw_*` helpers read the rig and know nothing about state.
+and the costume strokes the rig and knows nothing about state.
 
 Poses are written in **forward space**: `+x` is the way the character faces,
 and `_rig()` mirrors it. Angles are radians, `0` straight forward, positive
@@ -56,15 +56,14 @@ does not care:
 | `bob` | whole-body vertical offset, for the run's footfall |
 | `lean` | forward offset at the shoulders, tapering to nothing at the feet |
 | `tilt` | rotation about the feet — only HURT and DEAD use it |
-| `twist` | shoulder foreshortening; below 1 reads as turned away |
 | `dangle` | how far **below** the origin the feet hang |
-| `hood_push` / `hood_face` | the head, under the names the cowl gave them: `hood_push` slides it along forward, `hood_face` is which way the eye looks and may go negative to look backwards |
+| `head_push` / `face` | the head: `head_push` slides it along forward, `face` is which way the eye looks and may go negative to look backwards |
 | `glint` | the eye: a dot while it is above 0, a closed slit at 0 |
 | `stride` / `stance` / `knee` | the legs |
 | `arm_a` / `arm_b` (+ `_len`) | front and back arm |
 | `blade` / `blade_len` / `blade_hot` | the sword; `INF` hides it |
 | `spin` | a turn of the whole body about the waist: the flips (`Acrobatics`, below) |
-| `hem_lift` / `hem_spread` / `hem_fwd`, `hood_tilt`, `cloak_sweep` / `cloak_rise` / `cloak_flare` | cloth: a robe's bottom edge, a cowl's pitch, a cloak's tail. Every pose still sets them and nothing the stick draws reads them ([History](#history-the-robed-figures)) |
+| `shadow_spread` | how much wider the contact shadow lies under a pose that plants itself wide: a crouch, a turn, a landing |
 
 ### What each state is supposed to read as
 
@@ -484,9 +483,9 @@ recall is not a death's window. So none of it reads `warn()`, by the rule in
    and those windows sit together. Give it a docstring that
    says what the pose is supposed to **read** as, not what the numbers are.
 2. If the state needs a quantity no field expresses, add the field to
-   `_pose()`'s defaults and consume it in `_rig()` or a `_draw_*` helper. Do
-   not special-case a state inside a drawing helper: the helpers must stay
-   state-blind, or the next pose has to fight them.
+   `_pose()`'s defaults and consume it in `_rig()` or in a layer of the
+   costume. Do not special-case a state inside a layer: the drawing must stay
+   state-blind, or the next pose has to fight it.
 3. Add a row to `prince_table()` in `scripts/ui/pose_catalogue.gd` — the
    table `tests/character_poses.gd` renders and the pose lab browses — and
    re-render the contact sheet (below). If it does not read at 1:1 in the
@@ -514,13 +513,14 @@ art node adds on top is not:
 - **Whether this jump flips.** One fact, kept from take-off: the jump left the
   floor at a run (`Acrobatics.FLIP_FROM`). The turn itself is then read from
   the vertical speed, not from a clock (Flips, below).
-- **`_sway`** chases the body's velocity with an exponential lag. It was the
-  cloth's: it reached the cloak and the hem and nothing else, so on the stick,
-  which has neither, it is still computed and moves nothing. Nothing trails
-  on purpose -- a line from the neck read as hair (`StickCostume`).
+- **One pose eases into the next** over about four frames (`PoseBlend`), so
+  a state change does not land the figure in its new pose in one. A hit and a
+  death are left to snap: they have to read on their frame.
 
 That is the only state this node keeps, all of it cosmetic, all of it
-self-correcting within a few frames.
+self-correcting within a few frames. There is no cloth lag, because there is
+no cloth: nothing trails on purpose -- a line from the neck read as hair
+(`StickCostume`).
 
 ## Effects
 
@@ -787,10 +787,10 @@ every time.
 
 The duel's `Fighter` is a different character with a different state machine,
 but it is drawn by the same rig. `scripts/duel/fighter_art.gd` extends
-`PlayerArt` and overrides the eight methods through which `PlayerArt` reads the
-body it dresses — `_bind()`, `_has_body()`, `_body_facing()`, `_body_motion()`,
-`_speed_share()`, `_skip_frame()`, `_blade_in_front()`, `_show_grip()` — plus
-`_grounded()` and `_posture()`. For the prince those methods read the `Player`
+`PlayerArt` and overrides the seven methods through which `PlayerArt` reads the
+body it dresses — `_bind()`, `_has_body()`, `_body_facing()`, `_speed_share()`,
+`_skip_frame()`, `_blade_in_front()`, `_show_grip()` — plus `_grounded()` and
+`_posture()`. For the prince those methods read the `Player`
 exactly as before; a pixel comparison of level 1 before and after the change
 showed no difference anywhere on him.
 
@@ -815,8 +815,8 @@ deep fold pushed the hips through the floor); the sweep stays half upright,
 because a sweeping fighter keeps its full-height hurtbox; and a downed fighter
 sits back inside its small box instead of lying full length past it.
 
-Seat two wears `Palette.water_deep`, `water_shade` and `water_night` in place
-of seat one's crimson steps, and a seat's colour is the whole figure's: the
+Seat two wears `Palette.water_deep` and `water_shade` in place of seat one's
+two crimson steps, and a seat's colour is the whole figure's: the
 `seat` setter paints the body and then the stick's head, after the look and
 again when the art binds to its fighter. So nothing a player chose in the
 wardrobe shows in a duel -- the look still rides the handshake
@@ -847,7 +847,7 @@ and a pose that reads badly reads badly here first.
   stick figure is a head and a gesture. It is split lit and shade down the
   world's vertical, like every plane in the game.
 - **One ink eye** on the facing side tells front from back. It follows
-  `hood_face`, so a glance over the shoulder is the eye crossing the head,
+  `face`, so a glance over the shoulder is the eye crossing the head,
   and it closes to a slit when a pose puts `glint` out -- a yawn, a hit, the
   dead.
 - **Nothing trails.** No scarf, no streamer: a line from the neck read as
@@ -877,24 +877,22 @@ rig of points (`_rig()`), and draws on the rig. Everything that makes a pose
 *read* -- the lean, the stride, the arm angles, the sword's arc, the squash of
 a landing -- lives in the first two, and only the third differs between one
 figure and another. A fork would have drifted from the first new pose on; a
-`FighterArt` per figure would have doubled it again. So a costume replaces
-layers of the drawing and nothing else:
+`FighterArt` per figure would have doubled it again. So a costume draws the
+figure's layers, in `PlayerArt`'s order, and nothing else:
 
 | Hook | When | The stick draws |
 | --- | --- | --- |
-| `draw_back()` | behind the legs | nothing: there is no cloak |
+| `draw_back()` | behind the limbs, first in every frame | nothing; the base class counts the frame here |
 | `draw_leg()` | once per leg, the far one first | hip to knee to foot, and a toe |
 | `draw_arm()` | the far arm behind the body, the near one over it | shoulder to elbow to hand, bent at `PlayerArt._elbow()` |
 | `draw_body()` | over the legs and the far arm | the spine through the rig's torso points, and the neck |
 | `draw_head()` | over everything | the head and its eye |
 
-Each returns true when it has drawn its layer and false to leave it to
-`PlayerArt`. `tick()` runs once a rendered frame for a costume that keeps
-motion of its own (the stick keeps none), `acrobatic()` says whether the
-figure flips, and `take_off()` lets a costume that hung nodes on the art
-remove them. The sword, the ledge grip and the contact shadow belong to no
-costume: the duel's sword is drawn along the rect the simulation parries
-with, and nothing may move that.
+`PlayerArt` draws nothing of the figure itself: with no costume it has
+nothing to fall back on, so a null one is the stick. The sword, the ledge
+grip and the contact shadow belong to no costume and are `PlayerArt`'s: the
+duel's sword is drawn along the rect the simulation parries with, and
+nothing may move that.
 
 The consequence that matters: **a pose added to `player_art.gd`,
 `sword_poses.gd` or `move_poses.gd` is every figure's, with no change to a
@@ -908,8 +906,7 @@ run that drew nothing does not pass.
 ### Flips
 
 A body of lines turns over as well as it stands, so the stick does what a
-robe could not (`scripts/player/acrobatics.gd`, opted into by
-`Costume.acrobatic()`):
+robe could not (`scripts/player/acrobatics.gd`):
 
 | Move | Flourish | Timing |
 | --- | --- | --- |
@@ -962,25 +959,26 @@ saved wardrobe and in a handshake from an older build alike
 (`CharacterLook.take_ids()`; `tests/unit/test_wardrobe_save.gd` holds it for
 `heroine`).
 
-What is left of them in the code, so that nobody takes it for something the
-game draws:
+Their drawing went with them: the cloak, robe, sash and hood helpers in
+`PlayerArt`, the cloth fields every pose set for them (`hem_*`, `cloak_*`,
+`hood_tilt`, `twist`), the lag that pushed the cloth about, and the cloak and
+sash colours a seat and a look used to set. What is left, so that nobody
+takes it for something the game draws:
 
 - **The costume layer** (above) was built so that the heroine would not be a
-  second `PlayerArt`. It is why the stick was a file and not a fork.
-- **`PlayerArt`'s own cloak, robe, sash and hood helpers** are the prince's
-  drawing, and the base `Costume` -- which draws nothing and leaves every
-  layer to them -- is still what a `PlayerArt` given no costume falls back to.
-  Nothing puts it on: `PlayerArt` starts in a `StickCostume` and
-  `CharacterLook.dress()` gives it another. `HeroineCostume` is gone.
-- **The cloth pose fields** -- `hem_*`, `cloak_*`, `hood_tilt` -- are set by
-  every pose, and they and the `_sway` that pushed them are read only by
-  those helpers.
-  The head's fields kept their names: `hood_push` and `hood_face` are the
-  stick's head and eye.
+  second `PlayerArt`. It is why the stick was a file and not a fork, and it
+  is where another figure would go.
+- **`figure` in a look.** `CharacterLook` still has the field, with one
+  option, because a saved wardrobe and the netplay handshake carry it. The
+  handshake's list of tags is append-only (`LOOK_TAGS`,
+  `scripts/net/protocol.gd`), so `accent` and `hair` keep their places in it
+  and nothing sends them.
 - **Names.** `prince_table()`, `prince_moves.gd`, `PRINCE` on the foes'
   sheets and "the prince" in this document mean the adventure's character,
-  whatever he is drawn as. Some comments in `player_art.gd`, `costume.gd`
-  and the renderers still describe the robe.
+  whatever he is drawn as. `cloth` and `cloth_dark` are the stick's lit and
+  shade colours. Comments on some poses still describe the body's attitude
+  by a hood or a hem; the labels SASH and ON HOOD on the idle sheet are of
+  that kind.
 
 ## The sentinel
 

@@ -271,7 +271,7 @@ func _on_seated(slot: int) -> void:
 ## phone sent in the handshake (docs/netplay.md, "The looks"). Whatever either
 ## look says, dress_fighters() puts it on through FighterArt.dress(), which
 ## imposes the seat's colour last, so a received look cannot put a player in
-## the other team's robe. Until seated, both seats are the defaults; played
+## the other team's colour. Until seated, both seats are the defaults; played
 ## locally from the lobby, it is the one-keyboard duel's two looks.
 func look_for(slot: int) -> CharacterLook:
 	if _local:

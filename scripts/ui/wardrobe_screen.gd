@@ -23,11 +23,11 @@ extends Control
 ##
 ## ## What cannot be chosen
 ##
-## Rows that would change nothing are shown, dimmed, and skipped: the prince's
-## hair and face are under his hood, and player two's robe is sea-green,
-## because in a duel the robe is always the seat's colour (FighterArt.dress).
-## Showing them dimmed rather than hiding them keeps the list from reflowing
-## when the figure changes, and says *why* the row is not there to change.
+## A row that would change nothing is shown, dimmed, and skipped: player two's
+## body is sea-green, because in a duel the body is always the seat's colour
+## (FighterArt.dress). Showing it dimmed rather than hiding it keeps the list
+## from reflowing when the player changes, and says *why* the row is not
+## there to change.
 ##
 ## Every change is saved at once (Wardrobe.save), so a phone that kills the app
 ## from the background never loses a choice.
@@ -224,8 +224,8 @@ func tap(at: Vector2) -> bool:
 	return false
 
 
-## The previews wear what the game will draw: player one in the chosen robe,
-## player two in the seat's sea-green.
+## The previews wear what the game will draw: player one in the chosen body
+## colour, player two in the seat's sea-green.
 func _dress_previews() -> void:
 	for art: FigurePreview in [_preview, _actual]:
 		if art == null:
@@ -234,7 +234,6 @@ func _dress_previews() -> void:
 		if _player == Wardrobe.PLAYER_TWO:
 			art.cloth = FighterArt.seat_cloth[1]
 			art.cloth_dark = FighterArt.seat_cloth_dark[1]
-			art.cloak_shade = FighterArt.seat_cloak[1]
 
 
 ## --- input ------------------------------------------------------------------
