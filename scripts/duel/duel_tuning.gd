@@ -21,9 +21,9 @@ extends Resource
 ##
 ##   ground_accel 4800 = 80 px/frame   -> 0 to 120 px/s in 2 frames (120/80)
 ##   ground_friction 2400 = 40 px/frame -> 120 px/s to 0 in 3 frames
-##   gravity 2400 = 40 px/frame        -> a 410 jump peaks 33 px up, hangs
+##   gravity 2400 = 40 px/frame        -> a 410 jump peaks 32 px up, hangs
 ##                                        at the apex (apex_gravity_scale) and
-##                                        is over in 25 frames
+##                                        is over in 23 frames
 ##
 ## tests/fighter_profile_test.gd asserts those three counts against this
 ## resource rather than against literals, so a retune reports what it did to
@@ -95,11 +95,30 @@ const DUCKED := 3
 @export var jump_speed: float = 410.0
 ## The apex float. Below apex_threshold px/s, either way, gravity is scaled by
 ## apex_gravity_scale: the fighter hangs for a few frames at the top of the arc
-## instead of falling off it at once. The adventure's prince has the same float
-## (the adventure's tuning, under the same two names). Without it a duel jump was the
-## same height and twice as fast, and read as chunky. The peak is kept at the
-## old 33 px by the jump_speed above, so only the hang changed.
-@export var apex_threshold: float = 120.0
+## instead of falling off it at once. Without it a duel jump was the same height
+## and twice as fast, and read as chunky.
+##
+## The adventure floats by the same mechanism and the same two names, but not
+## the same numbers: `Tuning.APEX_GRAVITY_SCALE` is 0.62 over a 52 px/s band.
+## The duel's band is wider and its scale deeper, and it cannot widen much
+## further -- which is the whole reason these two numbers are what they are.
+##
+## THE BAND IS CAPPED BY THE STRIPS, NOT BY FEEL. A float costs horizontal
+## travel: the fighter keeps running at run_speed while it hangs, so the longer
+## the hang, the further along a hop comes down. The mounds on a strip are one
+## tile wide at the top, and a hop onto one is the tightest landing in the
+## duel. At 0.5 over a 120 px/s band -- 25 frames of airtime -- the hop
+## overshoots that tile and DuelFeet.leap() rightly calls the landing unfooted,
+## so the computer will not jump at all: it backs up, re-approaches and backs
+## up again, for ever, and a match on a strip with a mound never finishes.
+## tests/unit/test_duel_cpu_feet.gd caught exactly that (stuck at x=827), and
+## tests/unit/test_duel_cpu_bouts.gd went red behind it.
+##
+## 0.5 over 80 is the most hang that still leaves the mound landing footed, at
+## 23 frames against the 20 of no float at all. Widening the band past about 80
+## puts the hop back off the tile. Retune by all means, but re-run those two
+## suites: the number that breaks is not the height, it is the reach.
+@export var apex_threshold: float = 80.0
 @export var apex_gravity_scale: float = 0.5
 ## Releasing jump on the way up cuts the arc, every frame it is let go. The
 ## arc is still quick and two tiles high; the apex float above is the only
