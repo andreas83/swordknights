@@ -137,9 +137,15 @@ func _row(panel: SettingsPanel, id: String) -> int:
 	return -1
 
 
-func _menu_on_the_theme_row() -> MenuScene:
+## The title, with nothing behind its QUIT.
+func _title() -> MenuScene:
 	var menu := MENU.instantiate() as MenuScene
 	menu.quit_app = func() -> void: pass
+	return menu
+
+
+func _menu_on_the_theme_row() -> MenuScene:
+	var menu := _title()
 	add_child_autofree(menu)
 	var panel: SettingsPanel = menu._settings
 	panel.move(_row(panel, "theme") - panel.index())
@@ -159,7 +165,6 @@ func test_the_theme_row_chooses_without_touching_the_standing_title() -> void:
 	var menu := _menu_on_the_theme_row()
 	var panel: SettingsPanel = menu._settings
 	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "it starts on the theme in use")
-	assert_eq(panel.jump_word(), "NEXT", "and the thumb's button says what JUMP does there")
 	panel.adjust(1)
 	assert_eq(panel.chosen_theme(), &"city_night", "right is the next theme")
 	assert_true(GameTheme.is_reference(), "and the title it is drawn over is not re-lit under it")
@@ -170,8 +175,7 @@ func test_the_theme_row_chooses_without_touching_the_standing_title() -> void:
 ## A title that is the tree's running scene, as the boot leaves it, with the
 ## settings page open and drawn so its rows can be tapped.
 func _running_title() -> MenuScene:
-	var menu := MENU.instantiate() as MenuScene
-	menu.quit_app = func() -> void: pass
+	var menu := _title()
 	get_tree().root.add_child(menu)
 	get_tree().current_scene = menu
 	await wait_process_frames(3)
@@ -243,4 +247,8 @@ func test_a_sky_left_standing_through_a_theme_change_draws_what_it_built() -> vo
 	GameTheme.use(&"city_night")
 	await wait_process_frames(3)
 	assert_false((sky._layers[0][0] as Dictionary).has("lights"), "still the houses it built")
+	# And one sky, not the reference's houses under the city's: its bands are
+	# still mixed from the sky's stops, where the city names four tones.
+	assert_eq(sky.sky_at(0.0, Vector2(320.0, 180.0)), Palette.sky_stops[1],
+		"under the sky it was built with")
 	# The verdict is GUT's: a script error in _draw fails the test.

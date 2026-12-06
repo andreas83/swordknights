@@ -115,8 +115,6 @@ func index() -> int:
 	return _index
 
 
-## The value a row shows, 0..1 for a gauge and 0/1 for the switch. Public so a
-## test can read the panel without reading pixels.
 ## The theme the THEME row stands on. Not yet the theme in use: a theme is set
 ## before a scene is built and never under one (GameTheme.use()), and this
 ## page is drawn over a standing title. So the row only chooses, and the title
@@ -126,6 +124,8 @@ func chosen_theme() -> StringName:
 	return _theme
 
 
+## The value a row shows, 0..1 for a gauge and 0/1 for the switch. Public so a
+## test can read the panel without reading pixels.
 func value_of(row: Dictionary) -> float:
 	match int(row["kind"]):
 		Kind.GAUGE:
@@ -189,10 +189,9 @@ func confirm() -> void:
 		Kind.TOGGLE:
 			_flip(row)
 			queue_redraw()
-		Kind.CHOICE:
-			adjust(1)
 		_:
-			# A gauge has nothing to confirm; nudge it so the press is felt.
+			# A gauge has nothing to confirm, so the press nudges it and is
+			# felt; a choice steps on to its next option.
 			adjust(1)
 
 
@@ -429,18 +428,21 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 			return Rect2(at.x, y - 3.0, wide, ROW_HEIGHT)
 		Kind.TOGGLE:
 			var on := is_on(row)
-			UiFont.draw_text(self, "ON" if on else "OFF", Vector2(right - 2.0, y + 1.0),
-				UiFont.Cut.MICRO,
-				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55),
-				UiFont.Align.RIGHT, 0.5)
+			_draw_word("ON" if on else "OFF", Vector2(right, y),
+				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55))
 		Kind.CHOICE:
 			# The choice by name; lit while it differs from the theme the
 			# title is standing in, which is the one it will be rebuilt in.
 			var waiting := _theme != GameTheme.current
-			UiFont.draw_text(self, String(GameTheme.CATALOGUE[_theme]["name"]),
-				Vector2(right - 2.0, y + 1.0), UiFont.Cut.MICRO,
-				Palette.light if waiting else Palette.with_alpha(Palette.paper, 0.7),
-				UiFont.Align.RIGHT, 0.5)
+			_draw_word(String(GameTheme.CATALOGUE[_theme]["name"]), Vector2(right, y),
+				Palette.light if waiting else Palette.with_alpha(Palette.paper, 0.7))
 		_:
 			pass
 	return Rect2()
+
+
+## A row's value as a word, set against the row's right end where a gauge's
+## last cell would be.
+func _draw_word(word: String, row_end: Vector2, tone: Color) -> void:
+	UiFont.draw_text(self, word, row_end + Vector2(-2.0, 1.0), UiFont.Cut.MICRO, tone,
+		UiFont.Align.RIGHT, 0.5)

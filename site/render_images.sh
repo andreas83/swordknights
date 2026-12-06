@@ -63,10 +63,12 @@ from PIL import Image
 
 work, out = Path(sys.argv[1]), Path(sys.argv[2])
 
+full, half = {}, {}
 for name in ("terrace", "menu", "duel", "city-duel", "city-roofs"):
-    full = Image.open(work / f"{name}.png").convert("RGB")
-    full.save(out / f"{name}-1920.webp", lossless=True, method=6)
-    full.reduce(2).save(out / f"{name}-960.webp", lossless=True, method=6)
+    full[name] = Image.open(work / f"{name}.png").convert("RGB")
+    half[name] = full[name].reduce(2)
+    full[name].save(out / f"{name}-1920.webp", lossless=True, method=6)
+    half[name].save(out / f"{name}-960.webp", lossless=True, method=6)
 
 # The duel's pose sheet is already rendered for docs/character.md by
 # tests/fighter_poses.gd; the site carries a copy rather than a link into docs/.
@@ -74,17 +76,16 @@ Image.open("docs/fighter-poses.png").convert("RGB").save(
     out / "fighter-poses.webp", lossless=True, method=6
 )
 
-# Link previews in chat apps want a PNG at roughly 1.91:1. Cropped from the
-# terrace below the HUD, so the figure and the arches stay in frame.
 # The README's picture of the second theme: both modes side by side, each at
 # half the render, which is still a whole number of screen pixels a unit.
 city = Image.new("RGB", (1920, 540))
 for i, name in enumerate(("city-duel", "city-roofs")):
-    city.paste(Image.open(work / f"{name}.png").convert("RGB").reduce(2), (i * 960, 0))
+    city.paste(half[name], (i * 960, 0))
 city.save("docs/city-night.png", optimize=True)
 
-terrace = Image.open(work / "terrace.png").convert("RGB")
-card = terrace.crop((0, 100, 1872, 1080)).resize((1200, 628), Image.BOX)
+# Link previews in chat apps want a PNG at roughly 1.91:1. Cropped from the
+# terrace below the HUD, so the figure and the arches stay in frame.
+card = full["terrace"].crop((0, 100, 1872, 1080)).resize((1200, 628), Image.BOX)
 card.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(out / "card.png", optimize=True)
 PY
 

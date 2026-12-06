@@ -110,19 +110,35 @@ func test_the_rows_stay_clear_of_the_thumb_buttons() -> void:
 ## six it sat below the sill, where it could run on as far as it liked; cut to
 ## three it ran behind the arch, the end of every line lost in it, and nothing
 ## here could see a line of text. So: for every row of both players it stops
-## short of the niche.
+## short of the niche -- at each width the page is laid out for
+## (tests/ui_layout_test.gd), because the width decides the room beside the
+## arch, and a phrasing that fits one does not fit the next: at 240 units,
+## a tablet, three of the four ran on into it.
 func test_the_caption_stops_short_of_the_arch() -> void:
-	var seen := 0
-	for player: int in 2:
-		for step: int in _screen.rows().size():
-			_screen.move(1)
-			await wait_process_frames(2)
-			var caption := _screen.caption_rect()
-			assert_gt(caption.size.x, 0.0, "a caption is drawn")
-			assert_false(caption.intersects(_screen.niche_rect()),
-				"player %d, row %d: the caption is clear of the arch" % [
-					player + 1, _screen.index()])
-			seen += 1
-		_screen.move(_row("player") - _screen.index())
-		_screen.adjust(1)
-	assert_eq(seen, 2 * _screen.rows().size(), "every row of both players was looked at")
+	for wide: float in [240.0, 320.0, 440.0]:
+		var screen := _screen_at(wide)
+		for player: int in 2:
+			for step: int in screen.rows().size():
+				screen.move(1)
+				await wait_process_frames(2)
+				var caption := screen.caption_rect()
+				assert_gt(caption.size.x, 0.0, "a caption is drawn")
+				assert_false(caption.intersects(screen.niche_rect()),
+					"%d wide, player %d, row %d: the caption is clear of the arch" % [
+						int(wide), player + 1, screen.index()])
+			screen.move(_row("player") - screen.index())
+			screen.adjust(1)
+
+
+## The page on a screen `wide` units across: in a frame of that size, which
+## its anchors fill. (A size set on the page itself is one the engine
+## overrides, and says so as an error.)
+func _screen_at(wide: float) -> WardrobeScreen:
+	var frame := Control.new()
+	frame.size = Vector2(wide, 180.0)
+	add_child_autofree(frame)
+	var screen := SCENE.instantiate() as WardrobeScreen
+	screen.store_path = _store
+	screen.leave = func() -> void: pass
+	frame.add_child(screen)
+	return screen

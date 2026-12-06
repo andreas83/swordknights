@@ -42,6 +42,8 @@ const ROW_HEIGHT := 15.0
 const LIST_TOP := 38.0
 ## The floor of the arch the figure stands on, in canvas units from the top.
 const SILL_Y := 122.0
+## How far short of the arch the caption beside it stops.
+const CAPTION_AIR := 3.0
 ## The large preview is drawn at a whole multiple, so its edges stay hard.
 const PREVIEW_SCALE := 3.0
 ## How thick the arch's frame is.
@@ -307,19 +309,16 @@ func _draw() -> void:
 		_draw_row(row, Rect2(list.position.x, list.position.y + row * ROW_HEIGHT,
 			list.size.x, ROW_HEIGHT))
 
-	# One caption slot, so choosing does not reflow anything. It may run on
-	# under the arch's sill: the sill is the only thing there.
-	# With the thumbs up the JUMP button sits at the end of that line, so the
-	# caption keeps to the list's own width.
-	# And a line that is not under the sill is beside the arch, and stops
-	# short of it. That was no line while the list had six rows and ended
-	# below the sill; at three it ends above, and the caption ran on behind
-	# the arch with the end of every sentence lost in it.
-	var surface := get_node_or_null(^"TouchControls/Surface") as Control
-	var room := list.size.x + 8.0 if surface != null and surface.visible else wide - 8.0
+	# One caption slot, so choosing does not reflow anything. The list ends
+	# above the arch's sill, so the line under it is beside the arch and stops
+	# short of it -- which also keeps it clear of the JUMP button, when the
+	# thumbs are up. (Six rows ended below the sill, and the line could run on
+	# under it; cut to three it ran on behind the arch instead, with the end
+	# of every sentence lost in it.) UiFont.fit() falls back on a caption's
+	# last phrasing whatever the room, so the last one of each is written to
+	# fit beside the arch on the narrowest screen (_caption()).
 	var caption_at := Vector2(list.position.x + 8.0, list.end.y + 5.0)
-	if caption_at.y < SILL_Y:
-		room = minf(room, niche.position.x - caption_at.x - 4.0)
+	var room := niche.position.x - caption_at.x - CAPTION_AIR
 	var caption := UiFont.fit(_caption(), room, UiFont.Cut.MICRO)
 	var used := UiFont.draw_text(self, caption, caption_at,
 		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.LEFT, 0.6)
@@ -379,29 +378,30 @@ func _swatch(row: int) -> Variant:
 	return null
 
 
-## One line under the list about the selected row: longest phrasing first.
+## One line under the list about the selected row: longest phrasing first,
+## and last one that fits beside the arch at 240 units wide, a 4:3 tablet --
+## fit() draws the last whatever the room
+## (tests/unit/test_wardrobe_screen.gd holds every one of them clear).
 func _caption() -> PackedStringArray:
 	match String(ROWS[_index]["id"]):
 		"player":
 			if _player == Wardrobe.PLAYER_ONE:
 				return PackedStringArray([
 					"ADVENTURE, ENDLESS AND THE CRIMSON SEAT", "ADVENTURE AND CRIMSON SEAT",
+					"CRIMSON SEAT",
 				])
 			return PackedStringArray([
-				"THE SEA-GREEN SEAT OF A DUEL", "THE SEA-GREEN SEAT",
+				"THE SEA-GREEN SEAT OF A DUEL", "THE SEA-GREEN SEAT", "SEA-GREEN SEAT",
 			])
-	match String(ROWS[_index]["id"]):
 		"outfit":
 			return PackedStringArray([
-				"THE STICK'S BODY · CRIMSON IN A DUEL", "CRIMSON IN A DUEL",
+				"THE STICK'S BODY · CRIMSON IN A DUEL", "CRIMSON IN A DUEL", "THE BODY",
 			])
 		"skin":
 			return PackedStringArray([
 				"THE STICK'S HEAD · ONLY THE LOOK", "ONLY THE LOOK",
 			])
-	return PackedStringArray([
-		"SAME REACH, SAME HITBOX · ONLY THE LOOK", "ONLY THE LOOK CHANGES",
-	])
+	return PackedStringArray()
 
 
 ## The arch the figure stands in: a horseshoe frame with the sky through it, a
