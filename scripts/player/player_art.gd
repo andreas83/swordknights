@@ -58,7 +58,7 @@ extends Node2D
 ## costume.gd for why the second figure is a costume and not a second PlayerArt.
 ## Assigning one takes the old one off first, so a costume that hung nodes on
 ## this figure (the 3D model's viewport) does not leave them rendering behind.
-var costume: Costume = Costume.new():
+var costume: Costume = StickCostume.new():
 	set(value):
 		if costume != null and costume != value:
 			costume.take_off(self)

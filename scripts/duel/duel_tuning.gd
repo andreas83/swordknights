@@ -21,8 +21,9 @@ extends Resource
 ##
 ##   ground_accel 4800 = 80 px/frame   -> 0 to 120 px/s in 2 frames (120/80)
 ##   ground_friction 2400 = 40 px/frame -> 120 px/s to 0 in 3 frames
-##   gravity 2400 = 40 px/frame        -> a 420 jump peaks 33 px up in 11
-##                                        frames and is over in 21
+##   gravity 2400 = 40 px/frame        -> a 410 jump peaks 33 px up, hangs
+##                                        at the apex (apex_gravity_scale) and
+##                                        is over in 25 frames
 ##
 ## tests/fighter_profile_test.gd asserts those three counts against this
 ## resource rather than against literals, so a retune reports what it did to
@@ -66,7 +67,7 @@ const DUCKED := 3
 ## a clash and a disarm are measured against, so it is short but not zero: you
 ## can turn a blade aside slightly further out than it can reach your body.
 @export var blade_reach: float = 18.0
-@export var blade_rest: float = 7.0
+@export var blade_rest: float = 10.5
 
 ## A sword lying on the floor or in flight.
 @export var blade_length: float = 14.0
@@ -91,9 +92,18 @@ const DUCKED := 3
 
 @export var gravity: float = 2400.0
 @export var max_fall_speed: float = 660.0
-@export var jump_speed: float = 420.0
-## Releasing jump on the way up cuts the arc, every frame it is let go. No apex
-## float: the arc is the spec's, quick and two tiles high.
+@export var jump_speed: float = 410.0
+## The apex float. Below apex_threshold px/s, either way, gravity is scaled by
+## apex_gravity_scale: the fighter hangs for a few frames at the top of the arc
+## instead of falling off it at once. The adventure's prince has the same float
+## (the adventure's tuning, under the same two names). Without it a duel jump was the
+## same height and twice as fast, and read as chunky. The peak is kept at the
+## old 33 px by the jump_speed above, so only the hang changed.
+@export var apex_threshold: float = 120.0
+@export var apex_gravity_scale: float = 0.5
+## Releasing jump on the way up cuts the arc, every frame it is let go. The
+## arc is still quick and two tiles high; the apex float above is the only
+## change to its shape.
 @export var jump_cut: float = 0.35
 
 # --- the jump's forgiveness, in frames ---------------------------------------
@@ -139,7 +149,7 @@ const DUCKED := 3
 ## frames is 8.4 px, half a tile, which reads as a lunge and closes no gap.
 @export var thrust_drift: float = 36.0
 
-@export var roll_frames: int = 25
+@export var roll_frames: int = 21
 @export var roll_speed: float = 160.0
 ## Frames spent getting up at the end of a roll (Fighter.State.RISING): body
 ## standing, blade not yet up, no input read. A roll used to cost nothing, so
@@ -149,7 +159,7 @@ const DUCKED := 3
 ## the price is the standing body and the empty hands, not the ground, so a
 ## roll past a blade from outside its reach is still the way past, and still
 ## out-runs a chaser (roll_travel()).
-@export var roll_recover: int = 7
+@export var roll_recover: int = 12
 
 @export var divekick_speed_x: float = 180.0
 @export var divekick_speed_y: float = 420.0
@@ -301,11 +311,18 @@ func jump_frames() -> int:
 	var frames := 0
 	while frames < 600:
 		frames += 1
-		vy = minf(vy + gravity * dt, max_fall_speed)
+		vy = minf(vy + gravity * gravity_scale(vy) * dt, max_fall_speed)
 		height += vy * dt
 		if height >= 0.0:
 			break
 	return frames
+
+
+## Gravity's share at this vertical speed: the apex float near the top of an
+## arc, full gravity everywhere else. Used by the simulation and the arithmetic
+## above, so the two cannot disagree.
+func gravity_scale(vy: float) -> float:
+	return apex_gravity_scale if absf(vy) < apex_threshold else 1.0
 
 
 ## Apex of a standing jump, in pixels.
@@ -315,7 +332,7 @@ func jump_rise() -> float:
 	var height := 0.0
 	var best := 0.0
 	for _frame: int in 600:
-		vy = minf(vy + gravity * dt, max_fall_speed)
+		vy = minf(vy + gravity * gravity_scale(vy) * dt, max_fall_speed)
 		height += vy * dt
 		best = minf(best, height)
 		if height >= 0.0:

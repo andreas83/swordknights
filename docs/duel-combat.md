@@ -545,10 +545,11 @@ thumb lives:
 - **A run's thumb rolled.** See *The stick*.
 
 **Why the arc was not matched.** The prince's arc is longer (39 frames against
-21) and floats at the apex; the duel's is quick on purpose, and a longer jump
-would stretch every gap on every strip -- a three-tile moat would become a
-jump, and the alley under a clash's knock-back a step -- and slow the fighting.
-`tests/fighter_profile_test.gd` still asserts a jump under 0.4 s, about two
+21) and floats at the apex. The duel now floats too, for a few frames at the top
+(`DuelTuning.apex_threshold`), but it keeps the old 33 px peak and stays quick: a
+longer jump would stretch every gap on every strip -- a three-tile moat would
+become a jump, and the alley under a clash's knock-back a step -- and slow the
+fighting. `tests/fighter_profile_test.gd` asserts a jump under 0.45 s, about two
 tiles high, shorter than the adventure's. The forgiveness changes no held arc,
 so no strip needed re-proving; `tests/unit/test_duel_cpu_feet.gd` still crosses
 every hazard from a run and a standstill, and `tests/match_fighter_test.gd`

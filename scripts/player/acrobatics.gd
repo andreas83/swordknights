@@ -33,6 +33,9 @@ extends RefCounted
 ## - **Dive kick**: a front flip over `KICK_FLIP_TIME`, then the kick's own
 ##   pose, heel first.
 ## - **Air slash**: one turn over ATTACK_TIME, the blade sweeping with the body.
+## - **Roll**: one front turn over the tuck (`Tuning.ROLL_TUCK`), so the roll
+##   reads as a roll rather than a lean. The pitch the tuck used to hold is
+##   let go while it turns and comes back as the turn ends.
 
 const FLIP_FROM := 0.7
 const FLIP_DONE := 0.6
@@ -69,6 +72,8 @@ static func spin_for(state: Player.State, t: float, fall_speed: float,
 			return TAU * smoothstep(0.0, KICK_FLIP_TIME, t)
 		Player.State.AIR_SLASH:
 			return TAU * smoothstep(0.0, Tuning.ATTACK_TIME, t)
+		Player.State.ROLL:
+			return TAU * smoothstep(0.0, Tuning.ROLL_TUCK, t)
 	return 0.0
 
 
@@ -95,6 +100,10 @@ static func flourish(pose: Dictionary, state: Player.State, t: float, fall_speed
 	if state != Player.State.AIR_SLASH:
 		# The sword arm tucks too, except in the slash, where it is the point.
 		out["arm_a"] = lerpf(float(pose["arm_a"]), 0.9, tuck)
+	if state == Player.State.ROLL:
+		# The roll's pitch would wobble the turn. It goes while the body turns
+		# and comes back as the turn ends, so the pose meets its own rise.
+		out["tilt"] = lerpf(float(pose["tilt"]), 0.0, tuck)
 	return out
 
 

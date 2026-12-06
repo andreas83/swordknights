@@ -29,7 +29,7 @@ const SETTLE_FRAMES := 14
 const EFFECT_LEAD := 3
 
 var _out_dir := UserData.at("user://poses")
-var _figure := "prince"
+var _figure := "stick"
 var _poses: Array[Dictionary] = []
 var _index := 0
 var _settle := 0

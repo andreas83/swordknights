@@ -950,8 +950,8 @@ shoulder, elbow, hand, the torso points — so it is also the most honest view
 of a pose in the pose lab. A one-pixel line vanishes on lit terrain, so every
 stroke is a core of cloth inside an ink casing: near limbs in the lit cloth,
 far limbs in the shade cloth, the head split down the world's vertical. The
-accent is a short scarf on the cloak's pose fields and lag, because a figure
-with nothing trailing reads as stopped mid-run.
+stick avatar has no scarf or streamer: a trailing line from the neck read as
+hair, so the figure is the head and the body alone.
 
 ### Flips
 

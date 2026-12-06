@@ -23,6 +23,10 @@ config/icon="res://icon.svg"
 
 AudioDirector="*res://scripts/audio/audio_director.gd"
 
+[debug]
+
+gdscript/warnings/directory_rules={}
+
 [display]
 
 window/size/viewport_width=320

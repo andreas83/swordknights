@@ -13,7 +13,7 @@ extends RefCounted
 ## A ConfigFile with one section per player and the options as ids:
 ##
 ##     [player_one]
-##     figure="heroine"
+##     figure="stick"
 ##     outfit="crimson"
 ##     ...
 ##

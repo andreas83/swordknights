@@ -28,7 +28,7 @@ const FIGHTER_SCENE := preload("res://scenes/fighter.tscn")
 const ENVELOPE := Rect2(-30.0, -34.0, 60.0, 40.0)
 ## The costume class each figure id is dressed in.
 var costumes := {
-	"prince": Costume, "heroine": HeroineCostume, "stick": StickCostume,
+	"stick": StickCostume,
 }
 
 

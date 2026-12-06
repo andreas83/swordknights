@@ -807,8 +807,10 @@ func _count_jump_windows() -> void:
 
 
 func _apply_gravity(dt: float) -> void:
-	# No apex float: the spec asks for high gravity and no floaty moon jumps.
-	velocity.y = minf(velocity.y + tuning.gravity * dt, tuning.max_fall_speed)
+	# The apex float is a hang, not a moon jump: a few frames at the top, then
+	# full gravity (DuelTuning.gravity_scale).
+	var scale := tuning.gravity_scale(velocity.y)
+	velocity.y = minf(velocity.y + tuning.gravity * scale * dt, tuning.max_fall_speed)
 
 
 func _sync_shape() -> void:

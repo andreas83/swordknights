@@ -143,7 +143,8 @@ static func leap(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body, dir: i
 			vel.x = move_toward(vel.x, 0.0, friction * DT)
 		if vel.y < 0.0 and not pressed:
 			vel.y *= tuning.jump_cut
-		vel.y = minf(vel.y + tuning.gravity * DT, tuning.max_fall_speed)
+		vel.y = minf(vel.y + tuning.gravity * tuning.gravity_scale(vel.y) * DT,
+			tuning.max_fall_speed)
 
 		var x := pos.x + vel.x * DT
 		if _hits_solid(strip, tuning, Vector2(x, pos.y)):

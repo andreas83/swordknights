@@ -1,9 +1,10 @@
 class_name WardrobeScreen
 extends Control
-## The wardrobe: choose the figure each player plays, and what it wears.
+## The wardrobe: choose what the stick wears -- its body and its head -- for
+## each player.
 ##
-## Six rows on the left -- which player, which figure, then robe, sash, hair
-## and skin -- and on the right the figure itself, standing in a horseshoe
+## Three rows on the left -- which player, then the body's colour and the
+## head's -- and on the right the figure itself, standing in a horseshoe
 ## arch with the sky behind it and cycling through a few poses, at three times
 ## its size and again at the size the game draws it. The sky is the reason for
 ## the arch: a look is judged against the gold and crimson it will be played
@@ -52,10 +53,7 @@ const REPEAT_FIRST := 0.42
 
 const ROWS: Array[Dictionary] = [
 	{"id": "player", "label": "FOR"},
-	{"id": "figure", "label": "FIGURE"},
 	{"id": "outfit", "label": "ROBE"},
-	{"id": "accent", "label": "SASH"},
-	{"id": "hair", "label": "HAIR"},
 	{"id": "skin", "label": "SKIN"},
 ]
 const PLAYER_NAMES: Array[String] = ["PLAYER ONE", "PLAYER TWO"]
@@ -120,13 +118,11 @@ func look() -> CharacterLook:
 	return _look.duplicate_look()
 
 
-## Whether a row can be changed for this player and figure.
+## Whether a row can be changed for this player. Player two's body is the
+## sea-green seat's in a duel, so its outfit row is closed.
 func is_open(row: int) -> bool:
-	match String(ROWS[row]["id"]):
-		"outfit":
-			return _player == Wardrobe.PLAYER_ONE
-		"hair", "skin":
-			return _look.shows_face()
+	if String(ROWS[row]["id"]) == "outfit":
+		return _player == Wardrobe.PLAYER_ONE
 	return true
 
 
@@ -136,9 +132,7 @@ func value_text(row: int) -> String:
 	if id == "player":
 		return PLAYER_NAMES[_player]
 	if not is_open(row):
-		if id == "outfit":
-			return "SEA-GREEN"
-		return "HOODED" if _look.figure == CharacterLook.Figure.PRINCE else "NONE"
+		return "SEA-GREEN"
 	return String(_look.option(id)["name"])
 
 
@@ -334,7 +328,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 	UiFont.draw_text(self, String(ROWS[row]["label"]), Vector2(rect.position.x + 8.0, y),
 		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6 if open else 0.3)
 
-	# The value between two arrows, with a swatch of the colour it names.
+	# The value between two arrows.
 	var right := value_box.end.x - 4.0
 	var text := value_text(row)
 	UiFont.draw_text(self, text, Vector2(right - 7.0, y + 1.0), UiFont.Cut.MICRO,
@@ -352,19 +346,13 @@ func _draw_row(row: int, rect: Rect2) -> void:
 		UiMarks.caret(self, Vector2(text_left - 4.0, y + 3.5), -2.5, arrow)
 
 
-## The colour a row's value names, or null for a row that names no colour --
-## including the prince's hair and face, which are not there to show.
+## The colour a row's value names, or null for a row that names no colour.
 func _swatch(row: int) -> Variant:
 	var id := String(ROWS[row]["id"])
-	if (id == "hair" or id == "skin") and not is_open(row):
-		return null
-	match id:
-		"outfit":
-			return _look.option(id)["cloth"] if is_open(row) else FighterArt.SEAT_CLOTH[1]
-		"accent":
-			return _look.option(id)["colour"]
-		"hair", "skin":
-			return _look.option(id)["lit"]
+	if id == "outfit":
+		return _look.option(id)["cloth"] if is_open(row) else FighterArt.SEAT_CLOTH[1]
+	if id == "skin":
+		return _look.option(id)["lit"]
 	return null
 
 
@@ -379,24 +367,18 @@ func _caption() -> PackedStringArray:
 			return PackedStringArray([
 				"THE SEA-GREEN SEAT OF A DUEL", "THE SEA-GREEN SEAT",
 			])
-		"figure":
-			return PackedStringArray([
-				"SAME REACH, SAME HITBOX · ONLY THE LOOK", "ONLY THE LOOK CHANGES",
-			])
+	match String(ROWS[_index]["id"]):
 		"outfit":
 			return PackedStringArray([
-				"THE ADVENTURE'S ROBE · CRIMSON IN A DUEL", "CRIMSON IN A DUEL",
+				"THE STICK'S BODY · CRIMSON IN A DUEL", "CRIMSON IN A DUEL",
 			])
-		"accent":
-			match _look.figure:
-				CharacterLook.Figure.HEROINE:
-					return PackedStringArray(["HEADBAND, BELT AND RIBBON", "HEADBAND AND BELT"])
-				CharacterLook.Figure.STICK:
-					return PackedStringArray(["THE SCARF AT THE NECK", "THE SCARF"])
-			return PackedStringArray(["THE SASH AND THE CREST OF THE HOOD", "SASH AND CREST"])
-		"hair":
-			return PackedStringArray(["THE BRAID", "BRAID"])
-	return PackedStringArray(["THE FACE, LIT BY THE LOW SUN", "THE FACE"])
+		"skin":
+			return PackedStringArray([
+				"THE STICK'S HEAD · ONLY THE LOOK", "ONLY THE LOOK",
+			])
+	return PackedStringArray([
+		"SAME REACH, SAME HITBOX · ONLY THE LOOK", "ONLY THE LOOK CHANGES",
+	])
 
 
 ## The arch the figure stands in: a horseshoe frame with the sky through it, a

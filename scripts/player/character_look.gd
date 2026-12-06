@@ -1,55 +1,33 @@
 class_name CharacterLook
 extends RefCounted
-## One player's look: which figure, and which few palette colours it wears.
+## One player's look: the stick's colours, and nothing else to choose.
 ##
 ## Purely presentation. A look changes what PlayerArt draws and nothing that
-## the body, the hitbox, the tuning or the networked simulation can see --
-## both figures stand on the same rig, so the heroine is exactly as tall, as
-## wide and as long in the reach as the prince. Online, the ids travel once in
-## the handshake so the other phone can draw them too, and go no further than
-## its scene (scripts/net/protocol.gd).
+## the body, the hitbox, the tuning or the networked simulation can see. The
+## adventure's stick and the duel's stick are the same figure with the same
+## body; the duel paints each seat in its team colour (FighterArt.seat), so the
+## outfit is the adventure's choice only.
 ##
-## ## Every option is a Palette colour
+## Every option is a Palette colour: a whole ramp that already stands in the
+## four-tones relationship the art direction asks for, not a hue. See
+## docs/art-direction.md.
 ##
-## There is no colour picker, on purpose. The art direction is a duotone lit by
-## one low sun (docs/art-direction.md), and a figure that pops against gold and
-## crimson terrain needs four tones in a fixed relationship: lit cloth, shade
-## cloth, an ink edge and a darker plane behind. So an option is a whole ramp
-## of palette steps that already stand in that relationship, not a hue.
+## ## History
 ##
-## The skin and hair ramps are steps of the same gold-to-crimson scale the
-## world is built from. A face under this sun is gold or ember like every
-## other surface; a "natural" skin tone imported from outside the palette would
-## be the one thing in the frame that is not lit by it.
-##
-## ## The duel's two seats
-##
-## Teal is player two's and nobody else's. In a duel the robe's three planes
-## always take the seat's team colour (FighterArt.seat), whatever outfit was
-## chosen -- the outfit row is the adventure's. Every other option is drawn
-## from colours that belong to *neither* team, so a customised seat one can
-## never carry sea-green and a customised seat two can never carry crimson.
-## tests/unit/test_duel_seats_distinct.gd walks every look to hold that.
-##
-## On disk a look is a set of ids rather than indices (see Wardrobe), so the
-## lists below may be reordered or extended without changing anyone's choice.
+## The prince and the heroine were robed figures with outfit, sash, hair and
+## skin choices. Only the stick is left. Its outfit is the body's colour and its
+## skin is the head's. Old files and handshakes that name retired fields or
+## figures fall back to the stick, the same way an unknown id always has.
 
-## The stick avatar first: it is the default, and the wardrobe steps from it
-## to the heroine and on to the prince.
-enum Figure { STICK, HEROINE, PRINCE }
+## The one figure.
+enum Figure { STICK }
 
-## The prince and the heroine are drawn in flat planes; STICK is the pose with
-## the clothes taken off (StickCostume), and since the owner chose it, the
-## figure a new look wears. All three stand on one skeleton.
 const FIGURES: Array[Dictionary] = [
 	{"id": "stick", "name": "STICK"},
-	{"id": "heroine", "name": "HEROINE"},
-	{"id": "prince", "name": "PRINCE"},
 ]
 
-## The robe or tunic: lit plane, shade plane, and the darker plane behind (the
-## prince's cloak; the heroine's legs). The adventure's choice; the duel swaps
-## in the seat's team colour.
+## The body's colour: lit cloth, shade cloth and the darker plane behind. The
+## adventure's choice; the duel swaps in the seat's team colour.
 const OUTFITS: Array[Dictionary] = [
 	{"id": "crimson", "name": "CRIMSON",
 		"cloth": Palette.CLOTH, "dark": Palette.CLOTH_DARK, "back": Palette.SHADOW_DEEP},
@@ -61,24 +39,10 @@ const OUTFITS: Array[Dictionary] = [
 		"cloth": Palette.SHADOW, "dark": Palette.SHADOW_PIT, "back": Palette.INK},
 ]
 
-## The sash, the hood's crest, the headband and the ribbons. One flat colour.
-const ACCENTS: Array[Dictionary] = [
-	{"id": "gold", "name": "GOLD", "colour": Palette.LIGHT_WARM},
-	{"id": "pale", "name": "PALE", "colour": Palette.LIGHT_SOFT},
-	{"id": "fire", "name": "FIRE", "colour": Palette.MID},
-	{"id": "ink", "name": "INK", "colour": Palette.INK},
-]
-
-## Hair, lit and shaded. The prince's is under his hood.
-const HAIRS: Array[Dictionary] = [
-	{"id": "raven", "name": "RAVEN", "lit": Palette.SHADOW_PIT, "shade": Palette.INK},
-	{"id": "chestnut", "name": "CHESTNUT", "lit": Palette.SHADOW, "shade": Palette.SHADOW_PIT},
-	{"id": "henna", "name": "HENNA", "lit": Palette.SHADOW_WARM, "shade": Palette.SHADOW},
-	{"id": "gold", "name": "GOLD", "lit": Palette.LIGHT_WARM, "shade": Palette.MID},
-]
-
-## Skin, lit and shaded. The prince's face is a void under the hood.
+## The head's colour, lit and shaded, on the same gold-to-crimson scale as the
+## world, so a face under this sun is lit by it like every other surface.
 const SKINS: Array[Dictionary] = [
+	{"id": "crimson", "name": "CRIMSON", "lit": Palette.CLOTH, "shade": Palette.CLOTH_DARK},
 	{"id": "sand", "name": "SAND", "lit": Palette.LIGHT_SOFT, "shade": Palette.LIGHT_WARM},
 	{"id": "amber", "name": "AMBER", "lit": Palette.LIGHT_WARM, "shade": Palette.MID},
 	{"id": "copper", "name": "COPPER", "lit": Palette.MID, "shade": Palette.SHADOW_WARM},
@@ -86,14 +50,11 @@ const SKINS: Array[Dictionary] = [
 ]
 
 ## The keys a look is saved under, in the order the editor lists them.
-const FIELDS: Array[String] = ["figure", "outfit", "accent", "hair", "skin"]
+const FIELDS: Array[String] = ["figure", "outfit", "skin"]
 
-## The stick avatar: the owner's choice of default, over the hooded prince.
 var figure: int = Figure.STICK
 var outfit := 0
-var accent := 0
-var hair := 0
-var skin := 1
+var skin := 0
 
 
 ## The option table behind a field, so the editor and the loader walk the same
@@ -104,10 +65,6 @@ static func options(field: String) -> Array[Dictionary]:
 			return FIGURES
 		"outfit":
 			return OUTFITS
-		"accent":
-			return ACCENTS
-		"hair":
-			return HAIRS
 		"skin":
 			return SKINS
 	return []
@@ -126,10 +83,6 @@ func index_of(field: String) -> int:
 			return figure
 		"outfit":
 			return outfit
-		"accent":
-			return accent
-		"hair":
-			return hair
 		"skin":
 			return skin
 	return 0
@@ -140,32 +93,17 @@ func set_index(field: String, value: int) -> void:
 	var count := options(field).size()
 	if count == 0:
 		return
-	var wrapped := wrapi(value, 0, count)
 	match field:
 		"figure":
-			figure = wrapped
+			figure = wrapi(value, 0, count)
 		"outfit":
-			outfit = wrapped
-		"accent":
-			accent = wrapped
-		"hair":
-			hair = wrapped
+			outfit = wrapi(value, 0, count)
 		"skin":
-			skin = wrapped
+			skin = wrapi(value, 0, count)
 
 
 func option(field: String) -> Dictionary:
 	return options(field)[index_of(field)]
-
-
-func is_heroine() -> bool:
-	return figure == Figure.HEROINE
-
-
-## Whether the figure shows a face and hair, so the hair and skin rows mean
-## something: the prince's are under his hood and the stick avatar has none.
-func shows_face() -> bool:
-	return figure == Figure.HEROINE
 
 
 func equals(other: CharacterLook) -> bool:
@@ -181,8 +119,7 @@ func to_ids() -> Dictionary:
 
 
 ## Reads ids back. A field that is missing, of the wrong type or names nothing
-## keeps its default: a hand-edited or half-written file costs one choice, not
-## the whole look. Returns how many fields were taken from `ids`.
+## keeps its default. Returns how many fields were taken from `ids`.
 func take_ids(ids: Dictionary) -> int:
 	var taken := 0
 	for field: String in FIELDS:
@@ -207,24 +144,17 @@ static func from_ids(ids: Dictionary) -> CharacterLook:
 	return look
 
 
-## Puts this look on a figure. Colours first, then the costume, so a costume
-## built here sees the colours it is dressed in. A FighterArt re-imposes its
-## seat's team colour after this (FighterArt.dress), which is the half of the
-## seat guarantee that lives in the duel.
+## Puts this look on a figure. A FighterArt re-imposes its seat's team colour
+## after this (FighterArt.dress).
 func dress(art: PlayerArt) -> void:
-	var robe := option("outfit")
-	art.cloth = robe["cloth"]
-	art.cloth_dark = robe["dark"]
-	art.cloak_shade = robe["back"]
-	art.accent = option("accent")["colour"]
-	var locks := option("hair")
-	var face := option("skin")
-	match figure:
-		Figure.HEROINE:
-			art.costume = HeroineCostume.new(
-				locks["lit"], locks["shade"], face["lit"], face["shade"])
-		Figure.STICK:
-			art.costume = StickCostume.new()
-		_:
-			art.costume = Costume.new()
+	var body := option("outfit")
+	var head := option("skin")
+	art.cloth = body["cloth"]
+	art.cloth_dark = body["dark"]
+	art.cloak_shade = body["back"]
+	art.accent = Palette.LIGHT_WARM
+	var stick := StickCostume.new()
+	stick.head_lit = head["lit"]
+	stick.head_shade = head["shade"]
+	art.costume = stick
 	art.queue_redraw()

@@ -23,12 +23,15 @@ extends Costume
 ## on the facing side tells front from back, the way the glint does under the
 ## hood.
 ##
-## ## What trails
+## ## Nothing trails
 ##
-## A stick has nothing to sweep, and a figure with nothing trailing reads as
-## stopped even mid-run. So the accent is a short scarf from the neck, on the
-## same pose fields and the same cloth lag as the prince's cloak: back on a
-## run, up on a fall, a beat behind on a landing.
+## There is no scarf or streamer. A trailing line from the neck read as hair,
+## and the figure is the head and the body, nothing hung off them.
+
+## The head's colours, lit and shade. A look sets them (CharacterLook.dress);
+## until one does, the head is the body's colour, as it always was.
+var head_lit: Color = Palette.CLOTH
+var head_shade: Color = Palette.CLOTH_DARK
 
 const CORE := 1.3 ## Width of a stroke's colour.
 const CASING := 0.65 ## Ink on each side of it.
@@ -36,7 +39,6 @@ const HEAD_R := 2.3
 ## The head sits on the neck rather than on the shoulder line.
 const HEAD_DROP := 0.5
 const NECK := 0.6
-const SCARF_LEN := 5.0
 
 
 ## A body of lines turns over as well as it stands: the stick avatar flips
@@ -45,10 +47,9 @@ func acrobatic() -> bool:
 	return true
 
 
-func draw_back(art: PlayerArt, pose: Dictionary) -> bool:
+func draw_back(art: PlayerArt, _pose: Dictionary) -> bool:
 	frames_drawn += 1
 	drawn = Rect2(art._hip, Vector2.ZERO)
-	_draw_scarf(art, pose)
 	return true
 
 
@@ -76,14 +77,14 @@ func draw_body(art: PlayerArt, _pose: Dictionary) -> bool:
 func draw_head(art: PlayerArt, pose: Dictionary) -> bool:
 	var c := _head_centre(art)
 	_disc(art, c, HEAD_R + CASING, art.ink)
-	_disc(art, c, HEAD_R, art.cloth)
+	_disc(art, c, HEAD_R, head_lit)
 	# The shade half, split down the world's vertical like every other plane:
 	# the light is the world's, not the figure's.
 	var shade := PackedVector2Array()
 	for i: int in 9:
 		var a := -PI * 0.5 + PI * float(i) / 8.0
 		shade.append(c + Vector2(cos(a), sin(a)) * HEAD_R)
-	_poly(art, shade, art.cloth_dark)
+	_poly(art, shade, head_shade)
 	var look: float = float(pose["hood_face"])
 	var fdir: float = art._f * signf(look) * maxf(absf(look), 0.3)
 	var eye := c + Vector2(HEAD_R * 0.5 * fdir, -HEAD_R * 0.12)
@@ -101,22 +102,6 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> bool:
 
 func _head_centre(art: PlayerArt) -> Vector2:
 	return art._head + Vector2(0.0, HEAD_DROP)
-
-
-## The scarf answers the cloak's fields with the cloak's lag, at a scarf's
-## length: two strokes from the neck, the far end lifting with the fall.
-func _draw_scarf(art: PlayerArt, pose: Dictionary) -> void:
-	var f := art._f
-	var root := art._shoulder.lerp(_head_centre(art), NECK * 0.7)
-	var sweep: float = float(pose["cloak_sweep"]) + art._sway.x * 2.6
-	var rise: float = float(pose["cloak_rise"]) + art._sway.y * 3.4
-	var flutter := sin(art._time * 11.0) * clampf(absf(art._sway.x), 0.0, 1.0) * 0.6
-	var lean := Vector2(-(1.2 + sweep * 0.9), 2.4 - rise * 0.9).normalized()
-	var tip := root + Vector2(lean.x * f, lean.y) * SCARF_LEN + Vector2(0.0, flutter)
-	if art._grounded():
-		tip.y = minf(tip.y, 0.6)
-	var mid := root.lerp(tip, 0.5) + Vector2(0.0, -flutter * 0.6)
-	_stroke(art, [root, mid, tip], art.accent)
 
 
 ## A polyline in ink, then the same polyline in colour over it, with round

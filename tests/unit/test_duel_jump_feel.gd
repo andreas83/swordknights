@@ -176,6 +176,10 @@ func test_a_jump_pressed_while_rising_fires_when_free() -> void:
 	while _fighter.state == Fighter.State.ROLLING:
 		_step(0)
 	assert_eq(_fighter.state, Fighter.State.RISING, "and the roll rises")
+	# The rise is longer than the buffer, so a press in its first frames is too
+	# early to keep: the press counts only from the last jump_buffer frames.
+	for f: int in _fighter.tuning.roll_recover - _fighter.tuning.jump_buffer:
+		_step(0)
 	_step(JUMP)
 	var jumped := false
 	for f: int in _fighter.tuning.roll_recover + 2:

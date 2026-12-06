@@ -162,7 +162,7 @@ func test_a_roll_ends_in_recovery() -> void:
 	await wait_physics_frames(1)
 	var stage := Support.build(get_tree().root)
 	var tuning := stage.tuning
-	assert_between(tuning.roll_recover, 6, 8, "six to eight frames of recovery")
+	assert_between(tuning.roll_recover, 10, 14, "ten to fourteen frames of recovery")
 	stage.place(200.0)
 	stage.run(1, Support.DOWN | Support.JUMP, 0)
 	stage.run(tuning.roll_frames, 0, 0)

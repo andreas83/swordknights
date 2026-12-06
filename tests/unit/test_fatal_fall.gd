@@ -355,7 +355,7 @@ func test_a_plunge_from_nine_tiles_bites_the_stone() -> void:
 
 
 func test_a_death_from_a_fall_draws_as_both_figures() -> void:
-	for figure: String in ["prince", "heroine"]:
+	for figure: String in ["stick"]:
 		var player := PLAYER_SCENE.instantiate() as Player
 		add_child_autofree(player)
 		player.set_physics_process(false)
