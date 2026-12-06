@@ -57,6 +57,30 @@ The diagonal gets slightly more reach than a body hit (`blade_reach` against the
 guard rect as well as the hurt rect), because two blades meet before either
 reaches a body.
 
+### How far a blade reaches when it is not attacking
+
+`blade_rest` is 10.5 px, against the 18 px a thrust reaches (`blade_reach`).
+The duel's sword was drawn from the hand to `blade_rest` and read as a dagger
+beside the adventure's figure, which holds the same blade; it was 7 px.
+
+Only the resting blade moved, so nothing about what a thrust can *kill*
+changed: a body is still cut at 27 px between the feet (`body_width +
+blade_reach`). What moved is every distance measured against a blade that is
+merely held, and there are two of them:
+
+- A thrust meets a held guard at **37.5** px between the feet
+  (`body_width + blade_reach + blade_rest`), where it was 34. This is *the
+  edge* in [`duel-match.md`](duel-match.md#how-it-plays) — the band where a
+  thrust can be parried or read but cannot reach a body — so the edge is 3.5 px
+  wider than it was, and the computer fences from 3.5 px further out.
+- Two resting blades touch at **30** px, where they touched at 23.
+
+A clash and a disarm are both measured from that rect, so both now begin
+further apart. The window they are measured *in* is unchanged — a disarm is
+still the five frames of `disarm_frames` ([below](#the-disarm-window)) — and so
+is the order the diagonal is checked in. The geometry opened; the timing did
+not.
+
 ### A departure from the spec: you can only parry what you face
 
 The spec's matrix is keyed on heights alone. The code adds one condition: a
