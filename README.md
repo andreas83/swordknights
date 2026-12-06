@@ -75,7 +75,7 @@ download, tap **Update**. The settings page (SOUND) shows which build is
 running.
 
 A development build also lists **POSE LAB** on the title screen: every pose
-of the duel fighter and of the prince, as either figure or in your saved look,
+of the duel fighter and of the prince, in the default colours or your saved look,
 on a real strip at each strip's hour, at play scale with an enlarged inset --
 and a TRY page to fence a training dummy with the duel's touch controls and
 see which guard your thumb made and whether it parried. See
@@ -274,15 +274,15 @@ the same body, the same moves, the same hitbox, the same reach. **WARDROBE**
 on the title screen chooses its two colours — the body's (ROBE) and the
 head's (SKIN) — for player one, who is the adventure, Endless and the crimson
 duel seat, and for player two, the sea-green seat. The choice is saved on the
-device. In a duel the body always takes the seat's colour, so the two seats
-stay crimson and sea-green whatever either player wears. Online, each phone
-sends its player's look once, in the handshake, and shows the opponent in the
-look they chose, still in their seat's colour. The hooded prince and the
+device. In a duel the whole figure takes the seat's colour, head included,
+so the two seats stay crimson and sea-green whatever either player chose —
+and a look is something only the adventure, Endless and the Feel Lab show.
+Online, each phone still sends its player's look once, in the handshake. The
+hooded prince and the
 heroine — robed figures with a sash and hair to choose as well — were retired
 when the adventure and the duel were brought onto the one stick; a saved look
 or a handshake that still names one falls back to it. See
-[`docs/character.md`](docs/character.md) and [`docs/ui.md`](docs/ui.md), both
-of which still describe the robed figures in places.
+[`docs/character.md`](docs/character.md) and [`docs/ui.md`](docs/ui.md).
 
 ![The wardrobe: player one's colours, and player two in the sea-green seat](docs/wardrobe.png)
 
@@ -394,7 +394,7 @@ CI, so that each is looked at before it is published.
 | [`docs/architecture.md`](docs/architecture.md) | layers, fixed timestep, collision, the input seam |
 | [`docs/art-direction.md`](docs/art-direction.md) | the look-and-feel thesis: one low sun, cast shadows, hard edges |
 | [`docs/world.md`](docs/world.md) | cast shadows, shade twins, architecture dressed onto terrain |
-| [`docs/character.md`](docs/character.md) | pose vocabulary, secondary motion, the heroine's costume, the feel lab, the pose lab |
+| [`docs/character.md`](docs/character.md) | pose vocabulary, the stick figure and its flips, the feel lab, the pose lab |
 | [`docs/feel.md`](docs/feel.md) | camera beats, hitstop, the wipe, haptics |
 | [`docs/ui.md`](docs/ui.md) | the Alcazar typeface, safe areas, variable width |
 | [`docs/duel-spec.md`](docs/duel-spec.md) | the Nidhogg duel specification, with three engineering objections |

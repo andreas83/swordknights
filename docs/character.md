@@ -1,7 +1,14 @@
 # The character
 
-How the stick avatar, the heroine and the prince are drawn, how they are posed, and what the
-tuning numbers behind them are for.
+How the figure is drawn, how it is posed, and what the tuning numbers behind
+it are for.
+
+There is one figure: a stick, a round head on a body of lines. The character
+is still **the prince** -- in the Adventure's story, in this document and in
+the code (`prince_table()`, `prince_moves.gd`) -- but the hooded, robed figure
+that first had the name is retired, and so is the heroine who shared its
+skeleton. What is left of them, and why some pose fields are still named for
+a hood and a cloak, is under [History](#history-the-robed-figures).
 
 ![every state](character-states.png)
 
@@ -12,10 +19,11 @@ fingernail. Everything in `scripts/player/player_art.gd` follows from that:
 
 - **Silhouette first.** A pose that only reads from its interior does not read.
   Every state below is distinguishable with the colours thrown away.
-- **Four tones, nine pixels.** Lit cloth, shade cloth, an ink edge down the
-  shadow side, and a darker cloak behind. That is the entire value structure,
-  and it is what makes a red figure legible against terrain that is itself red
-  and gold.
+- **Lit, shade, ink.** Every stroke is a core of colour inside an ink casing,
+  because a line one pixel wide vanishes against terrain that is itself red
+  and gold: the near limbs in the lit cloth, the far limbs in the shade cloth,
+  ink round all of it. That is the entire value structure, and the casing is
+  what makes a red figure legible on a red wall.
 - **Flat planes, hard edges, no gradients.** The concept art's language, and
   conveniently also the cheapest thing to draw.
 - **No image assets.** Everything comes out of `Palette` through
@@ -24,8 +32,10 @@ fingernail. Everything in `scripts/player/player_art.gd` follows from that:
 
 The light is fixed in the **world**, not on the character: it comes from the
 left, the same direction `AsciiLevel.atlas_for()` lights the terrain from. So
-the lit plane is the world-left half of the body whichever way the character
-faces, and the hard shadow edge runs down his middle.
+the head is lit on its world-left half whichever way the character faces,
+with the hard shadow edge down its middle. A line has no left half, so the
+limbs are told apart by depth instead: the near ones lit, the far ones in
+shade.
 
 ## The pose vocabulary
 
@@ -42,50 +52,50 @@ does not care:
 | Field | What it moves |
 | --- | --- |
 | `squash` | vertical scale; width compensates, so volume roughly holds |
-| `sink` | folds the body down **without** shrinking the hood — a crouch, a dead hang |
+| `sink` | folds the body down **without** shrinking the head — a crouch, a dead hang |
 | `bob` | whole-body vertical offset, for the run's footfall |
 | `lean` | forward offset at the shoulders, tapering to nothing at the feet |
 | `tilt` | rotation about the feet — only HURT and DEAD use it |
 | `twist` | shoulder foreshortening; below 1 reads as turned away |
 | `dangle` | how far **below** the origin the feet hang |
-| `hem_lift` / `hem_spread` / `hem_fwd` | where the robe's bottom edge is |
-| `hood_tilt` / `hood_face` / `hood_push` | where the cowl points; `hood_face` may go negative to look backwards |
-| `glint` | alpha of the one eye light |
+| `hood_push` / `hood_face` | the head, under the names the cowl gave them: `hood_push` slides it along forward, `hood_face` is which way the eye looks and may go negative to look backwards |
+| `glint` | the eye: a dot while it is above 0, a closed slit at 0 |
 | `stride` / `stance` / `knee` | the legs |
 | `arm_a` / `arm_b` (+ `_len`) | front and back arm |
-| `cloak_sweep` / `cloak_rise` / `cloak_flare` | the cloak behind everything |
 | `blade` / `blade_len` / `blade_hot` | the sword; `INF` hides it |
+| `spin` | a turn of the whole body about the waist: the flips (`Acrobatics`, below) |
+| `hem_lift` / `hem_spread` / `hem_fwd`, `hood_tilt`, `cloak_sweep` / `cloak_rise` / `cloak_flare` | cloth: a robe's bottom edge, a cowl's pitch, a cloak's tail. Every pose still sets them and nothing the stick draws reads them ([History](#history-the-robed-figures)) |
 
 ### What each state is supposed to read as
 
 | State | The read |
 | --- | --- |
-| `IDLE` | a standing column; the robe breathes, the hem touches the floor |
-| `WALK` | a short stride, hem just clear of the feet |
-| `RUN` | deep stride, 3 px of forward lean, cloak streaming, hem swinging **against** the legs |
-| `TURN` | narrow — the shoulders foreshorten, the heel digs in, the hood is already looking the new way while the cloak is still travelling the old way |
-| `CROUCH` | folded to `CROUCH_HEIGHT` by `sink`, not by scale; hem pools on the floor |
-| `JUMP` | stretched, legs tucked, cloth streaming straight down |
+| `IDLE` | a standing line under a round head, the blade low behind; it breathes -- a fifth of a pixel of bob -- and is never quite still |
+| `WALK` | a short stride, upright |
+| `RUN` | deep stride, 3 px of forward lean |
+| `TURN` | the heel digs in and the body is thrown back against the way it was going, blade trailing; the eye is already round to the new way while the body is still travelling the old one |
+| `CROUCH` | folded to `CROUCH_HEIGHT` by `sink`, not by scale: the head keeps its size over the bent knees |
+| `JUMP` | stretched, an arm thrown up; from a run it turns over in a front flip (Flips, below) |
 | `FALL` | arms up and reaching — the ledge-grab probe fires from here, so the pose has to look like it is asking for a ledge |
-| `LAND` | squashed, knees out, hem splayed, dust |
-| `HANG` | two ink knuckles above a narrow column. Nothing else in the game has that shape |
+| `LAND` | squashed, knees out, dust |
+| `HANG` | two hands on the lip above one straight hanging line. Nothing else in the game has that shape |
 | `CLIMB_UP` | a knee driven onto the ledge, then standing up over it, interpolated by the climb's own progress |
-| `LADDER` | foreshortened shoulders, hood nearly edge on, hands and feet alternating; JUMP leaves it as a `JUMP` |
+| `LADDER` | both arms up the rails, hands and feet alternating; JUMP leaves it as a `JUMP` |
 | `ATTACK` | wind up back, lunge through, recover; the blade's arc matches `Player.attack_rect()`'s active window |
 | `AIR_SLASH` | the opposite of `ATTACK` on both counts the eye uses: knees drawn up off the floor instead of planted wide, and the blade coming *down* from overhead past the feet instead of *across* |
-| `PLUNGE` | the only vertical line in the moveset: both hands at the hip, point straight down past the tucked feet, every piece of cloth streaming up |
+| `PLUNGE` | the only vertical line in the moveset: both hands at the hip, point straight down past the tucked feet |
 | `PLUNGE_LAND` | down on one knee over a blade bitten into the stone, drawn short because the buried part is not there to see, then dragged free |
-| `PARRY` | the high guard: weight on the back foot, both hands over the hood and the blade across above it, where the sentinel's cut comes down; the edge gleams only while the parry can still turn a cut |
-| `BACKSTEP` | the parry's opposite: leaning *away*, the blade upright in front of the face rather than level over the hood, the free arm flung back for balance, feet off the floor for the middle of the slide, then the knees taking the weight; the edge gleams only while a cut from the front would miss |
-| `ROLL` | pitched forward over the knees, hood tucked, cloak over the back, inside the 9 px the tuck is to a foe; then up off a crouch with the hood last. Pitched, not folded: the hood keeps its size, so folding sinks the hips through the floor (the duel's roll found that first) |
+| `PARRY` | the high guard: weight on the back foot, both hands over the head and the blade across above it, where the sentinel's cut comes down; the edge gleams only while the parry can still turn a cut |
+| `BACKSTEP` | the parry's opposite: leaning *away*, the blade upright in front of the face rather than level over the head, the free arm flung back for balance, feet off the floor for the middle of the slide -- which the stick spends in a backflip (Flips, below) -- then the knees taking the weight; the edge gleams only while a cut from the front would miss |
+| `ROLL` | pitched forward over the knees, head tucked, inside the 9 px the tuck is to a foe, and turned once over while it is (Flips, below); then up off a crouch with the head last. Pitched, not folded: the head keeps its size, so folding sinks the hips through the floor (the duel's roll found that first) |
 | `DIVE_KICK` | heel first and leading, the body laid back behind the line, the sword held back out of it: the one attack the blade takes no part in |
 | `KICK_LAND` | a wide crouch on both feet, hands to the floor: planted |
 | `THROW` | drawn back over the shoulder, flung forward; the blade leaves the drawing on the release frame, as it leaves the hand |
 | `SWEEP` | the duel's sweep: half down, one leg scything along the floor exactly in its live window |
 | `PICKUP` | a stoop onto the front knee, hand to the floor, up with the blade |
 | *unarmed* | any pose with an empty hand: no blade, the sword hand opened a little forward -- reaching, not holding (`MovePoses.unarmed()`) |
-| `HURT` | thrown back and tilted, hood knocked away, whole figure burned white for 0.14 s |
-| `DEAD` | toppled: the robe keeps its shape, the figure does not. Over *backwards* off a wound's knockback, head and blade behind; from a fatal fall (`Player.is_fallen()`), folded at the knees on the frame it lands and then *face down* in a fifth of a second, arms flung ahead and the blade knocked flat beyond them, with no hop — so a fall never shares a silhouette with a cut |
+| `HURT` | thrown back and tilted, head knocked away, whole figure burned white for 0.14 s |
+| `DEAD` | toppled, full length on the floor. Over *backwards* off a wound's knockback, head and blade behind; from a fatal fall (`Player.is_fallen()`), folded at the knees on the frame it lands and then *face down* in a fifth of a second, arms flung ahead and the blade knocked flat beyond them, with no hop — so a fall never shares a silhouette with a cut |
 
 ## The sword in the air
 
@@ -449,9 +459,9 @@ in the campaign are the Mirror Tower's slot, which joins two places already
 joined, and four dead-end notches in Chapters II and V a crawl goes into and
 backs out of.
 
-**The pose** is `MovePoses.crawl()`, in the pose file so the heroine crawls
-on the same rig without a line of her own: pitched forward over the leading
-hand, hood low, hands reaching in turn and knees in counter-time, the sword
+**The pose** is `MovePoses.crawl()`, in the pose file so that whatever is
+drawn on the rig crawls without a line of its own: pitched forward over the
+leading hand, head low, hands reaching in turn and knees in counter-time, the sword
 laid flat in the back hand along the floor -- no swing is coming, and the
 pose says so.
 
@@ -482,27 +492,32 @@ recall is not a death's window. So none of it reads `warn()`, by the rule in
    re-render the contact sheet (below). If it does not read at 1:1 in the
    inset, it does not read. A new state is in the pose lab even without a
    row, as a default moment; the row is what names the moment worth seeing.
-4. Render it as the heroine too (`--figure heroine`, below). The pose is hers
-   already; what to look at is whether her braid, ribbons and short hem read
-   in it, and whether a new field you added means something to her costume.
+4. If the duel has the move too -- the roll, the dive kick and the jump are
+   `MovePoses` and `Acrobatics` on both bodies -- look at it on the fighter
+   (`tests/fighter_poses.gd`, below) with `--hitboxes`: there the picture is
+   held to a hurtbox.
 
 ## Secondary motion
 
 The pose is a pure function of `(state, state_time, velocity, facing)` — which
-is what keeps a replay or a network peer drawing the same frames. The *cloth*
-is not:
+is what keeps a replay or a network peer drawing the same frames. What the
+art node adds on top is not:
 
-- **`_sway`** chases the body's velocity with an exponential lag, in forward
-  space. It reaches the cloak multiplied and the hem multiplied and negated, so
-  running makes the cloak trail and the hem drag back, falling makes both
-  stream upward, and both keep moving for a few frames after the body stops.
 - **`_squash_impulse()`** is a damped ring kicked by the `landed` and `jumped`
   signals. A landing's depth is `Tuning.impact_weight(impact_speed)`, so the
   squash scales with the drop and then settles with a small overshoot instead
   of snapping back.
-- **`_flash`** burns every plane of the figure toward `PAPER` for 0.14 s after
-  a hit. It lives in the art rather than in the effects node so that the flash
-  is exactly the character's own silhouette, not a rectangle laid over it.
+- **`_flash`** burns every stroke of the figure toward `Palette.paper` for
+  0.14 s after a hit. It lives in the art rather than in the effects node so
+  that the flash is exactly the character's own silhouette, not a rectangle
+  laid over it.
+- **Whether this jump flips.** One fact, kept from take-off: the jump left the
+  floor at a run (`Acrobatics.FLIP_FROM`). The turn itself is then read from
+  the vertical speed, not from a clock (Flips, below).
+- **`_sway`** chases the body's velocity with an exponential lag. It was the
+  cloth's: it reached the cloak and the hem and nothing else, so on the stick,
+  which has neither, it is still computed and moves nothing. Nothing trails
+  on purpose -- a line from the neck read as hair (`StickCostume`).
 
 That is the only state this node keeps, all of it cosmetic, all of it
 self-correcting within a few frames.
@@ -537,7 +552,7 @@ a clock, lays a pose over `_idle()`, and draws a few props over the figure.
 | Quiet for | What he does | How long |
 | --- | --- | --- |
 | 0–4 s | nothing new: the resting breath | — |
-| 4 s, 8 s | a **fidget**: a glance over the shoulder, or two tugs at the sash | 1.6 s / 1.5 s |
+| 4 s, 8 s | a **fidget**: a glance over the shoulder, or two tugs at the waist (the sheet's SASH, from when there was one) | 1.6 s / 1.5 s |
 | 12 s, then every 11 s | a **bit**, one of five, never the same twice running | 3.8–7 s |
 | 8 s into each 11 s cycle | a fidget, after the longest bit has finished | as above |
 
@@ -549,7 +564,7 @@ The five bits:
   off his fingers, he lunges and snatches it a hand above the floor, then
   turns to the camera: nobody saw that.
 - **Swat** — a fly buzzes round his face; he swats, it darts behind his head;
-  he swats backwards, it lands on the crest of his hood; he looks up at it,
+  he swats backwards, it lands on top of his head (the sheet's ON HOOD); he looks up at it,
   slaps his own head, and it flies away.
 - **Doze** — plants the sword and leans on the pommel; a "z" rises every
   0.8 s while he sags over it; he jolts awake, looks behind him, then at you.
@@ -558,11 +573,12 @@ The five bits:
 
 **Every pose is pose fields.** A bit is a table of keyframes over the same
 fields as every other state, eased with smoothstep, every field a key leaves
-out taken from the resting pose. So the rig draws it in whatever cloth and
-proportions the figure has: a recoloured or redrawn figure idles without a
-change in `idle_art.gd`. The props — the fly, a sword in the air or on the
-floor, the "z" — are drawn by `IdleArt` in world colours (`INK`, `STEEL`,
-`PAPER`), because they are not part of the figure.
+out taken from the resting pose. So the rig draws it in whatever build and
+colours the figure has: the ladder was written on the robed prince and the
+stick idles through all of it without a change in `idle_art.gd`. The props —
+the fly, a sword in the air or on the floor, the "z" — are drawn by `IdleArt`
+in world colours (`Palette.ink`, `steel`, `paper`), because they are not part
+of the figure.
 
 **Purely a picture.** `IdleArt` reads the `Player` and never writes to it.
 It runs in `_process`, which Godot runs after every physics step of a frame,
@@ -688,7 +704,8 @@ which distances still work.
 
 ## The pose lab
 
-`scenes/pose_lab.tscn` is every pose of both figures, on the phone. The
+`scenes/pose_lab.tscn` is every pose of both bodies -- the duel's fighter and
+the adventure's prince -- on the phone. The
 owner could not tell the duel's LOW guard from its duck there, and no screen
 could show either on demand: a match reaches a pose when it reaches it, and
 the contact sheets below are pictures on a desk. **POSE LAB** is on the title
@@ -716,7 +733,7 @@ in an inset beside it. The rows on the left:
 | Row | Steps through |
 | --- | --- |
 | BODY | the duel fighter, the adventure's prince |
-| FIGURE | the prince, the heroine, the stick avatar, the player's saved look (the wardrobe's) |
+| FIGURE | the stick in its default colours, or in the player's saved look (the wardrobe's) |
 | SEAT | crimson or sea-green (the duel's) |
 | MOTION | playing — the state's clock round its length — or frozen on the moment |
 | LIGHT | the five strips, brightest hour first: Tug of War's late afternoon to the Clockwork Well at night |
@@ -747,9 +764,11 @@ The only honest test of this art is the pixels. Two tools:
 ```bash
 # Every pose, one frame each, as a labelled contact sheet with 1:1 insets.
 xvfb-run -a godot --path . --rendering-driver opengl3 \
-  --script tests/character_poses.gd -- --out /tmp/poses/after
+  --script tests/character_poses.gd -- --out /tmp/poses/stick
 python3 tests/character_contact_sheet.py docs/character-states.png \
-  "after=/tmp/poses/after" "before=/tmp/poses/before"
+  "stick=/tmp/poses/stick"
+# A second name=directory is a second block on the sheet: a render from before
+# a change beside the one after it is how a pose is judged.
 
 # The character in the real game, in motion, against real terrain.
 xvfb-run -a godot --path . --rendering-driver opengl3 \
@@ -791,180 +810,114 @@ lowered, because a fighter who missed has to be seen to be open.
 
 The same honesty applies to the body. Each pose was checked against the
 fighter's hurtbox with the overlay on, and three were changed to fit it: the
-roll pitches forward rather than folding down (the hood keeps its size, so a
+roll pitches forward rather than folding down (the head keeps its size, so a
 deep fold pushed the hips through the floor); the sweep stays half upright,
 because a sweeping fighter keeps its full-height hurtbox; and a downed fighter
 sits back inside its small box instead of lying full length past it.
 
-Seat two wears `Palette.water_deep`, `WATER_SHADE` and `WATER_NIGHT` in place of
-the prince's crimson steps, whatever figure or look either player chose (see the
-heroine, below).
+Seat two wears `Palette.water_deep`, `water_shade` and `water_night` in place
+of seat one's crimson steps, and a seat's colour is the whole figure's: the
+`seat` setter paints the body and then the stick's head, after the look and
+again when the art binds to its fighter. So nothing a player chose in the
+wardrobe shows in a duel -- the look still rides the handshake
+(`docs/netplay.md`, *The looks*), and it is the adventure's.
+
+The fighter flips where the adventure's stick does and the duel has the move:
+a jump at a run, the roll and the dive kick (`FighterArt._flip()` and its
+roll and dive poses, through the same `Acrobatics`). The stances, the thrust
+and everything else a fight is read from stay upright.
 
 ```bash
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1536x720 \
   --script tests/fighter_poses.gd -- --out docs/fighter-poses.png [--hitboxes]
 ```
 
-## The heroine: a second figure on the same skeleton
+## The stick: the one figure
 
-There are two figures, the prince and the heroine, and one skeleton. What a
-player chooses in the wardrobe (`docs/ui.md`) is a **look** — a figure and a
-few palette colours, `scripts/player/character_look.gd` — and the look puts a
-**costume** on `PlayerArt`. Gameplay never sees either: the body, its hitbox,
-its tuning and its reach are the prince's whichever figure is drawn.
+`scripts/player/stick_costume.gd` is the pose with the clothes taken off. It
+strokes the joints `PlayerArt` placed -- hip, knee, foot, shoulder, elbow,
+hand, the torso points -- so it is also the most honest view of a pose there
+is: where a robe argued a pose through cloth, this shows the argument itself,
+and a pose that reads badly reads badly here first.
 
-![the prince and the heroine through every pose](heroine-poses.png)
+- **Every stroke is cased.** A core of cloth 1.3 px wide inside 0.65 px of ink
+  on each side, with round joints, so the casing closes round every bend.
+  Near limbs take the lit cloth and far limbs the shade cloth.
+- **The head is large on purpose**: a fifth of the height, because at 22 px a
+  stick figure is a head and a gesture. It is split lit and shade down the
+  world's vertical, like every plane in the game.
+- **One ink eye** on the facing side tells front from back. It follows
+  `hood_face`, so a glance over the shoulder is the eye crossing the head,
+  and it closes to a slit when a pose puts `glint` out -- a yawn, a hit, the
+  dead.
+- **Nothing trails.** No scarf, no streamer: a line from the neck read as
+  hair, so the figure is the head and the body and nothing hung off them.
 
-### Why a costume layer and not a second PlayerArt
+Its sheets are the two above: [every state](character-states.png) of the
+adventure at the top of this document, and
+[every duel state](fighter-poses.png). `stick-fighter-poses.png`, from when
+the stick was one figure of three, is the same render as the second now.
 
-`PlayerArt` does three jobs. It turns a state into a pose (`_posture()`), the
-pose into a rig of points (`_rig()`), and draws planes on the rig. Only the
-third differs between the two figures, and everything that makes a pose
-*read* — the lean, the stride, the arm angles, the sword's arc, the squash of
-a landing — lives in the first two. A forked `HeroineArt` would have drifted
-from the first new pose; a `FighterArt` per figure would have doubled again.
-So a costume (`scripts/player/costume.gd`) replaces whole **layers** of the
-drawing and nothing else:
+### A look is two colours
 
-| Layer | When | The prince | The heroine |
-| --- | --- | --- | --- |
-| back | behind the legs | the cloak | the braid and two sash ribbons |
-| body | over the legs and back arm | robe and sash | belted knee-length tunic |
-| head | over everything | the hood | hair, a lit face, a headband |
-
-Legs, arms, hands, the sword, the ledge grip and the contact shadow are shared.
-The base `Costume` *is* the prince and draws nothing: each `draw_*` returns
-false and `PlayerArt` draws his layer with the helpers it always had, so the
-default figure is pixel for pixel what it was. `HeroineCostume` returns true
-and draws her own. The hook in `player_art.gd` is three `if not
-costume.draw_*()` lines in `_draw()` and one `costume.tick()` in `_process()`.
-
-The consequence that matters: **a pose added to `player_art.gd` or
-`sword_poses.gd` is the heroine's too, with no change to her file.** The air
-slash, the plunge, its landing, the parry and the backstep arrived after her
-costume was written and she wears all five, and so the idle ladder (below). `tests/unit/test_figure_poses.gd` draws every
-`Player.State` and every `Fighter.State` as both figures, reading the states
-from the enums, so a new state is covered the moment it exists. It fails on a
-plane Godot cannot triangulate (a polygon that folds over in some pose) and on
-a plane that leaves the box a 22 px figure can occupy.
-
-One rule follows for whoever adds a pose field: a field that a *costume layer*
-consumes (the cloak and hood fields: `cloak_*`, `hood_*`, `hem_*`) has to mean
-something to every costume. Read it in `HeroineCostume` too, or say in the
-field's comment that she ignores it and why.
-
-### Who she is at 22 px
-
-At tile scale a figure is a silhouette and a value pattern, so each of the
-prince's three strongest cues is answered by its opposite:
-
-- **Head.** His is a pale cowl with a dark hole for a face and a forward peak.
-  Hers is dark hair with a lit face, the value structure of the head inverted,
-  round where he is pointed, with one accent band across the hair. The face is
-  always the lit skin tone: strictly the sun should put it in shade when she
-  faces right, and the first render did, and the shade steps of the skin ramp
-  are the terrain's own oranges, so her face vanished into the wall.
-- **Hem.** His robe reaches the floor and hides his legs; her tunic stops at
-  the knee and flares, so legs and boots show. A figure with a waist and a
-  stride where his is a cone.
-- **What trails.** His cloak is one broad dark plane. Hers is lines — a braid
-  down the back and two narrow ribbons from the belt. Only the near ribbon is
-  the accent colour: two bright ribbons crossing on a fall read as an X,
-  louder than the figure.
-
-### Her secondary motion
-
-The cloak lags the body on an exponential chase and never overshoots. The
-braid is a **pendulum**: an under-damped spring on one angle, held in *world*
-space. It swings past where it is going and back, flicks forward on a landing
-and back on a jump (it takes the same kick as the squash spring), and on a turn
-it crosses her back to the new side instead of mirroring there. The ribbons
-flutter at their own rate, harder the faster she moves. Like the cloth lag,
-all of it is cosmetic, lives in `_process`, and settles within a second.
-
-### In the duel
-
-`FighterArt.dress(fighter, seat, look)` puts the look on and then the seat's
-colour over it, and `_bind()` re-imposes the seat again, so the robe, the
-sleeves and the back plane are always crimson for seat one and sea-green for
-seat two — the outfit row is the adventure's. Her silhouette fits the fighter's
-hurtbox the way his does; the braid and ribbons reach past it as his cloak
-does, and are cloth.
-
-![the heroine in every duel state, with the hurtbox overlay](heroine-fighter-poses.png)
-
-```bash
-# Both figures through the pose table, and the sheet above.
-xvfb-run -a godot --path . --rendering-driver opengl3 \
-  --script tests/character_poses.gd -- --out /tmp/poses/prince
-xvfb-run -a godot --path . --rendering-driver opengl3 \
-  --script tests/character_poses.gd -- --out /tmp/poses/heroine --figure heroine
-python3 tests/character_contact_sheet.py docs/heroine-poses.png \
-  "prince=/tmp/poses/prince" "heroine=/tmp/poses/heroine"
-
-xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1536x720 \
-  --script tests/fighter_poses.gd -- --out docs/heroine-fighter-poses.png \
-  --figure heroine [--hitboxes]
-```
-
-The renderers dress the figure's *default* look and never read the saved
+What a player chooses in the wardrobe (`docs/ui.md`) is a **look**
+(`scripts/player/character_look.gd`): the body's colour and the head's, each
+a ramp of `Palette` steps and never a free colour. `CharacterLook.dress()`
+puts them on a `PlayerArt`. Gameplay never sees a look: the body, its hitbox,
+its tuning, its reach and the netplay snapshot are the same whatever is
+drawn. The renderers here dress the *default* look and never read the saved
 wardrobe, so a contact sheet does not depend on what someone last chose.
 
-The idle ladder is hers too. Its fidgets and bits are keyframes over the shared
-pose fields and IdleArt attaches to any PlayerArt bound to a Player, so the
-heroine glances, sits, tosses the sword and dozes with no line in her costume
-about it. Where a bit turns the head away (`hood_face` negative) her face goes
-to the far side and the back of her head, dark hair, is what shows.
+### The costume layer
 
-![the idle ladder on the heroine](heroine-idle-poses.png)
+The stick is a **costume** (`scripts/player/costume.gd`) and not a second
+`PlayerArt`, and the reason outlived the figures it was built for. `PlayerArt`
+does three jobs: it turns a state into a pose (`_posture()`), the pose into a
+rig of points (`_rig()`), and draws on the rig. Everything that makes a pose
+*read* -- the lean, the stride, the arm angles, the sword's arc, the squash of
+a landing -- lives in the first two, and only the third differs between one
+figure and another. A fork would have drifted from the first new pose on; a
+`FighterArt` per figure would have doubled it again. So a costume replaces
+layers of the drawing and nothing else:
 
-```bash
-xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 3072x720 \
-  --script tools/idle_poses.gd -- --out docs/heroine-idle-poses.png --figure heroine
-```
+| Hook | When | The stick draws |
+| --- | --- | --- |
+| `draw_back()` | behind the legs | nothing: there is no cloak |
+| `draw_leg()` | once per leg, the far one first | hip to knee to foot, and a toe |
+| `draw_arm()` | the far arm behind the body, the near one over it | shoulder to elbow to hand, bent at `PlayerArt._elbow()` |
+| `draw_body()` | over the legs and the far arm | the spine through the rig's torso points, and the neck |
+| `draw_head()` | over everything | the head and its eye |
 
-## The stick avatar: the default figure
+Each returns true when it has drawn its layer and false to leave it to
+`PlayerArt`. `tick()` runs once a rendered frame for a costume that keeps
+motion of its own (the stick keeps none), `acrobatic()` says whether the
+figure flips, and `take_off()` lets a costume that hung nodes on the art
+remove them. The sword, the ledge grip and the contact shadow belong to no
+costume: the duel's sword is drawn along the rect the simulation parries
+with, and nothing may move that.
 
-A third figure on the same skeleton, and since the owner's call the one a new
-look wears (`CharacterLook.Figure.STICK`, the wardrobe's first entry; the
-heroine and the prince are a step and two away). It never touches the body, the
-hitbox, the tuning or the netplay snapshot: an old client that is sent `stick`
-in the handshake does not know the id and draws its own default, which is how
-`CharacterLook.take_ids()` treats any unknown id. A 3D figure was tried in its
-place and taken out again; nothing of it is left but the costume hooks it
-shared with this one.
-
-It differs from the robed figures in *build*, not in clothes, so the costume
-layer has two hooks for it: `draw_leg()` and `draw_arm()`, one call per limb,
-with the far limb first. The prince and the heroine leave them to `PlayerArt`.
-Every costume that draws its own arms bends them at `PlayerArt._elbow()`, so
-a pose bends every figure's arm in one place. The sword, the ledge grip and the
-contact shadow stay shared: the duel's sword is drawn along the rect the
-simulation parries with, and no costume may move that.
-
-![the stick avatar in every duel state](stick-fighter-poses.png)
-
-**The stick avatar** (`scripts/player/stick_costume.gd`) is the pose with the
-clothes taken off. It strokes the joints `PlayerArt` placed — hip, knee, foot,
-shoulder, elbow, hand, the torso points — so it is also the most honest view
-of a pose in the pose lab. A one-pixel line vanishes on lit terrain, so every
-stroke is a core of cloth inside an ink casing: near limbs in the lit cloth,
-far limbs in the shade cloth, the head split down the world's vertical. The
-stick avatar has no scarf or streamer: a trailing line from the neck read as
-hair, so the figure is the head and the body alone.
+The consequence that matters: **a pose added to `player_art.gd`,
+`sword_poses.gd` or `move_poses.gd` is every figure's, with no change to a
+costume.** `tests/unit/test_figure_poses.gd` draws every `Player.State` and
+every `Fighter.State` on every figure in `CharacterLook.FIGURES`, reading
+both from the code, so a new state -- or a second figure -- is covered the
+day it exists. It fails on a shape Godot cannot triangulate and on one that
+leaves the box a 22 px figure can occupy, and it counts frames, so a headless
+run that drew nothing does not pass.
 
 ### Flips
 
-A body of lines turns over as well as it stands, so the stick avatar does
-what a robe cannot (`scripts/player/acrobatics.gd`, opted into by
+A body of lines turns over as well as it stands, so the stick does what a
+robe could not (`scripts/player/acrobatics.gd`, opted into by
 `Costume.acrobatic()`):
 
 | Move | Flourish | Timing |
 | --- | --- | --- |
-| a running jump (`FLIP_FROM`, 70% of run speed, at take-off) | a front flip, tucked | from the vertical speed: take-off upright, done `FLIP_DONE` of the way from rising to falling at jump speed, so upright before any landing a jump can make |
+| a running jump (`FLIP_FROM`, 70% of run speed, at take-off) | a front flip, tucked | from the vertical speed: take-off upright, done `FLIP_DONE` of the way from rising to falling at jump speed, so upright before any landing a jump can make, and faster on a cut jump |
 | the backstep | a backflip | over `BACKFLIP_TIME`, inside the backstep |
 | the dive kick | a front flip into the heel-first kick | over `KICK_FLIP_TIME` |
 | the air slash | one turn, the blade sweeping round with the body | over `ATTACK_TIME` |
+| the roll | one front turn | over the tuck (`Tuning.ROLL_TUCK`), so a roll reads as a roll and not as a lean |
 
 Each is a layer over the state's own pose, not a new pose: the backstep still
 leans away and the kick still leads with the heel, and the body only turns
@@ -973,12 +926,61 @@ about the waist while it happens -- one pose field, `spin`, applied once in
 the feet up under the hips most at the half turn and not at all at either end.
 The blade turns with the hand that holds it. Nothing of play moves: the
 hitbox, the timings, the grab probe and the sword's reach are the same with or
-without a flip. The robed figures do not flip: their cloth is drawn on
-horizontal rungs and comes apart upside down. The duel's fighter does not
-either -- a stance has to stay readable mid-fight.
-`tests/unit/test_acrobatics.gd` holds who flips, that every flip starts and
-lands upright, that a running jump's is done before it can land, that a turn
-keeps limbs and blade whole, and that only a running jump flips.
+without a flip. The duel's fighter takes the three its moves share -- the
+running jump, the roll and the dive kick -- and no other: a stance has to stay
+readable mid-fight. `tests/unit/test_acrobatics.gd` holds who flips, that
+every flip starts and lands upright, that a running jump's is done before it
+can land, that a turn keeps limbs and blade whole, and that only a running
+jump flips.
+
+## History: the robed figures
+
+The game was first drawn with a **hooded prince** -- a pale cowl with a dark
+hole for a face, a floor-length robe, a sash, a dark cloak streaming behind --
+and then a **heroine** on the same skeleton: dark hair and a lit face, a
+belted knee-length tunic, a braid that swung as a pendulum and two ribbons
+from the belt. A player chose between them in the wardrobe, with a robe, a
+sash, a hair and a skin colour. The stick arrived as a third figure, became
+the default on the owner's call, and when the adventure and the duel were
+brought onto one set of moves it became the only one. A 3D figure was tried
+in between and taken out again.
+
+![the prince and the heroine through every pose](heroine-poses.png)
+
+These three sheets are **records**. Nothing can render them again:
+
+| Sheet | What it shows |
+| --- | --- |
+| `heroine-poses.png` | both robed figures through the adventure's pose table |
+| `heroine-fighter-poses.png` | the heroine in every duel state, with the hurtbox overlay |
+| `heroine-idle-poses.png` | the idle ladder on the heroine |
+
+`--figure heroine` is still accepted by `tests/character_poses.gd`,
+`tests/fighter_poses.gd` and `tools/idle_poses.gd`, and it draws the stick:
+an id that names no figure falls back to the default, in a renderer, in a
+saved wardrobe and in a handshake from an older build alike
+(`CharacterLook.take_ids()`; `tests/unit/test_wardrobe_save.gd` holds it for
+`heroine`).
+
+What is left of them in the code, so that nobody takes it for something the
+game draws:
+
+- **The costume layer** (above) was built so that the heroine would not be a
+  second `PlayerArt`. It is why the stick was a file and not a fork.
+- **`PlayerArt`'s own cloak, robe, sash and hood helpers** are the prince's
+  drawing, and the base `Costume` -- which draws nothing and leaves every
+  layer to them -- is still what a `PlayerArt` given no costume falls back to.
+  Nothing puts it on: `PlayerArt` starts in a `StickCostume` and
+  `CharacterLook.dress()` gives it another. `HeroineCostume` is gone.
+- **The cloth pose fields** -- `hem_*`, `cloak_*`, `hood_tilt` -- are set by
+  every pose, and they and the `_sway` that pushed them are read only by
+  those helpers.
+  The head's fields kept their names: `hood_push` and `hood_face` are the
+  stick's head and eye.
+- **Names.** `prince_table()`, `prince_moves.gd`, `PRINCE` on the foes'
+  sheets and "the prince" in this document mean the adventure's character,
+  whatever he is drawn as. Some comments in `player_art.gd`, `costume.gd`
+  and the renderers still describe the robe.
 
 ## The sentinel
 
@@ -986,10 +988,11 @@ The guards on the terraces are drawn by `scripts/entities/patrol_art.gd`, a
 rig of the same kind as the prince's — a pose dictionary from
 `(state, state_time)`, a rig, state-blind drawing helpers — and built to be his
 opposite at every point the eye uses at this size: near-black where he is mid
-red, a dome helm with a gold spike where he has a pointed cowl, pauldrons
-where he is narrowest, legs and boots under a knee-length coat where his robe
-reaches the floor, and a curved sabre on the shoulder where his blade hangs
-low. The sun-facing edge of the coat, helm, pauldrons and helm-cloth carries a
+red, a mass where he is a line -- a dome helm with a gold spike over his bare
+round head, pauldrons and a knee-length coat where he has no width at all --
+and a curved sabre on the shoulder where his blade hangs low. (It was drawn
+against the hooded prince, cowl for helm and robe for coat; the opposition
+holds better against a stick.) The sun-facing edge of the coat, helm, pauldrons and helm-cloth carries a
 one-pixel rim, so a dark figure does not vanish into the ink of an arch.
 
 ![every sentinel state, with the prince for scale](enemy-poses.png)
