@@ -13,6 +13,29 @@ characters and effects are all generated or drawn from one small palette.
 
 ![The Sun Terrace](docs/screenshot.png)
 
+## Themes
+
+Because everything is drawn from one palette, the whole game can be somewhere
+else. A **theme** is a ramp of colours, the tile atlas baked from it, and a
+skyline: it changes the look of a place and nothing a jump can measure, so
+every level and every duel plays in every theme.
+
+**City Night** is the first other place — New York after dark: towers with
+their windows lit, setbacks and spires, water tanks, fire escapes, a moon.
+
+![City Night: the duel and the rooftops level](docs/city-night.png)
+
+Choose a theme under **Settings → Theme** on the title screen; the choice is
+saved. Or look at one without choosing it:
+
+```bash
+godot --path . -- --theme city_night
+```
+
+How a theme is built, and what is planned — a forest, the moon with its own
+physics, bloodier fights with slow motion, more sound, a public lobby, Steam —
+is in [`docs/roadmap.md`](docs/roadmap.md).
+
 ## Running it
 
 Open the project folder in Godot 4.5, or from a terminal:
@@ -244,21 +267,24 @@ with JUMP, SWORD and THROW on the right. On a desktop the online duel uses the
 single-player keys above, with `Q` / `L` or R1 to throw. A relay room joins
 players on different networks; see [`docs/netplay.md`](docs/netplay.md).
 
-## The prince, the heroine and the wardrobe
+## The wardrobe
 
-Two figures are playable: the hooded prince and the heroine — bare-headed,
-with a braid, a belted knee-length tunic and two sash ribbons where he has a
-cloak. They are the same body: the same moves, the same hitbox, the same
-reach. **WARDROBE** on the title screen chooses the figure and a few palette
-colours (robe, sash, hair, skin) for player one, who is the adventure, Endless
-and the crimson duel seat, and for player two, the sea-green seat. The choice
-is saved on the device. In a duel the robe always takes the seat's colour, so
-the two seats stay crimson and sea-green whatever either player wears. Online,
-each phone sends its player's look once, in the handshake, and shows the
-opponent in the look they chose, still in their seat's colour. See [`docs/character.md`](docs/character.md) and
-[`docs/ui.md`](docs/ui.md).
+There is one figure, a stick drawn in the palette, and every player plays it:
+the same body, the same moves, the same hitbox, the same reach. **WARDROBE**
+on the title screen chooses its two colours — the body's (ROBE) and the
+head's (SKIN) — for player one, who is the adventure, Endless and the crimson
+duel seat, and for player two, the sea-green seat. The choice is saved on the
+device. In a duel the body always takes the seat's colour, so the two seats
+stay crimson and sea-green whatever either player wears. Online, each phone
+sends its player's look once, in the handshake, and shows the opponent in the
+look they chose, still in their seat's colour. The hooded prince and the
+heroine — robed figures with a sash and hair to choose as well — were retired
+when the adventure and the duel were brought onto the one stick; a saved look
+or a handshake that still names one falls back to it. See
+[`docs/character.md`](docs/character.md) and [`docs/ui.md`](docs/ui.md), both
+of which still describe the robed figures in places.
 
-![The wardrobe: the heroine for player one, and player two in the sea-green seat](docs/wardrobe.png)
+![The wardrobe: player one's colours, and player two in the sea-green seat](docs/wardrobe.png)
 
 ## Project layout
 
@@ -268,7 +294,7 @@ scripts/
   core/      palette, tuning, boot, game controller, mode registry
   world/     ASCII level parser, tilemap level node, secret rooms
   player/    character state machine, input seam, character art, the
-             heroine's costume, saved looks
+             stick's costume, saved looks
   entities/  relic, exit door, torch, patrol guard, inscription
   render/    follow camera, procedural parallax skyline
   ui/        HUD, menu, wardrobe, touch controls
@@ -355,7 +381,11 @@ xvfb-run -a godot --path . --rendering-driver opengl3 \
 
 `--level <file>` plays another level in the game scene, and `--time <stop>`
 plays it at an hour of the time-of-day grade (`docs/world.md`, *Time of day*)
-without editing the file.
+without editing the file. `--theme <id>` renders any of it in another theme.
+
+The images on the project's page, and the City Night picture above, are
+rendered by `site/render_images.sh` and committed rather than rendered in
+CI, so that each is looked at before it is published.
 
 ## Documentation
 
@@ -375,6 +405,7 @@ without editing the file.
 | [`docs/netplay.md`](docs/netplay.md) | host-authoritative prediction and reconciliation |
 | [`docs/audio.md`](docs/audio.md) | synthesis, buses, adding a voice |
 | [`docs/ci.md`](docs/ci.md) | workflows, secrets, what the repository owner must enable |
+| [`docs/roadmap.md`](docs/roadmap.md) | what is planned and in what order: themes, realms, blood and slow motion, sound, online, Steam |
 
 Contributors — human or agent — should start at [`CLAUDE.md`](CLAUDE.md): one
 command to run every check, and the invariants that are not safe to change
@@ -386,8 +417,8 @@ Working: tilemap world with solid, one-way, ladder and hazard tiles; the full
 ground/air/ledge character state machine with coyote time, jump buffering,
 variable jump height and apex float; sword and stomp attacks; relics, exits
 and patrol guards; dead-zone follow camera; procedural parallax skyline; HUD;
-keyboard, gamepad and touch input; mode menu; two playable figures (the
-prince and the heroine) with a wardrobe that saves each player's look; build,
+keyboard, gamepad and touch input; mode menu; one stick figure for every
+player, with a wardrobe that saves each player's colours; build,
 test and release pipeline; procedural level generation with a reachability proof; procedural
 audio — synthesised sound effects, an Andalusian music loop with an intensity
 parameter, and persisted volume and mute settings; a two-player duel on the
@@ -396,7 +427,9 @@ disarm, sword throw, and a tug-of-war over a chain of zones — on one
 keyboard, over the network, with host-authoritative prediction,
 reconciliation and a desync test, and against a computer opponent at three
 levels that plays through the input seam and sees the fight a reaction time
-late. The round-based duel it replaced is retired.
+late; themes — the whole game re-lit and re-dressed from a ramp file, with
+City Night as the first, chosen in the settings. The round-based duel it
+replaced is retired.
 
 In progress: the duel's open items, listed under *Status* in
 [`docs/duel-match.md`](docs/duel-match.md). The specification and the

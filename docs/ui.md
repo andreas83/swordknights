@@ -562,7 +562,7 @@ not a mode, so it is a row of the title screen (`WARDROBE`) and not an entry in
 `ModeRegistry`; unlike SOUND it is its own scene, because it carries two live
 figures and the title screen should not.
 
-![the wardrobe at 320 units (player one, the heroine) and at 440 (player two, the sea-green seat)](wardrobe.png)
+![the wardrobe at 320 units (player one) and at 440 (player two, the sea-green seat)](wardrobe.png)
 
 Six rows on the left, the figure on the right:
 

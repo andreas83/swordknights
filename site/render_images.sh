@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# Re-render every image on the site from the game itself.
+# Re-render every image on the site from the game itself -- and with them
+# docs/city-night.png, the README's picture of the second theme, which is two
+# of the same frames side by side.
 #
 # Usage, from the repository root:
 #   site/render_images.sh
@@ -47,6 +49,10 @@ shoot menu res://scenes/menu.tscn 2.5
 # The tug of war's attract mode, both duellists still standing in the middle
 # zone. Later in the demo one of them is already dead.
 shoot duel res://scenes/duel_match.tscn 2.0 --demo
+# The same game in another theme (GameTheme): the duel, and the rooftops level.
+shoot city-duel res://scenes/duel_match.tscn 2.0 --demo --theme city_night
+shoot city-roofs res://scenes/game.tscn 3.5 --theme city_night \
+	--level res://levels/roofs_01.txt --hold move_right
 
 mkdir -p "$OUT"
 python3 - "$work" "$OUT" <<'PY'
@@ -57,7 +63,7 @@ from PIL import Image
 
 work, out = Path(sys.argv[1]), Path(sys.argv[2])
 
-for name in ("terrace", "menu", "duel"):
+for name in ("terrace", "menu", "duel", "city-duel", "city-roofs"):
     full = Image.open(work / f"{name}.png").convert("RGB")
     full.save(out / f"{name}-1920.webp", lossless=True, method=6)
     full.reduce(2).save(out / f"{name}-960.webp", lossless=True, method=6)
@@ -70,6 +76,13 @@ Image.open("docs/fighter-poses.png").convert("RGB").save(
 
 # Link previews in chat apps want a PNG at roughly 1.91:1. Cropped from the
 # terrace below the HUD, so the figure and the arches stay in frame.
+# The README's picture of the second theme: both modes side by side, each at
+# half the render, which is still a whole number of screen pixels a unit.
+city = Image.new("RGB", (1920, 540))
+for i, name in enumerate(("city-duel", "city-roofs")):
+    city.paste(Image.open(work / f"{name}.png").convert("RGB").reduce(2), (i * 960, 0))
+city.save("docs/city-night.png", optimize=True)
+
 terrace = Image.open(work / "terrace.png").convert("RGB")
 card = terrace.crop((0, 100, 1872, 1080)).resize((1200, 628), Image.BOX)
 card.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(out / "card.png", optimize=True)
