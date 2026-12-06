@@ -205,10 +205,10 @@ func _draw_slot(blade: Dictionary) -> void:
 	for cell: Vector2i in blade["cut"]:
 		var box := Rect2(Vector2(cell * ZoneStrip.TILE), Vector2.ONE * ZoneStrip.TILE)
 		var lip := box.end.y
-		draw_rect(Rect2(box.position.x + 1.0, lip, box.size.x - 2.0, 3.0), Palette.INK)
+		draw_rect(Rect2(box.position.x + 1.0, lip, box.size.x - 2.0, 3.0), Palette.ink)
 		for i: int in 4:
 			draw_rect(Rect2(box.position.x + 2.0 + 4.0 * i, lip, 1.0, 3.0),
-				Palette.SHADOW_DEEP)
+				Palette.shadow_deep)
 		if height <= 0.0:
 			continue
 		for i: int in 4:
@@ -216,12 +216,12 @@ func _draw_slot(blade: Dictionary) -> void:
 			var h := roundf(height)
 			draw_colored_polygon(PackedVector2Array([
 				Vector2(cx - 2.0, lip), Vector2(cx, lip - h), Vector2(cx + 2.0, lip),
-			]), Palette.STEEL)
+			]), Palette.steel)
 			draw_colored_polygon(PackedVector2Array([
 				Vector2(cx - 2.0, lip), Vector2(cx, lip - h), Vector2(cx, lip),
-			]), Palette.STEEL_DARK)
+			]), Palette.steel_dark)
 			if not live:
-				draw_rect(Rect2(cx, lip - h, 1.0, 1.0), Palette.PAPER)
+				draw_rect(Rect2(cx, lip - h, 1.0, 1.0), Palette.paper)
 
 
 ## A pendulum blade hung from its beam: it swings through the lane during the
@@ -243,14 +243,14 @@ func _draw_scythe(blade: Dictionary) -> void:
 	if StripHazards.is_live(blade, fight.frame):
 		var behind := scythe_angle(blade, fight.frame - 3)
 		_draw_crescent(pivot + Vector2(sin(behind), cos(behind)) * length, behind, false,
-			Palette.STEEL_DARK)
+			Palette.steel_dark)
 	# The arm, as the Well's scythe draws its own: ink on a shadow edge, so it
 	# reads on the dark stone at night as well as against the sky.
-	draw_line(pivot, tip, Palette.SHADOW_DEEP, 4.0)
-	draw_line(pivot, tip, Palette.INK, 2.0)
-	draw_circle(pivot, 3.5, Palette.SHADOW_DEEP)
-	draw_circle(pivot, 2.5, Palette.INK)
-	draw_rect(Rect2(pivot - Vector2(0.5, 0.5), Vector2.ONE), Palette.SHADOW_WARM)
+	draw_line(pivot, tip, Palette.shadow_deep, 4.0)
+	draw_line(pivot, tip, Palette.ink, 2.0)
+	draw_circle(pivot, 3.5, Palette.shadow_deep)
+	draw_circle(pivot, 2.5, Palette.ink)
+	draw_rect(Rect2(pivot - Vector2(0.5, 0.5), Vector2.ONE), Palette.shadow_warm)
 	_draw_crescent(tip, angle, StripHazards.is_telling(blade, fight.frame))
 
 
@@ -278,7 +278,7 @@ static func scythe_angle(blade: Dictionary, frame: int) -> float:
 
 ## A crescent of steel across the end of the arm, its edge leading.
 func _draw_crescent(tip: Vector2, angle: float, glint: bool,
-		steel: Color = Palette.STEEL) -> void:
+		steel: Color = Palette.steel) -> void:
 	var across := Vector2(cos(angle), -sin(angle))
 	var down := Vector2(sin(angle), cos(angle))
 	var outer := PackedVector2Array()
@@ -292,9 +292,9 @@ func _draw_crescent(tip: Vector2, angle: float, glint: bool,
 	inner.reverse()
 	shape.append_array(inner)
 	draw_colored_polygon(shape, steel)
-	draw_polyline(outer, Palette.STEEL_DARK, 1.0)
+	draw_polyline(outer, Palette.steel_dark, 1.0)
 	if glint:
-		draw_rect(Rect2(outer[3].round(), Vector2(1.0, 1.0)), Palette.PAPER)
+		draw_rect(Rect2(outer[3].round(), Vector2(1.0, 1.0)), Palette.paper)
 
 
 ## --- water -------------------------------------------------------------------
@@ -311,19 +311,19 @@ func _draw_sluices(flood: Dictionary) -> void:
 	var surface := StripHazards.surface_of(flood, frame)
 	# The tide mark: how high the water comes, one dark line on each wall.
 	for x: float in [rect.position.x - 2.0, rect.end.x]:
-		draw_rect(Rect2(x, rect.position.y, 2.0, 1.0), Palette.WATER_SHADE)
+		draw_rect(Rect2(x, rect.position.y, 2.0, 1.0), Palette.water_shade)
 	for side: int in 2:
 		var x := rect.position.x + 1.0 if side == 0 else rect.end.x - 5.0
 		var mouth := Rect2(x, rect.position.y - 6.0, 4.0, 3.0)
-		draw_rect(mouth, Palette.INK)
+		draw_rect(mouth, Palette.ink)
 		if not (gushing or rising):
 			continue
 		var fall := Rect2(x + 0.5, mouth.end.y, 3.0, maxf(0.0, surface - mouth.end.y))
-		draw_rect(fall, Palette.WATER)
+		draw_rect(fall, Palette.water)
 		var fleck := float((frame * 3 + side * 7) % 9)
 		for k: int in 3:
 			var y := mouth.end.y + fmod(fleck + k * 9.0, maxf(1.0, fall.size.y))
-			draw_rect(Rect2(x + 1.0 + (k % 2), y, 1.0, 2.0), Palette.PAPER)
+			draw_rect(Rect2(x + 1.0 + (k % 2), y, 1.0, 2.0), Palette.paper)
 
 
 func _draw_water() -> void:
@@ -336,16 +336,16 @@ func _draw_water() -> void:
 		if surface >= rect.end.y - 0.5:
 			continue
 		var body := Rect2(rect.position.x, surface, rect.size.x, rect.end.y - surface)
-		_water.draw_rect(body, Palette.with_alpha(Palette.WATER_DEEP, 0.82))
+		_water.draw_rect(body, Palette.with_alpha(Palette.water_deep, 0.82))
 		_water.draw_rect(Rect2(body.position, Vector2(body.size.x, minf(3.0, body.size.y))),
-			Palette.WATER)
-		_water.draw_rect(Rect2(body.position, Vector2(body.size.x, 1.0)), Palette.PAPER)
+			Palette.water)
+		_water.draw_rect(Rect2(body.position, Vector2(body.size.x, 1.0)), Palette.paper)
 		# Ripples on the surface, moving with the frame so a still pool looks
 		# still and a rising one does not.
 		var drift := float(frame / 6 % 12)
 		var x := body.position.x + drift
 		while x < body.end.x - 3.0:
-			_water.draw_rect(Rect2(x, body.position.y + 1.0, 3.0, 1.0), Palette.LIGHT_SOFT)
+			_water.draw_rect(Rect2(x, body.position.y + 1.0, 3.0, 1.0), Palette.light_soft)
 			x += 12.0
 
 
@@ -369,7 +369,7 @@ func _draw_stone_zone(layer: Node2D, zone: int) -> void:
 			var source := Rect2(Vector2(_coords(cell)) * tile, Vector2(tile, tile))
 			layer.draw_texture_rect_region(atlas.texture, box, source)
 		else:
-			layer.draw_rect(box, Palette.MID)
+			layer.draw_rect(box, Palette.mid)
 
 
 ## The crack and the grit over every slab, on this node rather than the slabs'
@@ -384,7 +384,7 @@ func _draw_cracks() -> void:
 		if StripHazards.is_burning(byte) and (_ticks + i) % GRIT_FRAMES == 0:
 			var grain := Vector2(box.position.x + 2.0 + float((_ticks * 5 + i * 3) % 12),
 				box.end.y + float(_ticks % 5))
-			draw_rect(Rect2(grain, Vector2.ONE), Palette.SHADOW_DEEP)
+			draw_rect(Rect2(grain, Vector2.ONE), Palette.shadow_deep)
 
 
 ## Where slab `index` is drawn now, or an empty rect once it has fallen and
@@ -437,6 +437,6 @@ func _draw_crack(layer: Node2D, cell: Vector2i, box: Rect2, byte: int) -> void:
 	for step: int in 5:
 		var x := box.position.x + 1.0 + float(step) * 3.5
 		points.append(Vector2(roundf(x), box.position.y + float(rise[(seed_of + step) % 4])))
-	layer.draw_polyline(points, Palette.INK, 1.0)
+	layer.draw_polyline(points, Palette.ink, 1.0)
 	if not StripHazards.is_whole(byte):
-		layer.draw_line(points[2], points[2] + Vector2(0.0, 6.0), Palette.INK, 1.0)
+		layer.draw_line(points[2], points[2] + Vector2(0.0, 6.0), Palette.ink, 1.0)

@@ -796,7 +796,7 @@ deep fold pushed the hips through the floor); the sweep stays half upright,
 because a sweeping fighter keeps its full-height hurtbox; and a downed fighter
 sits back inside its small box instead of lying full length past it.
 
-Seat two wears `Palette.WATER_DEEP`, `WATER_SHADE` and `WATER_NIGHT` in place of
+Seat two wears `Palette.water_deep`, `WATER_SHADE` and `WATER_NIGHT` in place of
 the prince's crimson steps, whatever figure or look either player chose (see the
 heroine, below).
 

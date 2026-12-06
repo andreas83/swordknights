@@ -1,5 +1,5 @@
 extends GutTest
-## The blood ramp (Palette.BLOOD, BLOOD_DRIED, BLOOD_WET) is blood's alone,
+## The blood ramp (Palette.blood, BLOOD_DRIED, BLOOD_WET) is blood's alone,
 ## blood is drawn in nothing else, and the ramp stays far enough from the
 ## world it is spilled on to be seen there.
 ##
@@ -22,7 +22,7 @@ extends GutTest
 ##
 ## Seen to fail: with BLOOD set back to CLOTH_DARK's value, every contrast
 ## test goes red (the two-tone worst case falls from 17.0 to 11.2, the chroma
-## margin goes negative, the hue gap to 1.5 degrees); with a `Palette.CLOTH`
+## margin goes negative, the hue gap to 1.5 degrees); with a `Palette.cloth`
 ## pool in gore.gd, the exclusive scan and the duel kill's decals do; with
 ## BLOOD named in scripts/duel/match_hud.gd, the rationed scan does.
 
@@ -51,17 +51,17 @@ const DUEL_STRIP := "res://levels/duel_zones.txt"
 
 
 func _ramp() -> Array[Color]:
-	return [Palette.BLOOD, Palette.BLOOD_DRIED, Palette.BLOOD_WET]
+	return [Palette.blood, Palette.blood_dried, Palette.blood_wet]
 
 
 ## The tones stone is drawn in: the duotone ramp, not the accents.
 func _stone() -> Dictionary:
 	return {
-		"INK": Palette.INK, "SHADOW_PIT": Palette.SHADOW_PIT,
-		"SHADOW_DEEP": Palette.SHADOW_DEEP, "SHADOW": Palette.SHADOW,
-		"SHADOW_WARM": Palette.SHADOW_WARM, "MID": Palette.MID,
-		"LIGHT_WARM": Palette.LIGHT_WARM, "LIGHT": Palette.LIGHT,
-		"LIGHT_SOFT": Palette.LIGHT_SOFT,
+		"INK": Palette.ink, "SHADOW_PIT": Palette.shadow_pit,
+		"SHADOW_DEEP": Palette.shadow_deep, "SHADOW": Palette.shadow,
+		"SHADOW_WARM": Palette.shadow_warm, "MID": Palette.mid,
+		"LIGHT_WARM": Palette.light_warm, "LIGHT": Palette.light,
+		"LIGHT_SOFT": Palette.light_soft,
 	}
 
 
@@ -84,8 +84,15 @@ func _surfaces() -> Dictionary:
 
 ## --- rationed ----------------------------------------------------------------
 
+## By its capitals, which is how prose names a tone, and by every way code can
+## reach one now that the tones are variables (scripts/core/palette.gd):
+## `Palette.blood`, or its name as data, `&"blood"`, for Palette.tone() and a
+## ramp's dictionary. When the tones were renamed this pattern still looked
+## only for the capitals, and went on passing on the comments alone.
 func test_only_the_blood_files_name_the_ramp() -> void:
-	var by_name := RegEx.create_from_string("\\bBLOOD(_DRIED|_WET)?\\b")
+	var by_name := RegEx.create_from_string(
+		"\\bBLOOD(_DRIED|_WET)?\\b|\\bPalette\\.blood(_dried|_wet)?\\b"
+		+ "|&\"blood(_dried|_wet)?\"")
 	var hexes: Array[String] = []
 	for tone: Color in _ramp():
 		hexes.append(tone.to_html(false).to_lower())
@@ -114,7 +121,7 @@ func test_only_the_blood_files_name_the_ramp() -> void:
 ## --- exclusive ---------------------------------------------------------------
 
 func test_the_blood_files_draw_with_the_ramp_and_nothing_else() -> void:
-	var other_tone := RegEx.create_from_string("Palette\\.(?!BLOOD(_DRIED|_WET)?\\b)\\w+")
+	var other_tone := RegEx.create_from_string("Palette\\.(?!blood(_dried|_wet)?\\b)\\w+")
 	var made := RegEx.create_from_string("\\bColor8?\\s*\\(|\\bColor\\.(?!WHITE\\b)[A-Z]")
 	for path: String in DRAWERS:
 		var text := FileAccess.get_file_as_string(path)
@@ -187,7 +194,7 @@ func test_every_surface_is_far_from_one_of_the_two_tones() -> void:
 	var worst_name := ""
 	for name: String in surfaces:
 		var tone: Color = surfaces[name]
-		var best := maxf(_de(Palette.BLOOD, tone), _de(Palette.BLOOD_DRIED, tone))
+		var best := maxf(_de(Palette.blood, tone), _de(Palette.blood_dried, tone))
 		if best < worst:
 			worst = best
 			worst_name = name
@@ -212,7 +219,7 @@ func test_graded_alike_the_blood_still_stands_off_the_stone() -> void:
 		var worst_name := ""
 		for name: String in _stone():
 			var tone: Color = _stone()[name] * k
-			var best := maxf(_de(Palette.BLOOD * k, tone), _de(Palette.BLOOD_DRIED * k, tone))
+			var best := maxf(_de(Palette.blood * k, tone), _de(Palette.blood_dried * k, tone))
 			if best < worst:
 				worst = best
 				worst_name = name
@@ -225,7 +232,7 @@ func test_blood_is_set_apart_by_chroma_and_hue() -> void:
 	var most := 0.0
 	for tone: Color in _stone().values():
 		most = maxf(most, _lch(tone).y)
-	var blood := _lch(Palette.BLOOD)
+	var blood := _lch(Palette.blood)
 	assert_gte(blood.y - most, CHROMA_MARGIN,
 		"BLOOD's chroma %.3f against the stone's most, %.3f" % [blood.y, most])
 	for name: String in ["SHADOW_PIT", "SHADOW_DEEP", "SHADOW"]:
@@ -235,7 +242,7 @@ func test_blood_is_set_apart_by_chroma_and_hue() -> void:
 
 func test_the_glint_reads_where_the_body_is_weakest() -> void:
 	for name: String in ["SHADOW", "SHADOW_DEEP"]:
-		var gap := _de(Palette.BLOOD_WET, _stone()[name])
+		var gap := _de(Palette.blood_wet, _stone()[name])
 		assert_gte(gap, GLINT_MIN, "BLOOD_WET is %.1f from %s" % [gap, name])
 
 
@@ -243,9 +250,9 @@ func test_the_old_blood_would_fail_this() -> void:
 	# The guard is only trusted if the colours it replaced do not pass it.
 	var worst := INF
 	for tone: Color in _surfaces().values():
-		worst = minf(worst, maxf(_de(Palette.CLOTH_DARK, tone), _de(Palette.SHADOW_PIT, tone)))
+		worst = minf(worst, maxf(_de(Palette.cloth_dark, tone), _de(Palette.shadow_pit, tone)))
 	assert_lt(worst, TWO_TONE_MIN, "the cloth crimson and the pit: %.1f" % worst)
-	assert_lt(_hue_gap(_lch(Palette.CLOTH_DARK).z, _lch(Palette.SHADOW).z), HUE_MIN,
+	assert_lt(_hue_gap(_lch(Palette.cloth_dark).z, _lch(Palette.shadow).z), HUE_MIN,
 		"and crimson's hue is the stone's")
 
 

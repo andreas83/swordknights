@@ -39,6 +39,17 @@ extends GutHookScript
 ## progress, settings, assist or wardrobe, and no two runs share a file.
 ## tests/unit/test_user_data_sandbox.gd fails a run that is not sandboxed.
 ##
+## ## And it ends every test in the reference palette
+##
+## The palette is a theme's to set (Palette.apply()), and it is static: a test
+## that applies a ramp and does not put the reference back hands every test
+## after it a game drawn in another theme, where a colour assert fails -- or
+## passes -- for a reason that is not the code under it, in an order nobody
+## chose. So a test that ends themed is failed here, by name, and the
+## reference is put back before the next begins -- the whole theme, its atlas
+## with its ramp (GameTheme.reset()), since a test may have set either.
+## tests/unit/test_palette_theme.gd proves that verdict goes red.
+##
 ## Not a `class_name`, for the reason tests/duel_support.gd gives: test support
 ## has no business in the project's class registry. tests/unit/test_death_watch.gd
 ## proves the hook is installed and that its verdicts go red.
@@ -115,6 +126,13 @@ func close_test() -> void:
 		)
 	_expected = 0
 	_deaths.clear()
+	if not GameTheme.is_reference():
+		GameTheme.reset()
+		_report.call(
+			"the test ended with a theme's ramp still applied. The palette is static, "
+			+ "so every test after this one would have run in it: call Palette.reset() "
+			+ "in after_each."
+		)
 
 
 func _on_node_added(node: Node) -> void:

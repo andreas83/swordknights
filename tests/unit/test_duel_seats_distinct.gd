@@ -20,8 +20,8 @@ func after_each() -> void:
 
 
 func _team(seat: int) -> Array[Color]:
-	return [FighterArt.SEAT_CLOTH[seat], FighterArt.SEAT_CLOTH_DARK[seat],
-		FighterArt.SEAT_CLOAK[seat]]
+	return [FighterArt.seat_cloth[seat], FighterArt.seat_cloth_dark[seat],
+		FighterArt.seat_cloak[seat]]
 
 
 ## The colours on a dressed figure that a player chose rather than the seat.
@@ -54,7 +54,7 @@ func test_the_seat_colour_wins_whichever_order_things_happen_in() -> void:
 	var art := FighterArt.dress(fighter, 1, CharacterLook.new())
 	add_child_autofree(fighter)
 	await wait_process_frames(1)
-	assert_eq(art.cloth, FighterArt.SEAT_CLOTH[1], "still sea-green once bound")
+	assert_eq(art.cloth, FighterArt.seat_cloth[1], "still sea-green once bound")
 	assert_true(art.costume is StickCostume, "and still the stick")
 
 
@@ -83,7 +83,7 @@ func test_online_shows_my_look_on_my_seat_and_theirs_on_theirs() -> void:
 	var seats: Array = scene.get_node(^"World/Match").get("seats")
 	var art := (seats[1] as DuelSeat).node.get_node(^"FighterArt") as FighterArt
 	assert_true(art.costume is StickCostume, "and it was put on")
-	assert_eq(art.cloth, FighterArt.SEAT_CLOTH[1], "in the seat's colour")
+	assert_eq(art.cloth, FighterArt.seat_cloth[1], "in the seat's colour")
 
 	# Seated as the host with a look received: it goes on seat two, in sea-green,
 	# and an unknown figure falls back to the stick.
@@ -96,7 +96,7 @@ func test_online_shows_my_look_on_my_seat_and_theirs_on_theirs() -> void:
 	assert_true(theirs.equals(CharacterLook.new()), "a figure that names nothing is the stick")
 	assert_true(scene.call("look_for", 0).equals(mine), "and mine is still mine")
 	var their_art := (seats[1] as DuelSeat).node.get_node(^"FighterArt") as FighterArt
-	assert_eq(their_art.cloth, FighterArt.SEAT_CLOTH[1], "in sea-green")
-	assert_eq(their_art.cloth_dark, FighterArt.SEAT_CLOTH_DARK[1], "all of it")
-	assert_eq(their_art.cloak_shade, FighterArt.SEAT_CLOAK[1], "every plane")
+	assert_eq(their_art.cloth, FighterArt.seat_cloth[1], "in sea-green")
+	assert_eq(their_art.cloth_dark, FighterArt.seat_cloth_dark[1], "all of it")
+	assert_eq(their_art.cloak_shade, FighterArt.seat_cloak[1], "every plane")
 	scene.set("_online", false)

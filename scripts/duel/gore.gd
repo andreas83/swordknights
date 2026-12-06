@@ -43,7 +43,7 @@ extends Node2D
 ##   inward over the next six, and stays dark for the rest of the match. The
 ##   streak dries with it.
 ##
-## Everything is in the blood ramp (Palette.BLOOD, BLOOD_DRIED, BLOOD_WET),
+## Everything is in the blood ramp (Palette.blood, BLOOD_DRIED, BLOOD_WET),
 ## hard edged, and drawn on the texel grid: droplets and their stains are
 ## whole-pixel rects, because a 22 px fighter's blood is a pixel or two, and a
 ## smooth droplet at that size would be the one soft thing on the screen. No
@@ -96,7 +96,7 @@ extends Node2D
 ## is the one accent that means only "someone died here": a hint of seat in it
 ## would make it mean two things, and the rule it is rationed by would have an
 ## exception on its first day. The HUD's seat colours are its own
-## (MatchHud.SEAT).
+## (MatchHud.seat_colours).
 ##
 ## LIT LIKE THE STONE IT LIES ON
 ## The tiles are drawn by an unshaded shader, so MatchDusk's multiply never
@@ -288,9 +288,9 @@ func _droplet(rng: RandomNumberGenerator, from: Vector2, velocity: Vector2, leav
 	# A wall hit is a fresh blob over a dried run. A floor splat is one or the
 	# other, mostly fresh, so a floor's spray is never all of one tone.
 	var fresh := rng.randf() < 0.6
-	var tones := PackedColorArray([Palette.BLOOD, Palette.BLOOD_DRIED])
+	var tones := PackedColorArray([Palette.blood, Palette.blood_dried])
 	if rects.size() == 1 and not fresh:
-		tones = PackedColorArray([Palette.BLOOD_DRIED])
+		tones = PackedColorArray([Palette.blood_dried])
 	return {
 		"at": at,
 		"from": from,
@@ -333,9 +333,9 @@ func _pool(rng: RandomNumberGenerator, at: Vector2, death: Vector2i) -> Dictiona
 	return {
 		"kind": "pool",
 		"at": at,
-		"colour": Palette.BLOOD,
-		"dried": Palette.BLOOD_DRIED,
-		"sheen": Palette.BLOOD_WET,
+		"colour": Palette.blood,
+		"dried": Palette.blood_dried,
+		"sheen": Palette.blood_wet,
 		"points": PackedVector2Array([
 			Vector2(-width, 0.0),
 			Vector2(-width * 0.6, -1.6),
@@ -374,8 +374,8 @@ func _streak(rng: RandomNumberGenerator, at: Vector2, side: int,
 	return {
 		"kind": "streak",
 		"at": at,
-		"colour": Palette.BLOOD,
-		"dried": Palette.BLOOD_DRIED,
+		"colour": Palette.blood,
+		"dried": Palette.blood_dried,
 		"points": PackedVector2Array([
 			Vector2(dir * 3.0, -1.4),
 			Vector2(dir * reach, -0.2),
@@ -519,15 +519,15 @@ func _draw_drop(drop: Dictionary) -> void:
 		# speck; the later, weaker pulses one.
 		var corner := air.round()
 		if int(drop["leaves"]) != 0:
-			draw_rect(Rect2(corner, Vector2.ONE), Palette.BLOOD)
+			draw_rect(Rect2(corner, Vector2.ONE), Palette.blood)
 			return
 		# The first pulse's drops are two pixels along their flight, so they
 		# read as thrown, and the sunward one -- left, or top: the sun is low
 		# on the left -- is the glint.
 		var velocity: Vector2 = drop["velocity"]
 		var along := Vector2(1.0, 0.0) if absf(velocity.x) > absf(velocity.y) else Vector2(0.0, 1.0)
-		draw_rect(Rect2(corner, Vector2.ONE + along), Palette.BLOOD)
-		draw_rect(Rect2(corner, Vector2.ONE), Palette.BLOOD_WET)
+		draw_rect(Rect2(corner, Vector2.ONE + along), Palette.blood)
+		draw_rect(Rect2(corner, Vector2.ONE), Palette.blood_wet)
 		return
 	if _now >= 0 and age - int(drop["leaves"]) < int(drop["flight"]):
 		return # not out of the wound yet

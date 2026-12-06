@@ -69,10 +69,10 @@ func _draw_face(lit: bool) -> void:
 	for i: int in 7:
 		var a := PI * float(i) / 6.0
 		lens.append(along * cos(a) * r + normal * sin(a) * 1.6)
-	var colour := Palette.LIGHT_SOFT if lit else Palette.MID
+	var colour := Palette.light_soft if lit else Palette.mid
 	draw_colored_polygon(lens, colour)
 	if lit:
-		draw_line(along * (r - 1.0), -along * (r - 1.0), Palette.PAPER, 1.0)
+		draw_line(along * (r - 1.0), -along * (r - 1.0), Palette.paper, 1.0)
 
 
 func _draw_beam(beam: Dictionary) -> void:
@@ -89,8 +89,8 @@ func _draw_beam(beam: Dictionary) -> void:
 	# The great mirror's is the last ray of the day, and broader for it: the
 	# same two tones, a pixel wider each.
 	var half := HALF + (1.0 if mirror.great else 0.0)
-	_band(from, to, side, half, Palette.LIGHT_SOFT)
-	_band(from, to, side, half - 1.0, Palette.PAPER)
+	_band(from, to, side, half, Palette.light_soft)
+	_band(from, to, side, half - 1.0, Palette.paper)
 	if String(beam["ends"]) == SunLight.ENDS_STONE:
 		_diamond(to)
 	_draw_dust(from, to, dir, side)
@@ -127,8 +127,8 @@ func _band(from: Vector2, to: Vector2, side: Vector2, half: float, colour: Color
 ## The 3 x 3 lit diamond where light meets stone.
 func _diamond(at: Vector2) -> void:
 	var c := at.floor()
-	draw_rect(Rect2(c.x - 1.0, c.y, 3.0, 1.0), Palette.PAPER)
-	draw_rect(Rect2(c.x, c.y - 1.0, 1.0, 3.0), Palette.PAPER)
+	draw_rect(Rect2(c.x - 1.0, c.y, 3.0, 1.0), Palette.paper)
+	draw_rect(Rect2(c.x, c.y - 1.0, 1.0, 3.0), Palette.paper)
 
 
 ## Dust turning in the light: each mote drifts across the line of the beam
@@ -148,4 +148,4 @@ func _draw_dust(from: Vector2, to: Vector2, dir: Vector2, side: Vector2) -> void
 		if absf(drift) <= HALF + 0.5 or absf(drift) > HALF + MOTE_GLINT:
 			continue
 		var at := (from + dir * along + side * drift).floor()
-		draw_rect(Rect2(at, Vector2.ONE), Palette.LIGHT_SOFT)
+		draw_rect(Rect2(at, Vector2.ONE), Palette.light_soft)

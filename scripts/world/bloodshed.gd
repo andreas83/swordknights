@@ -26,7 +26,7 @@ extends Node2D
 ##
 ## Blood used to be the cloth crimson, which is the architecture's crimson: it
 ## read on a gold floor and went out against every wall. It is now the blood
-## ramp (Palette.BLOOD, BLOOD_DRIED, BLOOD_WET), the one accent rationed to
+## ramp (Palette.blood, BLOOD_DRIED, BLOOD_WET), the one accent rationed to
 ## blood alone (docs/art-direction.md). The ramp is set apart from the stone by
 ## chroma, and each tone of it is still near one stone tone in lightness, so
 ## every mark is two: a drop in the air is fresh red with the wet glint on its
@@ -336,16 +336,16 @@ func _step_drop(at: int, delta: float) -> void:
 			var top := floorf(now.y / Level.TILE) * Level.TILE
 			# Two rows, fresh over dried: the fresh row reads on dark stone
 			# and gold, the dried one on mid crimson.
-			stain(Rect2(floorf(now.x) - 1.0, top, size + 2.0, 1.0), Palette.BLOOD)
-			stain(Rect2(floorf(now.x), top + 1.0, size, 1.0), Palette.BLOOD_DRIED)
+			stain(Rect2(floorf(now.x) - 1.0, top, size + 2.0, 1.0), Palette.blood)
+			stain(Rect2(floorf(now.x), top + 1.0, size, 1.0), Palette.blood_dried)
 		return
 	# Came in from the side: a wall takes a blob where it struck and a run
 	# down the face from it, fresh over dried.
 	var leftward := now.x < was.x
 	var face := floorf(now.x / Level.TILE) * Level.TILE + (Level.TILE - 1.0 if leftward else 0.0)
 	var y := floorf(now.y)
-	stain(Rect2(face - (1.0 if leftward else 0.0), y, 2.0, 2.0), Palette.BLOOD)
-	stain(Rect2(face, y + 2.0, 1.0, size + 1.0), Palette.BLOOD_DRIED)
+	stain(Rect2(face - (1.0 if leftward else 0.0), y, 2.0, 2.0), Palette.blood)
+	stain(Rect2(face, y + 2.0, 1.0, size + 1.0), Palette.blood_dried)
 
 
 func _away_from_prince(x: float) -> float:
@@ -366,10 +366,10 @@ func _draw() -> void:
 			continue
 		var size := _drops[at + D_SIZE]
 		var corner := Vector2(floorf(_drops[at + D_X]), floorf(_drops[at + D_Y]))
-		draw_rect(Rect2(corner, Vector2(size, size)), Palette.BLOOD)
+		draw_rect(Rect2(corner, Vector2(size, size)), Palette.blood)
 		if size > 1.0:
 			# The glint on the sunward corner: the sun is low on the left.
-			draw_rect(Rect2(corner, Vector2.ONE), Palette.BLOOD_WET)
+			draw_rect(Rect2(corner, Vector2.ONE), Palette.blood_wet)
 
 
 ## Three rows into the floor's top, narrowing: the lip, the body, the
@@ -389,17 +389,17 @@ func _draw_pool(each: Dictionary) -> void:
 	]
 	if age >= WET_TIME + DRY_TIME:
 		for row: Rect2 in rows:
-			draw_rect(row, Palette.BLOOD_DRIED)
+			draw_rect(row, Palette.blood_dried)
 		return
 	if age < WET_TIME:
 		for row: Rect2 in rows:
-			draw_rect(row, Palette.BLOOD)
-		draw_rect(Rect2(left + 3.0, top + 1.0, maxf(0.0, width - 6.0), 1.0), Palette.BLOOD_DRIED)
-		draw_rect(Rect2(left + 1.0, top, ceilf(width * 0.3), 1.0), Palette.BLOOD_WET)
+			draw_rect(row, Palette.blood)
+		draw_rect(Rect2(left + 3.0, top + 1.0, maxf(0.0, width - 6.0), 1.0), Palette.blood_dried)
+		draw_rect(Rect2(left + 1.0, top, ceilf(width * 0.3), 1.0), Palette.blood_wet)
 		return
 	var wet := 1.0 - (age - WET_TIME) / DRY_TIME
 	for row: Rect2 in rows:
-		draw_rect(row, Palette.BLOOD_DRIED)
+		draw_rect(row, Palette.blood_dried)
 	var inner := 2.0 * roundf((width - 2.0) * wet * 0.5)
 	if inner > 0.0:
-		draw_rect(Rect2(float(each["x"]) - inner * 0.5, top, inner, 2.0), Palette.BLOOD)
+		draw_rect(Rect2(float(each["x"]) - inner * 0.5, top, inner, 2.0), Palette.blood)

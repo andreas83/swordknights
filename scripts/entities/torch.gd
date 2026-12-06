@@ -101,7 +101,7 @@ func _draw() -> void:
 	flicker *= 1.0 + _flare * _flare * 0.9
 	if _flare > 0.0:
 		draw_circle(Vector2(0.0, TOP + 1.0), roundf(18.0 * flicker),
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.12 * _flare))
+			Palette.with_alpha(Palette.light_soft, 0.12 * _flare))
 
 	_draw_glow(flicker)
 	_draw_stand()
@@ -111,8 +111,8 @@ func _draw() -> void:
 
 func _draw_glow(flicker: float) -> void:
 	var at := Vector2(0.0, TOP + 1.0)
-	draw_circle(at, roundf(12.0 * flicker), Palette.with_alpha(Palette.LIGHT, 0.09))
-	draw_circle(at, roundf(7.0 * flicker), Palette.with_alpha(Palette.LIGHT_SOFT, 0.14))
+	draw_circle(at, roundf(12.0 * flicker), Palette.with_alpha(Palette.light, 0.09))
+	draw_circle(at, roundf(7.0 * flicker), Palette.with_alpha(Palette.light_soft, 0.14))
 
 
 ## A tripod foot, a shaft, and a bowl with a lit rim.
@@ -120,27 +120,27 @@ func _draw_stand() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-3.0, 0.0), Vector2(-1.0, -3.0), Vector2(1.0, -3.0), Vector2(3.0, 0.0),
 		Vector2(1.6, 0.0), Vector2(0.0, -1.6), Vector2(-1.6, 0.0),
-	]), Palette.INK)
-	draw_rect(Rect2(-1.0, TOP + 5.0, 2.0, -TOP - 7.0), Palette.SHADOW_DEEP)
-	draw_rect(Rect2(-1.0, TOP + 5.0, 1.0, -TOP - 7.0), Palette.SHADOW)
-	draw_rect(Rect2(-2.0, TOP + 9.0, 4.0, 1.0), Palette.INK)   # a collar
+	]), Palette.ink)
+	draw_rect(Rect2(-1.0, TOP + 5.0, 2.0, -TOP - 7.0), Palette.shadow_deep)
+	draw_rect(Rect2(-1.0, TOP + 5.0, 1.0, -TOP - 7.0), Palette.shadow)
+	draw_rect(Rect2(-2.0, TOP + 9.0, 4.0, 1.0), Palette.ink)   # a collar
 	# The bowl.
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-3.5, TOP + 2.0), Vector2(3.5, TOP + 2.0),
 		Vector2(2.0, TOP + 5.0), Vector2(-2.0, TOP + 5.0),
-	]), Palette.INK)
-	draw_rect(Rect2(-3.5, TOP + 2.0, 7.0, 1.0), Palette.LIGHT_WARM)
+	]), Palette.ink)
+	draw_rect(Rect2(-3.5, TOP + 2.0, 7.0, 1.0), Palette.light_warm)
 
 
 func _draw_flame(flicker: float, sway: float) -> void:
 	var base := TOP + 2.0
 	var height := roundf(9.0 * flicker)
-	_tongue(Vector2(sway * 0.5, base), 3.2, height, Palette.MID)
-	_tongue(Vector2(sway * 0.8 - 0.5, base), 2.2, roundf(height * 0.72), Palette.LIGHT)
-	_tongue(Vector2(sway, base), 1.2, roundf(height * 0.42), Palette.LIGHT_SOFT)
+	_tongue(Vector2(sway * 0.5, base), 3.2, height, Palette.mid)
+	_tongue(Vector2(sway * 0.8 - 0.5, base), 2.2, roundf(height * 0.72), Palette.light)
+	_tongue(Vector2(sway, base), 1.2, roundf(height * 0.42), Palette.light_soft)
 	# A side lick that comes and goes.
 	if int(_time * FLAME_FPS + _phase) % 3 == 0:
-		_tongue(Vector2(2.0, base), 1.0, roundf(height * 0.45), Palette.MID)
+		_tongue(Vector2(2.0, base), 1.0, roundf(height * 0.45), Palette.mid)
 
 
 func _tongue(at: Vector2, half: float, height: float, color: Color) -> void:
@@ -158,7 +158,7 @@ func _draw_embers() -> void:
 		var drift := sin(t * 5.0 + float(i) * 2.0 + _phase) * 2.5
 		var at := Vector2(drift + float(i - 1), TOP - 4.0 - t * EMBER_RISE).round()
 		# Hot, then cooling, then out: three tones, no fade.
-		var color := Palette.LIGHT_SOFT if t < 0.35 else Palette.MID
+		var color := Palette.light_soft if t < 0.35 else Palette.mid
 		if t > 0.8:
 			continue
 		draw_rect(Rect2(at, Vector2.ONE), color)

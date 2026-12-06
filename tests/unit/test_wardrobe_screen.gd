@@ -65,7 +65,7 @@ func test_each_player_has_a_look_and_player_two_is_the_sea_green_seat() -> void:
 	assert_false(_screen.is_open(_row("outfit")), "player two's body is the seat's")
 	assert_eq(_screen.value_text(_row("outfit")), "SEA-GREEN")
 	var preview := _screen.get_node(^"Preview") as FigurePreview
-	assert_eq(preview.cloth, FighterArt.SEAT_CLOTH[1], "and the preview shows the seat")
+	assert_eq(preview.cloth, FighterArt.seat_cloth[1], "and the preview shows the seat")
 	assert_eq(_saved(Wardrobe.PLAYER_ONE).option("outfit")["id"], "ember",
 		"player one kept theirs")
 

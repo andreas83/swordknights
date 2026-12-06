@@ -331,7 +331,7 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.INK, 0.22))
+	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.22))
 
 	var content := UiLayout.content(view)
 	var column := UiLayout.column(view, COLUMN_WIDTH)
@@ -339,9 +339,9 @@ func _draw() -> void:
 
 	var top := content.position.y + 10.0
 	UiFont.draw_text(self, "SETTINGS", Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.PAPER, UiFont.Align.CENTER, 0.8)
+		Palette.paper, UiFont.Align.CENTER, 0.8)
 	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 6.0),
-		minf(column.size.x * 0.5, 54.0), Palette.with_alpha(Palette.LIGHT_SOFT, 0.7))
+		minf(column.size.x * 0.5, 54.0), Palette.with_alpha(Palette.light_soft, 0.7))
 
 	var list_top := top + LIST_DROP
 	_row_rects.clear()
@@ -368,7 +368,7 @@ func _draw() -> void:
 	var build_x := maxf(content.position.x + half, minf(cx, right - half))
 	UiFont.draw_text(self, build, Vector2(roundf(build_x),
 		list_top + _rows.size() * ROW_HEIGHT + 4.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.42), UiFont.Align.CENTER, 0.5)
+		Palette.with_alpha(Palette.paper, 0.42), UiFont.Align.CENTER, 0.5)
 
 	# On the same course of stone the title screen cuts its hint into, and
 	# like its hint it moves to the rail's left end when the thumb buttons
@@ -380,7 +380,7 @@ func _draw() -> void:
 	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
 	UiFont.draw_text(self, hint,
 		Vector2(content.position.x if thumbs else cx, UiLayout.rail(view) + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.PAPER, 0.66),
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
 		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
 
 
@@ -392,10 +392,10 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 	var band := Rect2(column.position.x + 4.0, y - 3.0, column.size.x - 8.0, 13.0)
 
 	if selected:
-		draw_rect(band, Palette.with_alpha(Palette.LIGHT_SOFT, 0.16))
-		UiMarks.caret(self, Vector2(column.position.x - 4.0, y + 3.5), 4.0, Palette.LIGHT)
+		draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
+		UiMarks.caret(self, Vector2(column.position.x - 4.0, y + 3.5), 4.0, Palette.light)
 
-	var colour := Palette.PAPER if selected else Palette.with_alpha(Palette.PAPER, 0.7)
+	var colour := Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.7)
 	UiFont.draw_text(self, String(row["label"]), Vector2(left, y),
 		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.5)
 
@@ -404,13 +404,13 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 			var wide := GAUGE_CELLS * (GAUGE_CELL.x + 1.0) - 1.0
 			var at := Vector2(right - wide - 2.0, y)
 			UiMarks.gauge(self, at, GAUGE_CELLS, GAUGE_CELL, value_of(row),
-				Palette.LIGHT_SOFT, selected)
+				Palette.light_soft, selected)
 			return Rect2(at.x, y - 3.0, wide, ROW_HEIGHT)
 		Kind.TOGGLE:
 			var on := is_on(row)
 			UiFont.draw_text(self, "ON" if on else "OFF", Vector2(right - 2.0, y + 1.0),
 				UiFont.Cut.MICRO,
-				Palette.CLOTH if on else Palette.with_alpha(Palette.PAPER, 0.55),
+				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55),
 				UiFont.Align.RIGHT, 0.5)
 		_:
 			pass

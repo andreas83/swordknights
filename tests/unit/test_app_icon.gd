@@ -45,9 +45,9 @@ func _load(path: String) -> Image:
 ## Every colour the generator may use: the game's palette and nothing else.
 func _palette() -> Array[Color]:
 	return [
-		Palette.INK, Palette.SHADOW_PIT, Palette.SHADOW_DEEP, Palette.SHADOW,
-		Palette.SHADOW_WARM, Palette.MID, Palette.LIGHT_WARM, Palette.LIGHT,
-		Palette.LIGHT_SOFT, Palette.PAPER, Palette.STEEL,
+		Palette.ink, Palette.shadow_pit, Palette.shadow_deep, Palette.shadow,
+		Palette.shadow_warm, Palette.mid, Palette.light_warm, Palette.light,
+		Palette.light_soft, Palette.paper, Palette.steel,
 	]
 
 

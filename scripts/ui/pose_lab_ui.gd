@@ -127,13 +127,13 @@ func _draw_browse() -> void:
 	# The name: the one line on the page that must be read at a glance.
 	var top := content.position.y
 	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, top + 30.0),
-		Palette.with_alpha(Palette.INK, 0.62), Palette.with_alpha(Palette.INK, 0.0))
+		Palette.with_alpha(Palette.ink, 0.62), Palette.with_alpha(Palette.ink, 0.0))
 	var name := String(entry.get("label", ""))
 	var room := ARROW_OFFSET * 2.0 - 24.0
 	var cut := UiFont.Cut.DISPLAY if UiFont.width(name, UiFont.Cut.DISPLAY) <= room \
 		else UiFont.Cut.TEXT
 	var name_y := top + (0.0 if cut == UiFont.Cut.DISPLAY else 4.0)
-	UiFont.draw_text(self, name, Vector2(cx, name_y), cut, Palette.PAPER,
+	UiFont.draw_text(self, name, Vector2(cx, name_y), cut, Palette.paper,
 		UiFont.Align.CENTER, 0.85)
 	var count := "%s %d / %d" % [PoseLab.KIND_NAMES[lab.kind], lab.index + 1,
 		lab.poses().size()]
@@ -142,27 +142,27 @@ func _draw_browse() -> void:
 		"%s  ·  %s" % [count, detail], detail, count,
 	]), content.size.x, UiFont.Cut.MICRO)
 	UiFont.draw_text(self, line, Vector2(cx, top + 18.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.9), UiFont.Align.CENTER, 0.6)
+		Palette.with_alpha(Palette.light_soft, 0.9), UiFont.Align.CENTER, 0.6)
 	var mid := name_y + UiFont.cap(cut) * 0.5
 	_arrow(Vector2(cx - ARROW_OFFSET, mid), -1, "prev")
 	_arrow(Vector2(cx + ARROW_OFFSET, mid), 1, "next")
 
 	var rows := rows_rect(view)
-	UiMarks.wash(self, rows.grow(4.0), Palette.with_alpha(Palette.INK, 0.55),
-		Palette.with_alpha(Palette.INK, 0.4))
+	UiMarks.wash(self, rows.grow(4.0), Palette.with_alpha(Palette.ink, 0.55),
+		Palette.with_alpha(Palette.ink, 0.4))
 	for i: int in PoseLab.ROWS.size():
 		var id := PoseLab.ROWS[i]
 		_draw_row(id, Rect2(rows.position.x, rows.position.y + i * ROW_PITCH,
 			rows.size.x, ROW_PITCH), i == lab.row)
 
 	var inset := inset_rect(view)
-	draw_rect(inset, Palette.with_alpha(Palette.INK, 0.72))
+	draw_rect(inset, Palette.with_alpha(Palette.ink, 0.72))
 	draw_rect(Rect2(inset.position.x, inset.end.y - INSET_FEET.y, inset.size.x, 1.0),
-		Palette.with_alpha(Palette.LIGHT, 0.6))
-	draw_rect(inset, Palette.with_alpha(Palette.LIGHT_SOFT, 0.5), false, 1.0)
+		Palette.with_alpha(Palette.light, 0.6))
+	draw_rect(inset, Palette.with_alpha(Palette.light_soft, 0.5), false, 1.0)
 	UiFont.draw_text(self, "X%d" % int(PoseLab.INSET_SCALE),
 		Vector2(inset.end.x - 3.0, inset.position.y + 3.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.6), UiFont.Align.RIGHT)
+		Palette.with_alpha(Palette.paper, 0.6), UiFont.Align.RIGHT)
 
 	_draw_hint(content, PackedStringArray([
 		"LEFT / RIGHT A POSE  ·  UP / DOWN A ROW  ·  JUMP CHANGES IT  ·  SWORD BACK",
@@ -172,7 +172,7 @@ func _draw_browse() -> void:
 
 
 func _arrow(at: Vector2, way: int, kind: String) -> void:
-	var ink := Palette.with_alpha(Palette.LIGHT, 0.95)
+	var ink := Palette.with_alpha(Palette.light, 0.95)
 	var tip := at + Vector2(5.0 * way, 0.0)
 	var back := at - Vector2(4.0 * way, 0.0)
 	draw_colored_polygon(PackedVector2Array([
@@ -188,12 +188,12 @@ func _draw_row(id: String, rect: Rect2, selected: bool) -> void:
 	if selected:
 		var pulse := 0.17 + sin(_time * 3.4) * 0.05
 		draw_rect(Rect2(rect.position.x, rect.position.y + 0.5, rect.size.x, rect.size.y - 1.0),
-			Palette.with_alpha(Palette.LIGHT_SOFT, pulse))
-		UiMarks.caret(self, Vector2(rect.position.x + 2.0, y + 2.5), 3.0, Palette.LIGHT)
-	var label_ink := Palette.with_alpha(Palette.LIGHT_SOFT, 0.85 if live else 0.3)
-	var value_ink := Palette.PAPER if selected else Palette.with_alpha(Palette.PAPER, 0.8)
+			Palette.with_alpha(Palette.light_soft, pulse))
+		UiMarks.caret(self, Vector2(rect.position.x + 2.0, y + 2.5), 3.0, Palette.light)
+	var label_ink := Palette.with_alpha(Palette.light_soft, 0.85 if live else 0.3)
+	var value_ink := Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.8)
 	if not live:
-		value_ink = Palette.with_alpha(Palette.PAPER, 0.3)
+		value_ink = Palette.with_alpha(Palette.paper, 0.3)
 	UiFont.draw_text(self, PoseLab.row_label(id), Vector2(rect.position.x + 8.0, y),
 		UiFont.Cut.MICRO, label_ink, UiFont.Align.LEFT, 0.5)
 	var room := rect.size.x - VALUE_X - 2.0
@@ -220,7 +220,7 @@ func _draw_hint(content: Rect2, phrasings: PackedStringArray) -> void:
 	var room := content.size.x * 0.5
 	var hint := UiFont.fit(phrasings, room, UiFont.Cut.MICRO)
 	UiFont.draw_text(self, hint, Vector2(content.position.x, content.end.y - 5.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.PAPER, 0.7), UiFont.Align.LEFT, 0.7)
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.7), UiFont.Align.LEFT, 0.7)
 
 
 ## Lays the inset's clip and its figure's feet out where the frame is drawn.
@@ -243,8 +243,8 @@ func _draw_try() -> void:
 	var content := UiLayout.content(view)
 	var rows := Rect2(content.position.x, content.position.y, ROWS_WIDTH,
 		TRY_PITCH * PoseLab.TRY_ROWS.size())
-	UiMarks.wash(self, rows.grow(4.0), Palette.with_alpha(Palette.INK, 0.55),
-		Palette.with_alpha(Palette.INK, 0.4))
+	UiMarks.wash(self, rows.grow(4.0), Palette.with_alpha(Palette.ink, 0.55),
+		Palette.with_alpha(Palette.ink, 0.4))
 	for i: int in PoseLab.TRY_ROWS.size():
 		var id := PoseLab.TRY_ROWS[i]
 		var rect := Rect2(rows.position.x, rows.position.y + i * TRY_PITCH, rows.size.x,
@@ -252,9 +252,9 @@ func _draw_try() -> void:
 		if id == "back":
 			_hits.append({"kind": "row", "id": id, "rect": rect})
 			UiMarks.caret(self, Vector2(rect.position.x + 6.0, rect.position.y + 5.5), -3.0,
-				Palette.LIGHT)
+				Palette.light)
 			UiFont.draw_text(self, "POSES", Vector2(rect.position.x + 8.0, rect.position.y + 3.0),
-				UiFont.Cut.MICRO, Palette.PAPER, UiFont.Align.LEFT, 0.5)
+				UiFont.Cut.MICRO, Palette.paper, UiFont.Align.LEFT, 0.5)
 			continue
 		_draw_row(id, rect, false)
 	_draw_readout(content)
@@ -282,25 +282,25 @@ func _draw_readout(content: Rect2) -> void:
 			PoseLabSpar.posture_name(spar.dummy)]],
 	]
 	var band := Rect2(right - 128.0, y - 3.0, 132.0, lines.size() * 8.0 + 26.0)
-	UiMarks.wash(self, band, Palette.with_alpha(Palette.INK, 0.55),
-		Palette.with_alpha(Palette.INK, 0.4))
+	UiMarks.wash(self, band, Palette.with_alpha(Palette.ink, 0.55),
+		Palette.with_alpha(Palette.ink, 0.4))
 	for i: int in lines.size():
 		var at := y + i * 8.0
 		UiFont.draw_text(self, String(lines[i][0]), Vector2(band.position.x + 4.0, at),
-			UiFont.Cut.MICRO, Palette.with_alpha(Palette.LIGHT_SOFT, 0.85), UiFont.Align.LEFT,
+			UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.LEFT,
 			0.5)
 		UiFont.draw_text(self, String(lines[i][1]), Vector2(right, at), UiFont.Cut.MICRO,
-			Palette.PAPER, UiFont.Align.RIGHT, 0.5)
+			Palette.paper, UiFont.Align.RIGHT, 0.5)
 	var last := spar.last
 	var word := String(last.get("word", "NOTHING YET"))
 	var fresh := not last.is_empty() and spar.frame - int(last.get("frame", 0)) < FRESH_FRAMES
 	var at_y := y + lines.size() * 8.0 + 2.0
 	UiFont.draw_text(self, word, Vector2(right, at_y), UiFont.Cut.TEXT,
-		Palette.LIGHT if fresh else Palette.with_alpha(Palette.PAPER, 0.75),
+		Palette.light if fresh else Palette.with_alpha(Palette.paper, 0.75),
 		UiFont.Align.RIGHT, 0.7)
 	UiFont.draw_text(self, "LAST", Vector2(band.position.x + 4.0, at_y + 2.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.LIGHT_SOFT, 0.85), UiFont.Align.LEFT, 0.5)
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.LEFT, 0.5)
 	var detail := UiFont.fit(PackedStringArray([String(last.get("detail", ""))]),
 		band.size.x - 6.0, UiFont.Cut.MICRO)
 	UiFont.draw_text(self, detail, Vector2(right, at_y + 11.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.75), UiFont.Align.RIGHT, 0.5)
+		Palette.with_alpha(Palette.paper, 0.75), UiFont.Align.RIGHT, 0.5)

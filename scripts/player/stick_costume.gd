@@ -30,8 +30,8 @@ extends Costume
 
 ## The head's colours, lit and shade. A look sets them (CharacterLook.dress);
 ## until one does, the head is the body's colour, as it always was.
-var head_lit: Color = Palette.CLOTH
-var head_shade: Color = Palette.CLOTH_DARK
+var head_lit: Color = Palette.cloth
+var head_shade: Color = Palette.cloth_dark
 
 const CORE := 1.3 ## Width of a stroke's colour.
 const CASING := 0.65 ## Ink on each side of it.

@@ -32,8 +32,12 @@ extends Node2D
 
 ## Per flicker step: the inner and outer radius, in pixels.
 const STEPS := [Vector2(40.0, 66.0), Vector2(42.0, 69.0), Vector2(39.0, 64.0)]
-const INNER := Color(Palette.LIGHT_WARM, 0.2)
-const OUTER := Color(Palette.MID, 0.12)
+static var inner: Color:
+	get:
+		return Color(Palette.light_warm, 0.2)
+static var outer: Color:
+	get:
+		return Color(Palette.mid, 0.12)
 ## Points on a disc's rim: enough that the steps between them do not read.
 const SEGMENTS := 40
 
@@ -81,9 +85,9 @@ func _draw() -> void:
 	var step := posmod(floori(_time * Torch.FLAME_FPS + _phase * 3.0), _shapes.size())
 	var shape: Array = _shapes[step]
 	for polygon: PackedVector2Array in shape[1]:
-		draw_colored_polygon(polygon, OUTER)
+		draw_colored_polygon(polygon, outer)
 	for polygon: PackedVector2Array in shape[0]:
-		draw_colored_polygon(polygon, INNER)
+		draw_colored_polygon(polygon, inner)
 
 
 ## The disc of `radius` round this light, cut to the stone and backdrop

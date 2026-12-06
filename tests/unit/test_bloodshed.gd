@@ -208,7 +208,7 @@ func test_drops_and_stains_are_capped() -> void:
 		blood.burst(Vector2(100.0, 100.0), 1.0, Bloodshed.KILL_DROPS)
 	assert_eq(blood.drops_in_flight(), Bloodshed.MAX_DROPS, "no more than MAX_DROPS in the air")
 	for i: int in Bloodshed.MAX_STAINS + 40:
-		blood.stain(Rect2(float(i), 0.0, 1.0, 1.0), Palette.BLOOD)
+		blood.stain(Rect2(float(i), 0.0, 1.0, 1.0), Palette.blood)
 	assert_eq(blood.stain_count(), Bloodshed.MAX_STAINS, "no more than MAX_STAINS on the floor")
 	for _i: int in Bloodshed.MAX_POOLS + 10:
 		blood.pool(Vector2(100.0, 100.0), Bloodshed.POOL_MAX)

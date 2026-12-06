@@ -345,9 +345,9 @@ func _draw() -> void:
 	if view.x <= 0.0:
 		return
 	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.INK, 0.5), Palette.with_alpha(Palette.INK, 0.32))
+		Palette.with_alpha(Palette.ink, 0.5), Palette.with_alpha(Palette.ink, 0.32))
 	UiMarks.wash(self, Rect2(0.0, view.y * 0.5, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.INK, 0.32), Palette.with_alpha(Palette.INK, 0.5))
+		Palette.with_alpha(Palette.ink, 0.32), Palette.with_alpha(Palette.ink, 0.5))
 	var rail := UiMarks.balustrade(self, view)
 
 	var column := list_column(view)
@@ -356,9 +356,9 @@ func _draw() -> void:
 	# list then sits in the middle of the stone rather than up under the sky.
 	var title_top := column.position.y + 14.0
 	UiFont.draw_text(self, TITLE, Vector2(cx, title_top), UiFont.Cut.DISPLAY,
-		Palette.PAPER, UiFont.Align.CENTER, 0.85)
+		Palette.paper, UiFont.Align.CENTER, 0.85)
 	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
-		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.LIGHT_SOFT, 0.8))
+		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
 
 	var list_top := title_top + 30.0
 	for at: int in _shown.size():
@@ -376,7 +376,7 @@ func _draw() -> void:
 	var text := UiFont.fit(phrasings, caption_right - column.position.x, UiFont.Cut.MICRO)
 	UiFont.draw_text(self, text,
 		Vector2(roundf((column.position.x + caption_right) * 0.5), caption_y),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.LIGHT_SOFT, 0.85),
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85),
 		UiFont.Align.CENTER, 0.6)
 
 	_draw_hint(view, cx, rail)
@@ -390,10 +390,10 @@ func _draw_row(row: int, rect: Rect2) -> void:
 	if selected:
 		var pulse := 0.17 + sin(_time * 3.4) * 0.05
 		draw_rect(Rect2(rect.position.x, y - 3.0, rect.size.x, 13.0),
-			Palette.with_alpha(Palette.LIGHT_SOFT, pulse))
-		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.LIGHT)
+			Palette.with_alpha(Palette.light_soft, pulse))
+		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.light)
 
-	var ink := Palette.PAPER if selected else Palette.with_alpha(Palette.PAPER, 0.74)
+	var ink := Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
 	UiFont.draw_text(self, row_title(row), Vector2(rect.position.x + 12.0, y),
 		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6)
 
@@ -410,7 +410,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 			at < order.size() - 1, row_value(row))
 		return
 	UiFont.draw_text(self, row_value(row), Vector2(right, y + 1.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.45), UiFont.Align.RIGHT, 0.5)
+		Palette.with_alpha(Palette.paper, 0.45), UiFont.Align.RIGHT, 0.5)
 
 
 ## A value stepped on its row -- the level, the strip -- centred in its slot
@@ -421,15 +421,15 @@ func _draw_stepper(rect: Rect2, right: float, wide: float, selected: bool,
 	var y := rect.position.y + 4.0
 	var slot := Rect2(right - wide, rect.position.y, wide, rect.size.y)
 	var mid := y + 1.0 + UiFont.cap(UiFont.Cut.MICRO) * 0.5
-	var lit := Palette.LIGHT if selected else Palette.with_alpha(Palette.LIGHT, 0.7)
+	var lit := Palette.light if selected else Palette.with_alpha(Palette.light, 0.7)
 	UiFont.draw_text(self, text, Vector2(roundf(slot.get_center().x), y + 1.0),
 		UiFont.Cut.MICRO, lit, UiFont.Align.CENTER, 0.5)
 	if not selected:
 		return slot
 	if can_left:
-		UiMarks.caret(self, Vector2(slot.position.x + 4.0, mid), -3.0, Palette.LIGHT)
+		UiMarks.caret(self, Vector2(slot.position.x + 4.0, mid), -3.0, Palette.light)
 	if can_right:
-		UiMarks.caret(self, Vector2(slot.end.x - 4.0, mid), 3.0, Palette.LIGHT)
+		UiMarks.caret(self, Vector2(slot.end.x - 4.0, mid), 3.0, Palette.light)
 	return slot
 
 
@@ -464,4 +464,4 @@ func _draw_hint(view: Vector2, cx: float, rail: float) -> void:
 		at.x = content.position.x
 		align = UiFont.Align.LEFT
 	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.PAPER, 0.66), align)
+		Palette.with_alpha(Palette.paper, 0.66), align)

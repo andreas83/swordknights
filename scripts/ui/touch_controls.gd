@@ -421,11 +421,11 @@ func draw_surface() -> void:
 		var r: float = button["r"]
 		var action := String(button["action"])
 		var held := action != "" and Input.is_action_pressed(action)
-		_surface.draw_circle(at, r, Palette.with_alpha(Palette.INK, 0.4 if held else 0.22))
+		_surface.draw_circle(at, r, Palette.with_alpha(Palette.ink, 0.4 if held else 0.22))
 		_surface.draw_arc(at, r, 0.0, TAU, 32,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.85 if held else 0.45), 1.2)
+			Palette.with_alpha(Palette.light_soft, 0.85 if held else 0.45), 1.2)
 
-		var ink := Palette.with_alpha(Palette.PAPER, 1.0 if held else 0.75)
+		var ink := Palette.with_alpha(Palette.paper, 1.0 if held else 0.75)
 		var label := String(button["label"])
 		if LABELLED.has(String(button["id"])):
 			label = label_of(String(button["id"]))
@@ -447,8 +447,8 @@ func draw_surface() -> void:
 	if _stick_index >= 0:
 		var delta := _stick_point - _stick_origin
 		var knob := _stick_origin + delta.limit_length(STICK_RADIUS)
-		_surface.draw_circle(_stick_origin, STICK_RADIUS, Palette.with_alpha(Palette.INK, 0.18))
-		_surface.draw_circle(knob, 11.0, Palette.with_alpha(Palette.LIGHT_SOFT, 0.55))
+		_surface.draw_circle(_stick_origin, STICK_RADIUS, Palette.with_alpha(Palette.ink, 0.18))
+		_surface.draw_circle(knob, 11.0, Palette.with_alpha(Palette.light_soft, 0.55))
 		if stance_stick and is_play():
 			_draw_stance(_stick_origin)
 
@@ -457,7 +457,7 @@ func draw_surface() -> void:
 ## base, and the guard the stick holds now, in a word over it: where the eye
 ## can find it, above a thumb that covers the knob and everything under it.
 func _draw_stance(origin: Vector2) -> void:
-	var ink := Palette.with_alpha(Palette.LIGHT_SOFT, 0.5)
+	var ink := Palette.with_alpha(Palette.light_soft, 0.5)
 	var spread := atan(STANCE_CONE)
 	for way: float in [-1.0, 1.0]:
 		for edge: float in [-spread, spread]:
@@ -468,15 +468,15 @@ func _draw_stance(origin: Vector2) -> void:
 	var lit := word != "MID"
 	UiFont.draw_text(_surface, word,
 		Vector2(origin.x, origin.y - STICK_RADIUS - 4.0 - UiFont.cap(UiFont.Cut.MICRO)),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.PAPER, 0.95 if lit else 0.5),
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.95 if lit else 0.5),
 		UiFont.Align.CENTER, 0.6)
 
 
 ## A sword flying point-first with two speed lines behind it: the throw,
 ## readable without a label at thumb size.
 func _draw_throw_mark(at: Vector2, held: bool) -> void:
-	var steel := Palette.with_alpha(Palette.STEEL, 0.95 if held else 0.6)
-	var light := Palette.with_alpha(Palette.LIGHT_SOFT, 0.9 if held else 0.5)
+	var steel := Palette.with_alpha(Palette.steel, 0.95 if held else 0.6)
+	var light := Palette.with_alpha(Palette.light_soft, 0.9 if held else 0.5)
 	var dir := Vector2(1.0, -0.55).normalized()
 	var side := Vector2(-dir.y, dir.x)
 	var tip := at + dir * 8.0
@@ -501,7 +501,7 @@ func _draw_sound_mark(at: Vector2, ink: Color) -> void:
 	]), ink)
 	if GameAudio.is_muted():
 		_surface.draw_line(Vector2(at.x - 5.0, at.y + 5.0),
-			Vector2(at.x + 5.0, at.y - 5.0), Palette.CLOTH, 1.6)
+			Vector2(at.x + 5.0, at.y - 5.0), Palette.cloth, 1.6)
 	else:
 		for i: int in 2:
 			var radius := 4.0 + i * 2.5

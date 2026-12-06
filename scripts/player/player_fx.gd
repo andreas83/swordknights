@@ -306,11 +306,11 @@ func _draw_particles() -> void:
 func _color_for(kind: int, age: float) -> Color:
 	match kind:
 		Kind.SPARK:
-			return Palette.with_alpha(Palette.PAPER, 1.0 - age * 0.8)
+			return Palette.with_alpha(Palette.paper, 1.0 - age * 0.8)
 		Kind.SCUFF:
-			return Palette.with_alpha(Palette.LIGHT_WARM, 0.5 * (1.0 - age))
+			return Palette.with_alpha(Palette.light_warm, 0.5 * (1.0 - age))
 		_:
-			var hue := Palette.LIGHT_SOFT.lerp(Palette.SHADOW_WARM, age)
+			var hue := Palette.light_soft.lerp(Palette.shadow_warm, age)
 			return Palette.with_alpha(hue, 0.65 * (1.0 - age * age))
 
 
@@ -329,4 +329,4 @@ func _draw_trail() -> void:
 			continue
 		var side := Vector2(-along.y, along.x).normalized() * w
 		draw_colored_polygon(PackedVector2Array([from + side, to + side, to - side, from - side]),
-			Palette.with_alpha(Palette.PAPER, a))
+			Palette.with_alpha(Palette.paper, a))

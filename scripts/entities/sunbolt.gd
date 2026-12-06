@@ -191,11 +191,11 @@ func _draw() -> void:
 	var across := Vector2(absf(along.y), absf(along.x))
 	var body := Rect2(Vector2(minf(tail.x, head.x), minf(tail.y, head.y)),
 		(head - tail).abs() + Vector2.ONE + across)
-	draw_rect(body, Palette.LIGHT_SOFT)
-	draw_rect(Rect2(head - across * 0.0, Vector2.ONE + across), Palette.PAPER)
+	draw_rect(body, Palette.light_soft)
+	draw_rect(Rect2(head - across * 0.0, Vector2.ONE + across), Palette.paper)
 	if reflected:
 		# Sent back, it carries the parry's steel at its tail: the prince's now.
-		draw_rect(Rect2(tail, Vector2.ONE + across), Palette.STEEL)
+		draw_rect(Rect2(tail, Vector2.ONE + across), Palette.steel)
 
 
 ## The kept sun's bolt, flying along the floor: the sun's ramp head to tail,
@@ -204,17 +204,17 @@ func _draw_kept() -> void:
 	var dir := signf(velocity.x) if velocity.x != 0.0 else 1.0
 	var half := LENGTH * 0.5
 	var top := -THICK * 0.5
-	draw_rect(Rect2(-half, top, LENGTH, THICK), Palette.LIGHT)
+	draw_rect(Rect2(-half, top, LENGTH, THICK), Palette.light)
 	var head := half - 3.0 if dir > 0.0 else -half
-	draw_rect(Rect2(head, top, 3.0, THICK), Palette.PAPER)
+	draw_rect(Rect2(head, top, 3.0, THICK), Palette.paper)
 	var mid := head - 2.0 * dir if dir > 0.0 else head + 3.0
-	draw_rect(Rect2(mid, top, 2.0, THICK), Palette.LIGHT_SOFT)
+	draw_rect(Rect2(mid, top, 2.0, THICK), Palette.light_soft)
 	var flicker := int(_time * 12.0) % 2
 	draw_rect(Rect2(-half - 1.0, top - 1.0, LENGTH + 2.0, THICK + 2.0),
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.35))
+		Palette.with_alpha(Palette.light_soft, 0.35))
 	var trail := -half - 6.0 if dir > 0.0 else half
-	draw_rect(Rect2(trail, top, 6.0, THICK), Palette.with_alpha(Palette.LIGHT, 0.45))
+	draw_rect(Rect2(trail, top, 6.0, THICK), Palette.with_alpha(Palette.light, 0.45))
 	var tail := -half - 1.0 - float(flicker) if dir > 0.0 else half + float(flicker)
-	draw_rect(Rect2(tail, top + 0.5, 1.0, 1.0), Palette.MID)
+	draw_rect(Rect2(tail, top + 0.5, 1.0, 1.0), Palette.mid)
 	if reflected:
-		draw_rect(Rect2(-half, top - 1.0, LENGTH, 1.0), Palette.STEEL)
+		draw_rect(Rect2(-half, top - 1.0, LENGTH, 1.0), Palette.steel)

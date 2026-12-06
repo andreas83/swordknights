@@ -194,5 +194,5 @@ class _FigureShadow:
 		# The frame as written has the sun in the west, so the shadow runs east
 		# (+x); the reflection sends it west, away from the sunrise.
 		var cap := DawnFrame.CAP_LIT_ROWS
-		draw_rect(Rect2(-2.0, 0.0, reach + 2.0, cap), Palette.SHADOW)
-		draw_rect(Rect2(-2.0, cap, reach + 2.0, 1.0), Palette.SHADOW_DEEP)
+		draw_rect(Rect2(-2.0, 0.0, reach + 2.0, cap), Palette.shadow)
+		draw_rect(Rect2(-2.0, cap, reach + 2.0, 1.0), Palette.shadow_deep)

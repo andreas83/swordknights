@@ -141,8 +141,8 @@ func _process(delta: float) -> void:
 
 ## The back wall: deep shade, a joint every course, staggered every other.
 func _draw() -> void:
-	var stone := Palette.SHADOW_PIT
-	var joint := Palette.INK
+	var stone := Palette.shadow_pit
+	var joint := Palette.ink
 	for rect: Rect2 in room:
 		var local := Rect2(rect.position - position, rect.size)
 		draw_rect(local, stone)
@@ -166,7 +166,7 @@ func draw_light(into: Node2D) -> void:
 		var ring: Vector2 = RINGS[i]
 		var radius := ring.x + float((step + i) % 2)
 		into.draw_circle(at, roundf(radius * (0.6 + 0.4 * lit)),
-			Palette.with_alpha(Palette.LIGHT, ring.y * lit))
+			Palette.with_alpha(Palette.light, ring.y * lit))
 
 
 func draw_sun(into: Node2D) -> void:
@@ -176,15 +176,15 @@ func draw_sun(into: Node2D) -> void:
 	_draw_chains(into, at, up)
 	var flicker := float(int(_time * FPS) % 2)
 	if lit > 0.05:
-		into.draw_circle(at, RADIUS + 3.0 + flicker, Palette.with_alpha(Palette.LIGHT, 0.4 * lit))
-		into.draw_circle(at, RADIUS, Palette.LIGHT.lerp(Palette.SHADOW_PIT, 1.0 - lit))
-		into.draw_circle(at, RADIUS - 2.0, Palette.LIGHT_SOFT.lerp(Palette.SHADOW_PIT, 1.0 - lit))
+		into.draw_circle(at, RADIUS + 3.0 + flicker, Palette.with_alpha(Palette.light, 0.4 * lit))
+		into.draw_circle(at, RADIUS, Palette.light.lerp(Palette.shadow_pit, 1.0 - lit))
+		into.draw_circle(at, RADIUS - 2.0, Palette.light_soft.lerp(Palette.shadow_pit, 1.0 - lit))
 		into.draw_circle(at + Vector2(-2.0, -2.0), RADIUS - 5.0,
-			Palette.PAPER.lerp(Palette.SHADOW_PIT, 1.0 - lit))
+			Palette.paper.lerp(Palette.shadow_pit, 1.0 - lit))
 	else:
 		# Put out: an ember, its light in the King's disc.
-		into.draw_circle(at, RADIUS, Palette.SHADOW_PIT)
-		into.draw_arc(at, RADIUS - 0.5, 0.0, TAU, 24, Palette.MID, 1.0)
+		into.draw_circle(at, RADIUS, Palette.shadow_pit)
+		into.draw_arc(at, RADIUS - 0.5, 0.0, TAU, 24, Palette.mid, 1.0)
 	_draw_rim(into)
 
 
@@ -205,10 +205,10 @@ func _draw_chains(into: Node2D, at: Vector2, up: float) -> void:
 			var p := anchor.lerp(hook, (float(i) + 0.5) / float(links)).round()
 			var lit := i % 2 == 0
 			into.draw_rect(Rect2(p.x - 1.0, p.y - 1.5, 2.0, 3.0),
-				Palette.SHADOW_DEEP if lit else Palette.INK)
+				Palette.shadow_deep if lit else Palette.ink)
 		if up <= 0.0:
 			into.draw_line(hook, at + Vector2(side * RADIUS * 0.6, -RADIUS * 0.7),
-				Palette.INK, 1.0)
+				Palette.ink, 1.0)
 
 
 ## While the vault is put out, the corona's light still finds the lip of the
@@ -220,7 +220,7 @@ func _draw_rim(into: Node2D) -> void:
 	var dark := king.darkness()
 	if dark <= 0.05:
 		return
-	var color := Palette.with_alpha(Palette.LIGHT_WARM, 0.75 * dark)
+	var color := Palette.with_alpha(Palette.light_warm, 0.75 * dark)
 	var y := king.floor_y - position.y
 	into.draw_rect(Rect2(king.west_x - position.x, y, king.east_x - king.west_x, 1.0), color)
 	if king.gallery_y < king.floor_y:

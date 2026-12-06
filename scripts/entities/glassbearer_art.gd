@@ -33,12 +33,24 @@ extends Node2D
 ## sentinel's cloth does. That and the hit flash are all the state this node
 ## keeps, and none of it reaches the simulation.
 
-const ROBE := Palette.SHADOW_DEEP
-const ROBE_SHADE := Palette.INK
-const RIM := Palette.SHADOW_WARM
-const TRIM := Palette.LIGHT_WARM
-const STAFF := Palette.STEEL_DARK
-const STAFF_LIT := Palette.STEEL
+static var robe: Color:
+	get:
+		return Palette.shadow_deep
+static var robe_shade: Color:
+	get:
+		return Palette.ink
+static var rim_colour: Color:
+	get:
+		return Palette.shadow_warm
+static var trim: Color:
+	get:
+		return Palette.light_warm
+static var staff: Color:
+	get:
+		return Palette.steel_dark
+static var staff_lit: Color:
+	get:
+		return Palette.steel
 
 const HEM_HALF := 4.5
 const WAIST_HALF := 3.0
@@ -82,7 +94,7 @@ func _process(delta: float) -> void:
 
 
 func _c(base: Color) -> Color:
-	return base if _flash <= 0.0 else base.lerp(Palette.PAPER, _flash * 0.85)
+	return base if _flash <= 0.0 else base.lerp(Palette.paper, _flash * 0.85)
 
 
 func _draw() -> void:
@@ -105,7 +117,7 @@ func _draw() -> void:
 func _draw_contact_shadow() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-5.0, -0.4), Vector2(5.0, -0.4), Vector2(4.0, 1.2), Vector2(-4.0, 1.2),
-	]), Palette.with_alpha(Palette.INK, 0.3))
+	]), Palette.with_alpha(Palette.ink, 0.3))
 
 
 ## --- the poses -----------------------------------------------------------------
@@ -164,17 +176,17 @@ func _draw_robe(pose: Dictionary) -> void:
 		Vector2(HEM_HALF + 0.6 + hem, -0.6), Vector2(-HEM_HALF - 0.4 + hem, -0.6),
 		Vector2(-WAIST_HALF + lean * 0.5, -8.0 + bob),
 	])
-	_plane(_mirror(outline), ROBE, ROBE_SHADE, true)
+	_plane(_mirror(outline), robe, robe_shade, true)
 	var band := PackedVector2Array([
 		Vector2(HEM_HALF + 0.6 + hem, -0.6), Vector2(-HEM_HALF - 0.4 + hem, -0.6),
 		Vector2(-HEM_HALF + hem, -2.0), Vector2(HEM_HALF + 0.2 + hem, -2.0),
 	])
-	draw_colored_polygon(_mirror(band), _c(ROBE_SHADE))
+	draw_colored_polygon(_mirror(band), _c(robe_shade))
 	var stole := PackedVector2Array([
 		Vector2(1.0 + lean, top + 0.8), Vector2(2.0 + lean, top + 0.8),
 		Vector2(2.6 + hem, -2.0), Vector2(1.5 + hem, -2.0),
 	])
-	draw_colored_polygon(_mirror(stole), _c(TRIM))
+	draw_colored_polygon(_mirror(stole), _c(trim))
 	_hand = Vector2((4.2 + lean) * _f, HAND_Y + bob)
 	# The sleeve: from the shoulder down and forward to the hand on the staff.
 	var shoulder := Vector2((1.6 + lean) * _f, top + 1.0)
@@ -183,7 +195,7 @@ func _draw_robe(pose: Dictionary) -> void:
 		_hand + Vector2(0.8 * _f, -0.8), _hand + Vector2(0.4 * _f, 1.2),
 		shoulder + Vector2(-0.8 * _f, 1.8),
 	])
-	_plane(sleeve, ROBE, ROBE_SHADE, true)
+	_plane(sleeve, robe, robe_shade, true)
 
 
 ## A small head under a tall rounded cap -- the narrowest thing on him, so the
@@ -197,23 +209,23 @@ func _draw_hood(pose: Dictionary) -> void:
 	for i: int in 10:
 		var a := TAU * float(i) / 10.0
 		head.append(c + Vector2(cos(a) * 2.3, sin(a) * 2.6))
-	_plane(_mirror(head), ROBE, ROBE_SHADE, true)
+	_plane(_mirror(head), robe, robe_shade, true)
 	# The cap: straight sides, a round crown, a gold band at its foot.
 	var cap := PackedVector2Array([Vector2(c.x - 2.0, c.y - 1.6), Vector2(c.x + 2.0, c.y - 1.6)])
 	for i: int in 7:
 		var a := float(i) / 6.0 * PI
 		cap.append(Vector2(c.x + cos(a) * 2.0, c.y - 5.6 - sin(a) * 1.8))
-	_plane(_mirror(cap), ROBE, ROBE_SHADE, true)
+	_plane(_mirror(cap), robe, robe_shade, true)
 	draw_rect(Rect2(_mirror(PackedVector2Array([Vector2(c.x - 2.2, c.y - 2.4)]))[0].x
-		- (4.4 if _f < 0.0 else 0.0), c.y - 2.4, 4.4, 0.9), _c(TRIM))
+		- (4.4 if _f < 0.0 else 0.0), c.y - 2.4, 4.4, 0.9), _c(trim))
 	# The face: ink, and an eye that burns with the glass's aim.
 	var face := Vector2(c.x + 0.9, c.y - 0.6)
 	draw_rect(Rect2(_mirror(PackedVector2Array([face]))[0] - Vector2(0.0 if _f > 0.0 else 1.6,
-		0.0), Vector2(1.6, 2.2)), Palette.INK)
+		0.0), Vector2(1.6, 2.2)), Palette.ink)
 	var step: int = pose["step"]
 	if step >= 2:
 		var eye := _mirror(PackedVector2Array([face + Vector2(0.6, 0.6)]))[0]
-		draw_rect(Rect2(eye.floor(), Vector2.ONE), Palette.LIGHT_SOFT)
+		draw_rect(Rect2(eye.floor(), Vector2.ONE), Palette.light_soft)
 
 
 ## The staff from the hand to the glass, tipped toward the prince when he
@@ -224,41 +236,41 @@ func _draw_staff(pose: Dictionary) -> void:
 	var foot := _hand - up * 5.0
 	_glass = _hand + up * (Glassbearer.GLASS_HEIGHT + HAND_Y + 2.0)
 	_glass.y = minf(_glass.y, -Glassbearer.GLASS_HEIGHT + 1.0)
-	draw_line(foot, _glass, _c(STAFF), 2.0)
-	draw_line(foot + Vector2(-0.5, 0.0), _glass + Vector2(-0.5, 0.0), _c(STAFF_LIT), 1.0)
+	draw_line(foot, _glass, _c(staff), 2.0)
+	draw_line(foot + Vector2(-0.5, 0.0), _glass + Vector2(-0.5, 0.0), _c(staff_lit), 1.0)
 	# The hand on the staff, in the sleeve's shade.
-	draw_rect(Rect2(_hand.x - 1.0, _hand.y - 1.2, 2.0, 2.4), _c(Palette.SHADOW))
+	draw_rect(Rect2(_hand.x - 1.0, _hand.y - 1.2, 2.0, 2.4), _c(Palette.shadow))
 
 
 ## The glass: a disc rimmed in ink, its face the chapter's rule.
 func _draw_glass(pose: Dictionary) -> void:
 	var r := Glassbearer.GLASS_R
 	var at := _glass.round()
-	draw_circle(at, r + 1.0, Palette.INK)
+	draw_circle(at, r + 1.0, Palette.ink)
 	# 0 dull; 1 lit; 2 lit with a white heart; 3 white; 4 the shot, which
 	# swallows the rim. Each a hard step: the aim climbs 1, 2, 3.
 	var step: int = pose["step"]
-	var face := Palette.SHADOW_PIT if step == 0 else Palette.LIGHT_SOFT
+	var face := Palette.shadow_pit if step == 0 else Palette.light_soft
 	if step >= 3:
-		face = Palette.PAPER
+		face = Palette.paper
 	draw_circle(at, r + (1.0 if step == 4 else 0.0), face)
 	if step == 2:
-		draw_circle(at, r - 1.5, Palette.PAPER)
+		draw_circle(at, r - 1.5, Palette.paper)
 	# A lit glass catches the sun on its upper left: one pixel of paper.
 	if step >= 1:
-		draw_rect(Rect2(at + Vector2(-2.0, -2.0), Vector2.ONE), Palette.PAPER)
+		draw_rect(Rect2(at + Vector2(-2.0, -2.0), Vector2.ONE), Palette.paper)
 	var star: float = pose["star"]
 	if star > 0.0:
 		var arm := roundf(star)
-		draw_rect(Rect2(at.x - arm, at.y, arm * 2.0 + 1.0, 1.0), Palette.PAPER)
-		draw_rect(Rect2(at.x, at.y - arm, 1.0, arm * 2.0 + 1.0), Palette.PAPER)
+		draw_rect(Rect2(at.x - arm, at.y, arm * 2.0 + 1.0, 1.0), Palette.paper)
+		draw_rect(Rect2(at.x, at.y - arm, 1.0, arm * 2.0 + 1.0), Palette.paper)
 	var embers: float = pose["embers"]
 	if embers > 0.0:
 		var count := int(embers * 8.0)
 		for i: int in count:
 			var a := -PI * 0.5 + TAU * float(i) / 8.0
 			draw_rect(Rect2((at + Vector2(cos(a), sin(a)) * (r + 0.5)).floor(), Vector2.ONE),
-				Palette.SHADOW_WARM)
+				Palette.shadow_warm)
 
 
 ## Shattered: the glass bursts into shards of light, the staff topples, the
@@ -276,21 +288,21 @@ func _draw_death(death: float) -> void:
 		Vector2(-SHOULDER_HALF + slump, top), Vector2(SHOULDER_HALF + slump, top + 0.6 * sink),
 		Vector2(HEM_HALF + 1.6 * sink, -0.6), Vector2(-HEM_HALF - 2.0 * sink, -0.6),
 	])
-	_plane(_mirror(outline), ROBE, ROBE_SHADE, true)
+	_plane(_mirror(outline), robe, robe_shade, true)
 	# The cap rolls off the way he falls.
 	var cap_at := Vector2(slump + 4.0 * sink, lerpf(HOOD_Y - 4.0, -2.0, smoothstep(0.1, 0.5,
 		death)))
 	draw_rect(Rect2(_mirror(PackedVector2Array([cap_at]))[0] - Vector2(2.0, 2.0),
-		Vector2(4.0, 3.0)), _c(ROBE))
+		Vector2(4.0, 3.0)), _c(robe))
 	# The staff, toppling away from where the blow came.
 	var fall := smoothstep(0.0, SINK_AT, death) * 1.45
 	var foot := Vector2(3.0 * _f, -1.0)
 	var tip := foot + Vector2(sin(fall) * -_f, -cos(fall)) * 24.0
-	draw_line(foot, tip, STAFF, 2.0)
+	draw_line(foot, tip, staff, 2.0)
 	if death < SHATTER_AT:
 		var at := Vector2(2.0 * _f, -Glassbearer.GLASS_HEIGHT)
-		draw_circle(at, Glassbearer.GLASS_R + 1.0, Palette.INK)
-		draw_circle(at, Glassbearer.GLASS_R, Palette.PAPER)
+		draw_circle(at, Glassbearer.GLASS_R + 1.0, Palette.ink)
+		draw_circle(at, Glassbearer.GLASS_R, Palette.paper)
 		return
 	# The shards: hard bright splinters thrown out of the glass and falling.
 	var since := t - SHATTER_AT * Glassbearer.DEATH_TIME
@@ -301,7 +313,7 @@ func _draw_death(death: float) -> void:
 			+ Vector2(0.0, 0.5 * 420.0 * since * since)
 		if p.y > 0.0:
 			continue
-		var c := Palette.PAPER if i % 3 == 0 else Palette.LIGHT_SOFT
+		var c := Palette.paper if i % 3 == 0 else Palette.light_soft
 		draw_rect(Rect2(p.floor(), Vector2(2.0, 1.0 + float(i % 2))), c)
 
 
@@ -335,4 +347,4 @@ func _plane(points: PackedVector2Array, lit: Color, shade: Color, rim := false) 
 	var shifted := Transform2D(0.0, Vector2(0.9, 0.0)) * points
 	for part: PackedVector2Array in Geometry2D.clip_polygons(points, shifted):
 		if part.size() >= 3:
-			draw_colored_polygon(part, _c(RIM))
+			draw_colored_polygon(part, _c(rim_colour))

@@ -24,6 +24,9 @@ Other entry points:
 godot --headless --path . --import                               # rebuild .godot/ and the class cache
 godot --headless --path . --script tools/configure_project.gd    # regenerate project.godot
 python3 tools/generate_tiles_png.py                              # assets/tiles.png from the palette
+python3 tools/generate_tiles_png.py --style city --ramp themes/city_night/ramp.json \
+  --out themes/city_night/tiles.png                              # a theme's atlas from its ramp
+godot --path . -- --theme city_night                             # play in a theme (GameTheme)
 godot --headless --path . --script tools/build_tileset.gd        # assets/tiles.tres
 xvfb-run -a godot --path . --rendering-driver opengl3 \
   --script tools/screenshot.gd -- --scene res://scenes/game.tscn --out /tmp/shots --shots 1,3,6
@@ -77,6 +80,20 @@ fighter ran without a world for exactly this reason. Anything injected by name
 — `set()`, `call()`, reflection — is read back and checked
 (`DuelSeat.give_world()` shows how).
 
+**The palette is a theme's to set, and nothing may keep a tone.** `Palette`'s
+tones are static variables, replaced whole by `Palette.apply(ramp)` — before a
+scene is built, never under one that is standing. A colour named after a tone
+is a getter (`static var rim_colour: Color:` / `get: return
+Palette.shadow_warm`). It cannot be a `const`: a tone is not a constant
+expression, so the compiler refuses. It must not be a `static var` with a
+value, which compiles, lints, and holds the first ramp it saw for the life of
+the process. Python tools read the ramp out of `palette.gd` through
+`tools/palette_ramp.py`; a hex value pasted into a second file is a second
+palette, and the atlas had grown three tones the first had never heard of.
+A theme is set through `GameTheme.use()`, which brings its atlas and its
+skyline with its ramp; a bare `Palette.apply()` is for judging a ramp, not
+for playing in one.
+
 **A hazard narrower than grab reach is not a hazard.** The ledge-grab probe
 runs every falling frame, so a 2-tile spike pit is free passage. A pit must be
 wider than `Tuning.grab_tiles()`, be roofed, or have nothing grabbable on the
@@ -94,12 +111,13 @@ matching neither is silently skipped, which loses the coverage *and* leaves the
 build green. These match neither on purpose — support libraries
 (`duel_support.gd`, `fighter_support.gd`, `level_asserts.gd`, `cpu_support.gd`,
 `eclipse_support.gd`), GUT's pre-run
-hook (`death_watch.gd`, which also sandboxes the run's `user://` files), a live network harness (`net_live.gd`), and renderers
+hook (`death_watch.gd`, which also sandboxes the run's `user://` files and
+ends every test in the reference palette), a live network harness (`net_live.gd`), and renderers
 for documentation images (`character_poses.gd`, `fighter_poses.gd`,
 `feel_frames.gd`, `ui_screens.gd`). A new file that is none of those and
 matches neither convention is a test nobody runs.
 
-A green suite is not evidence on its own. This repository has produced eight
+A green suite is not evidence on its own. This repository has produced nine
 distinct ways of being green, or red, for a reason that is not the code under
 test, and each is now a guard:
 
@@ -113,8 +131,9 @@ test, and each is now a guard:
 | A death is hidden by the checkpoint respawn | `death_watch.gd` fails any GUT test whose prince dies unannounced (`DeathWatch.expect_deaths(n)`); `test_death_watch.gd` |
 | Two scripts share a `class_name`, so one silently loses and parse-check passes | `test_class_names_unique.gd` |
 | A test writes the player's real `user://` progress or settings, or two runs read each other's files | every save resolves through `UserData.at()`, sandboxed per run (`run_tests.sh`, GUT's hook); `test_user_data_sandbox.gd` fails a bare `user://` in a test or a save that skips the seam |
+| A test leaves a theme's ramp applied, and every test after it runs in another palette | `death_watch.gd` fails a test that ends themed and puts the reference back; `test_palette_theme.gd`, which also fails a `static var` that keeps a tone |
 
-**When you find a ninth, add a guard — do not just fix the symptom.** A test
+**When you find a tenth, add a guard — do not just fix the symptom.** A test
 that measures nothing must fail, and a guard is only trusted once it has been
 seen to fail: break the thing on purpose and watch it go red.
 
@@ -150,6 +169,7 @@ match that.
 | `docs/netplay.md` | host-authoritative prediction and reconciliation over WebSocket |
 | `docs/audio.md` | synthesis, buses, adding a voice |
 | `docs/ci.md` | workflows, secrets, what the repository owner must enable |
+| `docs/roadmap.md` | themes, realms, blood and slow motion, sound, online, Steam: the order and the open decisions |
 
 `legacy/` holds the Python/pygame and TypeScript/Vite prototypes. Reference
 only; `.gdignore`d and excluded from lint. `.claude/worktrees/` holds agent

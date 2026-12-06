@@ -122,7 +122,7 @@ func _draw() -> void:
 			continue
 		if _in_shadow(at):
 			continue
-		draw_rect(Rect2(at, Vector2.ONE), Palette.LIGHT_SOFT)
+		draw_rect(Rect2(at, Vector2.ONE), Palette.light_soft)
 
 	for leaf: Vector3 in _leaves:
 		var cycle := fposmod(_time + leaf.z, LEAF_PERIOD)
@@ -134,7 +134,7 @@ func _draw() -> void:
 		if not view.has_point(at):
 			continue
 		draw_rect(Rect2(at, Vector2(2.0, 1.0) if int(fall * 12.0) % 2 == 0 else Vector2.ONE),
-			Palette.FOLIAGE)
+			Palette.foliage)
 
 
 func _in_shadow(at: Vector2) -> bool:

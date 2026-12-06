@@ -22,12 +22,17 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-# scripts/core/palette.gd
-INK = (0x2B, 0x0A, 0x14)
-SHADOW_DEEP = (0x7A, 0x12, 0x30)
-LIGHT = (0xF7, 0xCE, 0x2E)
-LIGHT_SOFT = (0xFF, 0xE8, 0x73)
-PAPER = (0xFF, 0xF4, 0xC2)
+# The palette's tones, read from scripts/core/palette.gd by the reader the
+# atlas uses (tools/palette_ramp.py) and not copied here.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import palette_ramp  # noqa: E402
+
+_RAMP = palette_ramp.reference()
+INK = _RAMP["ink"][:3]
+SHADOW_DEEP = _RAMP["shadow_deep"][:3]
+LIGHT = _RAMP["light"][:3]
+LIGHT_SOFT = _RAMP["light_soft"][:3]
+PAPER = _RAMP["paper"][:3]
 
 CELL = (320, 180)
 GAP = 10

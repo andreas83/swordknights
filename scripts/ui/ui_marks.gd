@@ -52,7 +52,7 @@ static func lozenge(into: CanvasItem, at: Vector2, radius: float, colour: Color,
 		var moved := PackedVector2Array()
 		for point: Vector2 in points:
 			moved.append(point + CAST)
-		into.draw_colored_polygon(moved, Palette.with_alpha(Palette.INK, shadow))
+		into.draw_colored_polygon(moved, Palette.with_alpha(Palette.ink, shadow))
 	into.draw_colored_polygon(points, colour)
 
 
@@ -60,8 +60,8 @@ static func lozenge(into: CanvasItem, at: Vector2, radius: float, colour: Color,
 ## catching the light. Used for the health slots and the volume tracks.
 static func recess(into: CanvasItem, rect: Rect2, fill: float = 0.5,
 		sheen: float = 0.35) -> void:
-	into.draw_rect(rect, Palette.with_alpha(Palette.INK, fill))
-	var lit := Palette.with_alpha(Palette.LIGHT_WARM, sheen)
+	into.draw_rect(rect, Palette.with_alpha(Palette.ink, fill))
+	var lit := Palette.with_alpha(Palette.light_warm, sheen)
 	into.draw_rect(Rect2(rect.position.x, rect.end.y - 1.0, rect.size.x, 1.0), lit)
 	into.draw_rect(Rect2(rect.end.x - 1.0, rect.position.y, 1.0, rect.size.y), lit)
 
@@ -74,10 +74,10 @@ static func tally(into: CanvasItem, at: Vector2, held: bool, colour: Color) -> v
 		return
 	var body := Rect2(slot.position.x, slot.position.y + 1.0, 2.0, 7.0)
 	into.draw_rect(Rect2(body.position + CAST, body.size),
-		Palette.with_alpha(Palette.INK, 0.5))
+		Palette.with_alpha(Palette.ink, 0.5))
 	into.draw_rect(body, colour)
 	# The lit top face of the stroke.
-	into.draw_rect(Rect2(body.position, Vector2(2.0, 1.0)), Palette.PAPER)
+	into.draw_rect(Rect2(body.position, Vector2(2.0, 1.0)), Palette.paper)
 
 
 ## The selection arrow. Flat-backed and stepped, like the face's K.
@@ -163,12 +163,12 @@ static func gauge(into: CanvasItem, at: Vector2, cells: int, cell: Vector2,
 ## the two pages stand on the same stone and cut their hints into the same
 ## course. Returns the y of the rail's face, where a hint line is cut.
 static func balustrade(into: CanvasItem, view: Vector2) -> float:
-	var ink := Palette.with_alpha(Palette.INK, 0.9)
+	var ink := Palette.with_alpha(Palette.ink, 0.9)
 	var top := UiLayout.rail(view) - 2.0
 	var rail := Rect2(0.0, top, view.x, 8.0)
 	into.draw_rect(rail, ink)
 	into.draw_rect(Rect2(rail.position, Vector2(view.x, 1.0)),
-		Palette.with_alpha(Palette.LIGHT_WARM, 0.55))
+		Palette.with_alpha(Palette.light_warm, 0.55))
 
 	var step := 9.0
 	var x := roundf(fposmod(view.x * 0.5, step))

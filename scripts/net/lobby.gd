@@ -334,11 +334,11 @@ func _build() -> void:
 	_field.custom_minimum_size = Vector2(156.0, 16.0)
 	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_field.add_theme_font_size_override("font_size", 9)
-	_field.add_theme_color_override("font_color", Palette.PAPER)
+	_field.add_theme_color_override("font_color", Palette.paper)
 	_field.add_theme_color_override(
-		"font_placeholder_color", Palette.with_alpha(Palette.PAPER, 0.3)
+		"font_placeholder_color", Palette.with_alpha(Palette.paper, 0.3)
 	)
-	_field.add_theme_color_override("caret_color", Palette.LIGHT)
+	_field.add_theme_color_override("caret_color", Palette.light)
 	_field.add_theme_stylebox_override("normal", _box(0.45, 0.5))
 	_field.add_theme_stylebox_override("focus", _box(0.55, 0.95))
 	_field.text_submitted.connect(func(_t: String) -> void: _submit_field())
@@ -357,11 +357,11 @@ func _set_rows(rows: Array[Array]) -> void:
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_font_size_override("font_size", 7)
 		button.add_theme_color_override(
-			"font_color", Palette.with_alpha(Palette.PAPER, 0.72)
+			"font_color", Palette.with_alpha(Palette.paper, 0.72)
 		)
-		button.add_theme_color_override("font_hover_color", Palette.PAPER)
-		button.add_theme_color_override("font_focus_color", Palette.PAPER)
-		button.add_theme_color_override("font_pressed_color", Palette.LIGHT_SOFT)
+		button.add_theme_color_override("font_hover_color", Palette.paper)
+		button.add_theme_color_override("font_focus_color", Palette.paper)
+		button.add_theme_color_override("font_pressed_color", Palette.light_soft)
 		button.add_theme_stylebox_override("normal", _box(0.22, 0.0))
 		button.add_theme_stylebox_override("hover", _box(0.34, 0.5))
 		button.add_theme_stylebox_override("focus", _box(0.34, 0.9))
@@ -373,7 +373,7 @@ func _set_rows(rows: Array[Array]) -> void:
 		else:
 			button.disabled = true
 			button.add_theme_color_override(
-				"font_disabled_color", Palette.with_alpha(Palette.PAPER, 0.22)
+				"font_disabled_color", Palette.with_alpha(Palette.paper, 0.22)
 			)
 		_rows.add_child(button)
 		_buttons.append(button)
@@ -386,14 +386,14 @@ func _set_rows(rows: Array[Array]) -> void:
 
 func _box(ink_alpha: float, edge_alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.with_alpha(Palette.INK, ink_alpha)
+	box.bg_color = Palette.with_alpha(Palette.ink, ink_alpha)
 	box.content_margin_left = 6.0
 	box.content_margin_right = 6.0
 	box.content_margin_top = 1.0
 	box.content_margin_bottom = 1.0
 	if edge_alpha > 0.0:
 		box.border_width_left = 1
-		box.border_color = Palette.with_alpha(Palette.LIGHT_SOFT, edge_alpha)
+		box.border_color = Palette.with_alpha(Palette.light_soft, edge_alpha)
 	return box
 
 
@@ -401,40 +401,40 @@ func _box(ink_alpha: float, edge_alpha: float) -> StyleBoxFlat:
 
 func _draw() -> void:
 	var view := size
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.INK, 0.5))
+	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.5))
 
 	var cx := view.x * 0.5
-	_centered("DUEL", cx, view.y * 0.14, 20, Palette.PAPER, 7.0)
+	_centered("DUEL", cx, view.y * 0.14, 20, Palette.paper, 7.0)
 	draw_rect(Rect2(cx - 44.0, view.y * 0.14 + 13.0, 88.0, 1.0),
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.7))
+		Palette.with_alpha(Palette.light_soft, 0.7))
 
 	if _field_row.visible:
 		_centered(
 			String(_field.get_meta("label", "")), cx, 60.0, 7,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.8), 2.0
+			Palette.with_alpha(Palette.light_soft, 0.8), 2.0
 		)
 
 	if page == Page.BUSY:
 		# A short headline is a code to read across a table: big. A long one
 		# ("CONNECTING TO 192.168.178.23…") has to fit a phone's width.
 		var big := _headline.length() <= 8
-		_centered(_headline, cx, view.y * 0.4, 18 if big else 9, Palette.PAPER,
+		_centered(_headline, cx, view.y * 0.4, 18 if big else 9, Palette.paper,
 			4.0 if big else 1.6)
 		_centered(_subline, cx, view.y * 0.4 + (17.0 if big else 11.0), 6,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.75), 1.2)
+			Palette.with_alpha(Palette.light_soft, 0.75), 1.2)
 		# Three dots marching, so a slow connection does not look like a freeze.
 		var lit := int(_time * 2.5) % 4
 		for i: int in 3:
 			var at := Vector2(cx - 10.0 + i * 10.0, view.y * 0.64)
 			draw_circle(at, 2.2, Palette.with_alpha(
-				Palette.LIGHT_SOFT, 0.85 if i < lit else 0.25
+				Palette.light_soft, 0.85 if i < lit else 0.25
 			))
 
 	if _status != "":
-		_centered(_status.to_upper(), cx, view.y - 30.0, 7, Palette.LIGHT_SOFT, 1.4)
+		_centered(_status.to_upper(), cx, view.y - 30.0, 7, Palette.light_soft, 1.4)
 	if _hint != "":
 		_centered(_hint, cx, view.y - 14.0, 6,
-			Palette.with_alpha(Palette.LIGHT_SOFT, 0.5), 1.2)
+			Palette.with_alpha(Palette.light_soft, 0.5), 1.2)
 
 
 func _shorten(url: String) -> String:

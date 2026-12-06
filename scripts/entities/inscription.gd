@@ -80,15 +80,15 @@ func _draw() -> void:
 	if lines.is_empty():
 		return
 	var box := panel()
-	draw_rect(box, Palette.SHADOW_PIT)
-	draw_rect(Rect2(box.position, Vector2(box.size.x, 1.0)), Palette.INK)
-	draw_rect(Rect2(box.position, Vector2(1.0, box.size.y)), Palette.INK)
+	draw_rect(box, Palette.shadow_pit)
+	draw_rect(Rect2(box.position, Vector2(box.size.x, 1.0)), Palette.ink)
+	draw_rect(Rect2(box.position, Vector2(1.0, box.size.y)), Palette.ink)
 	draw_rect(Rect2(box.position.x + 1.0, box.end.y - 1.0, box.size.x - 1.0, 1.0),
-		Palette.SHADOW)
+		Palette.shadow)
 	draw_rect(Rect2(box.end.x - 1.0, box.position.y + 1.0, 1.0, box.size.y - 1.0),
-		Palette.SHADOW)
+		Palette.shadow)
 	var pen := Vector2(box.get_center().x, box.position.y + PADDING.y)
 	for line: String in lines:
-		UiFont.draw_text(self, line, pen, UiFont.Cut.MICRO, Palette.SHADOW_WARM,
+		UiFont.draw_text(self, line, pen, UiFont.Cut.MICRO, Palette.shadow_warm,
 			UiFont.Align.CENTER, 0.8)
 		pen.y += UiFont.line(UiFont.Cut.MICRO)

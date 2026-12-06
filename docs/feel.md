@@ -563,7 +563,7 @@ a stagger that did not get up. A kill now reads as a kill
 | the pool | 16 to 24 pixels wide under the body: it spreads for 1.5 s, is wet for 4 s (the glint on its sunward end, a dried heart), dries from the rim in over 6 s, and stays | a kill leaves a mark you can find again from across the room |
 | the prince | four drops when he is cut; when he dies, fourteen and a pool of his own, 10 to 14 wide, that the respawn leaves on the floor | still smaller than a kill: the burst is the reward for a blow landed, and his own blood should not compete with it |
 
-**Art direction.** The blood ramp — `Palette.BLOOD`, `BLOOD_DRIED` and the
+**Art direction.** The blood ramp — `Palette.blood`, `BLOOD_DRIED` and the
 `BLOOD_WET` glint, the fifth rationed accent (docs/art-direction.md, "The
 fifth accent: blood") — opaque, one to three pixels, snapped to the grid every
 frame. No glow, no alpha, no fade. Every mark is two tones, because the fresh

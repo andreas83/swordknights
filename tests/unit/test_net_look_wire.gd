@@ -69,8 +69,8 @@ func _field(tag: int, id: String) -> Array:
 
 func test_every_look_crosses_hello_and_welcome_intact() -> void:
 	var looks := _every_look()
-	var expected := CharacterLook.FIGURES.size() * CharacterLook.OUTFITS.size() \
-		* CharacterLook.SKINS.size()
+	var expected := CharacterLook.FIGURES.size() * CharacterLook.outfits.size() \
+		* CharacterLook.skins.size()
 	assert_eq(looks.size(), expected, "walked every look")
 	var lost: Array[String] = []
 	for look: CharacterLook in looks:

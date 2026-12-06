@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var half := roundf(size.x * 0.5)
-	draw_rect(Rect2(-half, 0.0, half * 2.0, 1.0), Palette.INK)
+	draw_rect(Rect2(-half, 0.0, half * 2.0, 1.0), Palette.ink)
 	# The head leads: at the end it flies toward.
 	var tip := half - 2.0 if velocity.x >= 0.0 else -half
-	draw_rect(Rect2(tip, -1.0, 2.0, 3.0), Palette.STEEL)
+	draw_rect(Rect2(tip, -1.0, 2.0, 3.0), Palette.steel)

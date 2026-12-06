@@ -555,7 +555,7 @@ pool, and on a phone it read as a smudge. A kill is now:
   sunward side — for four seconds, then dries from the rim inward over six,
   and stays dark for the rest of the match. The streak dries with it.
 
-All in the blood ramp (`Palette.BLOOD`, `BLOOD_DRIED`, `BLOOD_WET`; see
+All in the blood ramp (`Palette.blood`, `BLOOD_DRIED`, `BLOOD_WET`; see
 docs/art-direction.md, "The fifth accent: blood"), hard-edged, droplets and
 their stains as whole-pixel rects on the texel grid; no gradient, no glow.
 Every mark is two tones: a first-pulse drop has the glint on its sunward
@@ -568,7 +568,7 @@ it back.
 water's, and a teal pool beside a gate zone's water read as a puddle, not a
 death; who died is already said by the body and by the HUD's flash in the
 seat's colour; and an accent that means "someone died here" should not also
-mean "which seat". The HUD's seat colours are now its own (`MatchHud.SEAT`)
+mean "which seat". The HUD's seat colours are now its own (`MatchHud.seat_colours`)
 rather than borrowed from the blood.
 
 **Lit like the stone.** The zones' stone is drawn by an unshaded shader and

@@ -40,13 +40,27 @@ extends Node2D
 ## pose sheet (tools/caracal_poses.gd) can freeze any beat. The tail's lag and
 ## the hit flash are the only state kept here, all of it cosmetic.
 
-const FUR := Palette.SHADOW_DEEP
-const FUR_FAR := Palette.INK
-const RIM := Palette.SHADOW_WARM
-const TUFT := Palette.INK
-const COLLAR := Palette.LIGHT
-const EYE := Palette.LIGHT_SOFT
-const DUST := Palette.SURFACE_EDGE
+static var fur: Color:
+	get:
+		return Palette.shadow_deep
+static var fur_far: Color:
+	get:
+		return Palette.ink
+static var rim_colour: Color:
+	get:
+		return Palette.shadow_warm
+static var tuft: Color:
+	get:
+		return Palette.ink
+static var collar: Color:
+	get:
+		return Palette.light
+static var eye_colour: Color:
+	get:
+		return Palette.light_soft
+static var dust: Color:
+	get:
+		return Palette.surface_edge
 
 const LEG_W := 1.6
 const STRIDE_HZ := 3.2
@@ -77,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _c(base: Color) -> Color:
-	return base if _flash <= 0.0 else base.lerp(Palette.PAPER, _flash * 0.85)
+	return base if _flash <= 0.0 else base.lerp(Palette.paper, _flash * 0.85)
 
 
 ## A cat-local point, facing applied: x forward, y up from the feet (negative).
@@ -99,7 +113,7 @@ func _draw() -> void:
 	if bool(pose["grounded"]):
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(-8.0, -0.4), Vector2(8.0, -0.4), Vector2(6.5, 1.2), Vector2(-6.5, 1.2),
-		]), Palette.with_alpha(Palette.INK, 0.3))
+		]), Palette.with_alpha(Palette.ink, 0.3))
 	_draw_cat(pose)
 	_draw_dust(pose)
 
@@ -107,12 +121,12 @@ func _draw() -> void:
 func _draw_cat(pose: Dictionary) -> void:
 	var legs: Array = pose["legs"]
 	# Far legs first, in ink: they are behind the body.
-	_draw_leg(legs[1], FUR_FAR, false)
-	_draw_leg(legs[3], FUR_FAR, true)
+	_draw_leg(legs[1], fur_far, false)
+	_draw_leg(legs[3], fur_far, true)
 	_draw_tail(pose)
 	_draw_body(pose)
-	_draw_leg(legs[0], FUR, false)
-	_draw_leg(legs[2], FUR, true)
+	_draw_leg(legs[0], fur, false)
+	_draw_leg(legs[2], fur, true)
 	_draw_head(pose)
 
 
@@ -133,11 +147,11 @@ func _draw_body(pose: Dictionary) -> void:
 	])
 	if Geometry2D.triangulate_polygon(outline).is_empty():
 		return
-	draw_colored_polygon(outline, _c(FUR))
+	draw_colored_polygon(outline, _c(fur))
 	# The sun on the back: one pixel along the top edge.
-	draw_line(_p(rump + 1.0, back - lift + 0.5), _p(front - 1.0, back + 0.1), _c(RIM), 1.0)
+	draw_line(_p(rump + 1.0, back - lift + 0.5), _p(front - 1.0, back + 0.1), _c(rim_colour), 1.0)
 	draw_rect(Rect2(_p(front - 0.6, back + 1.0) - Vector2(0.5, 0.5), Vector2(1.2, 1.2)),
-		_c(COLLAR))
+		_c(collar))
 
 
 func _draw_head(pose: Dictionary) -> void:
@@ -151,8 +165,8 @@ func _draw_head(pose: Dictionary) -> void:
 		c + Vector2(-1.2 * g, 1.8), c + Vector2(-2.4 * g, 0.6),
 	])
 	if not Geometry2D.triangulate_polygon(head).is_empty():
-		draw_colored_polygon(head, _c(FUR))
-	draw_line(c + Vector2(-1.4 * g, -1.8), c + Vector2(1.2 * g, -2.1), _c(RIM), 1.0)
+		draw_colored_polygon(head, _c(fur))
+	draw_line(c + Vector2(-1.4 * g, -1.8), c + Vector2(1.2 * g, -2.1), _c(rim_colour), 1.0)
 	# The ears: two tall triangles, one just behind the other, each topped
 	# with an ink tuft -- the caracal's whole read. Laid back in the crouch,
 	# never gone.
@@ -160,20 +174,20 @@ func _draw_head(pose: Dictionary) -> void:
 	for ear: float in [-1.2, 0.4]:
 		var base := c + Vector2(ear * g, -1.8)
 		var tip := base + Vector2((-0.6 - lean) * g, -3.9 + absf(lean) * 0.5)
-		var fill := FUR_FAR if ear < 0.0 else FUR
+		var fill := fur_far if ear < 0.0 else fur
 		draw_colored_polygon(PackedVector2Array([
 			base + Vector2(-1.3, 0.4), base + Vector2(1.3, 0.4), tip,
 		]), _c(fill))
-		draw_line(tip, tip + Vector2((-0.4 - lean * 0.5) * g, -2.0), _c(TUFT), 1.0)
+		draw_line(tip, tip + Vector2((-0.4 - lean * 0.5) * g, -2.0), _c(tuft), 1.0)
 	draw_rect(Rect2(c + Vector2(2.4 * g, 0.2) - Vector2(0.5, 0.5), Vector2(1.0, 1.0)),
-		_c(FUR_FAR))
+		_c(fur_far))
 	var glint: float = pose["glint"]
 	var eye := c + Vector2(1.7 * g, -0.4)
-	draw_rect(Rect2(eye - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), EYE.lerp(Palette.PAPER, glint))
+	draw_rect(Rect2(eye - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), eye_colour.lerp(Palette.paper, glint))
 	if glint > 0.5:
 		var arm := 1.0 + glint * 1.6
-		draw_line(eye - Vector2(arm, 0.0), eye + Vector2(arm, 0.0), Palette.PAPER, 1.0)
-		draw_line(eye - Vector2(0.0, arm), eye + Vector2(0.0, arm), Palette.PAPER, 1.0)
+		draw_line(eye - Vector2(arm, 0.0), eye + Vector2(arm, 0.0), Palette.paper, 1.0)
+		draw_line(eye - Vector2(0.0, arm), eye + Vector2(0.0, arm), Palette.paper, 1.0)
 
 
 func _draw_tail(pose: Dictionary) -> void:
@@ -182,8 +196,8 @@ func _draw_tail(pose: Dictionary) -> void:
 	var raise: float = float(pose["tail"]) + _tail * 1.5
 	var root := _p(rump, y)
 	var tip := root + Vector2(-3.4 * _f, 1.4 - raise * 2.4)
-	draw_line(root, tip, _c(FUR), 2.0)
-	draw_line(tip, tip + Vector2(-0.9 * _f, 0.5 - raise * 0.6), _c(TUFT), 1.6)
+	draw_line(root, tip, _c(fur), 2.0)
+	draw_line(tip, tip + Vector2(-0.9 * _f, 0.5 - raise * 0.6), _c(tuft), 1.6)
 
 
 ## A leg from hip to paw. A hind leg is hocked: forward to the stifle, back
@@ -208,7 +222,7 @@ func _draw_dust(pose: Dictionary) -> void:
 		return
 	for i: int in 3:
 		var at := _p(7.0 + float(i) * 2.2, -1.0 - float(i % 2) - (1.0 - puff) * 3.0)
-		draw_rect(Rect2(at, Vector2(1.0, 1.0)), Palette.with_alpha(DUST, puff))
+		draw_rect(Rect2(at, Vector2(1.0, 1.0)), Palette.with_alpha(dust, puff))
 
 
 ## --- poses -----------------------------------------------------------------------

@@ -46,12 +46,12 @@ extends Node2D
 ## a damped spring into `_squash_impulse()`. That is the only state this node
 ## keeps, it is cosmetic, and it self-corrects within a few frames.
 
-@export var cloth: Color = Palette.CLOTH
-@export var cloth_dark: Color = Palette.CLOTH_DARK
-@export var cloak_shade: Color = Palette.SHADOW_DEEP
-@export var ink: Color = Palette.INK
+@export var cloth: Color = Palette.cloth
+@export var cloth_dark: Color = Palette.cloth_dark
+@export var cloak_shade: Color = Palette.shadow_deep
+@export var ink: Color = Palette.ink
 ## The one warm accent on the figure: the sash, and the crest of the hood.
-@export var accent: Color = Palette.LIGHT_WARM
+@export var accent: Color = Palette.light_warm
 
 ## What the figure wears over the rig. The base Costume is the prince and draws
 ## nothing of its own, so a bare PlayerArt draws exactly what it always has; see
@@ -258,7 +258,7 @@ func _on_died() -> void:
 func _c(base: Color) -> Color:
 	if _flash <= 0.0:
 		return base
-	return base.lerp(Palette.PAPER, _flash * 0.85)
+	return base.lerp(Palette.paper, _flash * 0.85)
 
 
 ## A damped ring, so a landing settles rather than snapping back.
@@ -314,7 +314,7 @@ func _draw_contact_shadow() -> void:
 	var w: float = _hw["hem"] * 1.1
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-w, -0.4), Vector2(w, -0.4), Vector2(w * 0.8, 1.2), Vector2(-w * 0.8, 1.2),
-	]), Palette.with_alpha(Palette.INK, 0.28))
+	]), Palette.with_alpha(Palette.ink, 0.28))
 
 
 ## The cloak is one plane behind everything, hung from the shoulders. It is the
@@ -447,7 +447,7 @@ func _draw_hood(pose: Dictionary) -> void:
 	var glint: float = float(pose["glint"])
 	if glint > 0.0:
 		draw_rect(Rect2(c.x + HOOD_HW * 0.4 * fdir - 0.5, c.y - 0.2, 1.2, 1.0),
-			Palette.with_alpha(Palette.LIGHT, glint))
+			Palette.with_alpha(Palette.light, glint))
 
 
 ## The sword lives in the front hand the whole time — held low along the
@@ -468,16 +468,16 @@ func _draw_weapon(pose: Dictionary) -> void:
 
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,
-	]), Palette.STEEL)
+	]), Palette.steel)
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25,
 		tip, hilt + side * 0.1,
-	]), Palette.LIGHT_SOFT if blade_hot > 0.0 else Palette.STEEL_DARK)
+	]), Palette.light_soft if blade_hot > 0.0 else Palette.steel_dark)
 	# Crossguard.
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 2.0 - dir * 0.5, hilt + side * 2.0 + dir * 0.5,
 		hilt - side * 2.0 + dir * 0.5, hilt - side * 2.0 - dir * 0.5,
-	]), Palette.LIGHT_WARM)
+	]), Palette.light_warm)
 
 
 ## Knuckles on the ledge. Two hard blocks above the hood are the whole read
@@ -485,7 +485,7 @@ func _draw_weapon(pose: Dictionary) -> void:
 func _draw_grip() -> void:
 	for hand: Vector2 in [_hand_front, _hand_back]:
 		draw_rect(Rect2(hand.x - 1.4, hand.y - 1.3, 2.8, 2.3), _c(ink))
-		draw_rect(Rect2(hand.x - 1.4, hand.y - 1.3, 2.8, 0.9), Palette.SHADOW_WARM)
+		draw_rect(Rect2(hand.x - 1.4, hand.y - 1.3, 2.8, 0.9), Palette.shadow_warm)
 
 
 ## --- geometry helpers ------------------------------------------------------

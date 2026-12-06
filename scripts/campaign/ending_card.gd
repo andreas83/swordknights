@@ -87,19 +87,19 @@ func _draw() -> void:
 	var line := clampf((_time - EPIGRAPH_AT) / FADE, 0.0, 1.0)
 	var top := band.position.y + 6.0
 	_text(String(Campaign.ENDING["title"]).to_upper(), Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.with_alpha(Palette.PAPER, title), 0.75 * title)
+		Palette.with_alpha(Palette.paper, title), 0.75 * title)
 	var rule_y := top + UiFont.cap(UiFont.Cut.DISPLAY) + 8.0
 	var open := clampf((_time - WORDS_AT) / 0.15, 0.0, 1.0)
 	UiMarks.rule(self, Vector2(cx, rule_y), roundf(minf(band.size.x * 0.3, 64.0) * open),
-		Palette.with_alpha(Palette.LIGHT_SOFT, 0.8 * title))
+		Palette.with_alpha(Palette.light_soft, 0.8 * title))
 	_text(String(Campaign.ENDING["epigraph"]).to_upper(), Vector2(cx, rule_y + 10.0),
-		UiFont.Cut.TEXT, Palette.with_alpha(Palette.PAPER, 0.92 * line), 0.8 * line)
+		UiFont.Cut.TEXT, Palette.with_alpha(Palette.paper, 0.92 * line), 0.8 * line)
 	if can_leave():
 		var hint := UiFont.fit(PackedStringArray([
 			"JUMP TO RETURN TO THE CHAPTERS", "JUMP TO RETURN",
 		]), UiLayout.content(view).size.x, UiFont.Cut.MICRO)
 		_text(hint, Vector2(cx, UiLayout.rail(view) + 1.0), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.PAPER, 0.66), 0.6)
+			Palette.with_alpha(Palette.paper, 0.66), 0.6)
 
 
 ## Centred type with its cast: down and to the right under the afternoon's
@@ -111,6 +111,6 @@ func _text(text: String, at: Vector2, cut: UiFont.Cut, colour: Color, shadow: fl
 		UiFont.draw_text(self, text, at, cut, colour, UiFont.Align.CENTER, shadow)
 		return
 	var cast := Vector2(-UiMarks.CAST.x, UiMarks.CAST.y)
-	UiFont.draw_text(self, text, at + cast, cut, Palette.with_alpha(Palette.INK, shadow),
+	UiFont.draw_text(self, text, at + cast, cut, Palette.with_alpha(Palette.ink, shadow),
 		UiFont.Align.CENTER)
 	UiFont.draw_text(self, text, at, cut, colour, UiFont.Align.CENTER)

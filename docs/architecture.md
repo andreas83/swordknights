@@ -124,6 +124,52 @@ table edit. The terrain atlas is generated from that same palette by
 `tools/generate_tiles_png.py`, and `tools/build_tileset.gd` turns it into a
 TileSet with the collision shapes and custom data above.
 
+### The ramp is set, not compiled in
+
+The tones are static variables, and `Palette.apply(ramp)` replaces all of
+them at once; `Palette.reset()` puts back the ramp the game was drawn in. A
+ramp is every tone or it is refused whole. That is the seam a theme comes in
+by ([`roadmap.md`](roadmap.md)), and it rests on three rules:
+
+- **A ramp is applied before a scene is built, never under one.** Drawing
+  code reads its tones as it draws or as it is made, so a scene built after
+  `apply()` is in the new ramp throughout. There is deliberately no "palette
+  changed" signal for a standing scene to answer: nothing needs one, and
+  every node would have to be right about it.
+- **Nothing keeps a tone.** What an art script calls its colours
+  (`BastionArt.armour`, `FighterArt.seat_cloth`) are getters over the
+  palette. They were `const` until the tones stopped being constants, and a
+  `const` cannot come back, because the compiler now refuses it. A `static
+  var` with a value could, and `tests/unit/test_palette_theme.gd` reads the
+  source for it. Anything that bakes tones into a texture or a cache keys the
+  bake on `Palette.version`.
+- **There is one ramp, in one file.** The Python tools that paint the atlas,
+  the icon and the documentation sheets read `palette.gd` through
+  `tools/palette_ramp.py`. A theme's ramp is a JSON file, tone name to
+  `"rrggbb"`, that both sides read: `Palette.ramp_from_json()` for the game
+  and `generate_tiles_png.py --ramp` for that theme's atlas, each refusing a
+  file that is not a whole ramp.
+
+### A theme is a ramp and what a ramp cannot say
+
+`GameTheme` is the catalogue of themes and `GameTheme.use(id)` the one door:
+it applies the theme's ramp, puts the atlas baked from that ramp into the
+game's one `TileSet`, and names the recipe `ParallaxSky` builds its skyline
+from -- domes and minarets under a sun for the Alcázar, flat-roofed towers
+with lit windows under a moon for City Night. All of it or none: a ramp over
+another theme's atlas is a look nobody designed.
+
+Every theme's atlas has the same tiles in the same cells, so the `TileSet`'s
+collision and custom data are the reference's, untouched. A theme repaints
+the cells that say where the place is -- the arch, the balustrade, the
+column, the hanging cloth -- with `generate_tiles_png.py --style`, and leaves
+the rest. That is what keeps a theme from being a realm: nothing a jump can
+measure moves ([`roadmap.md`](roadmap.md)).
+
+What does not follow a theme yet is listed in the roadmap: above all the
+hour's grade (`TimeOfDay`, `WorldGrade`, `MatchDusk`), which multiplies
+toward crimson whatever the ramp is.
+
 One subtlety worth knowing if you edit the atlas generator: PIL's `fill`
 **replaces** a pixel including its alpha rather than compositing onto it, so
 painting a translucent tint directly would punch a transparent hole in the

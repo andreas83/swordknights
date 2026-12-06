@@ -76,7 +76,9 @@ const FALL_MARGIN := 64.0
 ## Grit while a fuse burns: one grain every this many frames, per slab.
 const GRIT_FRAMES := 4
 const DUST_TIME := 0.5
-const CRACK := Palette.INK
+static var crack: Color:
+	get:
+		return Palette.ink
 const GROUP := &"crumbling_stone"
 
 enum Slab { WHOLE, LIT, FALLING, GONE }
@@ -424,9 +426,9 @@ func _draw_crack(index: int, box: Rect2) -> void:
 		var x := box.position.x + 1.0 + float(step) * 3.5
 		var y := box.position.y + float(rise[(seed_of + step) % 4])
 		points.append(Vector2(roundf(x), y))
-	draw_polyline(points, CRACK, 1.0)
+	draw_polyline(points, crack, 1.0)
 	if _state[index] != Slab.WHOLE:
-		draw_line(points[2], points[2] + Vector2(0.0, 5.0), CRACK, 1.0)
+		draw_line(points[2], points[2] + Vector2(0.0, 5.0), crack, 1.0)
 
 
 func _shed_grit(index: int) -> void:
@@ -434,7 +436,7 @@ func _shed_grit(index: int) -> void:
 	_bits.append({
 		"at": Vector2(box.position.x + 2.0 + _random.randf() * 12.0, box.end.y),
 		"v": Vector2(_random.randf_range(-6.0, 6.0), _random.randf_range(10.0, 30.0)),
-		"life": 0.45, "size": 1.0, "colour": Palette.SHADOW_DEEP,
+		"life": 0.45, "size": 1.0, "colour": Palette.shadow_deep,
 	})
 
 
@@ -446,5 +448,5 @@ func _burst(at: Vector2) -> void:
 			"v": Vector2(_random.randf_range(-40.0, 40.0), _random.randf_range(-70.0, -20.0)),
 			"life": DUST_TIME * (0.6 + _random.randf() * 0.6),
 			"size": 1.0 if dust else 2.0,
-			"colour": Palette.SURFACE_EDGE if dust else Palette.SHADOW,
+			"colour": Palette.surface_edge if dust else Palette.shadow,
 		})

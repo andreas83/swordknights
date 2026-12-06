@@ -78,9 +78,9 @@ values and fails on any other file.
 
 | Tone | Hex | OKLab L | Chroma | Hue | Used for |
 | --- | --- | --- | --- | --- | --- |
-| `Palette.BLOOD` | `c80810` | 0.526 | 0.212 | 28.1° | a drop in the air, a fresh splat, a wet pool, the blob where a drop hits a wall |
-| `Palette.BLOOD_DRIED` | `3a0406` | 0.226 | 0.083 | 25.0° | a dried pool, a pool's heart, a smear's lower row, a wall run |
-| `Palette.BLOOD_WET` | `ff6a55` | 0.707 | 0.186 | 30.4° | the glint: the sunward pixel of a drop, the sunward end of a wet pool. Never a fill |
+| `Palette.blood` | `c80810` | 0.526 | 0.212 | 28.1° | a drop in the air, a fresh splat, a wet pool, the blob where a drop hits a wall |
+| `Palette.blood_dried` | `3a0406` | 0.226 | 0.083 | 25.0° | a dried pool, a pool's heart, a smear's lower row, a wall run |
+| `Palette.blood_wet` | `ff6a55` | 0.707 | 0.186 | 30.4° | the glint: the sunward pixel of a drop, the sunward end of a wet pool. Never a fill |
 
 **What sets it apart is chroma.** The world spends the whole red ramp, from
 `INK` to `SHADOW_WARM`, so any red sits near some stone tone in lightness.
