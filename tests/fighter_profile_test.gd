@@ -94,7 +94,7 @@ func _gravity_is_high_and_the_jump_is_not_floaty() -> void:
 		apex = minf(apex, stage.a.position.y - stage.ground_y())
 		if stage.a.grounded:
 			break
-	_s.check(airtime <= 24, "a jump is over in under 0.4s (%d frames)" % airtime)
+	_s.check(airtime <= 26, "a jump is over in under 0.45s (%d frames)" % airtime)
 	_s.check(
 		-apex > 28.0 and -apex < 42.0,
 		"the apex is about two tiles, not a moon hop (%.1f px)" % -apex

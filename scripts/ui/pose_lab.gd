@@ -41,7 +41,7 @@ extends Node2D
 
 enum Page { BROWSE, TRY }
 enum Kind { DUEL, ADVENTURE }
-enum Figure { PRINCE, HEROINE, STICK, SAVED }
+enum Figure { STICK, SAVED }
 enum Scale { PLAY, DUEL_CLOSE, DUEL_FAR }
 
 const MENU_SCENE := "res://scenes/menu.tscn"
@@ -51,10 +51,10 @@ const ROWS: Array[String] = [
 ]
 ## TRY's rows, tapped only: the stick and the buttons are the fighter's.
 const TRY_ROWS: Array[String] = ["back", "dummy", "thrusts", "light", "scale", "reset"]
-const KIND_NAMES: Array[String] = ["DUEL FIGHTER", "ADVENTURE PRINCE"]
-const FIGURE_NAMES: Array[String] = ["PRINCE", "HEROINE", "STICK", "SAVED LOOK"]
+const KIND_NAMES: Array[String] = ["DUEL FIGHTER", "ADVENTURE"]
+const FIGURE_NAMES: Array[String] = ["STICK", "SAVED LOOK"]
 ## The CharacterLook figure id behind each entry but the saved look.
-const FIGURE_IDS: Array[String] = ["prince", "heroine", "stick"]
+const FIGURE_IDS: Array[String] = ["stick"]
 const SCALE_NAMES: Array[String] = ["1:1 PLAY", "DUEL CLOSE", "DUEL FAR"]
 ## The enlarged inset's scale: a whole multiple, so edges stay hard.
 const INSET_SCALE := 3.0
@@ -70,7 +70,7 @@ var leave := Callable()
 
 var page := Page.BROWSE
 var kind := Kind.DUEL
-var figure := Figure.PRINCE
+var figure := Figure.STICK
 var seat := 0
 var playing := true
 var scale_mode := Scale.PLAY
@@ -429,7 +429,7 @@ func _rebuild() -> void:
 	_poses = PoseCatalogue.fighter() if kind == Kind.DUEL else PoseCatalogue.prince()
 	index = clampi(index, 0, maxi(0, _poses.size() - 1))
 	var body := PoseLabFigure.Body.FIGHTER if kind == Kind.DUEL \
-		else PoseLabFigure.Body.PRINCE
+		else PoseLabFigure.Body.ADVENTURE
 	var dressed := look()
 	for each: PoseLabFigure in [lab_figure, inset]:
 		each.dress(body, dressed, seat)

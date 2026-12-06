@@ -869,5 +869,22 @@ it carries a `.gdignore`, so the engine never sees it at all.
 | Godot | `GODOT_VERSION` in each of the three workflows | Change all three. The composite action verifies the binary reports the version asked for, so a mismatch fails loudly rather than silently. Also update `config/features` in `project.godot` on a minor bump. |
 | Export templates | — | Follows `GODOT_VERSION` automatically; the action checks `version.txt` matches the editor. |
 | `gdtoolkit` | `.github/requirements-ci.txt` | Bump, run `gdlint .`, fix what the new rules find in the same PR. |
-| GUT | vendored at `addons/gut/` | Replace the directory from the upstream release. Currently **9.6.1**, from tag `v9.6.1` (commit `c80954f47bed74a0a2c471d472c0389f98e0a8f6`) of <https://github.com/bitwes/gut>. Copy its `addons/gut/` over ours, keep `LICENSE.md` (MIT), re-import and run the suite. |
+| GUT | vendored at `addons/gut/` | Replace the directory from the upstream release. Currently **9.6.1**, from tag `v9.6.1` (commit `c80954f47bed74a0a2c471d472c0389f98e0a8f6`) of <https://github.com/bitwes/gut>. Copy its `addons/gut/` over ours, keep `LICENSE.md` (MIT), **re-apply the local patch below**, re-import and run the suite. |
 | GitHub Actions | `uses:` lines | Dependabot opens the PRs. |
+
+### The one local patch to GUT
+
+`addons/gut/godot_singletons.gd` lists Godot's singleton classes, and its own
+header says it is generated and not to be edited by hand. Two entries have been
+deleted from ours anyway: `NavigationServer2DManager` and
+`NavigationServer3DManager`. Neither class exists in Godot 4.5.1 —
+`ClassDB.class_exists()` says `false` for both — so loading the file as shipped
+raises two script errors on every run, and `run_tests.sh` fails the suite on a
+`SCRIPT ERROR` line (deliberately: that is the guard against a scene running
+without its script). The names are the whole patch; nothing else in `addons/`
+is ours.
+
+Copying a new release over the directory restores them and the suite goes red
+with two errors that have nothing to do with the change being made. Delete the
+two lines again, or check upstream has dropped them. If a later Godot adds the
+classes back, the patch can go.

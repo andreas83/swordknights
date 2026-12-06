@@ -32,7 +32,7 @@ func _v1_hello() -> PackedByteArray:
 	return bytes
 
 
-## Every combination of every option: 2 x 4 x 4 x 4 x 4.
+## Every combination of every option: the stick is the only one.
 func _every_look() -> Array[CharacterLook]:
 	var looks: Array[CharacterLook] = [CharacterLook.new()]
 	for field: String in CharacterLook.FIELDS:
@@ -47,8 +47,7 @@ func _every_look() -> Array[CharacterLook]:
 
 
 func _chosen() -> CharacterLook:
-	return CharacterLook.from_ids({"figure": "heroine", "outfit": "wine",
-		"accent": "ink", "hair": "henna", "skin": "umber"})
+	return CharacterLook.from_ids({"figure": "stick"})
 
 
 ## A HELLO with `block` as its look, bypassing the encoder, which would never
@@ -70,7 +69,9 @@ func _field(tag: int, id: String) -> Array:
 
 func test_every_look_crosses_hello_and_welcome_intact() -> void:
 	var looks := _every_look()
-	assert_eq(looks.size(), CharacterLook.FIGURES.size() * 4 * 4 * 4 * 4, "walked every look")
+	var expected := CharacterLook.FIGURES.size() * CharacterLook.OUTFITS.size() \
+		* CharacterLook.SKINS.size()
+	assert_eq(looks.size(), expected, "walked every look")
 	var lost: Array[String] = []
 	for look: CharacterLook in looks:
 		var hello := NetProtocol.decode(NetProtocol.hello(BUILD, NAME, look.to_ids()))
@@ -148,7 +149,7 @@ func test_a_lookless_peers_messages_read_as_the_default_look() -> void:
 	assert_false(welcome.has("error"), "a lookless WELCOME still reads")
 	assert_eq(welcome.get("look"), {}, "with no look")
 	assert_true(CharacterLook.from_ids(hello["look"]).equals(CharacterLook.new()),
-		"which is the prince")
+		"which is the stick")
 
 
 ## --- what a peer must not be able to do with it -------------------------------
@@ -182,7 +183,7 @@ func test_a_truncated_look_drops_the_look_and_keeps_the_message() -> void:
 
 func test_a_format_this_build_does_not_know_drops_the_look() -> void:
 	var block := [NetProtocol.LOOK_FORMAT + 1, 1]
-	block.append_array(_field(0, "heroine"))
+	block.append_array(_field(0, "stick"))
 	var message := _hello_with(block)
 	assert_false(message.has("error"), "the HELLO stands")
 	assert_eq(message.get("look"), {}, "the look does not")
@@ -192,19 +193,18 @@ func test_a_format_this_build_does_not_know_drops_the_look() -> void:
 func test_too_many_fields_drops_the_look() -> void:
 	var block := [NetProtocol.LOOK_FORMAT, NetProtocol.MAX_LOOK_FIELDS + 1]
 	for i: int in NetProtocol.MAX_LOOK_FIELDS + 1:
-		block.append_array(_field(0, "heroine"))
+		block.append_array(_field(0, "stick"))
 	var message := _hello_with(block)
 	assert_false(message.has("error"), "the HELLO stands")
 	assert_eq(message.get("look"), {}, "a look past MAX_LOOK_FIELDS is not read")
 
 
 func test_a_too_long_id_costs_only_its_own_field() -> void:
-	var block := [NetProtocol.LOOK_FORMAT, 3]
-	block.append_array(_field(0, "heroine"))
+	var block := [NetProtocol.LOOK_FORMAT, 2]
+	block.append_array(_field(0, "stick"))
 	block.append_array(_field(1, "w".repeat(NetProtocol.MAX_LOOK_ID + 1)))
-	block.append_array(_field(2, "ink"))
 	var message := _hello_with(block)
-	assert_eq(message.get("look"), {"figure": "heroine", "accent": "ink"},
+	assert_eq(message.get("look"), {"figure": "stick"},
 		"the long one is skipped by its length, the others stand")
 	# 255 is as long as a length byte goes; one that long, with nothing after.
 	block = [NetProtocol.LOOK_FORMAT, 1, 1, 255]
@@ -223,49 +223,37 @@ func test_bytes_that_are_not_an_id_cost_only_their_field() -> void:
 	for field: Array in bad:
 		var block := [NetProtocol.LOOK_FORMAT, 2]
 		block.append_array(field)
-		block.append_array(_field(3, "gold"))
+		block.append_array(_field(0, "stick"))
 		var message := _hello_with(block)
 		assert_false(message.has("error"), "%s: the HELLO stands" % [field])
-		assert_eq(message.get("look"), {"hair": "gold"}, "%s: only its field goes" % [field])
+		assert_eq(message.get("look"), {"figure": "stick"}, "%s: only its field goes" % [field])
 
 
 func test_a_field_from_a_newer_build_is_skipped() -> void:
-	var block := [NetProtocol.LOOK_FORMAT, 3]
-	block.append_array(_field(0, "heroine"))
-	block.append_array(_field(NetProtocol.LOOK_TAGS.size() + 3, "boots"))
-	block.append_array(_field(4, "copper"))
-	assert_eq(_hello_with(block).get("look"), {"figure": "heroine", "skin": "copper"},
-		"an unknown tag is stepped over, and the field after it still read")
-
-
-func test_a_repeated_field_keeps_the_first() -> void:
 	var block := [NetProtocol.LOOK_FORMAT, 2]
-	block.append_array(_field(2, "ink"))
-	block.append_array(_field(2, "pale"))
-	assert_eq(_hello_with(block).get("look"), {"accent": "ink"}, "the first one stands")
+	block.append_array(_field(NetProtocol.LOOK_TAGS.size() + 3, "boots"))
+	block.append_array(_field(0, "stick"))
+	assert_eq(_hello_with(block).get("look"), {"figure": "stick"},
+		"an unknown tag is stepped over, and the field after it still read")
 
 
 ## Well formed on the wire is not the same as meaning something: an id this
 ## build has no option for falls back, alone, as the wardrobe's file does.
 func test_an_id_that_names_nothing_falls_back_field_by_field() -> void:
-	var block := [NetProtocol.LOOK_FORMAT, 3]
+	var block := [NetProtocol.LOOK_FORMAT, 1]
 	block.append_array(_field(0, "dragon"))
-	block.append_array(_field(1, "wine"))
-	block.append_array(_field(3, "teal"))
 	var message := _hello_with(block)
 	var look := CharacterLook.from_ids(message["look"])
-	var expected := CharacterLook.new()
-	expected.take_ids({"outfit": "wine"})
-	assert_true(look.equals(expected), "only the outfit is taken: %s" % look.to_ids())
+	assert_true(look.equals(CharacterLook.new()), "the figure falls back: %s" % look.to_ids())
 
 
 func test_the_encoder_sends_only_what_would_be_taken() -> void:
 	var sent := NetProtocol.hello(BUILD, NAME, {
-		"figure": "heroine", "outfit": 3, "accent": "Not An Id",
-		"hair": "x".repeat(40), "skin": "amber", "cape": "long",
+		"figure": "stick", "outfit": "crimson", "accent": "Not An Id",
+		"hair": "x".repeat(40), "cape": "long",
 	})
-	assert_eq(NetProtocol.decode(sent).get("look"), {"figure": "heroine", "skin": "amber"},
-		"a number, a bad id, an overlong id and an unknown field all stay home")
+	assert_eq(NetProtocol.decode(sent).get("look"), {"figure": "stick", "outfit": "crimson"},
+		"a retired field, a bad id, an overlong id and an unknown field all stay home")
 
 
 ## Noise after a valid HELLO: whatever it is, the HELLO reads, nothing is read

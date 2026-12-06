@@ -145,7 +145,7 @@ func test_the_lab_steps_through_every_pose_of_both_bodies() -> void:
 				"and in the inset")
 			lab.step_pose(1)
 		assert_eq(lab.index, 0, "and round again")
-	assert_true(lab.lab_figure.body() is Player, "the adventure's body is the prince")
+	assert_true(lab.lab_figure.body() is Player, "the adventure's body is the player")
 
 
 func test_frozen_holds_one_frame_and_playing_moves() -> void:
@@ -172,9 +172,6 @@ func test_frozen_holds_one_frame_and_playing_moves() -> void:
 func test_the_figure_and_the_light_change() -> void:
 	var lab := await _lab()
 	var art := lab.lab_figure.art()
-	lab.change("figure")
-	await wait_process_frames(1)
-	assert_true(lab.lab_figure.art().costume is HeroineCostume, "the heroine")
 	lab.change("figure")
 	await wait_process_frames(1)
 	assert_true(lab.lab_figure.art().costume is StickCostume, "the stick avatar")

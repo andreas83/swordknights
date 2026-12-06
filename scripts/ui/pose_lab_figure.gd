@@ -19,7 +19,7 @@ extends Node2D
 ## cloth settle on it for SETTLE frames, and then stops the art drawing anew,
 ## so the frame on screen is one frame and can be looked at.
 
-enum Body { PRINCE, FIGHTER }
+enum Body { ADVENTURE, FIGHTER }
 
 ## Long enough for the cloth lag and the squash spring to settle on a pose,
 ## as tests/character_poses.gd waits.
@@ -72,7 +72,7 @@ func dress(kind: Body, look: CharacterLook, seat: int) -> void:
 			remove_child(_body)
 			_body.free()
 		body_kind = kind
-		_body = (PLAYER_SCENE if kind == Body.PRINCE else FIGHTER_SCENE).instantiate()
+		_body = (PLAYER_SCENE if kind == Body.ADVENTURE else FIGHTER_SCENE).instantiate()
 		_body.name = "Body"
 		add_child(_body)
 		if _body is Player:

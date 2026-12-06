@@ -103,9 +103,7 @@ func _catalogue() -> Array[Dictionary]:
 			"pose": "touch", "handheld": true},
 		{"name": "match_cpu", "scene": "res://scenes/duel_match_cpu.tscn", "pose": "touch",
 			"cpu": DuelBrain.Difficulty.HARD},
-		{"name": "wardrobe", "scene": "res://scenes/wardrobe.tscn", "pose": "prince"},
-		{"name": "wardrobe_heroine", "scene": "res://scenes/wardrobe.tscn",
-			"pose": "heroine"},
+		{"name": "wardrobe", "scene": "res://scenes/wardrobe.tscn", "pose": "stick"},
 		{"name": "wardrobe_two", "scene": "res://scenes/wardrobe.tscn", "pose": "two"},
 		{"name": "wardrobe_touch", "scene": "res://scenes/wardrobe.tscn", "pose": "touch"},
 		{"name": "chapters", "scene": "res://scenes/chapter_select.tscn", "pose": ""},
@@ -177,11 +175,6 @@ func _pose(shot: Dictionary) -> void:
 					"code": 158, "name": "0.1.0-dev+4f2c9e1", "sha": "4f2c9e1",
 					"date": "", "apk_url": "https://example.invalid/swordknights-dev.apk",
 				})
-		"heroine":
-			var screen := _stage as WardrobeScreen
-			if screen != null and screen.index() == 0:
-				screen.move(1)
-				screen.move(1)
 		"two":
 			var screen := _stage as WardrobeScreen
 			if screen != null and screen.player() == Wardrobe.PLAYER_ONE:
@@ -245,17 +238,12 @@ func _pose(shot: Dictionary) -> void:
 			pass
 
 
-## Writes the looks a wardrobe shot opens on: the heroine in a non-default dress
-## for player one, and the heroine for player two in the sea-green seat.
-func _stock_wardrobe(pose: String) -> void:
+## Writes the looks a wardrobe shot opens on: the stick for both players, one
+## in the crimson seat and one in the sea-green seat.
+func _stock_wardrobe(_pose: String) -> void:
 	var wardrobe := Wardrobe.open(_wardrobe_store)
-	var one := CharacterLook.new()
-	if pose != "prince":
-		one.take_ids({"figure": "heroine", "accent": "gold", "hair": "raven", "skin": "amber"})
-	wardrobe.set_look(Wardrobe.PLAYER_ONE, one)
-	var two := CharacterLook.new()
-	two.take_ids({"figure": "heroine", "accent": "pale", "hair": "henna", "skin": "copper"})
-	wardrobe.set_look(Wardrobe.PLAYER_TWO, two)
+	wardrobe.set_look(Wardrobe.PLAYER_ONE, CharacterLook.new())
+	wardrobe.set_look(Wardrobe.PLAYER_TWO, CharacterLook.new())
 	wardrobe.save()
 
 

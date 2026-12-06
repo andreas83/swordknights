@@ -4,7 +4,7 @@ extends SceneTree
 ##     godot --headless --script tests/fighter_frames_test.gd
 ##
 ##   * the thrust: 14 frames, lethal on 1 to 4, recovering and vulnerable after
-##   * the roll: 25 frames, compressed to under a third of standing height,
+##   * the roll: 21 frames, compressed to under a third of standing height,
 ##     with NO invulnerability — a LOW thrust kills a rolling fighter
 ##   * the disarm: a read that only pays inside the opening frames of the
 ##     opponent's thrust, and never pays against someone who is not attacking
@@ -36,7 +36,7 @@ func _physics_process(_delta: float) -> bool:
 
 	_the_thrust_is_active_on_its_first_four_frames()
 	_the_thrust_locks_its_stance_for_the_whole_swing()
-	_the_roll_is_compressed_for_twenty_five_frames()
+	_the_roll_is_compressed_for_twenty_one_frames()
 	_the_roll_goes_under_high_and_mid_and_not_under_low()
 	_the_disarm_window_is_the_opening_of_the_thrust()
 	_a_held_stance_parries_where_a_changed_one_disarms()
@@ -111,11 +111,11 @@ func tuning_frames(stage: Support.Stage) -> int:
 
 ## --- the roll ---------------------------------------------------------------
 
-func _the_roll_is_compressed_for_twenty_five_frames() -> void:
+func _the_roll_is_compressed_for_twenty_one_frames() -> void:
 	var stage := Support.build(root)
 	stage.place(CLEAR)
 	var tuning := stage.tuning
-	_s.equal(tuning.roll_frames, 25, "the roll is 25 frames")
+	_s.equal(tuning.roll_frames, 21, "the roll is 21 frames")
 
 	stage.run(1, Support.DOWN | Support.JUMP, 0)
 	var ratio := stage.a.hurt_rect().size.y / tuning.body_height

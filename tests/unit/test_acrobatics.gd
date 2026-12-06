@@ -25,15 +25,15 @@ func _pose_at(art: PlayerArt, state: Player.State, t: float) -> Dictionary:
 	return art._posture()
 
 
-func test_only_the_stick_avatar_flips() -> void:
+func test_the_stick_flips() -> void:
 	assert_true(_art("stick").costume.acrobatic(), "the stick avatar flips")
-	for figure: String in ["prince", "heroine"]:
-		var art := _art(figure)
-		assert_false(art.costume.acrobatic(), "%s does not" % figure)
-		var pose := _pose_at(art, Player.State.BACKSTEP, Acrobatics.BACKFLIP_TIME * 0.5)
-		assert_eq(float(pose["spin"]), 0.0, "%s's backstep stays upright" % figure)
 	var stick := _pose_at(_art("stick"), Player.State.BACKSTEP, Acrobatics.BACKFLIP_TIME * 0.5)
 	assert_lt(float(stick["spin"]), -1.0, "the stick avatar's backstep is a backflip")
+	var roll := _pose_at(_art("stick"), Player.State.ROLL, Tuning.ROLL_TUCK * 0.5)
+	assert_gt(float(roll["spin"]), 1.0, "the stick avatar rolls over, forward")
+	assert_eq(float(roll["tilt"]), 0.0, "the pitch goes while the body turns")
+	var rise := _pose_at(_art("stick"), Player.State.ROLL, Tuning.ROLL_TUCK + 0.05)
+	assert_eq(float(rise["spin"]), 0.0, "the rise is upright")
 
 
 func test_every_flip_starts_and_lands_upright() -> void:
@@ -41,6 +41,7 @@ func test_every_flip_starts_and_lands_upright() -> void:
 		Player.State.BACKSTEP: Acrobatics.BACKFLIP_TIME,
 		Player.State.DIVE_KICK: Acrobatics.KICK_FLIP_TIME,
 		Player.State.AIR_SLASH: Tuning.ATTACK_TIME,
+		Player.State.ROLL: Tuning.ROLL_TUCK,
 	}
 	for state: int in ends:
 		var start := Acrobatics.spin_for(state, 0.0, 0.0, false)
@@ -105,7 +106,4 @@ func test_a_running_jump_flips_and_a_standing_one_does_not() -> void:
 	player.velocity = Vector2(10.0, -Tuning.JUMP_SPEED)
 	art._on_jumped()
 	assert_false(art._flipping, "a standing jump does not")
-	var prince := _art("prince")
-	(prince.get_parent() as Player).velocity = Vector2(Tuning.RUN_SPEED, -Tuning.JUMP_SPEED)
-	prince._on_jumped()
-	assert_false(prince._flipping, "and the prince never does")
+

@@ -57,6 +57,30 @@ The diagonal gets slightly more reach than a body hit (`blade_reach` against the
 guard rect as well as the hurt rect), because two blades meet before either
 reaches a body.
 
+### How far a blade reaches when it is not attacking
+
+`blade_rest` is 10.5 px, against the 18 px a thrust reaches (`blade_reach`).
+The duel's sword was drawn from the hand to `blade_rest` and read as a dagger
+beside the adventure's figure, which holds the same blade; it was 7 px.
+
+Only the resting blade moved, so nothing about what a thrust can *kill*
+changed: a body is still cut at 27 px between the feet (`body_width +
+blade_reach`). What moved is every distance measured against a blade that is
+merely held, and there are two of them:
+
+- A thrust meets a held guard at **37.5** px between the feet
+  (`body_width + blade_reach + blade_rest`), where it was 34. This is *the
+  edge* in [`duel-match.md`](duel-match.md#how-it-plays) — the band where a
+  thrust can be parried or read but cannot reach a body — so the edge is 3.5 px
+  wider than it was, and the computer fences from 3.5 px further out.
+- Two resting blades touch at **30** px, where they touched at 23.
+
+A clash and a disarm are both measured from that rect, so both now begin
+further apart. The window they are measured *in* is unchanged — a disarm is
+still the five frames of `disarm_frames` ([below](#the-disarm-window)) — and so
+is the order the diagonal is checked in. The geometry opened; the timing did
+not.
+
 ### A departure from the spec: you can only parry what you face
 
 The spec's matrix is keyed on heights alone. The code adds one condition: a
@@ -545,10 +569,26 @@ thumb lives:
 - **A run's thumb rolled.** See *The stick*.
 
 **Why the arc was not matched.** The prince's arc is longer (39 frames against
-21) and floats at the apex; the duel's is quick on purpose, and a longer jump
-would stretch every gap on every strip -- a three-tile moat would become a
-jump, and the alley under a clash's knock-back a step -- and slow the fighting.
-`tests/fighter_profile_test.gd` still asserts a jump under 0.4 s, about two
+21) and floats at the apex. The duel now floats too, by the prince's own two
+numbers, but it keeps the 33 px peak it always had and stays quick at 22
+frames: a longer jump would stretch every gap on every strip -- a three-tile
+moat would become a jump, and the alley under a clash's knock-back a step --
+and slow the fighting.
+
+**What caps the float.** Not feel: the strips, and from both sides. Widen the
+band and the hang buys horizontal reach, because the fighter keeps running
+while it hangs -- and a mound top is one tile wide. A band of 120 px/s at half
+gravity (25 frames) carries the hop clean over that tile, `DuelFeet.leap()`
+calls the landing unfooted, and the computer then refuses to jump at all: it
+backs up, re-approaches and loops there until the match clock runs out.
+Narrow the band and hold the peak down to compensate, and it is the height
+that goes instead: a 2-tile climb is 32 px, a 32.2 px peak is not enough once
+the integration's 2 px loss is counted, and the climbs on floodgates and roofs
+stall instead. The hang gives; the height must not. Three suites between them
+catch it -- [`test_duel_cpu_feet.gd`](../tests/unit/test_duel_cpu_feet.gd),
+[`test_duel_cpu_bouts.gd`](../tests/unit/test_duel_cpu_bouts.gd) and
+[`test_duel_strip_cpu.gd`](../tests/unit/test_duel_strip_cpu.gd), the last
+being the only one that plays every strip. `tests/fighter_profile_test.gd` asserts a jump under 0.45 s, about two
 tiles high, shorter than the adventure's. The forgiveness changes no held arc,
 so no strip needed re-proving; `tests/unit/test_duel_cpu_feet.gd` still crosses
 every hazard from a run and a standstill, and `tests/match_fighter_test.gd`

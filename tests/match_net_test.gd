@@ -38,10 +38,8 @@ const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter.tscn")
 const POLLS := 1200
 ## A handshake that has not completed after this many polls has failed.
 const HANDSHAKE_POLLS := 240
-const HOST_LOOK := {"figure": "heroine", "outfit": "saffron", "accent": "pale",
-	"hair": "gold", "skin": "copper"}
-const CLIENT_LOOK := {"figure": "prince", "outfit": "wine", "accent": "ink",
-	"hair": "raven", "skin": "umber"}
+const HOST_LOOK := {"figure": "stick"}
+const CLIENT_LOOK := {"figure": "stick"}
 
 var _s := Support.new()
 var _strip: ZoneStrip

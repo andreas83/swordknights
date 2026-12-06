@@ -14,12 +14,12 @@ const POLLS := 120
 
 func test_welcome_carries_the_strip_by_name() -> void:
 	assert_gte(NetProtocol.VERSION, 3, "the strips are protocol 3, and every one since")
-	var bytes := NetProtocol.welcome(1, 5, 0x1234abcd, {"figure": "heroine"}, "well")
+	var bytes := NetProtocol.welcome(1, 5, 0x1234abcd, {"figure": "stick"}, "well")
 	var back := NetProtocol.decode(bytes)
 	assert_false(back.has("error"), "it decodes: %s" % back.get("error", ""))
 	assert_eq(String(back["arena_id"]), "well", "the strip's name")
 	assert_eq(int(back["arena_hash"]), 0x1234abcd, "and its hash")
-	assert_eq((back["look"] as Dictionary).get("figure"), "heroine", "and the look after it")
+	assert_eq((back["look"] as Dictionary).get("figure"), "stick", "and the look after it")
 	var none := NetProtocol.decode(NetProtocol.welcome(1, 5, 7))
 	assert_eq(String(none["arena_id"]), "", "a duel with one arena names none")
 	var junk := NetProtocol.welcome(1, 5, 7, {}, "Not A Name!")

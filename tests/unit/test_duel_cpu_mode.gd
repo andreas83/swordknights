@@ -49,7 +49,7 @@ func test_with_nothing_saved_the_computer_is_easy() -> void:
 
 func test_the_scene_seats_the_player_and_the_computer() -> void:
 	var two := CharacterLook.new()
-	two.take_ids({"figure": "heroine", "accent": "pale", "hair": "henna", "skin": "copper"})
+	two.take_ids({"figure": "stick"})
 	var wardrobe := Wardrobe.open(_wardrobe)
 	wardrobe.set_look(Wardrobe.PLAYER_TWO, two)
 	assert_eq(wardrobe.save(), OK, "the test wardrobe was written")

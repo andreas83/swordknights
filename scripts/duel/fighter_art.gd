@@ -40,11 +40,19 @@ var seat := 0:
 		cloth = SEAT_CLOTH[which]
 		cloth_dark = SEAT_CLOTH_DARK[which]
 		cloak_shade = SEAT_CLOAK[which]
+		# The stick's head is the team's colour too, whatever skin was chosen.
+		if costume is StickCostume:
+			(costume as StickCostume).head_lit = cloth
+			(costume as StickCostume).head_shade = cloth_dark
 
 var _fighter: Fighter
 ## The spark of the last clash: where, in this node's space, and seconds left.
 var _spark_at := Vector2.ZERO
 var _spark := 0.0
+## The roll's dust, the clash's sparks and the dive kick's thud (DuelImpacts),
+## and the state last seen, so a landing is told apart from a state that stays.
+var _impacts := DuelImpacts.new()
+var _seen_state := -1
 
 
 ## Attaches the art to a fighter, in `look` if one is given (the prince in the
@@ -77,10 +85,13 @@ func _bind() -> bool:
 	# once per correction would be telling the player about the network.
 	_fighter.died.connect(func(_v: int, _k: int) -> void:
 		if not _fighter.replaying:
+			_impacts.death_burst(Vector2.ZERO)
 			_on_died())
 	_fighter.disarmed.connect(func(_v: int, _b: int) -> void: _on_hurt(0))
 	_fighter.clashed.connect(func(_at: Vector2) -> void: _on_clashed())
-	_fighter.knocked_down.connect(func(_v: int) -> void: _kick(-0.3))
+	_fighter.knocked_down.connect(func(_v: int) -> void:
+		_kick(-0.3)
+		_impacts.hit_burst(Vector2.ZERO))
 	_fighter.caught.connect(func(_by: int, _from: int) -> void: _kick(-0.22))
 	return true
 
@@ -135,6 +146,7 @@ func _on_clashed() -> void:
 	_kick(0.16)
 	_spark_at = blade_tip
 	_spark = SPARK_TIME
+	_impacts.clash_spray(blade_tip)
 
 
 ## --- poses ------------------------------------------------------------------
@@ -148,15 +160,15 @@ func _posture() -> Dictionary:
 		Fighter.State.RUNNING:
 			return _ducked_pose() if _is_ducked() else _run(t)
 		Fighter.State.JUMPING:
-			return _jump() if f.velocity.y < 0.0 else _drop()
+			return _flip(_jump() if f.velocity.y < 0.0 else _drop())
 		Fighter.State.THRUSTING:
 			return _lunge()
-		Fighter.State.ROLLING:
-			return _roll()
-		Fighter.State.RISING:
-			return _ducked_pose() if f.posture() == DuelTuning.DUCKED else _rising(t)
+		Fighter.State.ROLLING, Fighter.State.RISING:
+			if f.state == Fighter.State.RISING and f.posture() == DuelTuning.DUCKED:
+				return _ducked_pose()
+			return _roll_pose()
 		Fighter.State.DIVEKICK:
-			return _divekick()
+			return _dive_pose()
 		Fighter.State.DISARMED:
 			return _reel(t)
 		Fighter.State.SWEEP:
@@ -259,24 +271,6 @@ func _guard() -> Dictionary:
 ## frames, the sword arm still low. The hurtbox is already standing height --
 ## that is the price of the roll -- so the figure is drawn standing, a little
 ## bowed, and the blade is not drawn up because it is not up.
-func _rising(t: float) -> Dictionary:
-	var tuning := _fighter.tuning
-	var up := clampf(t * 60.0 / maxf(1.0, float(tuning.roll_recover)), 0.0, 1.0)
-	return _pose({
-		"sink": (tuning.body_height - tuning.duck_height) * (1.0 - up) * 0.5,
-		"lean": 1.4 - up * 0.5,
-		"stance": 1.6,
-		"knee": -1.0 + up * 0.4,
-		"hem_spread": 1.4,
-		"hood_tilt": 0.25,
-		"arm_b": 1.1, "arm_b_len": 4.8,
-		"cloak_sweep": 0.9, "cloak_flare": 0.8,
-		# Carried, point trailing on the floor behind: a sword that is not up.
-		"arm_a": 1.5, "arm_a_len": 5.4,
-		"blade": 2.5, "blade_len": 8.0,
-	})
-
-
 ## The fighter's duck folds the body down to its duck height, hood and all
 ## intact, which is the prince's crouch at the fighter's own numbers.
 ##
@@ -356,42 +350,50 @@ func _lunge() -> Dictionary:
 ## sinks through the floor. Pitching it forward does what a roll does -- the
 ## head goes forward and down, the back comes up -- and keeps everything above
 ## the ground and low, inside the roll's hurtbox height.
-func _roll() -> Dictionary:
-	var tuning := _fighter.tuning
-	var spin := float(_fighter.state_frame) / float(maxi(1, tuning.roll_frames))
-	return _pose({
-		"sink": 6.0,
-		"squash": 0.78,
-		"lean": 1.0,
-		"tilt": 0.8 + 0.2 * sin(spin * PI),
-		"stance": 0.4,
-		"knee": 3.0,
-		"hem_lift": 3.0,
-		"hem_spread": 1.2,
-		"hood_tilt": 0.7,
-		"arm_a": 1.9, "arm_a_len": 4.4,
-		"arm_b": 2.2, "arm_b_len": 4.0,
-		"cloak_sweep": 1.2, "cloak_rise": 2.0, "cloak_flare": 0.8,
-		"blade": 3.0, "blade_len": 7.0,
-	})
+## The adventure's roll, drawn on the duel's clock. The tuck and the rise are
+## the adventure's (MovePoses.roll), stretched over the frames the fighter
+## spends in each, so the turn finishes exactly as the duel's roll ends. Only
+## the drawing is the adventure's: the duel's timing and its 7 px hitbox are
+## its own (DuelTuning), because the combat matrix is built on them.
+func _roll_pose() -> Dictionary:
+	var f := _fighter
+	var tuning := f.tuning
+	var t := 0.0
+	if f.state == Fighter.State.ROLLING:
+		t = float(f.state_frame) * Tuning.ROLL_TUCK / float(maxi(1, tuning.roll_frames))
+	else:
+		t = Tuning.ROLL_TUCK + float(f.state_frame) * Tuning.ROLL_RECOVER \
+			/ float(maxi(1, tuning.roll_recover))
+	var pose := _pose(MovePoses.roll(t))
+	if costume.acrobatic():
+		pose = Acrobatics.flourish(pose, Player.State.ROLL, t, 0.0, false)
+	return pose
 
 
 ## Heel first, body behind it, everything committed to the line of the kick.
-func _divekick() -> Dictionary:
-	return _pose({
-		"squash": 1.04,
-		"lean": -1.0,
-		"tilt": 0.55,
-		"stride": 4.2,
-		"knee": -1.6,
-		"stance": 0.4,
-		"hem_lift": 5.0,
-		"hem_fwd": -2.0,
-		"hood_tilt": -0.2,
-		"arm_b": -0.6, "arm_b_len": 5.6,
-		"cloak_sweep": 3.0, "cloak_rise": -2.0, "cloak_flare": 1.2,
-		"blade": 3.6, "blade_len": 8.0,
-	})
+## The adventure's running-jump flip (Acrobatics), on the duel's jump. The
+## duel's vertical speed is scaled to the adventure's, so the turn runs over
+## the same part of the arc. A jump only flips at a run, as in the adventure,
+## judged from the speed it is moving at rather than the speed it started at.
+func _flip(pose: Dictionary) -> Dictionary:
+	var f := _fighter
+	if not costume.acrobatic():
+		return pose
+	if absf(f.velocity.x) < Acrobatics.FLIP_FROM * f.tuning.run_speed:
+		return pose
+	var fall := f.velocity.y * Tuning.JUMP_SPEED / f.tuning.jump_speed
+	return Acrobatics.flourish(pose, Player.State.JUMP, 0.0, fall, true)
+
+
+## The adventure's dive kick (MovePoses.dive_kick): heel first, and the front
+## flip over the kick's first KICK_FLIP_TIME, on the same clock as the duel's
+## own frames, since a dive kick has no fixed length in the duel.
+func _dive_pose() -> Dictionary:
+	var t := float(_fighter.state_frame) / 60.0
+	var pose := _pose(MovePoses.dive_kick())
+	if costume.acrobatic():
+		pose = Acrobatics.flourish(pose, Player.State.DIVE_KICK, t, 0.0, false)
+	return pose
 
 
 ## The sword is gone: rocked back, hands open.
@@ -618,6 +620,7 @@ func _draw() -> void:
 	if not _has_body():
 		return
 	super._draw()
+	_impacts.draw(self)
 	_draw_spark()
 	_draw_open_hands()
 	_draw_loose()
@@ -628,6 +631,43 @@ func _draw() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_spark = maxf(0.0, _spark - delta)
+	_impacts.step(delta)
+	_see_landings()
+	_see_thrust()
+
+
+## Where the tip was last frame, while a thrust is being made, so each frame's
+## movement of the blade can be drawn as a stroke. Presentation only.
+var _tip_last := Vector2.ZERO
+var _tip_live := false
+
+
+func _see_thrust() -> void:
+	if not _has_body() or _fighter.replaying:
+		_tip_live = false
+		return
+	if _fighter.state != Fighter.State.THRUSTING:
+		_tip_live = false
+		return
+	if _tip_live and _tip_last.distance_to(blade_tip) > 0.05:
+		_impacts.trail(_tip_last, blade_tip)
+	_tip_last = blade_tip
+	_tip_live = true
+
+
+## Watches the body's state for the two landings that throw up dust, and calls
+## for it once, on the frame the state changes. Presentation only: a rolled-back
+## or replayed frame is not shown again, because nothing reads this back.
+func _see_landings() -> void:
+	if not _has_body():
+		return
+	var now := int(_fighter.state)
+	if _seen_state != -1 and not _fighter.replaying:
+		if _seen_state == Fighter.State.ROLLING and now == Fighter.State.RISING:
+			_impacts.roll_landing(Vector2.ZERO)
+		elif _seen_state == Fighter.State.DIVEKICK and _fighter.grounded:
+			_impacts.dive_impact(Vector2.ZERO)
+	_seen_state = now
 
 
 ## A four-pointed star of light where the blades met, bursting and fading over

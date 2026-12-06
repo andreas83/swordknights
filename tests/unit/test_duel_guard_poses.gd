@@ -13,7 +13,7 @@ extends GutTest
 ## check below), and the spark test with the spark taken out.
 
 const FIGHTER_SCENE := preload("res://scenes/fighter.tscn")
-const FIGURES: Array[String] = ["prince", "heroine"]
+const FIGURES: Array[String] = ["stick"]
 
 
 func _fighter(figure: String, seat: int) -> FighterArt:
@@ -97,7 +97,7 @@ func test_the_duck_holds_no_guard() -> void:
 ## Blades meeting strike a spark at this fighter's own blade, so a LOW parry
 ## lights up at the shins, where the guard that turned the thrust is.
 func test_a_parry_sparks_at_the_blade() -> void:
-	var art := _fighter("prince", 0)
+	var art := _fighter("stick", 0)
 	var f := art.get_parent() as Fighter
 	f.stance = DuelTuning.Stance.LOW
 	art.queue_redraw()

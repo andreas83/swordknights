@@ -48,10 +48,8 @@ const V1_WELCOME := [NetProtocol.VERSION, 2, 1, 1, 0, 0, 0, 0, 0]
 ## A build from before the sword catch: protocol 1.
 const PRE_CATCH_HELLO := [1, 1, 1, 0, 0, 0, 1, 0x78]
 
-var _host_look := {"figure": "heroine", "outfit": "saffron", "accent": "pale",
-	"hair": "gold", "skin": "sand"}
-var _guest_look := {"figure": "prince", "outfit": "wine", "accent": "ink",
-	"hair": "raven", "skin": "umber"}
+var _host_look := {"figure": "stick"}
+var _guest_look := {"figure": "stick"}
 
 
 func _sim() -> StubSim:

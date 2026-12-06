@@ -79,6 +79,10 @@ func _apply_settings() -> void:
 		"rendering/environment/defaults/default_clear_color": Color("2b0a14"),
 
 		"input_devices/pointing/emulate_touch_from_mouse": true,
+
+		# GUT (addons/gut) reads this to exclude itself from warnings. Undefined,
+		# it reads as null and GUT reports two script errors on every run.
+		"debug/gdscript/warnings/directory_rules": {},
 	}
 
 	for key: String in settings:

@@ -641,9 +641,10 @@ the other player did reaches it late; nothing they are doing reaches it at all.
 ### How it plays
 
 Range is most of Nidhogg. A thrust reaches a body at 27 px between the feet
-(`body_width + blade_reach`) and a resting blade at 34. Between the two — the
-edge — a thrust can be parried or read but cannot kill, so the computer fences
-from there:
+(`body_width + blade_reach`) and a resting blade at 37.5 (`+ blade_rest`, 10.5
+px — [`duel-combat.md`](duel-combat.md#how-far-a-blade-reaches-when-it-is-not-attacking)
+says why it is not 7). Between the two — the edge — a thrust can be parried or
+read but cannot kill, so the computer fences from there:
 
 - **Guard.** It holds the height the other fighter's thrust is likeliest to
   come at, which parries, as often as its level guards. Usually that is the
