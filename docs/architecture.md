@@ -129,7 +129,7 @@ TileSet with the collision shapes and custom data above.
 The tones are static variables, and `Palette.apply(ramp)` replaces all of
 them at once; `Palette.reset()` puts back the ramp the game was drawn in. A
 ramp is every tone or it is refused whole. That is the seam a theme comes in
-by, and it rests on three rules:
+by ([`roadmap.md`](roadmap.md)), and it rests on three rules:
 
 - **A ramp is applied before a scene is built, never under one.** Drawing
   code reads its tones as it draws or as it is made, so a scene built after
@@ -150,7 +150,7 @@ by, and it rests on three rules:
   and `generate_tiles_png.py --ramp` for that theme's atlas, each refusing a
   file that is not a whole ramp.
 
-What does not follow the ramp yet: the atlas the
+What does not follow the ramp yet is listed in the roadmap: the atlas the
 level loads is still the one baked from the reference, and the hour's grade
 (`TimeOfDay`, `WorldGrade`) multiplies toward crimson whatever the ramp is.
 

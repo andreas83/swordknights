@@ -164,6 +164,7 @@ match that.
 | `docs/netplay.md` | host-authoritative prediction and reconciliation over WebSocket |
 | `docs/audio.md` | synthesis, buses, adding a voice |
 | `docs/ci.md` | workflows, secrets, what the repository owner must enable |
+| `docs/roadmap.md` | themes, realms, blood and slow motion, sound, online, Steam: the order and the open decisions |
 
 `legacy/` holds the Python/pygame and TypeScript/Vite prototypes. Reference
 only; `.gdignore`d and excluded from lint. `.claude/worktrees/` holds agent
