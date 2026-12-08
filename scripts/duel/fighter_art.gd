@@ -22,10 +22,13 @@ extends PlayerArt
 ## Seat one keeps the crimson prince; seat two is sea-green, the colour that is
 ## player two's and nobody else's (docs/art-direction.md).
 ##
-## The whole figure is the seat's whatever look a player chose, body and
-## head: the setter below runs after a look is put on (dress()) and again when
-## the art binds to its fighter, so nothing chosen in the wardrobe can stand
-## in for a team colour, or beside one.
+## The body is the seat's whatever look a player chose: the setter below runs
+## after a look is put on (dress()) and again when the art binds to its
+## fighter, so no outfit can stand in for a team colour. The head is the
+## player's: the skin they chose is drawn on either seat, and only a head that
+## is itself a side's colour -- the look's crimson, or no look at all -- is
+## repainted in the seat's (wear_seat()). So a head is its own team's or no
+## team's, never the other's, whatever a wardrobe or a handshake asked for.
 static var seat_cloth: Array[Color]:
 	get:
 		return [Palette.cloth, Palette.water_deep]
@@ -38,13 +41,7 @@ static var show_hitboxes := OS.get_cmdline_user_args().has("--hitboxes")
 var seat := 0:
 	set(value):
 		seat = value
-		var which := absi(value) % 2
-		cloth = seat_cloth[which]
-		cloth_dark = seat_cloth_dark[which]
-		# The stick's head is the team's colour too, whatever skin was chosen.
-		if costume is StickCostume:
-			(costume as StickCostume).head_lit = cloth
-			(costume as StickCostume).head_shade = cloth_dark
+		wear_seat(self, value)
 
 var _fighter: Fighter
 ## The spark of the last clash: where, in this node's space, and seconds left.
@@ -54,6 +51,21 @@ var _spark := 0.0
 ## and the state last seen, so a landing is told apart from a state that stays.
 var _impacts := DuelImpacts.new()
 var _seen_state := -1
+
+
+## Puts seat `which`'s colour on a figure that is already in its look: all of
+## the body, and a head that is a side's colour and not a skin
+## (StickCostume.team_head). Static and for any PlayerArt, because the
+## wardrobe's preview is no fighter and has to show what a duel will draw; one
+## rule, so the two cannot come apart (tests/unit/test_wardrobe_screen.gd).
+static func wear_seat(art: PlayerArt, which: int) -> void:
+	var team := absi(which) % 2
+	art.cloth = seat_cloth[team]
+	art.cloth_dark = seat_cloth_dark[team]
+	var stick := art.costume as StickCostume
+	if stick != null and stick.team_head:
+		stick.head_lit = art.cloth
+		stick.head_shade = art.cloth_dark
 
 
 ## Attaches the art to a fighter, in `look` if one is given (the prince in the
@@ -68,7 +80,7 @@ static func dress(fighter: Fighter, which: int, look: CharacterLook = null) -> F
 		fighter.add_child(art)
 	if look != null:
 		look.dress(art)
-	# Last, so the seat's colour wins over the look's outfit.
+	# Last, so the seat's colour wins over the look's outfit and its crimson.
 	art.seat = which
 	return art
 

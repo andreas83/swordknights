@@ -8,6 +8,7 @@ extends GutTest
 ## keeps that row honest: it is shown, it says STICK, and it saves.
 
 const SCENE := preload("res://scenes/wardrobe.tscn")
+const FIGHTER_SCENE := preload("res://scenes/fighter.tscn")
 var _store := UserData.at("user://test_wardrobe_screen.cfg")
 
 var _screen: WardrobeScreen
@@ -43,6 +44,12 @@ func _saved(player: int) -> CharacterLook:
 	return Wardrobe.open(_store).look(player)
 
 
+## Every colour a figure is drawn in: the body's two and the head's.
+func _worn(art: PlayerArt) -> Array[Color]:
+	var stick := art.costume as StickCostume
+	return [art.cloth, art.cloth_dark, stick.head_lit, stick.head_shade]
+
+
 func test_it_opens_on_player_one_and_the_saved_look() -> void:
 	assert_eq(_screen.index(), 0)
 	assert_eq(_screen.player(), Wardrobe.PLAYER_ONE)
@@ -68,6 +75,39 @@ func test_each_player_has_a_look_and_player_two_is_the_sea_green_seat() -> void:
 	assert_eq(preview.cloth, FighterArt.seat_cloth[1], "and the preview shows the seat")
 	assert_eq(_saved(Wardrobe.PLAYER_ONE).option("outfit")["id"], "ember",
 		"player one kept theirs")
+
+
+## Player two's head could be chosen and no duel drew it: the page showed a
+## crimson head on the sea-green body, and the duel painted it over. So, for
+## every head there is: the row is open, what the preview wears is what the
+## sea-green seat of a duel wears in that look, and no two heads are alike --
+## a choice that changes nothing is the thing this is here to catch.
+func test_player_twos_head_is_what_the_duel_draws() -> void:
+	_screen.adjust(1) # now editing player two
+	var skin := _row("skin")
+	assert_true(_screen.is_open(skin), "player two's head can be chosen")
+	assert_eq(_screen.value_text(skin), "SEA-GREEN", "the side's colour reads as the seat's")
+	_screen.move(skin - _screen.index())
+
+	var fighter := FIGHTER_SCENE.instantiate() as Fighter
+	add_child_autofree(fighter)
+	fighter.setup(Wardrobe.PLAYER_TWO, null)
+	var preview := _screen.get_node(^"Preview") as FigurePreview
+	var heads := {}
+	for _step: int in CharacterLook.skins.size():
+		var duel := FighterArt.dress(fighter, Wardrobe.PLAYER_TWO, _screen.look())
+		var said := _screen.value_text(skin)
+		assert_eq(_worn(preview), _worn(duel), "%s: the preview is the duel's figure" % said)
+		assert_false(_worn(preview).has(FighterArt.seat_cloth[0]), "%s: no crimson" % said)
+		heads[said] = (preview.costume as StickCostume).head_lit.to_html()
+		_screen.adjust(1)
+	assert_eq(heads.size(), CharacterLook.skins.size(), "every head has a name of its own")
+	var colours := {}
+	for said: String in heads:
+		colours[heads[said]] = said
+	assert_eq(colours.size(), heads.size(), "and a colour of its own: %s" % [heads])
+	assert_eq(_saved(Wardrobe.PLAYER_TWO).option("skin")["id"], "crimson",
+		"stepped through all of them, and back where it began")
 
 
 func test_jump_leaves_the_page_with_the_look_saved() -> void:
@@ -120,12 +160,22 @@ func test_the_caption_stops_short_of_the_arch() -> void:
 		for player: int in 2:
 			for step: int in screen.rows().size():
 				screen.move(1)
-				await wait_process_frames(2)
-				var caption := screen.caption_rect()
-				assert_gt(caption.size.x, 0.0, "a caption is drawn")
-				assert_false(caption.intersects(screen.niche_rect()),
-					"%d wide, player %d, row %d: the caption is clear of the arch" % [
-						int(wide), player + 1, screen.index()])
+				# The head's line is one thing for the side's colour and another
+				# for a skin, so that row is read twice.
+				var skin := screen.index() == _row("skin")
+				var readings := 2 if skin else 1
+				for reading: int in readings:
+					if reading == 1:
+						screen.adjust(1) # from the side's colour to a skin
+					await wait_process_frames(2)
+					var caption := screen.caption_rect()
+					assert_gt(caption.size.x, 0.0, "a caption is drawn")
+					assert_false(caption.intersects(screen.niche_rect()),
+						"%d wide, player %d, %s %s: the caption is clear of the arch" % [
+							int(wide), player + 1, screen.rows()[screen.index()]["id"],
+							screen.value_text(screen.index())])
+				if skin:
+					screen.adjust(-1)
 			screen.move(_row("player") - screen.index())
 			screen.adjust(1)
 

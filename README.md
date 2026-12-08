@@ -274,17 +274,19 @@ the same body, the same moves, the same hitbox, the same reach. **WARDROBE**
 on the title screen chooses its two colours — the body's (ROBE) and the
 head's (SKIN) — for player one, who is the adventure, Endless and the crimson
 duel seat, and for player two, the sea-green seat. The choice is saved on the
-device. In a duel the whole figure takes the seat's colour, head included,
-so the two seats stay crimson and sea-green whatever either player chose —
-and a look is something only the adventure, Endless and the Feel Lab show.
-Online, each phone still sends its player's look once, in the handshake. The
+device. In a duel the body takes the seat's colour, so the two seats stay
+crimson and sea-green whatever either player chose, and the head is the one
+its player chose — a head left crimson, the default, is the seat's colour
+too. The body's colour is something only the adventure, Endless and the Feel
+Lab show. Online, each phone sends its player's look once, in the handshake,
+so the head across the strip is the other player's own. The
 hooded prince and the
 heroine — robed figures with a sash and hair to choose as well — were retired
 when the adventure and the duel were brought onto the one stick; a saved look
 or a handshake that still names one falls back to it. See
 [`docs/character.md`](docs/character.md) and [`docs/ui.md`](docs/ui.md).
 
-![The wardrobe: player one's colours, and player two in the sea-green seat](docs/wardrobe.png)
+![The wardrobe: player one's colours, and player two in the sea-green seat with a head of their own](docs/wardrobe.png)
 
 ## Project layout
 

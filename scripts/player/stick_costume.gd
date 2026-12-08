@@ -13,7 +13,8 @@ extends Costume
 ## crimson, so every stroke is a core of colour inside an ink casing: the near
 ## limbs in the lit cloth, the far limbs in the shade cloth, ink around
 ## everything -- tones in a fixed relationship, as everywhere in the game. In
-## a duel the cloth is the seat's team colour, and the head's with it.
+## a duel the cloth is the seat's team colour; the head is the skin its player
+## chose, or the team's too if they chose none (`team_head`).
 ##
 ## The head is large on purpose -- a fifth of the height -- because at 22 px a
 ## stick figure is a head and a gesture. It is split lit and shade down the
@@ -28,6 +29,12 @@ extends Costume
 ## until one does, the head is the body's colour, as it always was.
 var head_lit: Color = Palette.cloth
 var head_shade: Color = Palette.cloth_dark
+## Whether that colour is a side's and not a skin. Crimson is the adventure's
+## side; in a duel the side is the seat, so a seat repaints a head like this
+## one in its own colour and leaves a skin alone (FighterArt.wear_seat). Kept
+## here, beside the colours it is about, because a look replaces the costume
+## whole and the seat is put on after it, sometimes twice.
+var team_head := true
 
 const CORE := 1.3 ## Width of a stroke's colour.
 const CASING := 0.65 ## Ink on each side of it.

@@ -176,9 +176,11 @@ func _pose(shot: Dictionary) -> void:
 					"date": "", "apk_url": "https://example.invalid/swordknights-dev.apk",
 				})
 		"two":
+			# Player two, on the row that is theirs to change: the head.
 			var screen := _stage as WardrobeScreen
 			if screen != null and screen.player() == Wardrobe.PLAYER_ONE:
 				screen.adjust(1)
+				screen.move(screen.rows().size() - 1 - screen.index())
 		"settings":
 			var panel := _stage.get_node_or_null(^"SettingsPanel")
 			if panel != null:
@@ -239,11 +241,14 @@ func _pose(shot: Dictionary) -> void:
 
 
 ## Writes the looks a wardrobe shot opens on: the stick for both players, one
-## in the crimson seat and one in the sea-green seat.
-func _stock_wardrobe(_pose: String) -> void:
+## in the crimson seat and one in the sea-green seat. Player two's shot gives
+## them a skin, the one thing of theirs a duel draws, so the page is seen
+## showing a head that is not its seat's; every other shot is the defaults.
+func _stock_wardrobe(pose: String) -> void:
 	var wardrobe := Wardrobe.open(_wardrobe_store)
 	wardrobe.set_look(Wardrobe.PLAYER_ONE, CharacterLook.new())
-	wardrobe.set_look(Wardrobe.PLAYER_TWO, CharacterLook.new())
+	wardrobe.set_look(Wardrobe.PLAYER_TWO,
+		CharacterLook.from_ids({"skin": "sand"}) if pose == "two" else CharacterLook.new())
 	wardrobe.save()
 
 

@@ -198,9 +198,10 @@ func use_strip(id: String) -> bool:
 	return true
 
 
-## Puts each seat in its look. Seat two wears sea-green whatever look it has;
-## teal is player two's colour and no one else's (docs/art-direction.md, and
-## FighterArt.dress). Presentation, so it is set here and not in the match,
+## Puts each seat in its look. Seat two's body is sea-green whatever look it
+## has; teal is player two's colour and no one else's (docs/art-direction.md,
+## and FighterArt.dress). What shows of a look is its head: the skin its
+## player chose. Presentation, so it is set here and not in the match,
 ## which must not know what a fighter looks like. Public so a scene that learns
 ## who is who later -- an online match, once seated -- can dress them again.
 func dress_fighters() -> void:
@@ -210,10 +211,12 @@ func dress_fighters() -> void:
 			FighterArt.dress(fighter, slot, look_for(slot))
 
 
-## The look a seat wears: on one keyboard, the wardrobe's player one in the
-## crimson seat and player two in the sea-green. The attract demo wears the
-## defaults, so a screenshot of it never depends on what someone last chose in
-## the wardrobe. match_online.gd answers this differently.
+## The look a seat wears: the wardrobe's player one in the crimson seat and
+## player two in the sea-green -- on one keyboard, and against the computer,
+## which sits in the sea-green seat and so wears the head chosen for it. The
+## attract demo wears the defaults, so a screenshot of it never depends on
+## what someone last chose in the wardrobe. match_online.gd answers this
+## differently.
 func look_for(slot: int) -> CharacterLook:
 	if demo:
 		return CharacterLook.new()

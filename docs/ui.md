@@ -562,15 +562,15 @@ to choose. Like SETTINGS it is not a mode, so it is a row of the title screen
 (`WARDROBE`) and not an entry in `ModeRegistry`; unlike SETTINGS it is its own
 scene, because it carries two live figures and the title screen should not.
 
-![the wardrobe at 320 units (player one) and at 440 (player two, the sea-green seat)](wardrobe.png)
+![the wardrobe at 320 units (player one) and at 440 (player two, the sea-green seat, in a sand head)](wardrobe.png)
 
 Three rows on the left, the figure on the right:
 
 | Row | Choices | Notes |
 | --- | --- | --- |
-| FOR | PLAYER ONE, PLAYER TWO | one is the adventure, Endless, the feel lab and the crimson duel seat; two is the sea-green seat |
+| FOR | PLAYER ONE, PLAYER TWO | one is the adventure, Endless, the feel lab and the crimson duel seat; two is the sea-green seat, whoever sits in it: the second player on one keyboard, or the computer |
 | ROBE | CRIMSON, EMBER, SAFFRON, WINE | the body's colour, and the adventure's: closed and shown as SEA-GREEN for player two |
-| SKIN | CRIMSON, SAND, AMBER, COPPER, UMBER | the head's colour; open for both players |
+| SKIN | CRIMSON, SAND, AMBER, COPPER, UMBER | the head's colour, in the adventure and in a duel; open for both players, and the first reads SEA-GREEN for player two |
 
 The rows kept the names the robed figures gave them: ROBE is the stick's body
 and SKIN its head. There were six -- FIGURE (prince or heroine), SASH and HAIR
@@ -585,20 +585,40 @@ sun (`CharacterLook`'s docstring argues it in full).
 list does not reflow between the two players and the dimmed value says why the
 row is not there to change. Player two's ROBE is the one such row.
 
-**What a duel shows of it: nothing.** A seat's colour is the whole stick's,
-body and head (`FighterArt.seat`), so the only place a look is played in is
-the adventure, Endless and the feel lab, which are player one's. Player two's
-SKIN can still be chosen and the preview shows it -- a crimson head on the
-sea-green body -- but no duel draws it. That is a seam left by the move to one
-figure, and an open item: either the row closes for player two as ROBE does,
-or the seat stops claiming the head.
+**What a duel shows of it: the head.** The body is the seat's
+(`FighterArt.seat`), so ROBE is played in the adventure, Endless and the feel
+lab, which are player one's, and nowhere else. SKIN is played everywhere: a
+duel draws the head a player chose, on whichever seat they sit in. The seat
+used to claim the head as well, and player two's SKIN -- open, previewed as a
+crimson head on a sea-green body -- was a choice no duel drew.
+
+The first SKIN is the exception, because it is no skin: it is the head in its
+side's colour, the stick all of one cloth (`CharacterLook.skins`, `team`). The
+adventure's side is crimson. A duel's is the seat's, so that head is crimson
+in one seat and sea-green in the other -- which is what the row reads for
+player two, and what the swatch and the preview show. The four skins are no
+team's colour, so they can be drawn on either seat, and between the two rules
+a head is its own team's or nobody's, never the other's. The preview is
+dressed by the rule the duel uses (`FighterArt.wear_seat()`), and
+`tests/unit/test_wardrobe_screen.gd` holds the two to the same colours for
+every head there is.
+
+"No team's colour" is exact, not generous: the skins are steps of the world's
+own ramp, and in the reference palette UMBER is a red two steps from the
+crimson seat's. On the sea-green seat it is a red head on a teal body. Judged
+on rendered duels in both themes, the body is what tells the seats apart and
+it does so with any head; a skin is also a thing a player chose to be, and
+none is closed to either seat.
 
 **The caption** under the rows speaks for the selected one. It is level with
 the arch now that the list is three rows -- under six it sat below the sill,
 where it could run on -- so it stops short of the niche and falls back to a
 shorter wording (`UiFont.fit`). `fit` draws a caption's last wording whatever
 the room, so the last of each is written for the narrowest screen: 240 units,
-a 4:3 tablet, where the room beside the arch is 99.
+a 4:3 tablet, where the room beside the arch is 99. The first is written for
+173, which is all the room there is on any screen: the page is never wider
+than its list and its arch. SKIN's line says what a duel does with the head
+-- `KEPT IN A DUEL` for a skin, `THE SEAT'S IN A DUEL` for the side's colour.
 `tests/unit/test_wardrobe_screen.gd` holds every row of both players clear of
 the arch at 240, 320 and 440 units.
 
@@ -631,14 +651,16 @@ and each of those fallbacks. The page takes its file through an
 injected `store_path`, so tests and `tests/ui_screens.gd` never touch the real
 one.
 
-**The duel's seats stay apart.** In a duel the stick is the seat's team
-colour, body and head, put on after the look (`FighterArt.dress`) and again
-when the art binds to its fighter, so seat one can never carry teal and seat
-two never crimson. `tests/unit/test_duel_seats_distinct.gd` holds it for both
-seats and for a look that arrived over the wire, whatever it claims. Online,
-each phone still dresses its own seat in player one's look and the other seat
-in the look the other phone sent (`docs/netplay.md`, *The looks*); with one
-figure, the seat's colour is all either shows.
+**The duel's seats stay apart.** In a duel the stick's body is the seat's
+team colour, put on after the look (`FighterArt.dress`) and again when the
+art binds to its fighter, and a head in a side's colour is repainted with it,
+so seat one can never carry teal and seat two never crimson.
+`tests/unit/test_duel_seats_distinct.gd` holds it for both seats, for every
+body and head a look can name, and for a look that arrived over the wire,
+whatever it claims. Online, each phone still dresses its own seat in player
+one's look and the other seat in the look the other phone sent
+(`docs/netplay.md`, *The looks*): the seat's colour on the body, and each
+player's own head.
 
 The title screen's row pitch went from 13 to 12 units to make room for the
 seventh row: at 13 the caption under the list landed on the rail.

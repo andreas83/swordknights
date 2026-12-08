@@ -29,6 +29,11 @@ extends Control
 ## from reflowing when the player changes, and says *why* the row is not
 ## there to change.
 ##
+## The head is open for both, because a duel draws it: the skin a player
+## chose, on either seat. Its first choice is no skin but the side's own
+## colour (CharacterLook.skins), so for player two it reads SEA-GREEN and is
+## drawn so, here and in the duel.
+##
 ## Every change is saved at once (Wardrobe.save), so a phone that kills the app
 ## from the background never loses a choice.
 
@@ -147,9 +152,20 @@ func value_text(row: int) -> String:
 	var id := String(ROWS[row]["id"])
 	if id == "player":
 		return PLAYER_NAMES[_player]
-	if not is_open(row):
+	if _is_the_seats(row):
 		return "SEA-GREEN"
 	return String(_look.option(id)["name"])
+
+
+## Whether a row's value is player two's seat colour and no colour of the
+## look's: the body always, and the head while it is its side's. One answer
+## for the word and the swatch, so a row cannot name one colour and show
+## another.
+func _is_the_seats(row: int) -> bool:
+	if _player != Wardrobe.PLAYER_TWO:
+		return false
+	var id := String(ROWS[row]["id"])
+	return id == "outfit" or (id == "skin" and _look.has_team_head())
 
 
 func move(by: int) -> void:
@@ -224,16 +240,16 @@ func tap(at: Vector2) -> bool:
 	return false
 
 
-## The previews wear what the game will draw: player one in the chosen body
-## colour, player two in the seat's sea-green.
+## The previews wear what the game will draw: player one the adventure's
+## look, player two the look as the sea-green seat wears it -- put on by the
+## duel's own rule, so the head here is the head there.
 func _dress_previews() -> void:
 	for art: FigurePreview in [_preview, _actual]:
 		if art == null:
 			continue
 		_look.dress(art)
 		if _player == Wardrobe.PLAYER_TWO:
-			art.cloth = FighterArt.seat_cloth[1]
-			art.cloth_dark = FighterArt.seat_cloth_dark[1]
+			FighterArt.wear_seat(art, Wardrobe.PLAYER_TWO)
 
 
 ## --- input ------------------------------------------------------------------
@@ -365,36 +381,34 @@ func _draw_row(row: int, rect: Rect2) -> void:
 ## The colour a row's value names, or null for a row that names no colour.
 func _swatch(row: int) -> Variant:
 	var id := String(ROWS[row]["id"])
+	if _is_the_seats(row):
+		return FighterArt.seat_cloth[Wardrobe.PLAYER_TWO]
 	if id == "outfit":
-		return _look.option(id)["cloth"] if is_open(row) else FighterArt.seat_cloth[1]
+		return _look.option(id)["cloth"]
 	if id == "skin":
 		return _look.option(id)["lit"]
 	return null
 
 
-## One line under the list about the selected row: longest phrasing first,
-## and last one that fits beside the arch at 240 units wide, a 4:3 tablet --
+## One line under the list about the selected row: the phrasing for the room
+## beside the arch at full width first -- 173 units, which is all there ever
+## is, the page being no wider than its list and its arch -- and last one
+## that fits there at 240 units wide, a 4:3 tablet, where the room is 99.
 ## fit() draws the last whatever the room
 ## (tests/unit/test_wardrobe_screen.gd holds every one of them clear).
 func _caption() -> PackedStringArray:
 	match String(ROWS[_index]["id"]):
 		"player":
 			if _player == Wardrobe.PLAYER_ONE:
-				return PackedStringArray([
-					"ADVENTURE, ENDLESS AND THE CRIMSON SEAT", "ADVENTURE AND CRIMSON SEAT",
-					"CRIMSON SEAT",
-				])
-			return PackedStringArray([
-				"THE SEA-GREEN SEAT OF A DUEL", "THE SEA-GREEN SEAT", "SEA-GREEN SEAT",
-			])
+				return PackedStringArray(["ADVENTURE AND CRIMSON SEAT", "CRIMSON SEAT"])
+			return PackedStringArray(["THE SEA-GREEN SEAT", "SEA-GREEN SEAT"])
 		"outfit":
-			return PackedStringArray([
-				"THE STICK'S BODY · CRIMSON IN A DUEL", "CRIMSON IN A DUEL", "THE BODY",
-			])
+			return PackedStringArray(["CRIMSON IN A DUEL", "THE BODY"])
 		"skin":
-			return PackedStringArray([
-				"THE STICK'S HEAD · ONLY THE LOOK", "ONLY THE LOOK",
-			])
+			# The side's colour is the seat's in a duel; a skin is the player's.
+			if _look.has_team_head():
+				return PackedStringArray(["THE SEAT'S IN A DUEL", "SEAT COLOUR"])
+			return PackedStringArray(["KEPT IN A DUEL"])
 	return PackedStringArray()
 
 

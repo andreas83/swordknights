@@ -816,11 +816,16 @@ because a sweeping fighter keeps its full-height hurtbox; and a downed fighter
 sits back inside its small box instead of lying full length past it.
 
 Seat two wears `Palette.water_deep` and `water_shade` in place of seat one's
-two crimson steps, and a seat's colour is the whole figure's: the
-`seat` setter paints the body and then the stick's head, after the look and
-again when the art binds to its fighter. So nothing a player chose in the
-wardrobe shows in a duel -- the look still rides the handshake
-(`docs/netplay.md`, *The looks*), and it is the adventure's.
+two crimson steps, and a seat's colour is the whole body's: the `seat` setter
+paints it after the look and again when the art binds to its fighter
+(`FighterArt.wear_seat()`). The head is the player's. A duel draws the skin
+they chose in the wardrobe on whichever seat they sit in, and repaints only a
+head that is itself a side's colour -- the look's crimson, or no look at all
+-- in the seat's. So of a look, a duel shows the head and not the body, and
+no seat ever wears the other's colour (`docs/ui.md`, *Wardrobe*;
+`tests/unit/test_duel_seats_distinct.gd`). The look rides the handshake
+(`docs/netplay.md`, *The looks*), so the head across the strip online is the
+one its player chose.
 
 The fighter flips where the adventure's stick does and the duel has the move:
 a jump at a run, the roll and the dive kick (`FighterArt._flip()` and its
