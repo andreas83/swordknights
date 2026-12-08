@@ -148,7 +148,7 @@ func _build_rows() -> Array[Dictionary]:
 	out.append({
 		"id": "wardrobe",
 		"title": "WARDROBE",
-		"subtitle": "PRINCE OR HEROINE, AND WHAT THEY WEAR",
+		"subtitle": "EACH PLAYER'S COLOURS",
 		"scene": WARDROBE_SCENE,
 		"enabled": true,
 	})
@@ -254,17 +254,15 @@ func row_rect(row: int) -> Rect2:
 ## emulated mouse click -- so listening to the touch alone is what makes one
 ## tap open the browser, or a row, once.
 func _input(event: InputEvent) -> void:
-	if _settings != null and _settings.visible:
-		return
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed:
-		return
-	var local := (make_input_local(touch) as InputEventScreenTouch).position
-	if not _offer.is_empty() and _offer_rect.has_point(local):
-		get_viewport().set_input_as_handled()
+	if _settings == null or not _settings.visible:
+		TouchControls.tapped(self, event, _touched)
+
+
+func _touched(at: Vector2) -> bool:
+	if not _offer.is_empty() and _offer_rect.has_point(at):
 		take_offer()
-	elif tap(local):
-		get_viewport().set_input_as_handled()
+		return true
+	return tap(at)
 
 
 ## Android's Back: closes the settings page, as SWORD does, or -- on the
@@ -287,9 +285,34 @@ func _open_settings() -> void:
 	queue_redraw()
 
 
+## Closing the page is when a theme chosen on it is used. A theme is set
+## before a scene is built and never under one (GameTheme.use()), so the title
+## does not re-light itself: it is taken down, the theme is set, and it is
+## built again -- what the player sees is the title come back in the place
+## they chose. At once, from inside the page's own signal: the standing title
+## is out of the tree before it can be drawn in a ramp it was not built in,
+## and whatever closed the page -- a key, Back, a tap (TouchControls.tapped())
+## -- asks nothing more of it afterwards.
 func _close_settings() -> void:
 	_settings.visible = false
 	queue_redraw()
+	if _settings.chosen_theme() != GameTheme.current:
+		_rebuild_in(_settings.chosen_theme())
+
+
+## Uses and keeps the theme `id`, and builds the title again in it. Only a
+## title that is the running scene can be built again, and a theme is not set
+## under one that cannot: a menu something else holds -- a test, a tool --
+## stays in the theme it was built in, and nothing is kept.
+func _rebuild_in(id: StringName) -> void:
+	if not is_inside_tree() or get_tree().current_scene != self:
+		return
+	if not GameTheme.use(id):
+		return
+	var err := GameTheme.save_choice(id)
+	if err != OK:
+		push_warning("theme: could not save the choice: %s" % error_string(err))
+	get_tree().reload_current_scene()
 
 
 func _process(delta: float) -> void:

@@ -228,12 +228,8 @@ func row_rect(row: int) -> Rect2:
 
 
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed or not visible:
-		return
-	var local := make_input_local(touch) as InputEventScreenTouch
-	if tap(local.position):
-		get_viewport().set_input_as_handled()
+	if visible:
+		TouchControls.tapped(self, event, tap)
 
 
 ## --- drawing ----------------------------------------------------------------

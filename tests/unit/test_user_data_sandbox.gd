@@ -22,8 +22,8 @@ const SCANNED_GAME := "res://scripts"
 ## A string literal that is a user:// path.
 const LITERAL := "\"user://[^\"]*\""
 ## A reference to one of the game's real save paths by its constant.
-const REAL_PATH := "\\b(CampaignProgress|AudioSettings|Wardrobe|DuelChoice|Assist)\\.PATH\\b" \
-	+ "|\\bFlow\\.SETTINGS_PATH\\b"
+const REAL_PATH := "\\b(CampaignProgress|AudioSettings|Wardrobe|DuelChoice|Assist|GameTheme)" \
+	+ "\\.PATH\\b|\\bFlow\\.SETTINGS_PATH\\b"
 
 
 func test_the_run_keeps_its_files_in_a_sandbox() -> void:
@@ -38,6 +38,7 @@ func test_the_run_keeps_its_files_in_a_sandbox() -> void:
 		DuelChoice.open().path: DuelChoice.PATH,
 		UserData.at(Assist.PATH): Assist.PATH,
 		UserData.at(Flow.SETTINGS_PATH): Flow.SETTINGS_PATH,
+		UserData.at(GameTheme.PATH): GameTheme.PATH,
 	}
 	for path: String in defaults:
 		assert_true(path.begins_with(root), "the default is in the sandbox: %s" % path)
@@ -88,6 +89,9 @@ func test_the_scan_catches_what_it_is_for() -> void:
 	assert_eq(_bare_real_paths("\tvar p := CampaignProgress.PATH").size(), 1, "a real path")
 	assert_eq(_bare_real_paths("\tvar p := UserData.at(CampaignProgress.PATH)").size(), 0,
 		"a real path through the seam")
+	# The list of saves is written out above, so a save added to the game is
+	# not in it until someone adds it: the theme's was not.
+	assert_eq(_bare_real_paths("\tvar p := GameTheme.PATH").size(), 1, "the newest save's path")
 	assert_eq(_uses_outside_seam("\tfile.save(PATH)", "PATH").size(), 1, "a save that bypasses it")
 	assert_eq(_uses_outside_seam("\tfile.save(UserData.at(PATH))", "PATH").size(), 0,
 		"a save that does not")

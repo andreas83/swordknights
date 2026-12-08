@@ -5,8 +5,9 @@ extends RefCounted
 ## Purely presentation. A look changes what PlayerArt draws and nothing that
 ## the body, the hitbox, the tuning or the networked simulation can see. The
 ## adventure's stick and the duel's stick are the same figure with the same
-## body; the duel paints each seat in its team colour (FighterArt.seat), so the
-## outfit is the adventure's choice only.
+## body; the duel paints each seat's body in its team colour (FighterArt.seat),
+## so the outfit is the adventure's choice only. The skin is both's: a duel
+## draws the head a player chose, on whichever seat they sit in.
 ##
 ## Every option is a Palette colour: a whole ramp that already stands in the
 ## four-tones relationship the art direction asks for, not a hue. See
@@ -26,27 +27,35 @@ const FIGURES: Array[Dictionary] = [
 	{"id": "stick", "name": "STICK"},
 ]
 
-## The body's colour: lit cloth, shade cloth and the darker plane behind. The
-## adventure's choice; the duel swaps in the seat's team colour.
+## The body's colour: lit cloth for the near limbs and shade cloth for the
+## far. The adventure's choice; the duel swaps in the seat's team colour.
 static var outfits: Array[Dictionary]:
 	get:
 		return [
 			{"id": "crimson", "name": "CRIMSON",
-				"cloth": Palette.cloth, "dark": Palette.cloth_dark, "back": Palette.shadow_deep},
+				"cloth": Palette.cloth, "dark": Palette.cloth_dark},
 			{"id": "ember", "name": "EMBER",
-				"cloth": Palette.shadow_warm, "dark": Palette.shadow, "back": Palette.shadow_pit},
+				"cloth": Palette.shadow_warm, "dark": Palette.shadow},
 			{"id": "saffron", "name": "SAFFRON",
-				"cloth": Palette.mid, "dark": Palette.shadow_warm, "back": Palette.shadow_pit},
+				"cloth": Palette.mid, "dark": Palette.shadow_warm},
 			{"id": "wine", "name": "WINE",
-				"cloth": Palette.shadow, "dark": Palette.shadow_pit, "back": Palette.ink},
+				"cloth": Palette.shadow, "dark": Palette.shadow_pit},
 		]
 
 ## The head's colour, lit and shaded, on the same gold-to-crimson scale as the
 ## world, so a face under this sun is lit by it like every other surface.
+##
+## The first is no skin: it is the head in its side's colour, the stick all of
+## one cloth, and `team` says so. The adventure's side is crimson. A duel's is
+## the seat's, so there this head is crimson in one seat and sea-green in the
+## other, and it is the only one that changes -- the four skins are no team's
+## colour, which is what lets a duel draw them on either seat
+## (tests/unit/test_duel_seats_distinct.gd holds both halves).
 static var skins: Array[Dictionary]:
 	get:
 		return [
-			{"id": "crimson", "name": "CRIMSON", "lit": Palette.cloth, "shade": Palette.cloth_dark},
+			{"id": "crimson", "name": "CRIMSON", "team": true,
+				"lit": Palette.cloth, "shade": Palette.cloth_dark},
 			{"id": "sand", "name": "SAND", "lit": Palette.light_soft, "shade": Palette.light_warm},
 			{"id": "amber", "name": "AMBER", "lit": Palette.light_warm, "shade": Palette.mid},
 			{"id": "copper", "name": "COPPER", "lit": Palette.mid, "shade": Palette.shadow_warm},
@@ -148,17 +157,22 @@ static func from_ids(ids: Dictionary) -> CharacterLook:
 	return look
 
 
-## Puts this look on a figure. A FighterArt re-imposes its seat's team colour
-## after this (FighterArt.dress).
+## True when the head is its side's colour and not a skin (`skins`).
+func has_team_head() -> bool:
+	return bool(option("skin").get("team", false))
+
+
+## Puts this look on a figure. A FighterArt puts its seat's team colour on
+## after this (FighterArt.dress): over the body, and over a head that is a
+## side's colour.
 func dress(art: PlayerArt) -> void:
 	var body := option("outfit")
 	var head := option("skin")
 	art.cloth = body["cloth"]
 	art.cloth_dark = body["dark"]
-	art.cloak_shade = body["back"]
-	art.accent = Palette.light_warm
 	var stick := StickCostume.new()
 	stick.head_lit = head["lit"]
 	stick.head_shade = head["shade"]
+	stick.team_head = has_team_head()
 	art.costume = stick
 	art.queue_redraw()

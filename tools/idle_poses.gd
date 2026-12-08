@@ -13,8 +13,10 @@ extends SceneTree
 ##
 ## `--silhouette` paints every figure flat black, for the two-tone check in
 ## docs/art-direction.md: a bit that does not read as a shape does not read.
-## `--figure heroine` plays the same ladder on the heroine: the bits are pose
-## keyframes over the shared skeleton, so they are hers too (docs/character.md).
+## `--figure <id>` plays the same ladder on another figure of
+## CharacterLook.FIGURES: the bits are pose keyframes over the shared skeleton,
+## so they are every figure's (docs/character.md). The stick is the one there
+## is.
 
 ## Two tall rows rather than three short ones: the high toss goes 22 px over
 ## the hand, and in a 60 px row it landed in the cell above.

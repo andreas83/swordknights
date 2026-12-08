@@ -9,8 +9,8 @@ extends RefCounted
 ## never reads it, and PlayerArt's _posture() stays a pure function of state.
 ## Hurt and death are left to snap, because a hit has to read on its frame.
 ##
-## Kept out of PlayerArt, which is past the file-length limit, and so that the
-## rule is written once for every figure that wants it.
+## Kept out of PlayerArt so that the rule is written once for every figure
+## that wants it.
 
 const TIME := 0.07
 const NO_BLEND_STATES: Array[int] = [Player.State.HURT, Player.State.DEAD]

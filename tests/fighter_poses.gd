@@ -14,10 +14,11 @@ extends SceneTree
 ##       --script tests/fighter_poses.gd -- --out docs/fighter-poses.png [--hitboxes]
 ##
 ## `--hitboxes` overlays the hurtbox and blade rect, to check that the figure
-## and the sword sit where the simulation says they are. `--figure heroine`
-## dresses every fighter as the heroine (CharacterLook), in the seat colours as
-## always; that sheet is docs/heroine-fighter-poses.png. `--figure stick` is
-## docs/stick-fighter-poses.png.
+## and the sword sit where the simulation says they are. `--figure <id>`
+## dresses every fighter as that figure of CharacterLook.FIGURES, in the seat
+## colours as always. The stick is the one there is, and an id that names no
+## figure is the stick: docs/heroine-fighter-poses.png is from when there was
+## a heroine, and cannot be rendered again (docs/character.md).
 
 ## Six across and four down: the viewport is 180 units tall, which is exactly
 ## four rows, so the twenty-first pose had to go sideways rather than below,

@@ -13,11 +13,25 @@ extends GutTest
 ## The run's hook fails a test that ends themed (tests/death_watch.gd);
 ## after_each puts the reference back so that none of these does.
 
+## And the player's side of it: the choice is a save that outlives the build
+## that wrote it, the THEME row of the settings page chooses without touching
+## the standing title, and closing the page is what uses the choice.
+
 const SKYLINES: Array[StringName] = [&"domes", &"towers"]
+const MENU := preload("res://scenes/menu.tscn")
+const BOOT := preload("res://scripts/core/boot.gd")
 
 
 func after_each() -> void:
+	# A title a test left running answers every input a later test sends
+	# (test_boot_scene.gd says what that once did).
+	var running := get_tree().current_scene
+	if running is MenuScene:
+		running.queue_free()
+		await wait_process_frames(1)
 	GameTheme.reset()
+	if FileAccess.file_exists(UserData.at(GameTheme.PATH)):
+		DirAccess.remove_absolute(UserData.at(GameTheme.PATH))
 
 
 func _atlas_in_use() -> Texture2D:
@@ -85,3 +99,157 @@ func test_a_theme_there_is_none_of_is_refused_with_nothing_changed() -> void:
 	assert_push_error("no theme 'atlantis'")
 	assert_true(GameTheme.is_reference())
 	assert_eq(_atlas_in_use(), atlas)
+
+
+## --- the player's choice ---
+
+func test_the_choice_is_kept_and_a_theme_this_build_has_not_is_the_reference() -> void:
+	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE, "nothing saved is the reference")
+	assert_eq(GameTheme.save_choice(&"city_night"), OK)
+	assert_eq(GameTheme.saved_choice(), &"city_night", "kept")
+	assert_true(GameTheme.is_reference(), "and keeping a choice is not using it")
+	GameTheme.save_choice(&"atlantis")
+	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE,
+		"a save from a build with a theme this one lacks does not strand the player")
+
+
+func test_the_choice_steps_round_the_catalogue_both_ways() -> void:
+	var all := GameTheme.ids()
+	assert_gt(all.size(), 1, "there is something to choose between")
+	assert_eq(GameTheme.step(all[0], 1), all[1])
+	assert_eq(GameTheme.step(all[0], -1), all[-1], "left of the first is the last")
+	assert_eq(GameTheme.step(all[-1], 1), all[0], "and right of the last is the first")
+
+
+func test_boot_uses_the_saved_choice() -> void:
+	GameTheme.save_choice(&"city_night")
+	var boot: Node = BOOT.new()
+	autofree(boot)
+	boot.call(&"_use_the_theme_asked_for")
+	assert_eq(GameTheme.current, &"city_night", "the game starts in the theme the player chose")
+
+
+func _row(panel: SettingsPanel, id: String) -> int:
+	var rows := panel.rows()
+	for index: int in rows.size():
+		if String(rows[index]["id"]) == id:
+			return index
+	return -1
+
+
+## The title, with nothing behind its QUIT.
+func _title() -> MenuScene:
+	var menu := MENU.instantiate() as MenuScene
+	menu.quit_app = func() -> void: pass
+	return menu
+
+
+func _menu_on_the_theme_row() -> MenuScene:
+	var menu := _title()
+	add_child_autofree(menu)
+	var panel: SettingsPanel = menu._settings
+	panel.move(_row(panel, "theme") - panel.index())
+	assert_eq(String(panel.rows()[panel.index()]["id"]), "theme", "the page has a THEME row")
+	return menu
+
+
+## A touch, as the engine hands it to _input, already in canvas units.
+func _touch(screen: Control, at: Vector2) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = at
+	screen._input(touch)
+
+
+func test_the_theme_row_chooses_without_touching_the_standing_title() -> void:
+	var menu := _menu_on_the_theme_row()
+	var panel: SettingsPanel = menu._settings
+	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "it starts on the theme in use")
+	panel.adjust(1)
+	assert_eq(panel.chosen_theme(), &"city_night", "right is the next theme")
+	assert_true(GameTheme.is_reference(), "and the title it is drawn over is not re-lit under it")
+	panel.confirm()
+	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "JUMP steps on too, round to the first")
+
+
+## A title that is the tree's running scene, as the boot leaves it, with the
+## settings page open and drawn so its rows can be tapped.
+func _running_title() -> MenuScene:
+	var menu := _title()
+	get_tree().root.add_child(menu)
+	get_tree().current_scene = menu
+	await wait_process_frames(3)
+	menu._open_settings()
+	await wait_process_frames(3)
+	return menu
+
+
+## The whole of it as a thumb does it: tap THEME, tap it again for the next
+## one, tap BACK twice. The title that stood in the old theme is gone at once
+## and another stands in the new one -- and the page, which finishes handling
+## the tap after it has left the tree with its title, still had a viewport to
+## tell (TouchControls.tapped() asks for it first; an error there is GUT's to
+## fail this on).
+func test_a_running_title_is_built_again_in_the_theme_tapped() -> void:
+	var menu: MenuScene = await _running_title()
+	var first := menu.get_instance_id()
+	var panel: SettingsPanel = menu._settings
+	var theme_row := panel.row_rect(_row(panel, "theme")).get_center()
+	var back_row := panel.row_rect(_row(panel, "back")).get_center()
+	_touch(panel, theme_row)
+	_touch(panel, theme_row)
+	assert_eq(panel.chosen_theme(), &"city_night", "the second tap on THEME is the next theme")
+	_touch(panel, back_row)
+	_touch(panel, back_row)
+	assert_false(menu.is_inside_tree(), "the title that stood in the old theme is taken down")
+	await wait_process_frames(3)
+
+	var rebuilt := get_tree().current_scene
+	assert_true(rebuilt is MenuScene, "a title is running")
+	assert_false(is_instance_id_valid(first), "and it is not the one that stood in the old theme")
+	assert_eq(GameTheme.current, &"city_night", "it was built in the theme tapped")
+	assert_eq(GameTheme.saved_choice(), &"city_night", "which is kept for the next start")
+	var sky := rebuilt.get_node_or_null(^"Sky/ParallaxSky") as ParallaxSky
+	assert_not_null(sky, "the title has its sky")
+	if sky != null:
+		assert_true((sky._layers[0][0] as Dictionary).has("lights"), "and it is the city's")
+
+
+func test_closing_the_page_on_the_theme_in_use_changes_nothing() -> void:
+	var menu: MenuScene = await _running_title()
+	var version := Palette.version
+	menu._settings.back()
+	await wait_process_frames(3)
+	assert_eq(get_tree().current_scene, menu, "the same title is still standing")
+	assert_eq(Palette.version, version, "no ramp is applied again for nothing")
+	assert_false(FileAccess.file_exists(UserData.at(GameTheme.PATH)), "and nothing is saved")
+
+
+## A menu something else holds cannot be built again, so the theme is not set
+## under it: that is the palette's one rule, and it holds here too.
+func test_a_title_that_is_not_the_running_scene_keeps_its_theme() -> void:
+	var menu := _menu_on_the_theme_row()
+	menu._open_settings()
+	menu._settings.adjust(1)
+	menu._settings.back()
+	await wait_process_frames(3)
+	assert_true(GameTheme.is_reference(), "no theme is set under a scene left standing")
+	assert_false(FileAccess.file_exists(UserData.at(GameTheme.PATH)), "and nothing is saved")
+
+
+## The rule is "never under a standing scene", and a rule gets broken. A sky
+## that was built as one skyline and is asked to draw as the other must draw
+## what it built: it once read the theme again on every frame, found none of
+## a tower's parts in a house, and failed ninety-six times a frame.
+func test_a_sky_left_standing_through_a_theme_change_draws_what_it_built() -> void:
+	var sky := ParallaxSky.new()
+	add_child_autofree(sky)
+	await wait_process_frames(2)
+	GameTheme.use(&"city_night")
+	await wait_process_frames(3)
+	assert_false((sky._layers[0][0] as Dictionary).has("lights"), "still the houses it built")
+	# And one sky, not the reference's houses under the city's: its bands are
+	# still mixed from the sky's stops, where the city names four tones.
+	assert_eq(sky.sky_at(0.0, Vector2(320.0, 180.0)), Palette.sky_stops[1],
+		"under the sky it was built with")
+	# The verdict is GUT's: a script error in _draw fails the test.

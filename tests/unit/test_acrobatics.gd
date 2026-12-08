@@ -1,5 +1,5 @@
 extends GutTest
-## The stick avatar's flips (scripts/player/acrobatics.gd): who flips, that
+## The stick's flips (scripts/player/acrobatics.gd): which moves turn, that
 ## every flip starts and lands upright, that a running jump's flip is done
 ## before any landing a jump can make, that a turn moves the body whole --
 ## limbs keep their lengths, the blade stays in the hand -- and that a running
@@ -26,7 +26,6 @@ func _pose_at(art: PlayerArt, state: Player.State, t: float) -> Dictionary:
 
 
 func test_the_stick_flips() -> void:
-	assert_true(_art("stick").costume.acrobatic(), "the stick avatar flips")
 	var stick := _pose_at(_art("stick"), Player.State.BACKSTEP, Acrobatics.BACKFLIP_TIME * 0.5)
 	assert_lt(float(stick["spin"]), -1.0, "the stick avatar's backstep is a backflip")
 	var roll := _pose_at(_art("stick"), Player.State.ROLL, Tuning.ROLL_TUCK * 0.5)

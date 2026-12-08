@@ -1,7 +1,7 @@
 class_name FighterArt
 extends PlayerArt
-## Dresses a duel Fighter in the prince's figure: the hooded robe, the cloak,
-## the same rig and the same four tones, posed from the fighter's own states.
+## Dresses a duel Fighter in the prince's figure: the same stick on the same
+## rig, in the seat's colour, posed from the fighter's own states.
 ##
 ## It used to draw the fighter as its hitboxes -- the body as the hurtbox, the
 ## sword as the blade rect -- on the argument that a duel is decided by where
@@ -22,34 +22,26 @@ extends PlayerArt
 ## Seat one keeps the crimson prince; seat two is sea-green, the colour that is
 ## player two's and nobody else's (docs/art-direction.md).
 ##
-## These three planes are the seat's whatever figure and look a player chose:
-## the setter below runs after a look is put on (dress()) and again when the
-## art binds to its fighter, so an outfit can never stand in for a team colour.
-## The look's other colours are drawn from steps neither team uses
-## (CharacterLook), which is the other half of keeping the seats apart.
+## The body is the seat's whatever look a player chose: the setter below runs
+## after a look is put on (dress()) and again when the art binds to its
+## fighter, so no outfit can stand in for a team colour. The head is the
+## player's: the skin they chose is drawn on either seat, and only a head that
+## is itself a side's colour -- the look's crimson, or no look at all -- is
+## repainted in the seat's (wear_seat()). So a head is its own team's or no
+## team's, never the other's, whatever a wardrobe or a handshake asked for.
 static var seat_cloth: Array[Color]:
 	get:
 		return [Palette.cloth, Palette.water_deep]
 static var seat_cloth_dark: Array[Color]:
 	get:
 		return [Palette.cloth_dark, Palette.water_shade]
-static var seat_cloak: Array[Color]:
-	get:
-		return [Palette.shadow_deep, Palette.water_night]
 
 static var show_hitboxes := OS.get_cmdline_user_args().has("--hitboxes")
 
 var seat := 0:
 	set(value):
 		seat = value
-		var which := absi(value) % 2
-		cloth = seat_cloth[which]
-		cloth_dark = seat_cloth_dark[which]
-		cloak_shade = seat_cloak[which]
-		# The stick's head is the team's colour too, whatever skin was chosen.
-		if costume is StickCostume:
-			(costume as StickCostume).head_lit = cloth
-			(costume as StickCostume).head_shade = cloth_dark
+		wear_seat(self, value)
 
 var _fighter: Fighter
 ## The spark of the last clash: where, in this node's space, and seconds left.
@@ -61,10 +53,25 @@ var _impacts := DuelImpacts.new()
 var _seen_state := -1
 
 
+## Puts seat `which`'s colour on a figure that is already in its look: all of
+## the body, and a head that is a side's colour and not a skin
+## (StickCostume.team_head). Static and for any PlayerArt, because the
+## wardrobe's preview is no fighter and has to show what a duel will draw; one
+## rule, so the two cannot come apart (tests/unit/test_wardrobe_screen.gd).
+static func wear_seat(art: PlayerArt, which: int) -> void:
+	var team := absi(which) % 2
+	art.cloth = seat_cloth[team]
+	art.cloth_dark = seat_cloth_dark[team]
+	var stick := art.costume as StickCostume
+	if stick != null and stick.team_head:
+		stick.head_lit = art.cloth
+		stick.head_shade = art.cloth_dark
+
+
 ## Attaches the art to a fighter, in `look` if one is given (the prince in the
 ## seat's colours if not). The match may call this, or the scene may carry a
 ## FighterArt child and set `seat` -- neither changes the simulation: a look is
-## a costume and four colours, read by nothing but _draw().
+## a costume and its colours, read by nothing but _draw().
 static func dress(fighter: Fighter, which: int, look: CharacterLook = null) -> FighterArt:
 	var art := fighter.get_node_or_null("FighterArt") as FighterArt
 	if art == null:
@@ -73,7 +80,7 @@ static func dress(fighter: Fighter, which: int, look: CharacterLook = null) -> F
 		fighter.add_child(art)
 	if look != null:
 		look.dress(art)
-	# Last, so the seat's colour wins over the look's outfit.
+	# Last, so the seat's colour wins over the look's outfit and its crimson.
 	art.seat = which
 	return art
 
@@ -110,14 +117,6 @@ func _body_facing() -> int:
 	return _fighter.facing
 
 
-func _body_motion() -> Vector2:
-	var tuning := _fighter.tuning
-	return Vector2(
-		_fighter.velocity.x * _fighter.facing / tuning.run_speed,
-		_fighter.velocity.y / tuning.max_fall_speed
-	)
-
-
 func _speed_share() -> float:
 	return absf(_fighter.velocity.x) / _fighter.tuning.run_speed
 
@@ -126,7 +125,7 @@ func _skip_frame() -> bool:
 	return false
 
 
-## The blade is the read. Whenever it is up it is drawn over the robe, and so
+## The blade is the read. Whenever it is up it is drawn over the body, and so
 ## is a blade just caught, which is held up before the face to be seen.
 func _blade_in_front() -> bool:
 	return _blade_shown() or _fighter.state == Fighter.State.CATCH
@@ -219,30 +218,24 @@ const GUARDS := {
 		"lean": 0.3,
 		"stance": 1.3,
 		"knee": -0.4,
-		"hem_spread": 0.6,
-		"hood_tilt": -0.1,
+		"shadow_spread": 0.6,
 		"arm_b": 0.5, "arm_b_len": 4.6,
-		"cloak_sweep": 0.6,
 	},
 	DuelTuning.Stance.MID: {
 		"squash": 0.98,
 		"lean": 0.9,
 		"stance": 1.5,
 		"knee": -0.6,
-		"hem_spread": 0.8,
-		"hood_tilt": 0.1,
+		"shadow_spread": 0.8,
 		"arm_b": 1.65, "arm_b_len": 5.4,
-		"cloak_sweep": 0.7,
 	},
 	DuelTuning.Stance.LOW: {
 		"squash": 1.0,
 		"lean": 0.2,
 		"stance": 2.6,
 		"knee": -1.0,
-		"hem_spread": 1.6,
-		"hood_tilt": 0.35,
+		"shadow_spread": 1.6,
 		"arm_b": -2.7, "arm_b_len": 6.8,
-		"cloak_sweep": 1.0, "cloak_flare": 1.15,
 	},
 }
 
@@ -269,7 +262,6 @@ func _guard() -> Dictionary:
 	var pose := guard.duplicate()
 	pose["squash"] = float(guard["squash"]) + breath * 0.012
 	pose["bob"] = breath * 0.2
-	pose["cloak_sweep"] = float(guard["cloak_sweep"]) - breath * 0.2
 	return _pose(pose)
 
 
@@ -277,7 +269,7 @@ func _guard() -> Dictionary:
 ## frames, the sword arm still low. The hurtbox is already standing height --
 ## that is the price of the roll -- so the figure is drawn standing, a little
 ## bowed, and the blade is not drawn up because it is not up.
-## The fighter's duck folds the body down to its duck height, hood and all
+## The fighter's duck folds the body down to its duck height, head and all
 ## intact, which is the prince's crouch at the fighter's own numbers.
 ##
 ## The sword is pulled in, point up behind the shoulder, and not drawn along
@@ -292,12 +284,9 @@ func _ducked_pose() -> Dictionary:
 		"lean": 1.2,
 		"stance": 1.6,
 		"knee": -1.2,
-		"hem_lift": -0.8,
-		"hem_spread": 2.0,
-		"hood_tilt": 0.5,
+		"shadow_spread": 2.0,
 		"arm_a": 0.6, "arm_a_len": 4.0,
 		"arm_b": 1.3, "arm_b_len": 4.8,
-		"cloak_sweep": 0.8, "cloak_rise": -0.4, "cloak_flare": 1.2,
 		"blade": -2.2, "blade_len": 8.0,
 	})
 
@@ -310,15 +299,12 @@ func _drop() -> Dictionary:
 		"stride": 1.2,
 		"knee": 1.6,
 		"stance": 0.9,
-		"hem_lift": 3.0,
-		"hem_fwd": -0.8,
 		"arm_b": 1.0, "arm_b_len": 6.0,
-		"cloak_sweep": 1.6, "cloak_rise": 2.2, "cloak_flare": 1.1,
 	})
 
 
 ## The thrust. Everything goes forward at once on the live frames -- front foot,
-## shoulders, hood -- and comes back over the recovery, so the commitment is
+## shoulders, head -- and comes back over the recovery, so the commitment is
 ## visible: a fighter still leaning in is a fighter that missed.
 func _lunge() -> Dictionary:
 	var tuning := _fighter.tuning
@@ -333,14 +319,9 @@ func _lunge() -> Dictionary:
 		"stride": lerpf(0.6, 3.6, reach),
 		"stance": 1.3,
 		"knee": -0.8 * reach,
-		"hem_lift": 2.0 * reach,
-		"hem_fwd": 1.4 * reach,
-		"hem_spread": 1.2,
-		"hood_tilt": 0.2 + 0.15 * reach,
-		"hood_push": 0.8 * reach,
+		"shadow_spread": 1.2,
+		"head_push": 0.8 * reach,
 		"arm_b": lerpf(1.6, 2.6, reach), "arm_b_len": 5.6,
-		"cloak_sweep": lerpf(0.8, 2.8, reach), "cloak_rise": 1.2 * reach,
-		"cloak_flare": 1.15,
 		# Recovery: the blade is no longer up, so _draw_weapon() falls back to
 		# this angle -- point lowered and forward, the arm still out. A fighter
 		# who missed has to be SEEN to be open, and an empty hand would hide it.
@@ -351,7 +332,7 @@ func _lunge() -> Dictionary:
 
 ## A forward roll: head tucked, going over the shoulder.
 ##
-## Folding the figure down to the roll's 7 px does not work: the hood keeps its
+## Folding the figure down to the roll's 7 px does not work: the head keeps its
 ## size by design, so a deep sink pushes the hips below the feet and the figure
 ## sinks through the floor. Pitching it forward does what a roll does -- the
 ## head goes forward and down, the back comes up -- and keeps everything above
@@ -370,10 +351,7 @@ func _roll_pose() -> Dictionary:
 	else:
 		t = Tuning.ROLL_TUCK + float(f.state_frame) * Tuning.ROLL_RECOVER \
 			/ float(maxi(1, tuning.roll_recover))
-	var pose := _pose(MovePoses.roll(t))
-	if costume.acrobatic():
-		pose = Acrobatics.flourish(pose, Player.State.ROLL, t, 0.0, false)
-	return pose
+	return Acrobatics.flourish(_pose(MovePoses.roll(t)), Player.State.ROLL, t, 0.0, false)
 
 
 ## Heel first, body behind it, everything committed to the line of the kick.
@@ -383,8 +361,6 @@ func _roll_pose() -> Dictionary:
 ## judged from the speed it is moving at rather than the speed it started at.
 func _flip(pose: Dictionary) -> Dictionary:
 	var f := _fighter
-	if not costume.acrobatic():
-		return pose
 	if absf(f.velocity.x) < Acrobatics.FLIP_FROM * f.tuning.run_speed:
 		return pose
 	var fall := f.velocity.y * Tuning.JUMP_SPEED / f.tuning.jump_speed
@@ -396,10 +372,8 @@ func _flip(pose: Dictionary) -> Dictionary:
 ## own frames, since a dive kick has no fixed length in the duel.
 func _dive_pose() -> Dictionary:
 	var t := float(_fighter.state_frame) / 60.0
-	var pose := _pose(MovePoses.dive_kick())
-	if costume.acrobatic():
-		pose = Acrobatics.flourish(pose, Player.State.DIVE_KICK, t, 0.0, false)
-	return pose
+	return Acrobatics.flourish(_pose(MovePoses.dive_kick()), Player.State.DIVE_KICK, t, 0.0,
+		false)
 
 
 ## The sword is gone: rocked back, hands open.
@@ -408,10 +382,8 @@ func _reel(t: float) -> Dictionary:
 	return _pose({
 		"lean": -1.4 + shake,
 		"stance": 1.2,
-		"hood_tilt": -0.25,
 		"arm_a": -0.5, "arm_a_len": 5.8,
 		"arm_b": -0.2, "arm_b_len": 5.4,
-		"cloak_sweep": -0.6, "cloak_flare": 1.2,
 	})
 
 
@@ -428,12 +400,9 @@ func _sweep() -> Dictionary:
 		"stride": 10.0,
 		"knee": -3.0,
 		"stance": 0.6,
-		"hem_lift": 3.0,
-		"hem_spread": 2.4,
-		"hood_tilt": 0.35,
+		"shadow_spread": 2.4,
 		"arm_a": 2.0, "arm_a_len": 5.0,
 		"arm_b": 2.4, "arm_b_len": 5.0,
-		"cloak_sweep": 1.6, "cloak_flare": 1.3,
 	})
 
 
@@ -442,8 +411,8 @@ func _sweep() -> Dictionary:
 ## and a downed fighter is about to get up -- or be pounded.
 func _downed() -> Dictionary:
 	return _pose({
-		# Folded down, then lifted so the hips -- and the hem, which never rides
-		# above them -- stay on the floor rather than in it.
+		# Folded down, then lifted so the hips stay on the floor rather than
+		# in it.
 		"sink": 8.0,
 		"bob": -3.0,
 		"squash": 0.74,
@@ -451,11 +420,8 @@ func _downed() -> Dictionary:
 		"tilt": -0.35,
 		"stance": 0.6,
 		"knee": 3.4,
-		"hem_lift": 3.0,
-		"hood_tilt": -0.3,
 		"arm_a": 2.6, "arm_a_len": 4.6,
 		"arm_b": 2.9, "arm_b_len": 4.4,
-		"cloak_sweep": -0.6, "cloak_rise": -0.6, "cloak_flare": 0.9,
 		"blade": 3.3, "blade_len": 8.0,
 		"glint": 0.3,
 	})
@@ -469,11 +435,8 @@ func _pound() -> Dictionary:
 		"stride": 0.4,
 		"knee": 3.8,
 		"stance": 0.5,
-		"hem_lift": 4.0,
-		"hood_tilt": 0.4,
 		"arm_a": -1.2, "arm_a_len": 5.8,
 		"arm_b": -1.4, "arm_b_len": 5.6,
-		"cloak_sweep": 0.4, "cloak_rise": 3.0, "cloak_flare": 1.2,
 	})
 
 
@@ -496,13 +459,10 @@ func _snatch() -> Dictionary:
 		"stride": lerpf(0.8, 2.2, reach),
 		"stance": 1.5,
 		"knee": -0.9,
-		"hem_spread": 1.2,
-		"hem_fwd": 0.6 * reach,
-		"hood_tilt": lerpf(0.3, -0.1, reach),
-		"hood_push": 0.4 * reach,
+		"shadow_spread": 1.2,
+		"head_push": 0.4 * reach,
 		"arm_a": lerpf(1.25, 0.2, reach), "arm_a_len": 6.6,
 		"arm_b": lerpf(1.5, 0.35, reach), "arm_b_len": 6.2,
-		"cloak_sweep": lerpf(0.7, 1.4, reach), "cloak_flare": 1.15,
 	})
 
 
@@ -519,15 +479,12 @@ func _catch() -> Dictionary:
 		"lean": lerpf(0.4, -1.2, jolt),
 		"stance": 1.6,
 		"knee": -0.7,
-		"hem_spread": 1.0,
-		"hem_fwd": -0.8 * jolt,
-		"hood_tilt": -0.2 * jolt,
+		"shadow_spread": 1.0,
 		# The front hand where the blade was taken: up by the face for a HIGH
 		# catch, before the chest for a MID one. The held stance is the height.
 		"arm_a": -1.05 if _fighter.stance == DuelTuning.Stance.HIGH else -0.55,
 		"arm_a_len": 5.0,
 		"arm_b": 0.6, "arm_b_len": 4.8,
-		"cloak_sweep": lerpf(0.7, -0.3, jolt), "cloak_rise": 0.8 * jolt, "cloak_flare": 1.25,
 		"blade": -1.3, "blade_len": 9.0,
 		"blade_hot": 1.0 if _fighter.state_frame <= 2 else 0.0,
 	})

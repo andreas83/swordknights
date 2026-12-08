@@ -16,9 +16,9 @@ extends Node2D
 ## (the adventure's 180 units, or the duel's close or far framing), with the
 ## same figure three times larger in an inset beside it for the detail. Rows
 ## on the left change what is shown: the duel fighter or the adventure's
-## prince, which figure (the prince, the heroine, or the player's own saved
-## look), the seat's colours, playing or frozen, the strip and so its hour,
-## the scale, the hitboxes.
+## prince, in which look (the default or the player's own saved one), the
+## seat's colours, playing or frozen, the strip and so its hour, the scale,
+## the hitboxes.
 ##
 ## TRY is the duel's own simulation on the same ground (PoseLabSpar): the
 ## player's fighter on the duel's touch controls, against a dummy holding a
@@ -112,12 +112,12 @@ func _ready() -> void:
 
 ## For a screenshot (tools/screenshot.gd): `--lab-body=adventure`,
 ## `--lab-pose=GUARD_LOW` (a label, underscores for spaces), `--lab-light=well`,
-## `--lab-figure=heroine`, `--lab-frozen`, `--lab-try`.
+## `--lab-figure=saved`, `--lab-frozen`, `--lab-try`.
 func _arguments() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--lab-body=adventure":
 			change("kind")
-		elif arg == "--lab-figure=heroine":
+		elif arg == "--lab-figure=saved":
 			change("figure")
 		elif arg.begins_with("--lab-light="):
 			stage.use_strip(arg.trim_prefix("--lab-light="))
@@ -326,12 +326,7 @@ func tap(at: Vector2) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed:
-		return
-	var local := ui.make_input_local(touch) as InputEventScreenTouch
-	if tap(local.position):
-		get_viewport().set_input_as_handled()
+	TouchControls.tapped(ui, event, tap)
 
 
 ## Android's Back: one page back, held for the next frame like a button.
@@ -414,8 +409,8 @@ func _label_thumbs() -> void:
 
 ## --- what is shown --------------------------------------------------------------
 
-## The look the figures wear: one of the default figures, or the
-## player's own from the wardrobe -- player two's for the sea-green seat.
+## The look the figures wear: the default, or the player's own from the
+## wardrobe -- player two's for the sea-green seat.
 func look() -> CharacterLook:
 	if figure == Figure.SAVED:
 		return Wardrobe.open(wardrobe_path).look(seat if kind == Kind.DUEL else 0)

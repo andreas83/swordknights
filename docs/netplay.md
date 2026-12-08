@@ -244,7 +244,7 @@ end of the message:
 tags: 0 figure, 1 outfit, 2 accent, 3 hair, 4 skin   (append only)
 ```
 
-The values are the wardrobe's own ids (`heroine`, `saffron`, …), not indices,
+The values are the wardrobe's own ids (`stick`, `saffron`, …), not indices,
 for the reason its save file uses them: two builds may list the options in a
 different order, and an index would put a different colour on the other
 screen. A whole look is under 50 bytes.
@@ -254,8 +254,13 @@ hands them to nothing but the scene: not the match, not a snapshot, not a
 checksum. `match_online.gd` reads them with `CharacterLook.from_ids()` when it
 is seated and dresses the other seat through `FighterArt.dress()`, which puts
 the seat's colour on *after* the look. So the guest stays sea-green and the
-host crimson whatever either sends — a guest asking for the crimson robe gets
-the heroine's sash and hair and a sea-green robe.
+host crimson whatever either sends, and what a look shows across the strip is
+its head: the skin the other player chose. A guest asking for the crimson
+head is sea-green, body and head — that one is a side's colour and no skin,
+and a seat repaints it (`docs/ui.md`, *Wardrobe*). `accent` and `hair` were
+the robed figures' sash and hair
+(`docs/character.md`, *History*): the tags keep their numbers and nothing
+sends them.
 `tests/match_net_test.gd` sends two different looks in every scenario and
 still asserts zero desyncs.
 

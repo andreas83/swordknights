@@ -1,27 +1,24 @@
 class_name StickCostume
 extends Costume
-## The stick avatar: a round head on a line of a body, the pose and nothing
-## else.
+## The stick: a round head on a line of a body, the pose and nothing else.
 ##
-## It is the figure with the clothes taken off the rig. Every joint it strokes
-## is one PlayerArt already placed -- hip, knee, foot, shoulder, elbow, hand --
-## so where the robed figures argue a pose through cloth, this one shows the
-## argument itself, and a pose that reads badly reads badly here first. That
-## makes it as much a tool for the pose lab as a look.
+## It is the rig with nothing on it. Every joint it strokes is one PlayerArt
+## already placed -- hip, knee, foot, shoulder, elbow, hand -- so it shows a
+## pose's argument itself, and a pose that reads badly reads badly here first.
+## That makes it as much a tool for the pose lab as a look.
 ##
 ## ## What it keeps of the art direction
 ##
 ## A line one pixel wide vanishes against terrain that is itself lit gold and
-## crimson, so every stroke is a core in the robe colour inside an ink casing,
-## the same four-tones-in-a-fixed-relationship rule the robed figures follow:
-## the near limbs in the lit cloth, the far limbs in the shade cloth, ink
-## around everything. In a duel the cloth is the seat's team colour, so a
-## stick avatar is as unmistakably crimson or sea-green as a hooded one.
+## crimson, so every stroke is a core of colour inside an ink casing: the near
+## limbs in the lit cloth, the far limbs in the shade cloth, ink around
+## everything -- tones in a fixed relationship, as everywhere in the game. In
+## a duel the cloth is the seat's team colour; the head is the skin its player
+## chose, or the team's too if they chose none (`team_head`).
 ##
-## The head is large on purpose -- a fifth of the height, like the prince's
-## hood -- because at 22 px a stick figure is a head and a gesture. One ink eye
-## on the facing side tells front from back, the way the glint does under the
-## hood.
+## The head is large on purpose -- a fifth of the height -- because at 22 px a
+## stick figure is a head and a gesture. It is split lit and shade down the
+## world's vertical, and one ink eye on the facing side tells front from back.
 ##
 ## ## Nothing trails
 ##
@@ -32,6 +29,12 @@ extends Costume
 ## until one does, the head is the body's colour, as it always was.
 var head_lit: Color = Palette.cloth
 var head_shade: Color = Palette.cloth_dark
+## Whether that colour is a side's and not a skin. Crimson is the adventure's
+## side; in a duel the side is the seat, so a seat repaints a head like this
+## one in its own colour and leaves a skin alone (FighterArt.wear_seat). Kept
+## here, beside the colours it is about, because a look replaces the costume
+## whole and the seat is put on after it, sometimes twice.
+var team_head := true
 
 const CORE := 1.3 ## Width of a stroke's colour.
 const CASING := 0.65 ## Ink on each side of it.
@@ -41,40 +44,25 @@ const HEAD_DROP := 0.5
 const NECK := 0.6
 
 
-## A body of lines turns over as well as it stands: the stick avatar flips
-## (Acrobatics), which the robed figures cannot.
-func acrobatic() -> bool:
-	return true
-
-
-func draw_back(art: PlayerArt, _pose: Dictionary) -> bool:
-	frames_drawn += 1
-	drawn = Rect2(art._hip, Vector2.ZERO)
-	return true
-
-
-func draw_leg(art: PlayerArt, knee: Vector2, foot: Vector2, back: bool) -> bool:
+func draw_leg(art: PlayerArt, knee: Vector2, foot: Vector2, back: bool) -> void:
 	var colour := art.cloth_dark if back else art.cloth
 	var toe := foot + Vector2(1.4 * art._f, 0.0)
 	_stroke(art, [art._hip, knee, foot, toe], colour)
-	return true
 
 
-func draw_arm(art: PlayerArt, hand: Vector2, back: bool) -> bool:
+func draw_arm(art: PlayerArt, hand: Vector2, back: bool) -> void:
 	var colour := art.cloth_dark if back else art.cloth
 	_stroke(art, [art._shoulder, art._elbow(hand), hand], colour)
-	return true
 
 
 ## The spine through the rig's own torso points, so a lean or a tilt bends it
-## where the robe would bend, then the neck.
-func draw_body(art: PlayerArt, _pose: Dictionary) -> bool:
+## where a body bends, then the neck.
+func draw_body(art: PlayerArt, _pose: Dictionary) -> void:
 	var neck := art._shoulder.lerp(_head_centre(art), NECK)
 	_stroke(art, [art._hip, art._waist, art._chest, art._shoulder, neck], art.cloth)
-	return true
 
 
-func draw_head(art: PlayerArt, pose: Dictionary) -> bool:
+func draw_head(art: PlayerArt, pose: Dictionary) -> void:
 	var c := _head_centre(art)
 	_disc(art, c, HEAD_R + CASING, art.ink)
 	_disc(art, c, HEAD_R, head_lit)
@@ -85,7 +73,7 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> bool:
 		var a := -PI * 0.5 + PI * float(i) / 8.0
 		shade.append(c + Vector2(cos(a), sin(a)) * HEAD_R)
 	_poly(art, shade, head_shade)
-	var look: float = float(pose["hood_face"])
+	var look: float = float(pose["face"])
 	var fdir: float = art._f * signf(look) * maxf(absf(look), 0.3)
 	var eye := c + Vector2(HEAD_R * 0.5 * fdir, -HEAD_R * 0.12)
 	if float(pose["glint"]) > 0.0:
@@ -95,7 +83,6 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> bool:
 			eye + Vector2(-0.8, -0.2), eye + Vector2(0.8, -0.2),
 			eye + Vector2(0.8, 0.3), eye + Vector2(-0.8, 0.3),
 		]), art.ink)
-	return true
 
 
 ## --- the pieces -------------------------------------------------------------

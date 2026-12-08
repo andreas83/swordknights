@@ -43,6 +43,11 @@ const CATALOGUE := {
 	},
 }
 
+## Where the player's choice is kept (SETTINGS, THEME), through UserData like
+## every other save, so a test run never reads or writes the player's own.
+const PATH := "user://theme.cfg"
+const SECTION := "theme"
+
 ## The theme in use. Read it; set it through use().
 static var current: StringName = REFERENCE
 
@@ -83,6 +88,30 @@ static func use(id: StringName) -> bool:
 	source.texture = atlas
 	current = id
 	return true
+
+
+## The theme the player chose, or the reference when nothing usable is saved:
+## no file, a file that is not one, or the id of a theme this build does not
+## have -- a save outlives the build that wrote it.
+static func saved_choice() -> StringName:
+	var file := ConfigFile.new()
+	if file.load(UserData.at(PATH)) != OK:
+		return REFERENCE
+	var id := StringName(str(file.get_value(SECTION, "id", REFERENCE)))
+	return id if CATALOGUE.has(id) else REFERENCE
+
+
+## Keeps `id` as the player's choice. It does not use it: use() does.
+static func save_choice(id: StringName) -> Error:
+	var file := ConfigFile.new()
+	file.set_value(SECTION, "id", String(id))
+	return file.save(UserData.at(PATH))
+
+
+## The theme after `id` in the catalogue, `by` steps on, round the end.
+static func step(id: StringName, by: int) -> StringName:
+	var all := ids()
+	return all[posmod(maxi(all.find(id), 0) + by, all.size())]
 
 
 ## Back to the theme the game was made in.

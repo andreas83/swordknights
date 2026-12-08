@@ -396,6 +396,28 @@ static func claims(screen: Node, point: Vector2) -> bool:
 	return controls != null and not controls.button_at(point).is_empty()
 
 
+## A page's whole `_input()`: a touch going down is handed to `tap` where it
+## is in `page`'s coordinates, and one that `tap` took is marked handled, so
+## nothing under the page takes it as well. Touch only -- a real touch also
+## makes an emulated mouse click, which would be a second tap.
+##
+## One call for every page with something to tap, because the order in it is
+## not optional: the viewport is asked for *before* the tap. A tap may open
+## another scene, and SceneTree.change_scene_to_file() takes the running one
+## out of the tree at once; a node that has left the tree has no viewport to
+## tell. Each page used to ask afterwards, in six lines of its own, and every
+## mode opened by a thumb was a script error
+## (tests/unit/test_title_taps.gd).
+static func tapped(page: CanvasItem, event: InputEvent, tap: Callable) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch == null or not touch.pressed:
+		return
+	var viewport := page.get_viewport()
+	var local := page.make_input_local(touch) as InputEventScreenTouch
+	if tap.call(local.position):
+		viewport.set_input_as_handled()
+
+
 ## Where a touch is, in the surface's own coordinates -- the ones the buttons
 ## are laid out and drawn in.
 ##

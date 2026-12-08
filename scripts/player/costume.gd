@@ -1,105 +1,68 @@
 class_name Costume
 extends RefCounted
-## What a figure wears over the shared skeleton. This base class is the prince,
-## and it draws nothing: his hood, robe, sash and cloak are PlayerArt's own
-## drawing helpers, exactly as they were before there was a second figure.
+## What draws a figure on the skeleton PlayerArt poses. One is worn: the stick
+## (scripts/player/stick_costume.gd).
 ##
-## ## Why a costume layer and not a second PlayerArt
+## ## Why the drawing is a layer and not PlayerArt's own
 ##
 ## PlayerArt does three jobs: it turns a state into a **pose** (`_posture()`),
-## turns the pose into a **rig** of points (`_rig()`), and draws **planes** on
-## that rig. Only the third job differs between the prince and the heroine.
-## Everything that makes a pose read -- the lean, the stride, the arm angles,
-## the sword's arc, the squash on a landing -- lives in the first two, and a
-## pose added to player_art.gd has to reach every figure without anyone
-## remembering to copy it. A forked HeroineArt would have drifted from the
-## first new pose on; a FighterArt for each figure would have doubled again.
+## turns the pose into a **rig** of points (`_rig()`), and has the figure drawn
+## on that rig. Everything that makes a pose read -- the lean, the stride, the
+## arm angles, the sword's arc, the squash on a landing -- lives in the first
+## two, and a pose added to player_art.gd has to reach every figure, and the
+## duel's fighter, without anyone remembering to copy it. So what a figure
+## looks like is kept out of them. A costume draws the figure's layers, in
+## PlayerArt's order, and nothing else:
 ##
-## So a costume replaces whole layers of the drawing and nothing else:
+##     back   behind the limbs
+##     leg    one call a leg, both behind the body
+##     arm    the far one behind the body, the near one over it
+##     body   over the legs and the far arm
+##     head   over everything
 ##
-##     back   behind the legs        the prince's cloak
-##     body   over the legs and arm  the prince's robe and sash
-##     head   over everything        the prince's hood
+## It bends every limb at PlayerArt's own joints. The sword, the ledge grip
+## and the contact shadow are not a costume's: the duel's sword is drawn along
+## the rect the simulation fights with, and no figure may move that.
 ##
-## and two more for the limbs, one call per leg and per arm:
-##
-##     leg    behind the robe        the prince's tapered legs and boots
-##     arm    back one behind, front one over the body
-##
-## The robed figures leave the limbs to PlayerArt, because the limbs are where
-## the pose is legible and they do not change with the clothes. A figure whose
-## *build* differs -- the stick avatar's lines, the 3D model's volumes -- has
-## to replace them too, and it still bends them at PlayerArt's own joints. The
-## sword, the ledge grip and the contact shadow stay shared by every figure:
-## the duel's sword is drawn along the rect the simulation fights with, and no
-## costume may move that. Each `draw_*` returns true when it has drawn that
-## layer and false to leave it to PlayerArt -- which is how this base class is
-## the prince without a line of drawing.
+## The layer was built for the game's first figures, a hooded prince and a
+## robed heroine, so that the second would not be a second PlayerArt
+## (docs/character.md, "History: the robed figures"). They are gone and the
+## seam stays: it is why the stick was a file and not a fork, and where
+## another figure would go.
 ##
 ## A costume reads the rig PlayerArt has just built, through PlayerArt's own
 ## underscore fields and helpers. They are underscore-named because nothing
-## *outside the drawing* should read them; a costume is the drawing, split into
-## a file per figure. A pose field a new layer needs is added to `_pose()` and
-## read here, the same rule as for PlayerArt's own helpers: never special-case
-## a state inside a layer.
-##
-## A costume may keep cosmetic state for its own secondary motion (the
-## heroine's braid does). `tick()` runs from PlayerArt._process, never from
-## physics, so like the cloth lag it is presentation that a replay or a network
-## peer is free to draw differently.
+## *outside the drawing* should read them; a costume is the drawing, in a file
+## of its own. A pose field a new layer needs is added to `_pose()` and read
+## here: never special-case a state inside a layer.
 
 ## How many frames this costume has drawn, and the box around what it drew on
-## the last one, in the art node's space. A test reads them to prove a layer
+## the last one, in the art node's space. A test reads them to prove a figure
 ## was drawn rather than assuming it; nothing in the game does.
 var frames_drawn := 0
 var drawn := Rect2()
 
 
-## Called once per rendered frame, before the frame is drawn.
-func tick(_art: PlayerArt, _delta: float) -> void:
+## Behind the limbs, and the first layer of every frame: the count and the box
+## start here, so a costume with a back layer of its own calls this first.
+func draw_back(art: PlayerArt, _pose: Dictionary) -> void:
+	frames_drawn += 1
+	drawn = Rect2(art._hip, Vector2.ZERO)
+
+
+func draw_body(_art: PlayerArt, _pose: Dictionary) -> void:
 	pass
 
 
-## The first layer of every frame, so the base class counts frames here too:
-## the prince's are drawn by PlayerArt, but they are still frames drawn.
-func draw_back(_art: PlayerArt, _pose: Dictionary) -> bool:
-	frames_drawn += 1
-	return false
-
-
-func draw_body(_art: PlayerArt, _pose: Dictionary) -> bool:
-	return false
-
-
-func draw_head(_art: PlayerArt, _pose: Dictionary) -> bool:
-	return false
+func draw_head(_art: PlayerArt, _pose: Dictionary) -> void:
+	pass
 
 
 ## One leg, hip to `knee` to `foot`; `back` is the far one.
-func draw_leg(_art: PlayerArt, _knee: Vector2, _foot: Vector2, _back: bool) -> bool:
-	return false
-
-
-## One arm, shoulder to `hand`; `back` is the far one.
-func draw_arm(_art: PlayerArt, _hand: Vector2, _back: bool) -> bool:
-	return false
-
-
-## Whether this figure flips and spins (Acrobatics). False for the robed
-## figures: their cloth is drawn on horizontal rungs and comes apart upside
-## down.
-func acrobatic() -> bool:
-	return false
-
-
-## Called when the figure changes into another costume, so one that hung
-## nodes on the art takes them away with it.
-func take_off(_art: PlayerArt) -> void:
+func draw_leg(_art: PlayerArt, _knee: Vector2, _foot: Vector2, _back: bool) -> void:
 	pass
 
 
-## The colours a player chose for this costume beyond the accent, so the duel
-## can hold every one of them clear of both teams' colours
-## (tests/unit/test_duel_seats_distinct.gd).
-func worn_colours() -> Array[Color]:
-	return []
+## One arm, shoulder to `hand`; `back` is the far one.
+func draw_arm(_art: PlayerArt, _hand: Vector2, _back: bool) -> void:
+	pass

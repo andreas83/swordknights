@@ -23,11 +23,16 @@ extends Control
 ##
 ## ## What cannot be chosen
 ##
-## Rows that would change nothing are shown, dimmed, and skipped: the prince's
-## hair and face are under his hood, and player two's robe is sea-green,
-## because in a duel the robe is always the seat's colour (FighterArt.dress).
-## Showing them dimmed rather than hiding them keeps the list from reflowing
-## when the figure changes, and says *why* the row is not there to change.
+## A row that would change nothing is shown, dimmed, and skipped: player two's
+## body is sea-green, because in a duel the body is always the seat's colour
+## (FighterArt.dress). Showing it dimmed rather than hiding it keeps the list
+## from reflowing when the player changes, and says *why* the row is not
+## there to change.
+##
+## The head is open for both, because a duel draws it: the skin a player
+## chose, on either seat. Its first choice is no skin but the side's own
+## colour (CharacterLook.skins), so for player two it reads SEA-GREEN and is
+## drawn so, here and in the duel.
 ##
 ## Every change is saved at once (Wardrobe.save), so a phone that kills the app
 ## from the background never loses a choice.
@@ -42,6 +47,8 @@ const ROW_HEIGHT := 15.0
 const LIST_TOP := 38.0
 ## The floor of the arch the figure stands on, in canvas units from the top.
 const SILL_Y := 122.0
+## How far short of the arch the caption beside it stops.
+const CAPTION_AIR := 3.0
 ## The large preview is drawn at a whole multiple, so its edges stay hard.
 const PREVIEW_SCALE := 3.0
 ## How thick the arch's frame is.
@@ -72,6 +79,8 @@ var _hold := 0.0
 var _time := 0.0
 var _row_rects: Array[Rect2] = []
 var _value_rects: Array[Rect2] = []
+var _caption_rect := Rect2()
+var _niche_rect := Rect2()
 var _preview: FigurePreview
 var _actual: FigurePreview
 
@@ -105,6 +114,18 @@ func rows() -> Array[Dictionary]:
 	return ROWS
 
 
+## Where the caption was last drawn and the niche the arch stands in; both
+## empty until the page has been drawn. For the test that keeps one out of
+## the other: a line of text running behind an arch is not otherwise a thing a
+## test can see.
+func caption_rect() -> Rect2:
+	return _caption_rect
+
+
+func niche_rect() -> Rect2:
+	return _niche_rect
+
+
 func index() -> int:
 	return _index
 
@@ -131,9 +152,20 @@ func value_text(row: int) -> String:
 	var id := String(ROWS[row]["id"])
 	if id == "player":
 		return PLAYER_NAMES[_player]
-	if not is_open(row):
+	if _is_the_seats(row):
 		return "SEA-GREEN"
 	return String(_look.option(id)["name"])
+
+
+## Whether a row's value is player two's seat colour and no colour of the
+## look's: the body always, and the head while it is its side's. One answer
+## for the word and the swatch, so a row cannot name one colour and show
+## another.
+func _is_the_seats(row: int) -> bool:
+	if _player != Wardrobe.PLAYER_TWO:
+		return false
+	var id := String(ROWS[row]["id"])
+	return id == "outfit" or (id == "skin" and _look.has_team_head())
 
 
 func move(by: int) -> void:
@@ -208,28 +240,22 @@ func tap(at: Vector2) -> bool:
 	return false
 
 
-## The previews wear what the game will draw: player one in the chosen robe,
-## player two in the seat's sea-green.
+## The previews wear what the game will draw: player one the adventure's
+## look, player two the look as the sea-green seat wears it -- put on by the
+## duel's own rule, so the head here is the head there.
 func _dress_previews() -> void:
 	for art: FigurePreview in [_preview, _actual]:
 		if art == null:
 			continue
 		_look.dress(art)
 		if _player == Wardrobe.PLAYER_TWO:
-			art.cloth = FighterArt.seat_cloth[1]
-			art.cloth_dark = FighterArt.seat_cloth_dark[1]
-			art.cloak_shade = FighterArt.seat_cloak[1]
+			FighterArt.wear_seat(art, Wardrobe.PLAYER_TWO)
 
 
 ## --- input ------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	var touch := event as InputEventScreenTouch
-	if touch == null or not touch.pressed:
-		return
-	var local := make_input_local(touch) as InputEventScreenTouch
-	if tap(local.position):
-		get_viewport().set_input_as_handled()
+	TouchControls.tapped(self, event, tap)
 
 
 func _process(delta: float) -> void:
@@ -293,15 +319,21 @@ func _draw() -> void:
 		_draw_row(row, Rect2(list.position.x, list.position.y + row * ROW_HEIGHT,
 			list.size.x, ROW_HEIGHT))
 
-	# One caption slot, so choosing does not reflow anything. It may run on
-	# under the arch's sill: the sill is the only thing there.
-	# With the thumbs up the JUMP button sits at the end of that line, so the
-	# caption keeps to the list's own width.
-	var surface := get_node_or_null(^"TouchControls/Surface") as Control
-	var room := list.size.x + 8.0 if surface != null and surface.visible else wide - 8.0
+	# One caption slot, so choosing does not reflow anything. The list ends
+	# above the arch's sill, so the line under it is beside the arch and stops
+	# short of it -- which also keeps it clear of the JUMP button, when the
+	# thumbs are up. (Six rows ended below the sill, and the line could run on
+	# under it; cut to three it ran on behind the arch instead, with the end
+	# of every sentence lost in it.) UiFont.fit() falls back on a caption's
+	# last phrasing whatever the room, so the last one of each is written to
+	# fit beside the arch on the narrowest screen (_caption()).
+	var caption_at := Vector2(list.position.x + 8.0, list.end.y + 5.0)
+	var room := niche.position.x - caption_at.x - CAPTION_AIR
 	var caption := UiFont.fit(_caption(), room, UiFont.Cut.MICRO)
-	UiFont.draw_text(self, caption, Vector2(list.position.x + 8.0, list.end.y + 5.0),
+	var used := UiFont.draw_text(self, caption, caption_at,
 		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.LEFT, 0.6)
+	_caption_rect = Rect2(caption_at, Vector2(used, UiFont.cap(UiFont.Cut.MICRO)))
+	_niche_rect = niche
 
 	_draw_niche(niche)
 	_draw_hint(content, cx, rail)
@@ -349,36 +381,35 @@ func _draw_row(row: int, rect: Rect2) -> void:
 ## The colour a row's value names, or null for a row that names no colour.
 func _swatch(row: int) -> Variant:
 	var id := String(ROWS[row]["id"])
+	if _is_the_seats(row):
+		return FighterArt.seat_cloth[Wardrobe.PLAYER_TWO]
 	if id == "outfit":
-		return _look.option(id)["cloth"] if is_open(row) else FighterArt.seat_cloth[1]
+		return _look.option(id)["cloth"]
 	if id == "skin":
 		return _look.option(id)["lit"]
 	return null
 
 
-## One line under the list about the selected row: longest phrasing first.
+## One line under the list about the selected row: the phrasing for the room
+## beside the arch at full width first -- 173 units, which is all there ever
+## is, the page being no wider than its list and its arch -- and last one
+## that fits there at 240 units wide, a 4:3 tablet, where the room is 99.
+## fit() draws the last whatever the room
+## (tests/unit/test_wardrobe_screen.gd holds every one of them clear).
 func _caption() -> PackedStringArray:
 	match String(ROWS[_index]["id"]):
 		"player":
 			if _player == Wardrobe.PLAYER_ONE:
-				return PackedStringArray([
-					"ADVENTURE, ENDLESS AND THE CRIMSON SEAT", "ADVENTURE AND CRIMSON SEAT",
-				])
-			return PackedStringArray([
-				"THE SEA-GREEN SEAT OF A DUEL", "THE SEA-GREEN SEAT",
-			])
-	match String(ROWS[_index]["id"]):
+				return PackedStringArray(["ADVENTURE AND CRIMSON SEAT", "CRIMSON SEAT"])
+			return PackedStringArray(["THE SEA-GREEN SEAT", "SEA-GREEN SEAT"])
 		"outfit":
-			return PackedStringArray([
-				"THE STICK'S BODY · CRIMSON IN A DUEL", "CRIMSON IN A DUEL",
-			])
+			return PackedStringArray(["CRIMSON IN A DUEL", "THE BODY"])
 		"skin":
-			return PackedStringArray([
-				"THE STICK'S HEAD · ONLY THE LOOK", "ONLY THE LOOK",
-			])
-	return PackedStringArray([
-		"SAME REACH, SAME HITBOX · ONLY THE LOOK", "ONLY THE LOOK CHANGES",
-	])
+			# The side's colour is the seat's in a duel; a skin is the player's.
+			if _look.has_team_head():
+				return PackedStringArray(["THE SEAT'S IN A DUEL", "SEAT COLOUR"])
+			return PackedStringArray(["KEPT IN A DUEL"])
+	return PackedStringArray()
 
 
 ## The arch the figure stands in: a horseshoe frame with the sky through it, a

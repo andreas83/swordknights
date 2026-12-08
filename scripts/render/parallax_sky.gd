@@ -74,6 +74,13 @@ var east := false
 var windows_lit := false
 
 var _layers: Array = []
+## The recipe _layers was built from: its skyline, its moon, its bands by
+## name. Drawn from this and not from the theme in use: a house has none of a
+## tower's parts, so a sky that asked the theme again on every frame failed on
+## every block the moment a theme was set under it. That is not allowed
+## (GameTheme.use()), and it still must not be a crash -- nor one theme's
+## houses under another's moon. Names only, so no tone is kept.
+var _recipe: Dictionary = GameTheme.recipe()
 var _time: float = 0.0
 
 
@@ -93,12 +100,12 @@ func _build() -> void:
 	_layers.clear()
 
 	var span := 1600.0
-	var towers: bool = GameTheme.recipe()["skyline"] == &"towers"
+	_recipe = GameTheme.recipe()
 	for index: int in _DEPTHS.size():
 		var scale := 0.55 + _DEPTHS[index]
 		var buildings: Array = []
 		var x := -320.0
-		while towers and x < span:
+		while _has_towers() and x < span:
 			var block := _tower_block(rng, scale, index)
 			block["x"] = x
 			buildings.append(block)
@@ -120,13 +127,12 @@ func _draw() -> void:
 	_draw_sky(view)
 
 	var cam := camera.global_position if camera != null else Vector2.ZERO
-	var recipe := GameTheme.recipe()
-	if bool(recipe["moon"]):
+	if bool(_recipe["moon"]):
 		_draw_moon(view, cam)
 	elif shows_sun():
 		_draw_sun(view, cam)
 	_draw_flock(view, cam)
-	if recipe["skyline"] == &"towers":
+	if _has_towers():
 		_draw_towers(view, cam)
 		return
 
@@ -172,9 +178,13 @@ func _draw_sky(view: Vector2) -> void:
 		draw_rect(Rect2(0.0, top, view.x, bottom - top + 1.0), _band(i))
 
 
+func _has_towers() -> bool:
+	return _recipe["skyline"] == &"towers"
+
+
 ## The colour of sky band `index`, between noon and dusk, and on to night.
 func _band(index: int) -> Color:
-	var named: Array = GameTheme.recipe()["sky"]
+	var named: Array = _recipe["sky"]
 	if not named.is_empty():
 		return Palette.tone(named[index])
 	var day := Palette.sky_stops[index].lerp(Palette.dusk_sky_stops[index], dusk)
@@ -350,8 +360,13 @@ func _draw_tower_block(b: Dictionary, x: float, baseline: float, color: Color,
 ## The moon: one hard pale disc high on the far side of the sky from where the
 ## reference hangs its sun, a ring of thin light about it, and two seas.
 func _draw_moon(view: Vector2, cam: Vector2) -> void:
+	# To the right, and never as far in as the middle: the disc is paper, which
+	# is the tone of everything written across the top of a screen -- the
+	# title's wordmark, a duel's zone caption -- and at 0.74 it sat on the
+	# wordmark's last letter and drifted under the caption. The farthest
+	# thing in the sky has the least business moving, besides.
 	var at := Vector2(
-		maxf(view.x * 0.74 - cam.x * SUN_DRIFT, view.x * 0.42), view.y * 0.2)
+		maxf(view.x * 0.86 - cam.x * SUN_DRIFT, view.x * 0.68), view.y * 0.2)
 	draw_circle(at, 30.0, Palette.with_alpha(Palette.light_soft, 0.05))
 	draw_circle(at, 19.0, Palette.with_alpha(Palette.light_soft, 0.08))
 	draw_circle(at, 11.0, Palette.paper)

@@ -430,6 +430,21 @@ looks for anything they can set. Off by default, saved at once to
 boots the game plays unassisted, whatever a developer last chose. Six rows
 made the pitch 15 rather than 16, or the build line landed on the rail's hint.
 
+**THEME** chooses the place the game is in (`GameTheme`, `docs/roadmap.md`).
+It is the page's one row that is neither a gauge nor a switch: left, right,
+JUMP and a tap each step through the catalogue, and the row shows the theme
+by name -- lit while it is not the theme the title is standing in. That
+distinction is the whole design. A theme is set before a scene is built and
+never under one, and this page is drawn over a standing title, so the row
+only chooses; closing the page is what uses the choice, by taking the title
+down and building it again (`MenuScene._close_settings()`), at once, so the
+standing title is never drawn in a ramp it was not built in. The choice is
+saved to
+`user://theme.cfg` when it is used and read at boot; `-- --theme <id>` on the
+command line outranks it without changing it. Eight rows made the pitch 12
+and the drop 26, for the reason seven made them 13 and 30. Twelve is as tight
+as rows of seven-unit capitals go: a ninth row means a second page.
+
 ### Chapter select
 
 The title screen's ADVENTURE opens *The Last Light*'s chapter select
@@ -540,33 +555,72 @@ true on every touch laptop; the page and the lobby take its answer through a
 
 ### Wardrobe
 
-`scripts/ui/wardrobe_screen.gd`, `scenes/wardrobe.tscn`: choose the figure each
-player plays — the prince or the heroine — and what it wears. Like SOUND it is
-not a mode, so it is a row of the title screen (`WARDROBE`) and not an entry in
-`ModeRegistry`; unlike SOUND it is its own scene, because it carries two live
-figures and the title screen should not.
+`scripts/ui/wardrobe_screen.gd`, `scenes/wardrobe.tscn`: choose the colours
+each player's figure wears. There is one figure, the stick
+(`docs/character.md`, *The stick: the one figure*), so there is nothing else
+to choose. Like SETTINGS it is not a mode, so it is a row of the title screen
+(`WARDROBE`) and not an entry in `ModeRegistry`; unlike SETTINGS it is its own
+scene, because it carries two live figures and the title screen should not.
 
-![the wardrobe at 320 units (player one, the heroine) and at 440 (player two, the sea-green seat)](wardrobe.png)
+![the wardrobe at 320 units (player one) and at 440 (player two, the sea-green seat, in a sand head)](wardrobe.png)
 
-Six rows on the left, the figure on the right:
+Three rows on the left, the figure on the right:
 
 | Row | Choices | Notes |
 | --- | --- | --- |
-| FOR | PLAYER ONE, PLAYER TWO | one is the adventure, Endless, the feel lab and the crimson duel seat; two is the sea-green seat |
-| FIGURE | PRINCE, HEROINE | same body, same hitbox; only the look changes |
-| ROBE | CRIMSON, EMBER, SAFFRON, WINE | the adventure's; locked to SEA-GREEN for player two |
-| SASH | GOLD, PALE, FIRE, INK | sash and hood crest, or headband, belt and ribbon |
-| HAIR | RAVEN, CHESTNUT, HENNA, GOLD | the heroine's; HOODED for the prince |
-| SKIN | SAND, AMBER, COPPER, UMBER | the heroine's face; HOODED for the prince |
+| FOR | PLAYER ONE, PLAYER TWO | one is the adventure, Endless, the feel lab and the crimson duel seat; two is the sea-green seat, whoever sits in it: the second player on one keyboard, or the computer |
+| ROBE | CRIMSON, EMBER, SAFFRON, WINE | the body's colour, and the adventure's: closed and shown as SEA-GREEN for player two |
+| SKIN | CRIMSON, SAND, AMBER, COPPER, UMBER | the head's colour, in the adventure and in a duel; open for both players, and the first reads SEA-GREEN for player two |
+
+The rows kept the names the robed figures gave them: ROBE is the stick's body
+and SKIN its head. There were six -- FIGURE (prince or heroine), SASH and HAIR
+went with the figures that had them.
 
 Every option is a ramp of `Palette` steps, never a free colour: the figure
-has to keep its four tones against gold and crimson terrain, and a skin or
-hair tone from outside the palette would be the one thing in the frame not lit
-by the same sun (`CharacterLook`'s docstring argues it in full).
+has to keep its tones against gold and crimson terrain, and a colour from
+outside the palette would be the one thing in the frame not lit by the same
+sun (`CharacterLook`'s docstring argues it in full).
 
-**Rows that change nothing are shown dimmed and skipped**, not hidden, so the
-list does not reflow when the figure changes and the dimmed value says why the
-row is not there to change.
+**A row that changes nothing is shown dimmed and skipped**, not hidden, so the
+list does not reflow between the two players and the dimmed value says why the
+row is not there to change. Player two's ROBE is the one such row.
+
+**What a duel shows of it: the head.** The body is the seat's
+(`FighterArt.seat`), so ROBE is played in the adventure, Endless and the feel
+lab, which are player one's, and nowhere else. SKIN is played everywhere: a
+duel draws the head a player chose, on whichever seat they sit in. The seat
+used to claim the head as well, and player two's SKIN -- open, previewed as a
+crimson head on a sea-green body -- was a choice no duel drew.
+
+The first SKIN is the exception, because it is no skin: it is the head in its
+side's colour, the stick all of one cloth (`CharacterLook.skins`, `team`). The
+adventure's side is crimson. A duel's is the seat's, so that head is crimson
+in one seat and sea-green in the other -- which is what the row reads for
+player two, and what the swatch and the preview show. The four skins are no
+team's colour, so they can be drawn on either seat, and between the two rules
+a head is its own team's or nobody's, never the other's. The preview is
+dressed by the rule the duel uses (`FighterArt.wear_seat()`), and
+`tests/unit/test_wardrobe_screen.gd` holds the two to the same colours for
+every head there is.
+
+"No team's colour" is exact, not generous: the skins are steps of the world's
+own ramp, and in the reference palette UMBER is a red two steps from the
+crimson seat's. On the sea-green seat it is a red head on a teal body. Judged
+on rendered duels in both themes, the body is what tells the seats apart and
+it does so with any head; a skin is also a thing a player chose to be, and
+none is closed to either seat.
+
+**The caption** under the rows speaks for the selected one. It is level with
+the arch now that the list is three rows -- under six it sat below the sill,
+where it could run on -- so it stops short of the niche and falls back to a
+shorter wording (`UiFont.fit`). `fit` draws a caption's last wording whatever
+the room, so the last of each is written for the narrowest screen: 240 units,
+a 4:3 tablet, where the room beside the arch is 99. The first is written for
+173, which is all the room there is on any screen: the page is never wider
+than its list and its arch. SKIN's line says what a duel does with the head
+-- `KEPT IN A DUEL` for a skin, `THE SEAT'S IN A DUEL` for the side's colour.
+`tests/unit/test_wardrobe_screen.gd` holds every row of both players clear of
+the arch at 240, 320 and 440 units.
 
 **The preview** is the real figure — `FigurePreview` is a `PlayerArt` driven
 through the same body seam as `FighterArt`, posed by a clock instead of a
@@ -583,25 +637,30 @@ the right half forward. The list is on the **left** because the JUMP and SWORD
 buttons own the bottom right; `tests/unit/test_wardrobe_screen.gd` asserts no
 row's hit rectangle reaches a thumb button's. A tap holds the stick off for a
 moment, since the same thumb has just started a stick. With the thumbs up, the
-caption under the list keeps to the list's width, clear of JUMP.
+caption under the list keeps to the list's width, clear of JUMP, which is the
+width it keeps beside the arch anyway.
 
 **Saving.** Every change is written at once to `user://wardrobe.cfg`
 (`scripts/player/wardrobe.gd`), as ids rather than positions. A missing file,
 a file that does not parse, an unknown id or a value of the wrong type falls
-back to the default for exactly what is missing — the prince, as the game drew
-him before there was a wardrobe. `tests/unit/test_wardrobe_save.gd` holds the
-round trip and each of those fallbacks. The page takes its file through an
+back to the default for exactly what is missing — the stick in crimson. A
+file from before there was one figure still loads: `prince` and `heroine`
+name no figure now and fall back to the stick, and the `sash` and `hair` it
+carries are not read. `tests/unit/test_wardrobe_save.gd` holds the round trip
+and each of those fallbacks. The page takes its file through an
 injected `store_path`, so tests and `tests/ui_screens.gd` never touch the real
 one.
 
-**The duel's seats stay apart.** In a duel the robe's three planes are always
-the seat's team colour, put on after the look (`FighterArt.dress`) and again
-when the art binds to its fighter; and no choosable colour belongs to either
-team, so seat one can never carry teal and seat two never crimson.
-`tests/unit/test_duel_seats_distinct.gd` walks all 512 looks for both seats.
-Online, each phone shows its own seat in player one's look and the other seat
-in the look the other phone sent, held to the same seat colour
-(`docs/netplay.md`, *The looks*).
+**The duel's seats stay apart.** In a duel the stick's body is the seat's
+team colour, put on after the look (`FighterArt.dress`) and again when the
+art binds to its fighter, and a head in a side's colour is repainted with it,
+so seat one can never carry teal and seat two never crimson.
+`tests/unit/test_duel_seats_distinct.gd` holds it for both seats, for every
+body and head a look can name, and for a look that arrived over the wire,
+whatever it claims. Online, each phone still dresses its own seat in player
+one's look and the other seat in the look the other phone sent
+(`docs/netplay.md`, *The looks*): the seat's colour on the body, and each
+player's own head.
 
 The title screen's row pitch went from 13 to 12 units to make room for the
 seventh row: at 13 the caption under the list landed on the rail.
@@ -640,6 +699,15 @@ goes to anything but the nearest ring.
 A page whose rows can be tapped asks `TouchControls.claims(screen, point)`
 first: a tap that presses a thumb button is that button's, not also a tap on
 a row under it.
+
+And the whole of such a page's `_input()` is one call,
+`TouchControls.tapped(page, event, tap)`: a touch going down is handed to
+`tap` in the page's coordinates, and one that landed is marked handled. It
+asks for the viewport *before* the tap. A tap may open another scene, which
+takes the page out of the tree at once, and a page that has left the tree has
+no viewport to tell -- each page used to ask afterwards, in six lines of its
+own, and every mode opened by a thumb was a script error
+(`tests/unit/test_title_taps.gd`).
 
 ### What the buttons say
 
@@ -805,8 +873,8 @@ different typeface.
 
 ```sh
 # One frame per interface state, including the ones you cannot reach by
-# playing: pause, settings, a finished match, the wardrobe as the heroine
-# and as player two (wardrobe_heroine, wardrobe_two, wardrobe_touch), and
+# playing: pause, settings, a finished match, the wardrobe for each player
+# and with the thumbs up (wardrobe, wardrobe_two, wardrobe_touch), and
 # the duel page on a first launch, opened on VS CPU at HARD with the
 # thumbs up, and on a phone (duel_select, duel_select_cpu,
 # duel_select_phone), and that match (match_cpu).

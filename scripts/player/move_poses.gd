@@ -8,8 +8,7 @@ extends RefCounted
 ## while it is tucked, the heel leads the dive kick where PrinceMoves puts the
 ## kick's rect, and the sweep's leg is out along the floor exactly in its live
 ## window. Each returns only the fields it overrides; PlayerArt._pose() fills
-## in the rest, so the heroine's costume draws every one of them over the same
-## rig without a line of its own.
+## in the rest.
 ##
 ## Two of them borrow the duel's silhouettes (scripts/duel/fighter_art.gd) --
 ## the roll pitched forward rather than folded, the dive kick heel first --
@@ -40,12 +39,11 @@ static func for_state(state: Player.State, t: float) -> Dictionary:
 
 ## On hands and knees, pitched forward over the front hand: the crouch's
 ## height (Tuning.CROUCH_HEIGHT) -- the body the world and every foe see in
-## a crawl -- with the hood low and forward, the hands reaching one after the
-## other and the knees drawn up under the hem in counter-time. The sword
+## a crawl -- with the head low and forward, the hands reaching one after the
+## other and the knees drawn up under the body in counter-time. The sword
 ## stays in the back hand, laid flat along the floor, out of a one-tile
 ## ceiling: there is no room to carry it any other way, and the pose should
-## say that no swing is coming. Here, not in PlayerArt, so the heroine's
-## costume crawls on the same rig without a line of her own.
+## say that no swing is coming.
 static func crawl(t: float) -> Dictionary:
 	var c := sin(t * 9.0)
 	return {
@@ -57,23 +55,20 @@ static func crawl(t: float) -> Dictionary:
 		"stride": c * 1.6,
 		"knee": 1.6 + maxf(0.0, -c) * 1.2,
 		"stance": 0.9,
-		"hem_lift": 1.8,
-		"hem_fwd": -1.0,
-		"hem_spread": 1.0,
-		"hood_tilt": 0.55,
-		"hood_push": 1.0,
+		"shadow_spread": 1.0,
+		"head_push": 1.0,
 		"arm_a": 1.05 - c * 0.35, "arm_a_len": 5.4,
 		"arm_b": 1.25 + c * 0.35, "arm_b_len": 5.0,
-		"cloak_sweep": 2.0, "cloak_rise": -0.6, "cloak_flare": 0.9,
 		"blade": 3.05, "blade_len": 8.0,
 	}
 
 
-## Pitched forward over the knees and folded, hood tucked to the chest, the
-## cloak rolling over the back: inside the roll's 9 px while tucked, then the
-## rise -- up off a crouch, the hood coming up last. Folding the body down
-## without the pitch would sink the hips through the floor, because the hood
-## keeps its size (FighterArt._roll() found that out first).
+## Pitched forward over the knees and folded, head tucked to the chest:
+## inside the roll's 9 px while tucked, then the rise -- up off a crouch, the
+## head coming up last. Folding the body down without the pitch would sink
+## the hips through the floor, because the head keeps its size
+## (FighterArt._roll() found that out first). The stick turns right over
+## through the tuck (Acrobatics).
 static func roll(t: float) -> Dictionary:
 	var tuck := clampf(t / Tuning.ROLL_TUCK, 0.0, 1.0)
 	var rise := smoothstep(0.0, 1.0, clampf((t - Tuning.ROLL_TUCK) / Tuning.ROLL_RECOVER,
@@ -87,13 +82,9 @@ static func roll(t: float) -> Dictionary:
 		"tilt": (0.8 + 0.2 * spin) * down,
 		"stance": lerpf(1.0, 0.4, down),
 		"knee": 3.6 * down,
-		"hem_lift": 3.0 * down,
-		"hem_spread": 1.2 * down,
-		"hood_tilt": lerpf(0.1, 0.85, down),
+		"shadow_spread": 1.2 * down,
 		"arm_a": lerpf(1.4, 1.9, down), "arm_a_len": lerpf(6.2, 4.4, down),
 		"arm_b": lerpf(1.5, 2.2, down), "arm_b_len": lerpf(5.8, 4.0, down),
-		"cloak_sweep": lerpf(0.6, 1.2, down), "cloak_rise": 2.0 * down,
-		"cloak_flare": lerpf(1.0, 0.8, down),
 		"blade": lerpf(2.42, 3.0, down), "blade_len": lerpf(9.0, 7.0, down),
 	}
 
@@ -110,12 +101,8 @@ static func dive_kick() -> Dictionary:
 		"stride": 4.4,
 		"knee": -1.8,
 		"stance": 0.3,
-		"hem_lift": 5.4,
-		"hem_fwd": -2.2,
-		"hood_tilt": -0.25,
 		"arm_a": 2.6, "arm_a_len": 5.4,
 		"arm_b": -0.7, "arm_b_len": 5.6,
-		"cloak_sweep": 1.6, "cloak_rise": 1.0, "cloak_flare": 1.0,
 		"blade": 3.5, "blade_len": 8.5,
 	}
 
@@ -131,12 +118,9 @@ static func kick_land(t: float) -> Dictionary:
 		"stride": lerpf(2.6, 0.8, up),
 		"stance": 2.0,
 		"knee": -1.4,
-		"hem_lift": -0.6,
-		"hem_spread": 2.6,
-		"hood_tilt": lerpf(0.55, 0.1, up),
+		"shadow_spread": 2.6,
 		"arm_a": lerpf(1.7, 1.45, up), "arm_a_len": 6.4,
 		"arm_b": lerpf(1.9, 1.5, up), "arm_b_len": 6.0,
-		"cloak_sweep": 0.8, "cloak_rise": lerpf(2.6, 0.4, up), "cloak_flare": 1.6,
 		"blade": lerpf(2.6, 2.42, up), "blade_len": 9.0,
 	}
 
@@ -152,17 +136,12 @@ static func throw(t: float) -> Dictionary:
 		"squash": 0.99,
 		"sink": 0.6 + follow * 0.8,
 		"lean": lerpf(-1.8, 3.0, fling) - follow * 0.8,
-		"twist": lerpf(0.7, 1.0, fling),
 		"stride": lerpf(-0.6, 3.6, fling),
 		"stance": 1.6,
 		"knee": lerpf(0.6, -0.4, fling),
-		"hem_lift": 1.6,
-		"hem_fwd": lerpf(1.4, -2.0, fling),
-		"hem_spread": 0.6,
-		"hood_tilt": lerpf(-0.2, 0.25, fling),
+		"shadow_spread": 0.6,
 		"arm_a": lerpf(-2.4, 0.15, fling) + follow * 0.6, "arm_a_len": 6.8,
 		"arm_b": lerpf(0.6, 2.4, fling), "arm_b_len": 5.6,
-		"cloak_sweep": lerpf(-1.0, 2.6, fling), "cloak_rise": 1.0, "cloak_flare": 1.3,
 		"blade": lerpf(-2.6, -0.2, fling), "blade_len": 10.0,
 	}
 
@@ -179,12 +158,9 @@ static func sweep(t: float) -> Dictionary:
 		"stride": lerpf(1.0, 9.0, out),
 		"knee": lerpf(0.4, -3.0, out),
 		"stance": 0.6,
-		"hem_lift": lerpf(1.0, 3.2, out),
-		"hem_spread": 2.2,
-		"hood_tilt": 0.35,
+		"shadow_spread": 2.2,
 		"arm_a": 2.1, "arm_a_len": 5.0,
 		"arm_b": 2.5, "arm_b_len": 5.0,
-		"cloak_sweep": lerpf(0.6, 1.8, out), "cloak_flare": 1.3,
 	}
 
 
@@ -201,12 +177,9 @@ static func pickup(t: float) -> Dictionary:
 		"stride": 1.6,
 		"stance": 1.6,
 		"knee": -1.2 * low,
-		"hem_lift": -0.6,
-		"hem_spread": 1.8,
-		"hood_tilt": 0.2 + 0.4 * low,
+		"shadow_spread": 1.8,
 		"arm_a": lerpf(1.2, 0.9, low), "arm_a_len": 6.8,
 		"arm_b": 1.7,
-		"cloak_sweep": 0.6, "cloak_rise": 0.6 * low, "cloak_flare": 1.4,
 		"blade": lerpf(2.42, 0.25, low), "blade_len": 9.0,
 	}
 

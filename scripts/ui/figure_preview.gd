@@ -12,9 +12,8 @@ extends PlayerArt
 ## its physics, its footstep audio and its dust along, and a menu should not
 ## play footsteps.
 ##
-## The loop shows what the costume layers have to answer for: standing, the
-## run (what trails), a jump and a fall (what streams), a landing (what the
-## spring does), the swing and a hang.
+## The loop shows what a look has to answer for: standing, the run, a jump
+## and a fall, a landing (what the spring does), the swing and a hang.
 
 ## (pose, seconds)
 const LOOP: Array[Array] = [
@@ -81,17 +80,6 @@ func _has_body() -> bool:
 
 func _body_facing() -> int:
 	return facing
-
-
-func _body_motion() -> Vector2:
-	match pose_name:
-		&"run":
-			return Vector2(1.0, 0.0)
-		&"jump":
-			return Vector2(0.5, -0.9)
-		&"fall":
-			return Vector2(0.5, 0.9)
-	return Vector2.ZERO
 
 
 func _speed_share() -> float:
