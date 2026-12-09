@@ -12,6 +12,12 @@ extends SceneTree
 ##   5. Edge case: if the leader is already at the edge of the final zone, the
 ##      opponent spawns directly in front of the exit.
 ##
+## Step 3 is kept in everything but its distance. A screen and a half ahead is
+## a zone out of sight, and the owner said so; the spot is the furthest open
+## ground the window shows ahead of the leader, and only where the window
+## holds none, the nearest beyond it (MatchPlacement, "WHERE IT LEAVES STEP
+## 3"). Section 3 below holds exactly that, for every place a leader can stand.
+##
 ## THE PACIFIST LINE
 ## A leader who killed and ran must be able to jump over or roll under the
 ## respawn rather than being forced to fight it. That is a claim about the
@@ -27,10 +33,6 @@ extends SceneTree
 
 const Support := preload("res://tests/duel_support.gd")
 const MANIFEST := "res://levels/duel_zones.txt"
-
-## How far the search may nudge a spawn to find open ground, in pixels. The
-## specification says "roughly"; this is what roughly is allowed to mean.
-const NUDGE := float(ZoneStrip.SPAWN_SEARCH * ZoneStrip.TILE)
 
 var _s := Support.new()
 var _strip: ZoneStrip
@@ -50,7 +52,7 @@ func _physics_process(_delta: float) -> bool:
 		return true
 
 	_the_timer()
-	_one_and_a_half_screens()
+	_ahead_and_in_view()
 	_facing_the_leader()
 	_the_final_zone()
 	_the_pacifist_line()
@@ -93,18 +95,29 @@ func _the_timer() -> void:
 	fight.free()
 
 
-## --- 3. one and a half screens --------------------------------------------
+## --- 3. ahead of the leader, and in view -------------------------------------
 
-func _one_and_a_half_screens() -> void:
+func _ahead_and_in_view() -> void:
 	_s.equal(
-		DuelMatch.RESPAWN_LEAD, 720.0,
-		"the lead is 1.5 screens, and a screen is 480 px"
+		DuelMatch.RESPAWN_LEAD, 233.0,
+		"the lead is the leading wall of a window dragged to its anchor"
+	)
+	_s.check(
+		DuelMatch.RESPAWN_LEAD < _strip.zone_width() * 0.5,
+		"which is inside the half of the window ahead of a leader at its centre"
+	)
+	_s.check(
+		DuelMatch.RESPAWN_NEAREST < DuelMatch.RESPAWN_LEAD
+			and DuelMatch.RESPAWN_LEAD < DuelMatch.RESPAWN_REACH,
+		"nearest, lead and reach are in that order"
 	)
 
 	var fight := _open_match()
-	var spreads := PackedFloat32Array()
+	var lowest := 1.0e9
+	var highest := -1.0e9
+	var shown := 0
+	var beyond := 0
 	var pinned := 0
-	var checked := 0
 
 	for leader: int in 2:
 		fight.initiative = (
@@ -113,42 +126,66 @@ func _one_and_a_half_screens() -> void:
 		)
 		var direction := ZoneStrip.goal_direction(leader)
 		var victim := 1 - leader
-		for step: int in range(0, int(_strip.world_size().x), 32):
+		for step: int in range(0, int(_strip.world_size().x), 4):
 			var at := float(step)
 			fight.seats[leader].set_x(at)
 			var plan := fight.respawn_plan(victim)
 			if not _s.check(bool(plan["ok"]), "a spawn is found at x=%.0f" % at):
 				break
-			checked += 1
 			if bool(plan["pinned"]):
 				pinned += 1
 				continue
 			var spawn: Vector2 = plan["position"]
 			var ahead := (spawn.x - at) * float(direction)
-			spreads.append(ahead)
+			lowest = minf(lowest, ahead)
+			highest = maxf(highest, ahead)
 			if not _s.check(
-				ahead > 0.0,
-				"the spawn is AHEAD of the leader at x=%.0f (%.0f)" % [at, ahead]
-			):
-				break
-			if not _s.check(
-				absf(ahead - DuelMatch.RESPAWN_LEAD) <= NUDGE + float(ZoneStrip.TILE),
-				"the spawn is roughly 1.5 screens ahead at x=%.0f (%.0f px)"
+				ahead >= DuelMatch.RESPAWN_NEAREST,
+				"the spawn is ahead of the leader and not on top of them at x=%.0f (%.0f px)"
 					% [at, ahead]
 			):
 				break
+			var nearer := _open_ahead(at, direction, DuelMatch.RESPAWN_NEAREST, ahead - 1.0)
+			var further := _open_ahead(at, direction, ahead + 1.0, DuelMatch.RESPAWN_LEAD)
+			if ahead <= DuelMatch.RESPAWN_LEAD:
+				shown += 1
+				if not _s.equal(further, 0,
+						"it is the furthest open ground the window shows at x=%.0f" % at):
+					break
+			else:
+				beyond += 1
+				if not _s.equal(nearer, 0,
+						"beyond the window only where the window holds none, and then"
+						+ " the nearest, at x=%.0f" % at):
+					break
+				if not _s.check(
+					ahead <= DuelMatch.RESPAWN_REACH,
+					"and within reach at x=%.0f (%.0f px)" % [at, ahead]
+				):
+					break
 
-	var lowest := 1.0e9
-	var highest := -1.0e9
-	for value: float in spreads:
-		lowest = minf(lowest, value)
-		highest = maxf(highest, value)
-	print("  lead ahead of the leader: %.0f to %.0f px (wanted %.0f, nudge %.0f)"
-		% [lowest, highest, DuelMatch.RESPAWN_LEAD, NUDGE])
-	print("  %d placements checked, %d of them pinned against a gate"
-		% [checked, pinned])
+	print("  ahead of the leader: %.0f to %.0f px (lead %.0f, nearest %.0f, reach %.0f)"
+		% [lowest, highest, DuelMatch.RESPAWN_LEAD, DuelMatch.RESPAWN_NEAREST,
+			DuelMatch.RESPAWN_REACH])
+	print("  %d in the window, %d just beyond it, %d pinned against a gate"
+		% [shown, beyond, pinned])
 	_s.check(pinned > 0, "the final-zone edge case is reachable")
+	_s.check(beyond > 0, "and so is a window with no open ground ahead")
+	_s.check(shown > beyond * 4, "which is the exception: %d of %d" % [beyond, shown + beyond])
 	fight.free()
+
+
+## How many columns of open ground stand between `from` and `to` pixels ahead
+## of `at`, measured to their middles, inside the band a respawn may use.
+func _open_ahead(at: float, direction: int, from: float, to: float) -> int:
+	var band := _strip.spawn_columns()
+	var count := 0
+	for column: int in range(band.x, band.y + 1):
+		var ahead := (float(column * ZoneStrip.TILE) + ZoneStrip.TILE * 0.5 - at) \
+			* float(direction)
+		if ahead >= from and ahead <= to and _strip.is_open_ground(column):
+			count += 1
+	return count
 
 
 ## --- 4. facing the leader --------------------------------------------------
@@ -204,7 +241,8 @@ func _the_final_zone() -> void:
 		var standoff := float(ZoneStrip.GATE_STANDOFF * ZoneStrip.TILE)
 
 		# "At the edge of the final zone": the leader is deep into their last
-		# zone, so nothing is 1.5 screens further on — there is no further on.
+		# zone, so the window's leading wall is behind the gate — there is no
+		# further on.
 		fight.seats[leader].set_x(gate + float(-direction) * (standoff + 112.0))
 		var plan := fight.respawn_plan(1 - leader)
 		var spawn: Vector2 = plan["position"]

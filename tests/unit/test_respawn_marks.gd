@@ -91,3 +91,31 @@ func test_a_spot_off_the_screen_is_pointed_at_from_its_edge() -> void:
 	var inside := view.get_center() + Vector2(0.0, 10.0)
 	assert_true(hud.pointer_for(inside, content).is_empty(),
 		"a spot in the middle of the view is its own column, not an arrow")
+
+
+## The camera holds two fighters a whole view apart with MatchFraming.EDGE
+## beside each. Standing there is standing on the screen: no dot over them.
+## Judged at a phone's scale, a world pixel to a unit -- the test's own window
+## is small enough that six pixels are seventeen units, and anything passes.
+## Seen to fail with "on screen" read as inside the ring's twelve-unit inset.
+func test_a_fighter_at_the_edge_of_the_view_is_not_pointed_at() -> void:
+	var scene := _scene()
+	var hud := scene.get_node(^"HudLayer/Hud") as MatchHud
+	var camera := scene.get("camera") as MatchCamera
+	camera.screen_pixels = Vector2(1920.0, 1080.0)
+	camera.pixels_per_unit = 6.0
+	camera.setup(scene.get("fight") as DuelMatch)
+	await wait_process_frames(3)
+	assert_almost_eq(camera.zoom.x, 1.0, 0.001, "a world pixel is a unit, as on a phone")
+	var view := camera.view_rect()
+	var content := Rect2(Vector2.ZERO, hud.size)
+	var floor_y := view.get_center().y + 30.0
+	for feet: Vector2 in [Vector2(view.position.x + MatchFraming.EDGE, floor_y),
+			Vector2(view.end.x - MatchFraming.EDGE, floor_y)]:
+		assert_true(hud.pointer_for(feet, content).is_empty(),
+			"feet %.0f px inside the view are on screen: %s in %s"
+				% [MatchFraming.EDGE, feet, view])
+	for feet: Vector2 in [Vector2(view.position.x - 2.0, floor_y),
+			Vector2(view.end.x + 2.0, floor_y)]:
+		assert_false(hud.pointer_for(feet, content).is_empty(),
+			"and feet past the edge are pointed at: %s" % feet)

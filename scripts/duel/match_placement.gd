@@ -25,27 +25,60 @@ const BODY := Vector2(9.0, 22.0)
 ##   5. edge case: if the leader is already at the edge of the final zone, the
 ##      opponent spawns directly in front of the exit
 ##
-## Step 5 is not a separate branch here, it is the same clamp: the band of legal
-## respawn columns stops five tiles short of each gate, so a target that would
-## land behind the gate is pushed up against its mouth — which is what "directly
-## in front of the exit" is. The leader then has to get past a fighter standing
-## between them and the gate, which is the point of the rule.
+## WHERE IT LEAVES STEP 3
+## The build had step 3 as written, at 720 px: a zone beyond the window's
+## leading edge, where no framing that keeps a fighter readable reaches. The
+## owner found the respawn unclear, got a column of light and an arrow at the
+## screen's edge (RespawnBeacon), played it again and said what the arrow was
+## pointing at: the respawn is outside the visible area. A player came back at
+## the stick of a fighter they could not see, on strips with blades and water
+## on them, for the two seconds it takes two runners to close 480 px.
+##
+## So it is Nidhogg's own rule now -- back at the edge of the screen, in the
+## runner's way -- and the distance follows from the window instead of being
+## chosen (DuelMatch.RESPAWN_LEAD): the open ground furthest ahead that is no
+## further than `furthest`, the leading wall of a window dragged to its
+## anchor, and no nearer than `nearest`, which is out of a thrust's reach
+## three times over and most of a second's run, so neither arrives on the
+## other's blade. Still a design-screen constant: a phone and a desktop agree
+## about where a fighter comes back.
+##
+## Where the window ahead of the leader holds no open ground, a moat or a
+## flooded court being most of it, the spot is the nearest open ground beyond.
+## That is never further than DuelMatch.RESPAWN_REACH on any strip -- the
+## distance between the window's own walls, the widest two fighters ever stand
+## in one, so a spread the camera already has to hold -- and it is the one
+## case the camera reaches past the window for (MatchCamera).
+## tests/unit/test_duel_strips.gd holds every strip to both distances and
+## counts how often each happens.
+##
+## Step 5 is not a separate branch here, it is the same band: the legal
+## respawn columns stop five tiles short of each gate, so the furthest ground
+## ahead of a leader in the last zone is the ground up against the gate's
+## mouth -- which is what "directly in front of the exit" is -- and a leader
+## nearer the gate than `nearest` is given that ground anyway. The leader then
+## has to get past a fighter standing between them and the gate, which is the
+## point of the rule.
 ##
 ## THE PACIFIST LINE
 ## A leader who killed and ran must be able to go over or under the respawn
 ## rather than being forced to fight it. That survives here because the chosen
-## column is not simply the nearest one to the target but the nearest one with
-## open ground: five columns of unbroken floor and eighty pixels of clear air.
+## column is never simply the wanted one but one with open ground: five
+## columns of unbroken floor and eighty pixels of clear air.
 ## ZoneStrip.is_open_ground is the predicate and tests/match_respawn_test.gd
 ## walks the leader across the whole strip asserting it for every spawn the
 ## algorithm can produce.
-static func ahead_of(strip: ZoneStrip, leader_x: float, direction: int, lead: float) -> Dictionary:
-	var wanted := leader_x + direction * lead
+static func ahead_of(strip: ZoneStrip, leader_x: float, direction: int, furthest: float,
+		nearest: float) -> Dictionary:
 	var band := strip.spawn_columns()
-	var column := floori(wanted / ZoneStrip.TILE)
+	var column := floori((leader_x + direction * furthest) / ZoneStrip.TILE)
 	var pinned := column < band.x or column > band.y
 
-	var found := strip.find_open_ground(wanted, leader_x)
+	var found := strip.find_open_ground_ahead(leader_x, direction, nearest, furthest)
+	if not bool(found["ok"]):
+		# Nothing that far ahead but the gate: in front of it, wherever the
+		# nearest open ground to its mouth is.
+		found = strip.find_open_ground(leader_x + direction * furthest, leader_x)
 	var at: Vector2 = found["position"]
 	return {
 		"ok": bool(found["ok"]),
@@ -75,7 +108,8 @@ static func on_mark(strip: ZoneStrip, slot: int) -> Dictionary:
 ## other between it and that gate, facing each other -- where any respawn puts
 ## them, at the distance a match opens at. If the open ground near the two
 ## spots would put them the wrong way round, the other goes ahead of the
-## leader's spot by the same rule a respawn uses.
+## leader's spot by the rule a respawn uses, no further than the marks are
+## apart and at least a column on.
 static func in_window(strip: ZoneStrip, scroll: float, direction: int, leading: bool) -> Dictionary:
 	@warning_ignore("integer_division")
 	var middle := strip.zone_left(strip.zone_count() / 2) + strip.zone_width() * 0.5
@@ -87,7 +121,7 @@ static func in_window(strip: ZoneStrip, scroll: float, direction: int, leading: 
 		var theirs := strip.find_open_ground(centre + direction * apart, centre)
 		var there: Vector2 = theirs["position"]
 		if (there.x - at.x) * direction <= 0.0:
-			return ahead_of(strip, at.x, direction, apart * 2.0)
+			return ahead_of(strip, at.x, direction, apart * 2.0, float(ZoneStrip.TILE))
 		mine = theirs
 		at = there
 	return {

@@ -124,6 +124,60 @@ func test_a_kill_holds_the_frame_then_stands_back() -> void:
 		"then out to wait for the respawn, with one fighter down")
 
 
+## A fighter is down and will come back 420 px from the leader, which the far
+## level does not show. The frame goes out for the spot before anyone stands
+## on it, eased, so that the arrival is not a cut; and it is only a wish: it
+## waits for the kill's hold like everything else. Seen to fail with the
+## awaited spot left out of update(): the frame stays at the far level, and
+## the arrival moves the scale nearly half a level in one frame.
+func test_it_stands_back_for_an_awaited_spot_so_the_return_is_not_a_cut() -> void:
+	var framing := _framing()
+	var leader := PackedVector2Array([Vector2(1200.0, FLOOR)])
+	var spot := PackedVector2Array([Vector2(780.0, FLOOR)])
+	var both := PackedVector2Array([leader[0], spot[0]])
+	framing.reset(leader, false)
+	assert_eq(framing.level, framing.far_level(), "alone: the far level")
+	assert_lt(framing.hard_level(both), framing.far_level(), "which does not show the spot")
+
+	framing.kill_beat()
+	for _frame: int in roundi((MatchFraming.KILL_HOLD - 0.05) / DT):
+		framing.update(DT, leader, false, spot)
+	assert_eq(framing.shown, float(framing.far_level()), "the kill's hold comes first")
+
+	var last := framing.shown
+	var biggest := 0.0
+	for _frame: int in 70:
+		framing.update(DT, leader, false, spot)
+		biggest = maxf(biggest, absf(framing.shown - last))
+		last = framing.shown
+	assert_eq(framing.level, framing.hard_level(both), "out to the level that holds the spot")
+	assert_true(framing.at_rest(), "and at rest on it before the two seconds are up")
+	assert_lt(biggest, 0.1, "eased there: no frame moves the scale a tenth of a level")
+
+	framing.update(DT, both, false)
+	assert_almost_eq(framing.shown, last, 0.001, "the fighter arrives into a frame that fits")
+	assert_true(framing.fits(framing.shown, both, MatchFraming.EDGE, MatchFraming.EDGE_UPRIGHT),
+		"with both on screen")
+
+
+## The frame stood out for a fighter beyond the window, and the fighter has
+## gone -- out of reach, or down. Alone, the leader is not left at half size
+## until the two meet again: it comes back in, a level at a time. Seen to fail
+## with the dwell cleared on every frame nobody is together, as it used to be.
+func test_alone_again_it_comes_back_in() -> void:
+	var framing := _framing()
+	var leader := PackedVector2Array([Vector2(1200.0, FLOOR)])
+	var both := PackedVector2Array([leader[0], Vector2(740.0, FLOOR)])
+	framing.reset(both, false)
+	assert_lt(framing.level, framing.far_level(), "standing out for the two of them")
+	var was := framing.level
+	_run(framing, both, 3.0, false)
+	assert_eq(framing.level, was, "and staying out while it has to")
+	_run(framing, leader, 6.0, false)
+	assert_eq(framing.level, framing.far_level(), "alone: back in to the far level")
+	assert_true(framing.at_rest(), "and at rest on it")
+
+
 ## A minute of two fighters running about one window at full speed, turning
 ## at random, jumping now and then, the frame updated every display frame:
 ## every frame, both are inside it with EDGE to spare.

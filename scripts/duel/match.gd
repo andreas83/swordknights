@@ -99,11 +99,6 @@ const DT := DuelRules.DT
 
 ## The respawn algorithm, from the specification.
 const RESPAWN_DELAY := 2.0
-## "Roughly 1.5 screen widths ahead in the leader's direction of travel." One
-## zone is one screen, and the screen is the DESIGN screen — 480 px — not
-## whatever the device happens to be showing. A phone and a desktop have to
-## agree about where a fighter comes back.
-const RESPAWN_LEAD := 1.5 * ZoneStrip.SCREEN_WIDTH
 
 ## Both fighters stand on their marks while this runs down.
 const COUNTDOWN_TIME := DuelRules.COUNTDOWN_TIME
@@ -122,6 +117,14 @@ const WINDOW_WALL := 7.0
 ## Where in the window the leader is held. Centre: the leader always has half a
 ## screen of warning ahead of them and half a screen of rope behind.
 const WINDOW_ANCHOR := 0.5
+## How far ahead of the leader a fighter comes back: the leading wall of a
+## window dragged to its anchor, 233 px, in view where the specification's
+## screen and a half was not. Never nearer than RESPAWN_NEAREST; and where the
+## window ahead holds no open ground, the nearest beyond it, never further than
+## RESPAWN_REACH, its own walls' distance apart. MatchPlacement argues them.
+const RESPAWN_LEAD := ZoneStrip.SCREEN_WIDTH * WINDOW_ANCHOR - WINDOW_WALL
+const RESPAWN_NEAREST := 6.0 * ZoneStrip.TILE
+const RESPAWN_REACH := ZoneStrip.SCREEN_WIDTH - 2.0 * WINDOW_WALL
 ## Frames a living fighter may be held against the trailing edge before it is
 ## put back ahead of the runner, as a respawn would put it: a second. Dragged
 ## along behind with nothing to do, the one passed lost the match to the first
@@ -615,9 +618,9 @@ func _advance_respawns() -> void:
 
 
 ## Where a fighter will come back, as a pure function of the current state:
-## a screen and a half ahead of the leader, facing them, on open ground, as the
-## specification has it (MatchPlacement.ahead_of argues the algorithm and the
-## pacifist line it keeps).
+## ahead of the leader at the window's leading edge, facing them, on open
+## ground (MatchPlacement.ahead_of argues the algorithm, where it leaves the
+## specification's distance, and the pacifist line it keeps).
 ##
 ## NOBODY TO BE AHEAD OF. With no leader -- before the first kill -- a fighter
 ## comes back on its mark. With a leader who is down too -- a double kill keeps
@@ -639,7 +642,8 @@ func respawn_plan(slot: int) -> Dictionary:
 	var direction := ZoneStrip.goal_direction(leader)
 	if leader == slot or not seats[leader].is_alive():
 		return MatchPlacement.in_window(strip, scroll, direction, slot == leader)
-	return MatchPlacement.ahead_of(strip, seats[leader].position().x, direction, RESPAWN_LEAD)
+	return MatchPlacement.ahead_of(
+		strip, seats[leader].position().x, direction, RESPAWN_LEAD, RESPAWN_NEAREST)
 
 
 ## --- the window ------------------------------------------------------------
@@ -681,10 +685,10 @@ func _advance_window() -> void:
 ## Keeps the fight on the screen.
 ##
 ## The TRAILING edge is a wall: a fighter who falls behind is pushed along by it,
-## which is the rope pulling. The LEADING edge is not, because a respawn is
-## placed a screen and a half ahead and has to be allowed to stand there until
-## the leader arrives. In neutral both edges hold, and the zone is a closed
-## court.
+## which is the rope pulling. The LEADING edge is not: the one who is not
+## leading may give ground toward the gate they defend, and a respawn the
+## window had no open ground for stands just beyond it until the leader
+## arrives. In neutral both edges hold, and the zone is a closed court.
 ##
 ## PASSED. A fighter the trailing edge has held for PASSED_HOLD frames running
 ## has been got past, and is put back ahead of the runner as a respawn would

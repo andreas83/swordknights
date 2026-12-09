@@ -725,16 +725,18 @@ func _run_home(view: DuelView, want: Want) -> void:
 
 
 ## Whether the other fighter is about to reappear just ahead. The rule is
-## public -- a screen and a half ahead of the leader, or pinned in front of the
-## gate (DuelMatch.respawn_plan) -- and the ring counting their respawn down is
-## on the screen, so a player near the gate knows where and when as well.
+## public -- at the window's leading edge, never nearer than RESPAWN_NEAREST
+## except in front of the gate (DuelMatch.respawn_plan) -- and the column of
+## light counting their respawn down is on the screen, so a player near the
+## gate knows where and when as well. Asked of the match's own placement:
+## this used to work the spot out again, a second copy of the rule.
 func _respawning_ahead(view: DuelView, dir: int) -> bool:
 	var left := view.their_respawn - float(view.age - 1) * DT
 	if left <= 0.0 or left > RESPAWN_CAUTION:
 		return false
 	var me := view.me
-	var spot := view.strip.find_open_ground(
-		me.position.x + dir * DuelMatch.RESPAWN_LEAD, me.position.x)
+	var spot := MatchPlacement.ahead_of(
+		view.strip, me.position.x, dir, DuelMatch.RESPAWN_LEAD, DuelMatch.RESPAWN_NEAREST)
 	if not bool(spot["ok"]):
 		return false
 	var ahead := ((spot["position"] as Vector2).x - me.position.x) * float(dir)

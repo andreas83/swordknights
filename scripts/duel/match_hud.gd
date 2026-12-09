@@ -75,6 +75,9 @@ const ROUND_TIME := 2.4
 ## A hint wider than the safe area is broken at its separators instead of
 ## running off both edges of a 4:3 screen.
 const HINT_BREAK := "  ·  "
+## Half a fighter's width, in world pixels: how far inside the screen's edge a
+## spot has to be before the HUD calls it on screen (pointer_for()).
+const HALF_BODY := 4.5
 
 var fight: DuelMatch
 ## The view and the respawn columns, for pointing at a column the view does
@@ -312,8 +315,8 @@ func _draw_hint(content: Rect2, y: float) -> void:
 ## the spot they will stand on is off the screen, where: the ring moves to the
 ## edge nearest the spot with an arrow pointing out at it. On screen the spot
 ## is its own column of light (RespawnBeacon), and the ring there is enough.
-## A fighter who is back but not yet in the view -- respawned a screen and a
-## half ahead, by the spec -- keeps an arrow at the edge until they are in it.
+## A fighter who is alive and out of the view -- gone on ahead of the window,
+## beyond the camera's reach -- keeps an arrow at the edge until they are in it.
 func _draw_respawns(content: Rect2) -> void:
 	for slot: int in 2:
 		var left := fight.respawn_left(slot)
@@ -365,14 +368,22 @@ func _draw_offscreen(slot: int, content: Rect2) -> void:
 ## carried from the world's canvas into this Control's own space, so a HUD
 ## laid out with a transform of its own still points true. `content` only
 ## keeps the arrow off the band's height at the top.
+##
+## On screen means the body is: half a body inside the edge, in world pixels.
+## It used to mean inside the ring's own inset, twelve units, and the camera
+## holds two fighters a whole view apart with six pixels beside each
+## (MatchFraming.EDGE) -- so each stood in plain view with a dot stamped over
+## them. Rare while only a pair at a window's two walls stood so; a fighter
+## who comes back just beyond the window stands so every time.
 func pointer_for(spot: Vector2, content: Rect2) -> Dictionary:
 	spot += Vector2(0.0, -14.0)
 	var on_canvas := camera.get_viewport().get_canvas_transform() * spot
 	var on_screen := get_global_transform_with_canvas().affine_inverse() * on_canvas
-	var inner := Rect2(Vector2(0.0, content.position.y), Vector2(size.x, content.end.y
-		- content.position.y)).grow(-12.0)
-	if inner.has_point(on_screen):
+	var screen := Rect2(Vector2(0.0, content.position.y), Vector2(size.x, content.end.y
+		- content.position.y))
+	if screen.grow(-HALF_BODY * camera.zoom.x).has_point(on_screen):
 		return {}
+	var inner := screen.grow(-12.0)
 	var at := Vector2(
 		clampf(on_screen.x, inner.position.x, inner.end.x),
 		clampf(on_screen.y, inner.position.y, inner.end.y))

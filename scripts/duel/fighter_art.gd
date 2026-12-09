@@ -51,6 +51,12 @@ var _spark := 0.0
 ## and the state last seen, so a landing is told apart from a state that stays.
 var _impacts := DuelImpacts.new()
 var _seen_state := -1
+## The frame of the airborne spell (Fighter.state_frame) a running jump left
+## the floor on, or -1 while this spell does not flip; and whether the last
+## look was at a take-off, so one take-off is settled once. Kept as the
+## adventure's art keeps `_flipping`: see _flip() and _see_take_off().
+var _flip_from := -1
+var _taking_off := false
 
 
 ## Puts seat `which`'s colour on a figure that is already in its look: all of
@@ -354,17 +360,78 @@ func _roll_pose() -> Dictionary:
 	return Acrobatics.flourish(_pose(MovePoses.roll(t)), Player.State.ROLL, t, 0.0, false)
 
 
-## Heel first, body behind it, everything committed to the line of the kick.
-## The adventure's running-jump flip (Acrobatics), on the duel's jump. The
-## duel's vertical speed is scaled to the adventure's, so the turn runs over
-## the same part of the arc. A jump only flips at a run, as in the adventure,
-## judged from the speed it is moving at rather than the speed it started at.
+## The adventure's running-jump flip (Acrobatics), on the duel's clock.
+##
+## The owner missed it in the duel, and it was there: read off the vertical
+## speed, as the adventure reads it, where a duel jump is twice as quick and a
+## tapped one is cut on its fifth frame -- the speed drops by two thirds in
+## that frame, and the turn went from a quarter round to nearly done in it. A
+## tap is most jumps on a phone, so the flip most jumps made was four frames
+## of lean and a blink.
+##
+## So it is counted in frames from the take-off, and takes as long as the
+## shortest hop is in the air (DuelTuning.hop_frames()): a tap turns once over
+## and lands upright, and a held jump is round a little past its apex and
+## comes down on its feet, as the adventure's is. A jump that lands sooner --
+## up onto a ledge -- snaps the last of it, as every cut-off flourish does.
+##
+## Whether it flips is settled once, at the take-off (_see_take_off()), and no
+## longer asked of every frame's speed: a thumb that let go of the stick in the
+## air stopped the turn half way round, a standing jump steered forward began
+## one in the middle, and a fighter running off a ledge started nearly upside
+## down, because a fall from rest reads as the far end of a jump's speeds. The
+## count is the fighter's own state_frame, which the snapshot carries, so a
+## replay draws the same turn.
 func _flip(pose: Dictionary) -> Dictionary:
-	var f := _fighter
-	if absf(f.velocity.x) < Acrobatics.FLIP_FROM * f.tuning.run_speed:
+	if _flip_from < 0:
 		return pose
-	var fall := f.velocity.y * Tuning.JUMP_SPEED / f.tuning.jump_speed
-	return Acrobatics.flourish(pose, Player.State.JUMP, 0.0, fall, true)
+	var whole := float(maxi(1, _fighter.tuning.hop_frames() - 1))
+	var gone := float(_fighter.state_frame - _flip_from) / whole
+	return Acrobatics.turned(pose, TAU * smoothstep(0.0, 1.0, gone), Player.State.JUMP)
+
+
+## Watches for the take-off, and settles there whether this jump flips: at
+## Acrobatics.FLIP_FROM of a run along the ground, the adventure's rule.
+##
+## A watch and not a signal, because the fighter across the strip online is
+## never seen to jump: its take-off arrives as state in a correction, already
+## in the air. Read off the state, the turn is the same for either seat.
+func _see_take_off() -> void:
+	if not _has_body():
+		return
+	var f := _fighter
+	var since := _frames_off_the_floor()
+	if f.state != Fighter.State.JUMPING:
+		_flip_from = -1
+	elif since > 0 and not _taking_off:
+		_flip_from = -1
+		if _speed_share() >= Acrobatics.FLIP_FROM:
+			_flip_from = f.state_frame - since + 1
+	_taking_off = since > 0
+
+
+## How many frames ago the fighter jumped, 1 on the frame it left the floor --
+## off a coyote frame as much as off the stone -- and 0 once that can no
+## longer be read, or if it never jumped.
+##
+## Read off the rise. For the frames a jump cannot yet be cut
+## (DuelTuning.jump_min_hold) its speed is the take-off's less a whole number
+## of frames of gravity, and nothing else in the duel moves a fighter upward
+## at those speeds: stepping off an edge starts at rest and falls. So any look
+## inside those frames finds the same take-off frame, which is what lets a
+## display that drops one still see the jump, and a rewind into the middle of
+## a jump -- from a frame already falling -- draw the turn it drew before
+## instead of beginning another: outside those frames nothing is decided, and
+## inside them the answer does not depend on which was seen.
+func _frames_off_the_floor() -> int:
+	var f := _fighter
+	if f.state != Fighter.State.JUMPING or f.velocity.y >= 0.0:
+		return 0
+	var risen := (f.velocity.y + f.tuning.jump_speed) / (f.tuning.gravity * DuelRules.DT)
+	var frames := roundi(risen)
+	if frames < 1 or frames > maxi(1, f.tuning.jump_min_hold) or absf(risen - frames) > 0.01:
+		return 0
+	return frames
 
 
 ## The adventure's dive kick (MovePoses.dive_kick): heel first, and the front
@@ -595,6 +662,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	_spark = maxf(0.0, _spark - delta)
 	_impacts.step(delta)
+	_see_take_off()
 	_see_landings()
 	_see_thrust()
 

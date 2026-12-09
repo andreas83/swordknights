@@ -332,12 +332,29 @@ func frames_to_stop() -> int:
 ## simulation integrates it rather than solved in closed form — semi-implicit
 ## Euler and the continuous arc do not agree, and the engine runs the former.
 func jump_frames() -> int:
+	return _air_frames(600)
+
+
+## Frames the shortest jump spends off the ground: JUMP let go at once, which
+## the fighter flies as a hold of jump_min_hold and then cuts. The figure's
+## running-jump flip is timed to this (FighterArt._flip()), so that a tap --
+## which is most jumps on a phone -- turns once over and lands upright.
+func hop_frames() -> int:
+	return _air_frames(jump_min_hold)
+
+
+## Airtime on level ground with JUMP held for `hold` frames from take-off,
+## the cut applied where Fighter._advance_free() applies it: every rising
+## frame the button is up, once jump_min_hold frames have risen.
+func _air_frames(hold: int) -> int:
 	var dt := 1.0 / 60.0
 	var vy := -jump_speed
 	var height := 0.0
 	var frames := 0
 	while frames < 600:
 		frames += 1
+		if vy < 0.0 and frames > maxi(hold, jump_min_hold):
+			vy *= jump_cut
 		vy = minf(vy + gravity * gravity_scale(vy) * dt, max_fall_speed)
 		height += vy * dt
 		if height >= 0.0:

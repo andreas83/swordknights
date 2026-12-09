@@ -81,12 +81,22 @@ extends RefCounted
 ## it, a whole level at a time, rather than lose one.
 ##
 ## "Subjects" are what the camera hands in: the living fighters inside the
-## playable window, and the spot a fighter fell on while the hold lasts. A
-## fighter respawned ahead of the leader is 720 px away by the spec, outside
-## the window, and no framing that keeps a fighter readable holds both; the
-## camera stands at the far level while anyone is down or outside, leans the
-## view toward them, and has them on screen from the moment they are inside
-## the window. See MatchCamera._target().
+## playable window, one who came back just beyond it, and the spot a fighter
+## fell on while the hold lasts.
+##
+## ## Standing back for a return
+##
+## A fighter comes back ahead of the leader at the window's leading edge
+## (DuelMatch.RESPAWN_LEAD), and the frame the moment before held only the
+## leader. A subject that appears 230 px away is a subject the hard rule fits
+## at once, and at once is a cut: the scale jumps on the frame the fighter
+## arrives. So the camera also hands in what is `awaited` -- the spot someone
+## who is down will come back on -- and the frame goes out to the level that
+## holds it as a calm step, eased, in the second after the kill's hold. By the
+## time the fighter stands there the frame already fits them. Awaited points
+## are a wish and never the hard rule: the spot hops from one stretch of open
+## ground to the next as the leader runs, and a frame that had to hold it
+## would cut with every hop. See MatchCamera._awaited().
 
 ## A standing fighter's share of the screen's height at the far level: an
 ## eighth, what the close level was before the adventure went to 1.5x. The
@@ -198,9 +208,11 @@ func holding() -> bool:
 
 ## One display frame. `subjects` are the feet that must be on screen;
 ## `together` says both fighters are alive and inside the window, which is the
-## only time the frame comes closer than the far level. Returns the scale to
-## draw at, in screen pixels per texel.
-func update(delta: float, subjects: PackedVector2Array, together: bool) -> float:
+## only time the frame comes closer than the far level; `awaited` are the
+## spots it stands back for if it can ("Standing back for a return"). Returns
+## the scale to draw at, in screen pixels per texel.
+func update(delta: float, subjects: PackedVector2Array, together: bool,
+		awaited: PackedVector2Array = PackedVector2Array()) -> float:
 	_hold = maxf(0.0, _hold - delta)
 	_cooldown = maxf(0.0, _cooldown - delta)
 	var far := far_level()
@@ -210,11 +222,19 @@ func update(delta: float, subjects: PackedVector2Array, together: bool) -> float
 	if _hold > 0.0:
 		pass # the kill reads at the scale it happened
 	elif not together:
-		_dwell = 0.0
-		if level > far:
+		var wished := subjects + awaited
+		if level < far:
+			# Back in once what it stood out for is gone. `_dwell` used to be
+			# cleared on every frame of this branch, so this never counted to
+			# DWELL and a frame stood out stayed out until the two met again:
+			# harmless while only a pair inside one window could put it out,
+			# and a leader alone at half size once a respawn could.
+			want = _stepped_in(wished, far, EDGE + HYSTERESIS, EDGE_UPRIGHT, delta)
+		else:
+			_dwell = 0.0
 			want = far
-		elif level < far:
-			want = _stepped_in(subjects, far, EDGE + HYSTERESIS, EDGE_UPRIGHT, delta)
+		# Out for the spot before anyone stands on it, so the arrival fits.
+		want = mini(want, hard_level(wished))
 	elif level > far and not fits(float(level), subjects, SIDE, SIDE_UPRIGHT):
 		want = level - 1
 	else:

@@ -243,8 +243,9 @@ func _streaming(strip: ZoneStrip) -> void:
 		"walking back realises no more than walking out did"
 	)
 
-	# A respawn a screen and a half ahead is given ground to stand on even
-	# though it is outside the window — that is what the interests are for.
+	# A respawn outside the window is given ground to stand on -- that is what
+	# the interests are for. A screen and a half ahead, where the specification
+	# had every respawn, and further than any is now (DuelMatch.RESPAWN_REACH).
 	view.focus(0.0, PackedFloat32Array([0.0 + 1.5 * width]))
 	_s.check(
 		view.is_realized(strip.zone_of_x(1.5 * width)),

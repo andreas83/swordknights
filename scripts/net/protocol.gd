@@ -54,8 +54,14 @@ extends RefCounted
 ## landing, one up to six frames after the feet leave an edge still jumps, and
 ## letting go cuts no rise in its first four frames. A version-4 build would
 ## step the same inputs into a different arc (docs/duel-combat.md, "The jump").
+##
+## VERSION 6: the respawn in the window. Not a byte changed anywhere -- but a
+## fighter comes back on the open ground the window ahead of the leader shows,
+## 233 px off (DuelMatch.RESPAWN_LEAD, MatchPlacement.ahead_of), where a
+## version-5 build puts them a screen and a half ahead, 720 px. The two would
+## agree on every frame up to the first respawn and on none after it.
 
-const VERSION := 5
+const VERSION := 6
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.
