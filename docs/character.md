@@ -832,6 +832,23 @@ a jump at a run, the roll and the dive kick (`FighterArt._flip()` and its
 roll and dive poses, through the same `Acrobatics`). The stances, the thrust
 and everything else a fight is read from stay upright.
 
+The running jump's turn is the one thing the fighter times for itself. The
+prince's is read from the vertical speed, and the duel's jump is cut on every
+rising frame the button is up: a tapped running jump, which is the usual one
+in a fight, went from a quarter turn to four fifths of one in a single frame.
+And the run was judged on every frame, so letting go of the stick in the air
+stood the body up, and steering a standing jump popped it into a flip. The
+owner missed the flip in the duel altogether. Now it is settled once, on the
+frame the feet leave the floor at a run, and counted in simulation frames
+from there (`Fighter.state_frame`): one whole turn, eased, over the time the
+shortest hop is in the air (`DuelTuning.hop_frames()`, 14 frames), so a tap
+comes round as it lands and a held jump is upright just past its apex. The
+take-off is watched for rather than signalled, because the fighter across the
+net is never seen to jump, only to be in the air; and it is read off the
+uncut rise, so a rewind into the middle of a jump draws the same turn.
+`tests/unit/test_duel_flip.gd` holds each of those, and was seen to fail on
+four of them with the turn read from the speed.
+
 ```bash
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1536x720 \
   --script tests/fighter_poses.gd -- --out docs/fighter-poses.png [--hitboxes]
@@ -915,7 +932,7 @@ robe could not (`scripts/player/acrobatics.gd`):
 
 | Move | Flourish | Timing |
 | --- | --- | --- |
-| a running jump (`FLIP_FROM`, 70% of run speed, at take-off) | a front flip, tucked | from the vertical speed: take-off upright, done `FLIP_DONE` of the way from rising to falling at jump speed, so upright before any landing a jump can make, and faster on a cut jump |
+| a running jump (`FLIP_FROM`, 70% of run speed, at take-off) | a front flip, tucked | from the vertical speed: take-off upright, done `FLIP_DONE` of the way from rising to falling at jump speed, so upright before any landing a jump can make, and faster on a cut jump. The duel's fighter counts frames instead (*The duel fighter wears the same figure*, above): its jump is cut frame by frame, and the speed jumps with it |
 | the backstep | a backflip | over `BACKFLIP_TIME`, inside the backstep |
 | the dive kick | a front flip into the heel-first kick | over `KICK_FLIP_TIME` |
 | the air slash | one turn, the blade sweeping round with the body | over `ATTACK_TIME` |
@@ -930,7 +947,8 @@ The blade turns with the hand that holds it. Nothing of play moves: the
 hitbox, the timings, the grab probe and the sword's reach are the same with or
 without a flip. The duel's fighter takes the three its moves share -- the
 running jump, the roll and the dive kick -- and no other: a stance has to stay
-readable mid-fight. `tests/unit/test_acrobatics.gd` holds who flips, that
+readable mid-fight. It turns through the same `Acrobatics.turned()` the
+prince's flourish ends in, so the tuck is one drawing. `tests/unit/test_acrobatics.gd` holds who flips, that
 every flip starts and lands upright, that a running jump's is done before it
 can land, that a turn keeps limbs and blade whole, and that only a running
 jump flips.

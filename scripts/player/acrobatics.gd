@@ -28,6 +28,11 @@ extends RefCounted
 ##   to JUMP_SPEED down -- not from a clock, so it spans JUMP and FALL without
 ##   a seam, a cut jump flips faster, and it is upright before any landing a
 ##   jump can make, even on a ledge higher than the take-off.
+##   The duel's jump is not timed this way. Its arc is twice as quick and a
+##   thumb's tap cuts it on the fifth frame, which here took the turn from a
+##   quarter round to nearly done in one frame: the flip was there and could
+##   not be seen. A fighter's turn is counted in frames instead
+##   (FighterArt._flip(), through turned()).
 ## - **Backstep**: one backflip over `BACKFLIP_TIME`, inside BACKSTEP_TIME.
 ## - **Dive kick**: a front flip over `KICK_FLIP_TIME`, then the kick's own
 ##   pose, heel first.
@@ -82,7 +87,14 @@ static func spin_for(state: Player.State, t: float, fall_speed: float,
 ## lands in.
 static func flourish(pose: Dictionary, state: Player.State, t: float, fall_speed: float,
 		flipping: bool) -> Dictionary:
-	var spin := spin_for(state, t, fall_speed, flipping)
+	return turned(pose, spin_for(state, t, fall_speed, flipping), state)
+
+
+## `pose` turned `spin` radians about the waist and tucked as far as that turn
+## has gone: the half of flourish() that does not ask what times the turn, for
+## a caller that times one itself -- the duel's running jump, which is counted
+## in the duel's own frames (FighterArt._flip()).
+static func turned(pose: Dictionary, spin: float, state: Player.State) -> Dictionary:
 	if is_zero_approx(spin) or is_equal_approx(absf(spin), TAU):
 		return pose
 	var out := pose.duplicate()
