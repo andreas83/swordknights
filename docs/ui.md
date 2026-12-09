@@ -788,8 +788,8 @@ button to come up, so the press is not also the prince's first jump or swing
 | A level on its own, the feel lab | RESUME · RESTART FROM TORCH · RESTART LEVEL · QUIT TO TITLE | |
 | A chapter of the campaign, the boss | RESUME · RESTART FROM TORCH · RESTART CHAPTER · QUIT TO CHAPTERS | the campaign is a place: leaving goes to its chapter select |
 | Endless | RESUME · RESTART FROM TORCH · RESTART RUIN · QUIT TO TITLE | the same ruin, never a new one: a roll is reported by its seed |
-| One keyboard, VS CPU | RESUME · RESTART MATCH · LEAVE MATCH | no torch and nothing to keep; the match stops |
-| Online | KEEP FIGHTING · LEAVE MATCH | the match cannot stop |
+| One keyboard, VS CPU | RESUME · RESTART MATCH · LEAVE MATCH · QUIT TO TITLE | no torch and nothing to keep; the match stops |
+| Online | KEEP FIGHTING · LEAVE MATCH · QUIT TO TITLE | the match cannot stop |
 
 RESUME is first and under the cursor, so a stray pause costs one press.
 RESTART FROM TORCH is what a death does, without the death — the clock runs,
@@ -799,13 +799,22 @@ skipped, not hidden. RESTART is the level from nothing. QUIT is last and
 furthest from the thumb: the old pause screen quit on SWORD, the button the
 player had been swinging a moment before.
 
+**A duel has two ways out.** LEAVE MATCH goes to the duel page, for another
+duel: a different way, level or strip. QUIT TO TITLE goes to the title, for
+another mode. The title used to be reached only by way of the duel page, one
+SWORD past it, and the owner, in a duel, asked where the modes are switched.
+The answer is the row a level already had, in the same words and the same
+place, so the way to the other modes does not depend on which one is being
+played.
+
 **Online the match goes on.** The other phone is stepping it, so the menu's
 heading says THE MATCH GOES ON, the scrim is lighter, and while it is up this
 phone sends no input: the fighter stands where he was, as if the phone were
-put down. LEAVE MATCH is `NetSession.shutdown()`, which sends BYE before the
-socket closes, so the other phone hears *the other player left* and goes back
-to its lobby instead of timing out. A finished online match has no rematch to
-offer — both phones would have to agree — so its SWORD and PAUSE leave.
+put down. LEAVE MATCH and QUIT TO TITLE are both `NetSession.shutdown()`
+first, which sends BYE before the socket closes, so the other phone hears
+*the other player left* and goes back to its lobby instead of timing out. A
+finished online match has no rematch to offer — both phones would have to
+agree — so its SWORD and PAUSE leave.
 
 ### Ways back
 

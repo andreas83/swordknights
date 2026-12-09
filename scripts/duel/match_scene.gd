@@ -30,9 +30,13 @@ extends Node2D
 ## nobody standing in them. With `--strip=<id>` it is how docs/duel-strips.png
 ## is made (docs/duel-match.md, "The strips").
 
-## Where quitting a match goes: the duel page, as quitting a chapter goes to
-## the chapter select. The title screen is one SWORD further back.
+## Where leaving a match goes: the duel page, as quitting a chapter goes to
+## the chapter select. The title screen is one SWORD further back from there.
 const MENU_SCENE := "res://scenes/duel_select.tscn"
+## Where QUIT TO TITLE goes. The owner, in a duel, asked where the modes are
+## switched: on the title screen, which was LEAVE MATCH and then SWORD on a
+## page that offers three more duels and says nothing of an adventure.
+const TITLE_SCENE := "res://scenes/menu.tscn"
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter.tscn")
 ## The persistent hint while the match is played, and once it is over.
 const PLAY_FOOTER := "PAUSE FOR THE MENU"
@@ -68,6 +72,8 @@ var hazards: HazardView
 ## Test seam: what leaving the match does instead of changing to the duel
 ## page, which would take the test runner's scene with it.
 var leave := Callable()
+## The same seam for QUIT TO TITLE.
+var quit := Callable()
 ## The menu PAUSE opens (scripts/ui/pause_menu.gd). Null in the attract demo,
 ## which is nobody's to pause.
 var menu: PauseMenu
@@ -380,17 +386,20 @@ func _went_away() -> bool:
 
 ## --- the menu ---------------------------------------------------------------
 ##
-## RESUME, RESTART MATCH, LEAVE MATCH. A duel has no torch and nothing to keep,
-## so starting again is the whole match -- the rematch the result screen
-## offers, from wherever the rope stood -- and leaving goes to the duel page,
-## as the result screen's SWORD does. Online the list is shorter and the game
-## does not stop (match_online.gd).
+## RESUME, RESTART MATCH, LEAVE MATCH, QUIT TO TITLE. A duel has no torch and
+## nothing to keep, so starting again is the whole match -- the rematch the
+## result screen offers, from wherever the rope stood -- and leaving goes to
+## the duel page, as the result screen's SWORD does. QUIT TO TITLE is the
+## adventure's row, in its words and in its place, last: the way to the other
+## modes is the same row whichever one is being played. Online the list is
+## shorter and the game does not stop (match_online.gd).
 
 func menu_rows() -> Array[Dictionary]:
 	return [
 		{"id": &"resume", "title": "RESUME", "enabled": true},
 		{"id": &"rematch", "title": "RESTART MATCH", "enabled": true},
 		{"id": &"leave", "title": "LEAVE MATCH", "enabled": true},
+		{"id": &"title", "title": "QUIT TO TITLE", "enabled": true},
 	]
 
 
@@ -404,6 +413,8 @@ func _on_menu_chosen(id: StringName) -> void:
 			_rematch()
 		&"leave":
 			_to_menu()
+		&"title":
+			_to_title()
 	_label_thumbs()
 
 
@@ -470,6 +481,13 @@ func _to_menu() -> void:
 		leave.call()
 	else:
 		get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _to_title() -> void:
+	if quit.is_valid():
+		quit.call()
+	else:
+		get_tree().change_scene_to_file(TITLE_SCENE)
 
 
 ## --- reactions --------------------------------------------------------------

@@ -122,20 +122,21 @@ func _lobby_back() -> void:
 ## --- the menu, online ---------------------------------------------------------
 ##
 ## The match cannot stop: the other phone is still stepping it, and the frame
-## this one is on is the host's. So the menu is two rows -- KEEP FIGHTING,
-## LEAVE MATCH -- over a lighter scrim, its heading says the match goes on,
-## and while it is up this phone sends no input at all (_local_bits()):
-## the fighter stands where he was, as he would if the player put the phone
-## down. Leaving is the session's own shutdown, which says BYE, so the other
-## phone hears "the other player left" and goes back to its lobby rather than
-## timing out on a silent socket. Once the match is over there is no rematch
-## to offer -- both phones would have to agree to it -- so SWORD or PAUSE
-## leaves.
+## this one is on is the host's. So the menu has no restart -- KEEP FIGHTING,
+## LEAVE MATCH, QUIT TO TITLE -- over a lighter scrim, its heading says the
+## match goes on, and while it is up this phone sends no input at all
+## (_local_bits()): the fighter stands where he was, as he would if the
+## player put the phone down. Leaving, by either row, is the session's own
+## shutdown, which says BYE, so the other phone hears "the other player left"
+## and goes back to its lobby rather than timing out on a silent socket. Once
+## the match is over there is no rematch to offer -- both phones would have
+## to agree to it -- so SWORD or PAUSE leaves.
 
 func menu_rows() -> Array[Dictionary]:
 	return [
 		{"id": &"resume", "title": "KEEP FIGHTING", "enabled": true},
 		{"id": &"leave", "title": "LEAVE MATCH", "enabled": true},
+		{"id": &"title", "title": "QUIT TO TITLE", "enabled": true},
 	]
 
 
@@ -330,6 +331,12 @@ func _teardown() -> void:
 func _to_menu() -> void:
 	_teardown()
 	super._to_menu()
+
+
+## The title is no different a way out: BYE first.
+func _to_title() -> void:
+	_teardown()
+	super._to_title()
 
 
 func _exit_tree() -> void:

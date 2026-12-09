@@ -15,6 +15,7 @@ extends GutTest
 ## by being forgotten.
 
 const DeathWatch := preload("res://tests/death_watch.gd")
+const MatchScene := preload("res://scripts/duel/match_scene.gd")
 var _store := UserData.at("user://test_quit_routes.cfg")
 
 ## Scene -> the test that leaves it.
@@ -42,10 +43,13 @@ const EXEMPT := {
 }
 
 var _left := 0
+## Times a duel went to the title screen instead (its QUIT TO TITLE).
+var _quit := 0
 
 
 func before_each() -> void:
 	_left = 0
+	_quit = 0
 
 
 func after_each() -> void:
@@ -223,6 +227,30 @@ func test_a_duel_is_left_from_its_menu() -> void:
 		assert_eq(fight.frame, frame, "%s: the match stops under it" % path)
 		await _choose(menu, 2)
 		assert_eq(_left, 1, "%s: LEAVE MATCH leaves" % path)
+		assert_eq(_quit, 0, "%s: for the duel page, not the title" % path)
+		scene.free()
+
+
+## The owner, in a duel, asked where the modes are switched. On the title
+## screen, which was LEAVE MATCH and then SWORD on the duel page; now it is
+## the menu's last row, in the adventure's words. Seen to fail with the row
+## chosen and nothing answering it.
+func test_a_duel_quits_to_the_title_from_its_last_row() -> void:
+	assert_true(EXEMPT.has(MatchScene.TITLE_SCENE) and ResourceLoader.exists(
+		MatchScene.TITLE_SCENE), "the title it goes to is the root scene")
+	for path: String in ["res://scenes/duel_match.tscn", "res://scenes/duel_match_cpu.tscn"]:
+		_left = 0
+		_quit = 0
+		var scene := await _duel(path)
+		var menu := scene.get("menu") as PauseMenu
+		await _press("pause")
+		var last := menu.rows().size() - 1
+		assert_eq(String(menu.rows()[last]["title"]), "QUIT TO TITLE",
+			"%s: the last row, as it is in a level" % path)
+		await _choose(menu, last)
+		assert_eq(_quit, 1, "%s: QUIT TO TITLE goes to the title" % path)
+		assert_eq(_left, 0, "%s: and not by way of the duel page" % path)
+		assert_false(menu.is_open(), "%s: the menu is put away" % path)
 		scene.free()
 
 
@@ -234,31 +262,36 @@ func test_the_online_duel_leaves_cleanly() -> void:
 
 	# In a match: the menu does not stop it, and leaving says goodbye.
 	_left = 0
-	var ends := LoopbackTransport.pair()
-	var heard: Array[Dictionary] = []
-	(ends[1] as LoopbackTransport).received.connect(func(bytes: PackedByteArray) -> void:
-		heard.append(NetProtocol.decode(bytes)))
-	var session := NetSession.new()
-	session.local_input = scene.get("_local_bits")
-	session.start(ends[0], scene.get("fight") as DuelMatch, true)
-	scene.set("session", session)
-	scene.set("_online", true)
-	scene.get_node(^"LobbyLayer/Lobby").visible = false
+	var far := _seat_online(scene)
+	var session := scene.get("session") as NetSession
 	var menu := scene.get("menu") as PauseMenu
 	await _press("pause")
 	assert_true(menu.is_open(), "PAUSE opens the menu online too")
-	assert_eq(menu.rows().size(), 2, "KEEP FIGHTING and LEAVE MATCH")
+	assert_eq(menu.rows().size(), 3, "KEEP FIGHTING, LEAVE MATCH, QUIT TO TITLE: no restart")
 	Input.action_press("move_right")
 	assert_eq(int(session.local_input.call()), 0, "and this phone sends nothing while it is up")
 	Input.action_release("move_right")
 	await _choose(menu, 1)
-	for _poll: int in 4:
-		(ends[1] as LoopbackTransport).poll()
-	var byes := heard.filter(func(message: Dictionary) -> bool:
-		return int(message.get("type", -1)) == NetProtocol.Type.BYE)
-	assert_eq(byes.size(), 1, "LEAVE MATCH tells the other phone, once")
+	assert_eq(_byes(far), 1, "LEAVE MATCH tells the other phone, once")
 	assert_null(scene.get("session"), "the session is torn down")
 	assert_eq(_left, 1, "and the scene leaves")
+	assert_eq(_quit, 0, "for the duel page")
+
+
+## QUIT TO TITLE is no ruder a way out of an online match than LEAVE MATCH:
+## the other phone is told, once, before this one goes. Seen to fail with the
+## online scene left to the local one's row, which changes scene and says
+## nothing: the other phone would have timed out on a silent socket.
+func test_the_online_duel_quits_to_the_title_cleanly() -> void:
+	var scene := await _duel("res://scenes/duel_match_online.tscn")
+	var far := _seat_online(scene)
+	var menu := scene.get("menu") as PauseMenu
+	await _press("pause")
+	await _choose(menu, 2)
+	assert_eq(_byes(far), 1, "QUIT TO TITLE tells the other phone, once")
+	assert_null(scene.get("session"), "the session is torn down")
+	assert_eq(_quit, 1, "and the scene goes to the title")
+	assert_eq(_left, 0, "not to the duel page")
 
 
 ## --- helpers ------------------------------------------------------------------
@@ -278,9 +311,37 @@ func _duel(path: String) -> Node:
 	if path.contains("cpu"):
 		scene.set("choice_path", _store)
 	scene.set("leave", func() -> void: _left += 1)
+	scene.set("quit", func() -> void: _quit += 1)
+	# Read back: a seam that did not take would change the runner's own scene.
+	assert_true((scene.get("leave") as Callable).is_valid()
+		and (scene.get("quit") as Callable).is_valid(), "%s: both ways out are seamed" % path)
 	add_child_autofree(scene)
 	await wait_physics_frames(3)
 	return scene
+
+
+## Puts an online scene into a match over a loopback pair, its lobby away.
+## Returns the far end and the list of what it hears.
+func _seat_online(scene: Node) -> Array:
+	var ends := LoopbackTransport.pair()
+	var heard: Array[Dictionary] = []
+	(ends[1] as LoopbackTransport).received.connect(func(bytes: PackedByteArray) -> void:
+		heard.append(NetProtocol.decode(bytes)))
+	var session := NetSession.new()
+	session.local_input = scene.get("_local_bits")
+	session.start(ends[0], scene.get("fight") as DuelMatch, true)
+	scene.set("session", session)
+	scene.set("_online", true)
+	scene.get_node(^"LobbyLayer/Lobby").visible = false
+	return [ends[1], heard]
+
+
+## How many times the far end of _seat_online() has been told BYE.
+func _byes(far: Array) -> int:
+	for _poll: int in 4:
+		(far[0] as LoopbackTransport).poll()
+	return (far[1] as Array).filter(func(message: Dictionary) -> bool:
+		return int(message.get("type", -1)) == NetProtocol.Type.BYE).size()
 
 
 ## Walks the menu's cursor down to `row` with the stick and chooses it with
