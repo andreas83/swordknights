@@ -121,7 +121,9 @@ func index() -> int:
 ## is built again in the choice when the page closes
 ## (MenuScene._close_settings()).
 func chosen_theme() -> StringName:
-	return _theme
+	# A place not yet earned is looked at and never chosen: the row stands on
+	# it, and closing the page keeps the theme in use.
+	return _theme if GameTheme.is_unlocked(_theme) else GameTheme.current
 
 
 ## The value a row shows, 0..1 for a gauge and 0/1 for the switch. Public so a
@@ -389,11 +391,15 @@ func _draw() -> void:
 	# On the same course of stone the title screen cuts its hint into, and
 	# like its hint it moves to the rail's left end when the thumb buttons
 	# are up: SWORD covers the right end, and says BACK itself.
-	var hint := UiFont.fit(PackedStringArray([
+	var lines := PackedStringArray([
 		"LEFT / RIGHT TO SET   ·   SWORD TO GO BACK",
 		"LEFT / RIGHT  ·  SWORD TO GO BACK",
 		"SWORD TO GO BACK",
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
+	])
+	# On a place not yet earned the hint says what earns it, in its place.
+	if _rows[_index]["id"] == "theme" and not GameTheme.is_unlocked(_theme):
+		lines = PackedStringArray([GameTheme.unlock_hint(_theme), "LOCKED"])
+	var hint := UiFont.fit(lines, content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
 	UiFont.draw_text(self, hint,
 		Vector2(content.position.x if thumbs else cx, UiLayout.rail(view) + 1.0),
 		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
@@ -429,6 +435,9 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 		Kind.CHOICE:
 			# The choice by name; lit while it differs from the theme the
 			# title is standing in, which is the one it will be rebuilt in.
+			if not GameTheme.is_unlocked(_theme):
+				_draw_word("LOCKED", Vector2(right, y), Palette.with_alpha(Palette.paper, 0.35))
+				return Rect2()
 			var waiting := _theme != GameTheme.current
 			_draw_word(String(GameTheme.CATALOGUE[_theme]["name"]), Vector2(right, y),
 				Palette.light if waiting else Palette.with_alpha(Palette.paper, 0.7))

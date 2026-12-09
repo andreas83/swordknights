@@ -30,16 +30,19 @@ const REFERENCE := &"alcazar"
 ## `sky`: the sky's four bands by tone, top to bottom, or [] for the palette's
 ## own, which move with the level's hour.
 ## `moon`: a moon where the reference has its sun.
+## `unlock`: the campaign entry whose clear opens the theme, or "" for a theme
+## open from the start. Read from the campaign's own progress, not stored
+## again, so the two cannot disagree about what has been earned.
 const CATALOGUE := {
 	&"alcazar": {
 		"name": "THE ALCAZAR", "ramp": "", "atlas": "res://assets/tiles.png",
-		"skyline": &"domes", "sky": [], "moon": false,
+		"skyline": &"domes", "sky": [], "moon": false, "unlock": "",
 	},
 	&"city_night": {
 		"name": "CITY NIGHT", "ramp": "res://themes/city_night/ramp.json",
 		"atlas": "res://themes/city_night/tiles.png",
 		"skyline": &"towers", "sky": [&"ink", &"shadow_pit", &"shadow_deep", &"shadow_warm"],
-		"moon": true,
+		"moon": true, "unlock": "sun_well",
 	},
 }
 
@@ -98,7 +101,29 @@ static func saved_choice() -> StringName:
 	if file.load(UserData.at(PATH)) != OK:
 		return REFERENCE
 	var id := StringName(str(file.get_value(SECTION, "id", REFERENCE)))
-	return id if CATALOGUE.has(id) else REFERENCE
+	return id if CATALOGUE.has(id) and is_unlocked(id) else REFERENCE
+
+
+## Whether the player has earned `id`: its campaign entry is cleared, or it
+## needs none. A locked theme can be looked at in Settings, never used.
+static func is_unlocked(id: StringName) -> bool:
+	if not CATALOGUE.has(id):
+		return false
+	var entry_id := String(CATALOGUE[id]["unlock"])
+	return entry_id == "" or CampaignProgress.open().is_cleared(entry_id)
+
+
+## What the player must do to open `id`, in words the settings page can set:
+## "CLEAR THE SUN WELL TO UNLOCK CITY NIGHT". "" for a theme with no price.
+static func unlock_hint(id: StringName) -> String:
+	if not CATALOGUE.has(id) or is_unlocked(id):
+		return ""
+	var entry_id := String(CATALOGUE[id]["unlock"])
+	for entry: Dictionary in Campaign.entries():
+		if String(entry["id"]) == entry_id:
+			return "CLEAR %s TO UNLOCK %s" % [
+				String(entry["title"]).to_upper(), String(CATALOGUE[id]["name"])]
+	return ""
 
 
 ## Keeps `id` as the player's choice. It does not use it: use() does.

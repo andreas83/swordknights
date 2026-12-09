@@ -32,6 +32,18 @@ func after_each() -> void:
 	GameTheme.reset()
 	if FileAccess.file_exists(UserData.at(GameTheme.PATH)):
 		DirAccess.remove_absolute(UserData.at(GameTheme.PATH))
+	if FileAccess.file_exists(UserData.at(CampaignProgress.PATH)):
+		DirAccess.remove_absolute(UserData.at(CampaignProgress.PATH))
+
+
+## Clears The Sun Well, the entry that opens CITY NIGHT, in the run's own save.
+func _earn_city_night() -> void:
+	var progress := CampaignProgress.open()
+	for index: int in Campaign.count():
+		if String(Campaign.entry(index)["id"]) == "sun_well":
+			progress.record_clear(index, 60.0, 0, 0, 0, 0)
+	assert_eq(progress.save(), OK, "the clear is kept")
+	assert_true(GameTheme.is_unlocked(&"city_night"), "and it opens the city")
 
 
 func _atlas_in_use() -> Texture2D:
@@ -103,8 +115,29 @@ func test_a_theme_there_is_none_of_is_refused_with_nothing_changed() -> void:
 
 ## --- the player's choice ---
 
+func test_city_night_is_earned_by_clearing_the_sun_well() -> void:
+	assert_true(GameTheme.is_unlocked(GameTheme.REFERENCE), "the Alcazar needs no clear")
+	assert_false(GameTheme.is_unlocked(&"city_night"), "CITY NIGHT is locked at the start")
+	assert_eq(GameTheme.unlock_hint(&"city_night"), "CLEAR THE SUN WELL TO UNLOCK CITY NIGHT",
+		"and says what opens it")
+	assert_false(GameTheme.is_unlocked(&"atlantis"), "a theme this build lacks is not open")
+	_earn_city_night()
+	assert_eq(GameTheme.unlock_hint(&"city_night"), "", "nothing to say once it is open")
+
+
+func test_a_locked_choice_in_the_save_is_not_used_at_boot() -> void:
+	GameTheme.save_choice(&"city_night")
+	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE,
+		"a save naming a place not earned, say after the progress was wiped, is the reference")
+	var boot: Node = BOOT.new()
+	autofree(boot)
+	boot.call(&"_use_the_theme_asked_for")
+	assert_true(GameTheme.is_reference(), "and the game starts in the Alcazar")
+
+
 func test_the_choice_is_kept_and_a_theme_this_build_has_not_is_the_reference() -> void:
 	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE, "nothing saved is the reference")
+	_earn_city_night()
 	assert_eq(GameTheme.save_choice(&"city_night"), OK)
 	assert_eq(GameTheme.saved_choice(), &"city_night", "kept")
 	assert_true(GameTheme.is_reference(), "and keeping a choice is not using it")
@@ -122,6 +155,7 @@ func test_the_choice_steps_round_the_catalogue_both_ways() -> void:
 
 
 func test_boot_uses_the_saved_choice() -> void:
+	_earn_city_night()
 	GameTheme.save_choice(&"city_night")
 	var boot: Node = BOOT.new()
 	autofree(boot)
@@ -162,6 +196,7 @@ func _touch(screen: Control, at: Vector2) -> void:
 
 
 func test_the_theme_row_chooses_without_touching_the_standing_title() -> void:
+	_earn_city_night()
 	var menu := _menu_on_the_theme_row()
 	var panel: SettingsPanel = menu._settings
 	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "it starts on the theme in use")
@@ -170,6 +205,18 @@ func test_the_theme_row_chooses_without_touching_the_standing_title() -> void:
 	assert_true(GameTheme.is_reference(), "and the title it is drawn over is not re-lit under it")
 	panel.confirm()
 	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "JUMP steps on too, round to the first")
+
+
+## A locked place can be stepped onto and read about, and it is not chosen:
+## closing the page keeps the theme in use.
+func test_a_locked_theme_is_shown_but_not_chosen() -> void:
+	var menu := _menu_on_the_theme_row()
+	var panel: SettingsPanel = menu._settings
+	panel.adjust(1)
+	assert_eq(panel.chosen_theme(), GameTheme.REFERENCE, "a place not earned is not chosen")
+	assert_false(GameTheme.is_unlocked(&"city_night"), "it is still locked")
+	_earn_city_night()
+	assert_eq(panel.chosen_theme(), &"city_night", "and it is chosen once the clear is kept")
 
 
 ## A title that is the tree's running scene, as the boot leaves it, with the
@@ -191,6 +238,7 @@ func _running_title() -> MenuScene:
 ## tell (TouchControls.tapped() asks for it first; an error there is GUT's to
 ## fail this on).
 func test_a_running_title_is_built_again_in_the_theme_tapped() -> void:
+	_earn_city_night()
 	var menu: MenuScene = await _running_title()
 	var first := menu.get_instance_id()
 	var panel: SettingsPanel = menu._settings
