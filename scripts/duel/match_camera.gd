@@ -35,9 +35,23 @@ extends Camera2D
 ## What it is handed is what must be on screen: the living fighters inside the
 ## playable window, and for a moment after a kill the spot the body fell on.
 ## Close framing is allowed only while both are alive and inside the window.
-## A fighter down, or respawned 1.5 screens ahead of the leader as the spec
-## places them, puts the frame at the far level and leans it that way, so the
-## respawn is on screen as soon as any readable framing can show it.
+##
+## A fighter comes back on screen. The match puts them at the window's leading
+## edge (DuelMatch.RESPAWN_LEAD), so the rule above already holds them from
+## their first frame; while they are down the view leans to the spot and
+## stands back for it, so that first frame is not a cut. Where the window
+## ahead had no open ground and the spot is just beyond it, the view reaches
+## past the window for the spot and then for the fighter.
+##
+## And a fighter the view has is kept (_follow()). The window's leading edge
+## is open, so the one who is not leading can step back through it -- and one
+## who came back at that edge is a step from it. They are followed until they
+## are further from the leader than DuelMatch.RESPAWN_REACH, the distance
+## between the window's own walls, which is the widest spread a window already
+## asks of the view; beyond that they have left the fight and the frame lets
+## them go. Letting go is one-way: a fighter coming back into reach from
+## beyond it is picked up when the window has them, at the view's own edge,
+## because picked up at reach they would arrive as a cut.
 ##
 ## It reads the match and writes nothing back. The online duel and DUEL VS CPU
 ## use this same camera, and two peers may frame the same frame differently --
@@ -85,6 +99,8 @@ var pixels_per_unit := 0.0
 
 ## The spot the last body fell on, kept in the frame while the kill holds.
 var _fallen := Vector2.ZERO
+## Per seat: in view by right, and not yet let go of. See _follow().
+var _held: Array[bool] = [false, false]
 
 ## The follow position before it is snapped to whole screen pixels. Snapping the
 ## smoothed value itself would stall the lerp a fraction of a pixel short.
@@ -97,6 +113,10 @@ var _rng := RandomNumberGenerator.new()
 
 func setup(match_node: DuelMatch) -> void:
 	fight = match_node
+	_held = [false, false]
+	if not fight.fighter_respawned.is_connected(_on_fighter_back):
+		fight.fighter_respawned.connect(_on_fighter_back)
+	_follow()
 	ignore_rotation = true
 	position_smoothing_enabled = false
 	rotation_smoothing_enabled = false
@@ -128,9 +148,18 @@ func shake(magnitude: float, duration: float = 0.25) -> void:
 	_shake_time = maxf(_shake_time, duration)
 
 
+## A fighter is back, from a death or from being passed: held from this
+## frame, in the window or just beyond it. The one way a fighter outside the
+## window is taken up, and it is the match's own word for it, so a rewinding
+## client does not hear it twice.
+func _on_fighter_back(slot: int, at: Vector2, _facing: int) -> void:
+	_held[slot] = _inside(at.x) or _in_reach(at.x)
+
+
 func _process(delta: float) -> void:
 	if fight == null or fight.strip == null:
 		return
+	_follow()
 	_apply_zoom(delta)
 
 	var want := _target()
@@ -165,9 +194,17 @@ func _target() -> Vector2:
 	var subjects := _subjects()
 
 	# The window's own range for the centre: inside it when the view is
-	# narrower, holding all of it when the view is wider.
-	var lo := fight.scroll + view.x * 0.5
-	var hi := fight.scroll + width - view.x * 0.5
+	# narrower, holding all of it when the view is wider. Reached past only
+	# for what _reached() names, and then by SIDE, the room the frame chooses
+	# to leave in front of a fighter: at the hard EDGE the column of light a
+	# fighter comes back in stood half off the screen.
+	var left := fight.scroll
+	var right := fight.scroll + width
+	for at: Vector2 in _reached():
+		left = minf(left, at.x - MatchFraming.SIDE)
+		right = maxf(right, at.x + MatchFraming.SIDE)
+	var lo := left + view.x * 0.5
+	var hi := right - view.x * 0.5
 	if lo > hi:
 		var swap := lo
 		lo = hi
@@ -219,15 +256,69 @@ func _kept(centre: Vector2, subjects: PackedVector2Array) -> Vector2:
 	)
 
 
-## What must be on screen: every living fighter inside the playable window,
-## and the spot the last body fell on while the kill holds.
+## What must be on screen: every living fighter the view has and has not let
+## go of (_follow()), and the spot the last body fell on while the kill holds.
 func _subjects() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for slot: int in 2:
-		if fight.is_fighter_alive(slot) and _inside(fight.fighter_position(slot).x):
+		if fight.is_fighter_alive(slot) and _holds(slot):
 			out.append(fight.fighter_position(slot))
 	if framing.holding():
 		out.append(_fallen)
+	return out
+
+
+## Whether seat `slot`, alive, is one the view may not lose.
+func _holds(slot: int) -> bool:
+	return _held[slot] or _inside(fight.fighter_position(slot).x)
+
+
+## Whether `x` is no further from the living leader than a respawn is ever
+## put: the widest the view is asked to hold, in a window or beyond one.
+func _in_reach(x: float) -> bool:
+	var leader := fight.leader_slot()
+	if leader < 0 or not fight.is_fighter_alive(leader):
+		return false
+	return absf(x - fight.fighter_position(leader).x) <= DuelMatch.RESPAWN_REACH
+
+
+## Who the view is holding: taken up in the window, kept through its leading
+## edge, and let go beyond the leader's reach or when they fall. One-way, as
+## the header argues: nothing here takes a fighter up outside the window.
+func _follow() -> void:
+	for slot: int in 2:
+		var x := fight.fighter_position(slot).x
+		if not fight.is_fighter_alive(slot):
+			_held[slot] = false
+		elif _inside(x):
+			_held[slot] = true
+		elif not _in_reach(x):
+			_held[slot] = false
+
+
+## The spots the frame stands back for: where each fighter who is down will
+## come back, while that is within the leader's reach. A wish, never the hard
+## rule (MatchFraming, "Standing back for a return").
+func _awaited() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if framing.holding():
+		return out # the kill first
+	for slot: int in 2:
+		if fight.is_fighter_alive(slot):
+			continue
+		var spot := fight.respawn_plan(slot)["position"] as Vector2
+		if _inside(spot.x) or _in_reach(spot.x):
+			out.append(spot)
+	return out
+
+
+## What the view reaches past the window for: an awaited spot, and a fighter
+## it is holding.
+func _reached() -> PackedVector2Array:
+	var out := _awaited()
+	for slot: int in 2:
+		if fight.is_fighter_alive(slot) and _held[slot]:
+			out.append(fight.fighter_position(slot))
 	return out
 
 
@@ -287,7 +378,7 @@ func _apply_zoom(delta: float) -> void:
 		return
 	_measure()
 	if delta > 0.0:
-		framing.update(delta, _subjects(), _together())
+		framing.update(delta, _subjects(), _together(), _awaited())
 	zoom = Vector2.ONE * framing.zoom()
 
 

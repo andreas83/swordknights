@@ -140,26 +140,34 @@ and a half ahead. Now it is shown where it happens (`RespawnBeacon`,
   drawn additively and over the foreground arcades: drawn plainly it was a dull
   slab, and behind a pillar it was hidden.
 - **When the spot is off the screen**, the ring moves to the screen's edge
-  nearest it with an arrow pointing out at it; and a fighter who is back but
-  not yet in the view keeps an arrow and a dot of their colour at the edge.
-  Both are measured against the whole screen: the first cut measured against
-  the column the words are set in and drew an arrow beside a fighter in plain
-  view.
+  nearest it with an arrow pointing out at it; and a living fighter out of the
+  view keeps an arrow and a dot of their colour at the edge. Since the respawn
+  came into the window (*The rules*, below) both are the exception: the ring
+  is at the edge only until the frame has stood back for the spot, and the dot
+  is for a fighter who has gone on further than the camera follows. Both are
+  measured against the whole screen: the first cut measured against the column
+  the words are set in and drew an arrow beside a fighter in plain view. And
+  on screen means the body is, half its width inside the edge. It used to mean
+  inside the ring's own twelve-unit inset, and the camera holds two fighters a
+  whole view apart with six pixels beside each, so each stood in plain view
+  with a dot stamped over them.
 - **The arrival** flares the column and runs a ring along the floor, and the
   band says it -- ONE RETURNS, YOU RETURN -- two seconds after ONE DOWN.
 
 All of it reads the match and writes nothing; the flare is started by the
 `fighter_respawned` event, which a rewinding client does not re-fire.
 `tests/unit/test_respawn_marks.gd` holds the column on the plan's spot, the
-wiring, the flare and the word, and the edge pointer.
+wiring, the flare and the word, the edge pointer, and no pointer at a fighter
+the view holds at its edge.
 
 ### The rules
 
 From the spec, with its numbers:
 
 - `RESPAWN_DELAY` — 2.0 s.
-- `RESPAWN_LEAD` — 1.5 screen widths ahead of the leader, in the leader's
-  direction of travel, facing the leader.
+- **Ahead of the leader**, in the leader's direction of travel, facing the
+  leader, **and where the screen can show it**. This is the build's, not the
+  spec's; see *Where a fighter comes back* below.
 - Only on **open ground**: `FLAT_RUN` cells of unbroken floor either side and
   `HEADROOM` clear rows above, so the leader can always jump over or roll past
   the respawned fighter. That keeps the pacifist line open: a leader is never
@@ -178,6 +186,65 @@ From the spec, with its numbers:
   neutral, with seat one leading and with seat two leading, each with either
   seat on the left. It was seen to fail with the deaths settled one by one.
 
+### Where a fighter comes back
+
+The spec says a screen and a half ahead of the leader, 720 px, and the build
+had that. The window is one screen wide and the camera did not leave it, so
+every respawn was out of sight. The owner found it unclear, was given the
+column of light and the arrow at the edge, played it again and said what the
+arrow pointed at: the respawn is outside the visible area. A player came back
+at the stick of a fighter they could not see, on strips with blades and water
+on them.
+
+So it is Nidhogg's own rule now -- back at the edge of the screen, in the
+runner's way -- and the distances follow from the window instead of being
+chosen (`MatchPlacement.ahead_of()`):
+
+- **`RESPAWN_LEAD`, 233 px**: the leading wall of a window dragged to its
+  anchor, `SCREEN_WIDTH × WINDOW_ANCHOR − WINDOW_WALL`. The spot is the open
+  ground furthest ahead of the leader that is no further than this.
+- **`RESPAWN_NEAREST`, 96 px**: and no nearer than this, which is out of a
+  thrust's reach three times over and most of a second's run, so neither
+  arrives on the other's blade.
+- **`RESPAWN_REACH`, 466 px**: where the window ahead holds no open ground, a
+  moat or a flooded court being most of it, the spot is the nearest open
+  ground beyond. On no strip is that further than the distance between the
+  window's own walls, a spread the camera already has to hold, and it is the
+  one case the camera reaches past the window for (*The camera*, below).
+
+They are design-screen constants, as the spec's was: a phone and a desktop
+agree about where a fighter comes back. How often each case happens, for
+every leader position at 4 px in both directions that is not pinned in front
+of a gate (`tests/unit/test_duel_strips.gd` prints it and holds every strip to
+the two limits):
+
+| Strip | In the window | Just beyond it | Furthest |
+| --- | --- | --- | --- |
+| Tug of War | 889 | 134 | 332 px |
+| Clockwork Well | 668 | 355 | 396 px |
+| Floodgates | 668 | 355 | 460 px |
+| Aqueduct | 677 | 346 | 460 px |
+| Rooftops | 937 | 86 | 396 px |
+
+**What it changes in play.** A fighter 233 px ahead is in the runner's way
+sooner than one 720 px ahead, and a kill buys less empty floor: a round is
+more exchanges and less running. The suites on the same seeds, a screen and a
+half ahead and then in the window:
+
+| | 720 px | In the window |
+| --- | --- | --- |
+| against the closing bot, 10 seeds a level | EASY won 5, MEDIUM 10, HARD 10 | 5, 9, 10 |
+| the computer's deaths in those rounds | 23 | 30 |
+| computer against computer on the Tug of War | 39 deaths, the longest round 3,096 frames | 59 deaths, 3,520 frames |
+| HARD against HARD, the longest round on the Well, the Floodgates, the Aqueduct, the Rooftops | 16,402, 6,208, 5,237, 2,828 | 4,009, 3,856, 2,061, 4,806 |
+
+Every suite's bound held without being moved. The scripted-strategy tables
+under *The computer opponent* were measured with the old distance and have
+not been measured again.
+
+It is simulation, so it is a protocol version: a build either side of it
+steps the same inputs into two matches (`docs/netplay.md`, *Versions*).
+
 ### Passed
 
 A defender the runner has got past used to be dragged along by the trailing
@@ -185,8 +252,8 @@ edge for the rest of the run, with nothing to do. At EASY the fighter who drew
 first blood won 11 matches in 12, and 10 matches in 12 had a single kill. Now
 a living fighter **held against the trailing edge for `PASSED_HOLD` frames (60,
 a second)** is put back ahead of the runner. The match uses the respawn's own
-placement: a screen and a half ahead, on open ground, facing the runner, with
-its own sword. It is the comeback Nidhogg gives the fighter left behind.
+placement: ahead of the runner where the screen shows it, on open ground,
+facing the runner, with its own sword. It is the comeback Nidhogg gives the fighter left behind.
 
 - It is not a death. Nobody scores, the initiative does not move, and no blood
   is shed. The scene hears a `respawned` event marked `passed`.
@@ -403,12 +470,15 @@ and the longest match in frames. Every match finished.
 
 | Strip | EASY | MEDIUM | HARD |
 | --- | --- | --- | --- |
-| Clockwork Well | 1 of 5; 1,611 | 0 of 7; 3,424 | 0 of 7; 3,602 |
-| Floodgates | 0 of 2; 927 | 1 of 7; 3,353 | 0 of 10; 2,506 |
-| Aqueduct | 1 of 3; 1,815 | 1 of 5; 1,897 | 1 of 11; 3,315 |
-| Rooftops | 0 of 4; 1,282 | 0 of 5; 3,185 | 0 of 18; 6,466 |
+| Clockwork Well | 0 of 4; 1,706 | 0 of 17; 4,823 | 0 of 17; 4,009 |
+| Floodgates | 0 of 4; 1,297 | 1 of 15; 3,342 | 1 of 21; 3,856 |
+| Aqueduct | 0 of 2; 939 | 1 of 9; 1,862 | 1 of 6; 2,061 |
+| Rooftops | 0 of 4; 1,506 | 0 of 17; 4,631 | 0 of 28; 4,806 |
 
-Measured again after the fairness work, one round a match. Two loops it
+Measured again with the respawn in the window (*Where a fighter comes back*),
+one round a match; before it the same seeds gave HARD rounds of 16,402 frames
+on the Well and 6,208 on the Floodgates. And before that, after the fairness
+work. Two loops it
 exposed were fixed on the way, both in the feet and the fetch rather than the
 rules. Two HARD computers closing over the Floodgates' court both let go of the
 stick mid-jump and drowned on one frame; with a double kill no longer handing
@@ -421,9 +491,10 @@ EASY died to the ground 0 times in 16 deaths, MEDIUM 3 in 93, HARD 1 in 26.
 
 `tests/unit/test_duel_strip_cpu.gd` holds every pairing on every strip to an end
 inside six minutes, HARD to one hazard death in twenty and every level to one in
-eight. The Well's evenly matched MEDIUM pairs are the long ones: the rope goes
-back and forth for up to three and a half minutes, because a runner home waits
-for the beat and the chaser catches up while it does.
+eight. The evenly matched pairs are the long ones -- MEDIUM on the Well, HARD
+on the Rooftops, eighty seconds each -- where the rope goes back and forth. A
+screen and a half ahead they ran to three and a half minutes and more, because
+a runner home waits for the beat and the chaser catches up while it does.
 
 ### Open
 
@@ -524,13 +595,40 @@ not the hysteresis, the hold or an ease, which is capped by the exact fit
 frame by frame — and the camera's glide is clamped so it cannot lag a fighter
 out. A 16:9 desktop is narrower than a zone at the far level, so there the
 floor drops a whole level below it rather than lose one. Close framing is
-allowed only while both are alive and inside the window. A fighter respawned
-ahead is 720 px from the leader by the spec — outside the window, and outside
-any framing that keeps a fighter readable — so while anyone is down the frame
-stands at the far level and leans toward where they will come back, and the
-respawned fighter is on screen no later than the frame they enter the window.
-`tests/unit/test_match_camera.gd` plays matches at three screen sizes and
-checks every frame.
+allowed only while both are alive and inside the window.
+
+**A fighter comes back on screen.** At the spec's 720 px a respawn was outside
+the window and outside any framing that keeps a fighter readable: the frame
+stood at the far level and leaned toward the spot, and the fighter was on
+screen no sooner than the frame they walked into the window. Now the spot is
+in the window or just beyond it (*Where a fighter comes back*, above), and the
+camera treats it as a subject before anyone stands on it:
+
+- **It stands back for the spot.** Once the kill's hold is over, the spot a
+  fallen fighter will come back on (`DuelMatch.respawn_plan()`) is fitted as a
+  fighter would be, eased, so the wait ends with the column of light in the
+  frame. It is a wish and not the hard rule, so it never cuts. Left out, the
+  arrival itself was the cut: the scale dropped by a third to a half on the
+  frame a fighter came back beyond the window.
+- **It reaches past the window for it.** The view's centre is clamped to the
+  window, which is how a respawn ahead was never in it. The clamp widens to
+  hold an awaited spot, and a fighter the view has, with `SIDE` beside them:
+  at the hard `EDGE` the column of light stood half off the screen.
+- **It keeps what it has.** A fighter the view has had -- back inside the
+  window, or come back within `RESPAWN_REACH` of the leader -- stays a subject
+  when they step out through the window's open leading edge, until they are
+  further from the leader than `RESPAWN_REACH`. Letting go is one-way: they
+  are taken up again only inside the window. Past that a fighter has run on
+  ahead, and the HUD's arrow at the edge says where.
+- **And it comes back in.** Alone again -- the other out of reach, or down --
+  the frame steps back in to the far level a level at a time, on the same
+  dwell as any step in. It used not to: the dwell was cleared on every frame
+  the two were not together, so a frame that had stood out stayed out until
+  they met.
+
+`tests/unit/test_match_camera.gd` plays matches at four screen sizes and
+checks every frame, and brings a fighter back on every strip: in the window,
+and 316 and 460 px ahead where the window holds no ground.
 
 ## Gore
 
@@ -769,9 +867,9 @@ here is per **round** (*The series*, above), as the suites measure it.
 
 | Against | Result |
 | --- | --- |
-| the closing bot of `tests/match_net_test.gd`, made to run for its gate when it leads, in the suite, 10 seeds a level | EASY won 4, MEDIUM 10, HARD 9 (5, 10, 10 before the jump's forgiveness; over thirty seeds MEDIUM 30, HARD 29, both 30 before) |
-| itself, in the suite, two seeds a pairing | every round finished, the longest in 2,151 frames; HARD beat EASY 3 times in 4 and MEDIUM 2 in 2 |
-| the ground, across the suite's rounds on the Tug of War | 1 death in 21 against the bot, none in 31 between computers |
+| the closing bot of `tests/match_net_test.gd`, made to run for its gate when it leads, in the suite, 10 seeds a level | EASY won 5, MEDIUM 9, HARD 10 (5, 10, 10 with the respawn a screen and a half ahead; the thirty-seed run that gave MEDIUM 30 and HARD 29 is from before that and has not been repeated) |
+| itself, in the suite, two seeds a pairing | every round finished, the longest in 3,520 frames (3,096 a screen and a half ahead); HARD beat EASY 4 times in 4 and MEDIUM 1 in 2 |
+| the ground, across the suite's rounds on the Tug of War | no death in 30 against the bot, none in 59 between computers |
 
 The suite holds HARD to eight wins in ten against the bot, EASY to losing some
 and winning some, MEDIUM between them (to within one round: the bot cannot
@@ -782,7 +880,10 @@ twenty; each of those was seen to fail with the behaviour behind it broken.
 **Against scripted strategies**, measured for the fairness work: a scratch
 harness put one simple bot in seat one against each level, 12 seeds a cell, on
 the Tug of War, one round of at most three minutes. Each cell reads *bot wins -
-computer wins (rounds not finished)*.
+computer wins (rounds not finished)*. All of it was measured with the respawn
+a screen and a half ahead, and none of it again since the respawn came into
+the window (*Where a fighter comes back*): the harness is not in the
+repository. Read it as what the fairness work did, not as today's numbers.
 
 | Bot | EASY before | EASY after | MEDIUM before | MEDIUM after | HARD before | HARD after |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -812,8 +913,9 @@ What moved, and why:
 - **First blood at EASY.** In twelve EASY mirror rounds the fighter who drew
   first blood won 12, and 9 rounds had a single kill (11 and 10 before). The
   comeback is not what decides these. From a kill in the middle zone, a
-  respawn a screen and a half ahead lands about a screen from the gate, so one
-  pass wins the round. An EASY chaser keeps up with the runner and so never
+  respawn a screen and a half ahead landed about a screen from the gate, so one
+  pass won the round; in the window it lands half a screen on, which should
+  ask for more than one pass, and has not been measured. An EASY chaser keeps up with the runner and so never
   touches the trailing edge. The comeback fires for a fighter who stops, turns
   back or falls behind, which is what a person does and the computer does not.
   The best of three is the comeback at the level of the duel.
@@ -853,8 +955,9 @@ What moved, and why:
 
 - `tests/match_initiative_test.gd` — leader state, the ratchet, the window.
 - `tests/match_respawn_test.gd` — every leader position on the strip at 4 px
-  intervals: timer, lead distance, facing, open ground, final zone, the
-  pacifist line.
+  intervals: timer, a spot ahead and in view (the furthest open ground the
+  window shows, or the nearest beyond it), facing, open ground, final zone,
+  the pacifist line.
 - `tests/zone_strip_test.gd` — loading, seams, spawn columns, and that no cell
   is written on a frame a fight crosses a seam.
 - `tests/unit/test_zone_dressing.gd` — the zones are dressed and lit as one
@@ -880,7 +983,9 @@ What moved, and why:
 - `tests/unit/test_match_hud_series.gd` — the plate's score is the match's.
 - `tests/unit/test_net_fairness_version.gd` — protocol 4 and on refuse protocol 3.
 - `tests/unit/test_net_jump_version.gd` — protocol 5 (the jump's forgiveness)
-  refuses protocol 4.
+  and on refuse protocol 4.
+- `tests/unit/test_net_respawn_version.gd` — protocol 6 (the respawn in the
+  window) refuses protocol 5.
 - `tests/unit/test_duel_jump_feel.gd` — the tap, the coyote and buffer windows
   measured on the prince and the fighter alike, the held arc unchanged, the
   feet's prediction, and the windows through a snapshot.
@@ -897,11 +1002,19 @@ What moved, and why:
   the level on its row, what is remembered and its field-by-field fallback,
   taps, and the thumb buttons.
 - `tests/unit/test_match_framing.gd` — the zoom levels per screen, coming in
-  and going out, the ease, no pumping, the kill hold, and a minute of running
+  and going out, the ease, no pumping, the kill hold, standing back for an
+  awaited spot without a cut, coming back in alone, and a minute of running
   about without a fighter framed out.
 - `tests/unit/test_match_camera.gd` — the camera on matches: every fighter in
-  the window always on screen, the stand-back for a respawn ahead, and a match
-  framed every frame stepping to the same bytes as one never framed.
+  the window always on screen, a fighter coming back on screen in the window
+  and just beyond it and kept there while they give ground, nobody coming
+  back out of sight in random play, and a match framed every frame stepping
+  to the same bytes as one never framed.
+- `tests/unit/test_respawn_marks.gd` — the column on the plan's spot, the
+  flare and the word, and the edge pointer only for what is off the screen.
+- `tests/unit/test_duel_flip.gd` — the fighter's running jump turns once over
+  on a tap and on a held jump, settled at take-off, the same after a rewind
+  (`docs/character.md`, *Flips*).
 - `tests/match_gore_test.gd` — gore never reaches state or checksum, and the
   lists are bounded.
 - `tests/unit/test_duel_blood.gd` — a kill's spurt, streak and pool, the spray
@@ -909,8 +1022,9 @@ What moved, and why:
   bound, and the blood drawn over the stone.
 - `tests/unit/test_duel_strips.gd` — every strip: its name and hour, its shape,
   the mirror of tiles, hazards and beats, open ground in every zone, no respawn
-  a blade or the water can reach, every hazard told 27 frames ahead, no slab run
-  wider than a jump, and the hazards in the handshake hash.
+  a blade or the water can reach, every respawn ahead one the screen can show,
+  every hazard told 27 frames ahead, no slab run wider than a jump, and the
+  hazards in the handshake hash.
 - `tests/unit/test_duel_strip_net.gd` — every strip between two NetSessions on
   clean, laggy and lossy links with no desync; each gimmick rewound and replayed
   byte for byte; a fallen slab gone from the physics and back on a rewind.
@@ -966,7 +1080,8 @@ The five items that stood between the match and replacing the round duel:
    cut from 40 columns to 30 by removing only columns identical to their
    neighbour, chosen to keep the most open ground, so every gate, ladder,
    ledge and mark survived and the share of respawnable floor held at about
-   half. The respawn lead is 1.5 × 480 = 720 px. `--framing=<px>` still frames
+   half. The respawn lead was 1.5 × 480 = 720 px, and is the window's own 233
+   now (*Where a fighter comes back*). `--framing=<px>` still frames
    a fixed width, for comparisons. **Since then the frame breathes**: this
    framing is now the far end of a zoom that comes in to the adventure's
    scale as the fighters close (see *The camera* above), because on a phone

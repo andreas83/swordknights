@@ -214,6 +214,17 @@ overrule them:
   defender held at the trailing edge for a second is put back ahead of the
   runner.
 
+A fifth is for seeing, not for fairness, and it is the owner's own report:
+
+- **A fighter comes back in view, not a screen and a half ahead.** *Respawn*,
+  step 3, puts the spawn point 720 px ahead of the leader: a zone beyond the
+  leading edge of a window that is one screen wide, so nobody saw a respawn.
+  The build puts it on the furthest open ground the window ahead of the leader
+  shows (233 px), on the nearest beyond that where the window holds none
+  (never more than 466 px), and the camera holds it. A kill buys less empty
+  floor, so a round is more exchanges and less running: the numbers are in
+  [`duel-match.md`](duel-match.md), *Where a fighter comes back*.
+
 ## Two notes that are not objections
 
 - **The frame counts map 1:1.** The engine's physics tick is fixed at 60 Hz

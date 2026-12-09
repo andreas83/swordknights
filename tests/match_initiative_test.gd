@@ -284,9 +284,24 @@ func _the_rope_goes_both_ways() -> void:
 	var fight := _open_match()
 	_fight(fight)
 	_slay(fight, 1, 0)
-	_run_seat(fight, 420, 0, -1)
+	# The leader runs until the fallen fighter is back and in the way, and
+	# stops there. It used to run a fixed seven seconds, which was the same
+	# thing only while a respawn was a screen and a half ahead. In the window
+	# (DuelMatch.RESPAWN_LEAD) seven seconds runs past the fighter who came
+	# back, the counter-kill below is then a stab in the back from the trailing
+	# side, and the window closes on the new leader's goal at once -- as the
+	# ratchet says it may, and not what this is about. The check failed, and
+	# the scenario is now written down instead of implied by a number.
+	_run_seat(fight, roundi(DuelMatch.RESPAWN_DELAY * 60.0) + 10, 0, -1)
 	_hold(fight, 60, 0, 0)
 	var west := fight.scroll
+	_s.check(west < MIDDLE_LEFT, "the leader has taken some rope again")
+	_s.check(
+		fight.is_fighter_alive(1)
+			and fight.fighter_position(1).x < fight.fighter_position(0).x,
+		"and the fighter who came back stands ahead of them (%.1f, the leader at %.1f)"
+			% [fight.fighter_position(1).x, fight.fighter_position(0).x]
+	)
 
 	_slay(fight, 0, 1)
 	_s.equal(fight.initiative, DuelMatch.Initiative.PLAYER_2, "the counter-kill flips it")

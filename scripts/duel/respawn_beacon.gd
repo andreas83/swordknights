@@ -4,9 +4,11 @@ extends Node2D
 ##
 ## The owner found the respawn unclear, and the screen agreed: the only sign
 ## was a ring the size of a coin in the bottom corner, and then a fighter
-## appeared from nothing a screen and a half ahead of the leader. So the spot
-## itself is marked, in the world, for the whole of the wait: a column of
-## light in the seat's colour standing on the floor the fighter will stand on,
+## appeared from nothing a screen and a half ahead of the leader -- where the
+## specification put it, out of sight; it is in the window now
+## (DuelMatch.RESPAWN_LEAD). So the spot itself is marked, in the world, for
+## the whole of the wait: a column of light in the seat's colour standing on
+## the floor the fighter will stand on,
 ## filling from the floor up as RESPAWN_DELAY runs out, with the countdown ring
 ## at the chest. When the fighter appears the column bursts -- a flare up the
 ## body and a ring along the floor -- so the arrival is an event the eye sees

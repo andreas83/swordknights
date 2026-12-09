@@ -32,9 +32,9 @@ extends DuelWorld
 const TILE := 16
 
 ## The design screen. One zone is exactly one screen wide, which is what makes
-## "1.5 screen widths" in the respawn algorithm a world constant rather than a
-## property of whatever device is drawing. A match between a phone and a desktop
-## has to agree about where a fighter respawns.
+## "as far ahead as the window shows" in the respawn algorithm a world constant
+## rather than a property of whatever device is drawing. A match between a
+## phone and a desktop has to agree about where a fighter respawns.
 ##
 ## 480 px, thirty tiles, because of how big a fighter is on screen. The duel
 ## camera scales so a fighter stands 8-9% of the screen's height (MatchCamera),
@@ -57,8 +57,10 @@ const HEADROOM := 5
 ## exit".
 const GATE_STANDOFF := 5
 
-## How far either side of the wanted column a respawn may be nudged to find open
-## ground. Fourteen tiles is a third of a screen — within "roughly".
+## How far either side of a wanted column find_open_ground() looks: fourteen
+## tiles, a third of a screen. It places a fighter in the window after a
+## double kill and in front of a gate; a respawn ahead of a living leader is
+## find_open_ground_ahead()'s, which has its own bounds.
 const SPAWN_SEARCH := 14
 
 ## Columns beyond the flat run that must be clear of every blade and basin for
@@ -450,6 +452,44 @@ func find_open_ground(wanted_x: float, away_from_x: float) -> Dictionary:
 				"position": Vector2(column * TILE + TILE * 0.5, row * TILE),
 			}
 	return {"ok": false, "column": wanted, "row": -1, "position": Vector2.ZERO}
+
+
+## Finds the respawn for a fighter coming back ahead of `from_x`: the open
+## ground furthest on in `direction` that is no further than `furthest` pixels
+## away and no nearer than `nearest` -- as far ahead as the caller can still
+## show. Where that stretch holds none (a moat, a flooded court), the nearest
+## open ground beyond it, which is as close to it as the strip allows.
+##
+## Measured to the middle of a column, which is where a fighter is stood.
+## Deterministic, and the same answer on both peers.
+##
+## Returns { ok, position, column, row } as find_open_ground() does; `ok` is
+## false when the band holds no open ground at least `nearest` ahead at all,
+## which is a leader at the far gate.
+func find_open_ground_ahead(from_x: float, direction: int, nearest: float,
+		furthest: float) -> Dictionary:
+	var band := spawn_columns()
+	var step := 1 if direction >= 0 else -1
+	var chosen := -1
+	var column := clampi(floori(from_x / TILE), band.x, band.y)
+	while column >= band.x and column <= band.y:
+		var ahead := (float(column * TILE) + TILE * 0.5 - from_x) * float(step)
+		if ahead >= nearest and is_open_ground(column):
+			if ahead > furthest:
+				if chosen < 0:
+					chosen = column
+				break
+			chosen = column
+		column += step
+	if chosen < 0:
+		return {"ok": false, "column": -1, "row": -1, "position": Vector2.ZERO}
+	var row := ground_row(chosen)
+	return {
+		"ok": true,
+		"column": chosen,
+		"row": row,
+		"position": Vector2(chosen * TILE + TILE * 0.5, row * TILE),
+	}
 
 
 ## --- identity --------------------------------------------------------------

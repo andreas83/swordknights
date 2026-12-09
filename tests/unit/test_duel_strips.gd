@@ -92,6 +92,49 @@ func test_every_respawn_lands_on_open_ground_clear_of_every_hazard() -> void:
 			% [id, spots.size()])
 
 
+## A fighter comes back where the screen shows it (MatchPlacement.ahead_of(),
+## "WHERE IT LEAVES STEP 3"). For every place a leader can stand on every
+## strip, running either way: the spot is ahead and no nearer than
+## RESPAWN_NEAREST, inside the window's leading wall wherever the window has
+## open ground to offer, and where it has none, never further than the camera
+## reaches for (RESPAWN_REACH). Seen to fail with the lead put back to a screen
+## and a half: every unpinned spot on every strip is out of reach.
+func test_every_respawn_ahead_is_one_the_screen_can_show() -> void:
+	for id: String in DuelStrips.IDS:
+		var strip := DuelStrips.open(id)
+		var shown := 0
+		var beyond := 0
+		var near := 0
+		var furthest := 0.0
+		var refused := 0
+		for direction: int in [-1, 1]:
+			for x: int in range(strip.gates[0].x * ZoneStrip.TILE,
+					strip.gates[1].x * ZoneStrip.TILE, 4):
+				var plan := MatchPlacement.ahead_of(strip, float(x), direction,
+					DuelMatch.RESPAWN_LEAD, DuelMatch.RESPAWN_NEAREST)
+				if not bool(plan["ok"]):
+					refused += 1
+				if bool(plan["pinned"]) or not bool(plan["ok"]):
+					continue # in front of the gate: tests/match_respawn_test.gd
+				var ahead := ((plan["position"] as Vector2).x - float(x)) * float(direction)
+				furthest = maxf(furthest, ahead)
+				if ahead < DuelMatch.RESPAWN_NEAREST:
+					near += 1
+				elif ahead <= DuelMatch.RESPAWN_LEAD:
+					shown += 1
+				else:
+					beyond += 1
+		gut.p("%s: %d in the window, %d beyond it (furthest %.0f px), of %d"
+			% [id, shown, beyond, furthest, shown + beyond])
+		assert_eq(refused, 0, "%s: a respawn ahead is found for every leader" % id)
+		assert_eq(near, 0, "%s: never nearer than %.0f px, nor behind the leader"
+			% [id, DuelMatch.RESPAWN_NEAREST])
+		assert_lte(furthest, DuelMatch.RESPAWN_REACH,
+			"%s: never further than the camera reaches (%.0f px)" % [id, furthest])
+		assert_gt(shown, beyond * 3 / 2,
+			"%s: in the window more often than beyond it (%d to %d)" % [id, shown, beyond])
+
+
 func test_every_blade_and_every_tide_is_told_before_it_kills() -> void:
 	for id: String in DuelStrips.IDS:
 		var hazards := DuelStrips.open(id).hazards

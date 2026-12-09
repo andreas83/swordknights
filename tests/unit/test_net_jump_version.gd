@@ -9,13 +9,15 @@ extends GutTest
 ## desync detector in the second zone (scripts/net/protocol.gd, VERSION).
 ##
 ## Seen to fail with VERSION left at 4: the first test, and every version-4
-## message below decoding as if it were current.
+## message below decoding as if it were current. Protocol 6 (the respawn in
+## the window) kept every refusal here and has its own pin,
+## tests/unit/test_net_respawn_version.gd.
 
 const POLLS := 60
 
 
 func test_the_jump_is_protocol_five() -> void:
-	assert_eq(NetProtocol.VERSION, 5, "the jump's forgiveness bumped the protocol to 5")
+	assert_gte(NetProtocol.VERSION, 5, "the jump's forgiveness bumped the protocol to 5, or past it")
 	assert_eq(Fighter.state_bytes(), 100, "in the same 100-byte fighter block")
 
 
@@ -55,5 +57,6 @@ func test_a_version_four_guest_is_told_it_is_a_different_build() -> void:
 		if session.stage == NetSession.Stage.ENDED:
 			break
 	assert_eq(session.stage, NetSession.Stage.ENDED, "the host does not seat it")
-	assert_string_contains(session.status_detail, "protocol 4, ours 5", "and says why")
+	assert_string_contains(session.status_detail,
+		"protocol 4, ours %d" % NetProtocol.VERSION, "and says why")
 	session.shutdown()

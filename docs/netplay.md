@@ -283,7 +283,14 @@ file by (`scripts/net/protocol.gd`, `_get_look`):
   able to do with it. The reason is kept in `remote_look_error` and logged.
 - Once seated, later `HELLO`s cannot change the look.
 
-**Versions.** The protocol version is **4**, bumped for duel fairness
+**Versions.** The protocol version is **6**. Version 6 is the respawn in the
+window ([`duel-match.md`](duel-match.md#where-a-fighter-comes-back)): a
+fighter comes back 233 px ahead of the leader where a version-5 build puts
+them 720 px ahead, so the two step one kill into two matches without a byte
+on the wire differing. `tests/unit/test_net_respawn_version.gd` holds every
+version-5 message refused. Version 5 was the jump's forgiveness
+([`duel-combat.md`](duel-combat.md), *The jump*;
+`tests/unit/test_net_jump_version.gd`). Version 4 was duel fairness
 ([`duel-combat.md`](duel-combat.md#stance-footwork-and-the-duck),
 [`duel-match.md`](duel-match.md#passed)). Down standing still is a LOW guard
 and the duck is down with WALK. WALK shuffles without turning. A roll ends in
