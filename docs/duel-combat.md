@@ -518,6 +518,42 @@ snapshot, so no bytes were added. `tests/unit/test_duel_fair_fencing.gd` plays a
 kick and the LOW thrust after it, and was seen to fail with the sweep's 45
 frames put back.
 
+## The execution
+
+THROW, armed and standing beside a fighter who is down, does not throw. It
+begins an execution (`scripts/duel/duel_execution.gd`): forty frames, planted,
+with the other held on the floor, in one of three versions by the stance. The
+way there in play is the empty hand's: sweep, pick a sword up, THROW. The point
+of the blade winks while it is on offer.
+
+| | Glint arrives, JUMP turns it round | It kills | What it is |
+|---|---|---|---|
+| HIGH | 19–23 | 24 | the headsman |
+| MID | 15–19 | 20 | nailed to the floor, and the sword will not come out |
+| LOW | 23–27 | 28 | a golf swing |
+
+**The way out.** The victim has one. A glint runs up the blade from the hilt for
+twelve frames (`glint_run`) and stands at the point for five (`escape_window`);
+JUMP while it stands there turns the move round. Five frames are far under a
+reaction, so the glint is not a signal to answer but a movement to follow, and
+the three heights have it at three moments so that no one rhythm serves for all.
+A JUMP from the second frame on and before the window is the one escape, spent.
+
+**Turned round.** The victim takes the sword out of the executioner's hand --
+or, if they still hold their own, he drops his -- and does to him what he was
+about to do, in 14 frames (`REVERSAL`). There is no way out of that one.
+
+**What breaks it off.** The executioner dying (a hazard, a sword still in the
+air), or the two coming apart. Then whoever was held gets up.
+
+**Whether anybody is beside** is a question a fighter's own step may not ask:
+the answer would depend on which seat steps first. The referee answers it at the
+end of every frame, into bit 3 of the flags (`Fighter.prey`), and the next
+frame's THROW reads that. Three states are appended after `RISING`; the block is
+still 100 bytes. An execution is always slowed (`MatchSlow.earned`). The protocol
+is version 10 for it (`tests/unit/test_net_execution_version.gd`), and
+`tests/unit/test_duel_execution.gd` presses JUMP on every frame of all three.
+
 ## The jump
 
 The owner, on a phone: jumping felt better in the adventure than in the duel.

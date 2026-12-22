@@ -63,6 +63,7 @@ const SUBJECT := {
 	"initiative": "leader",
 	"zone": "index",
 	"catch": "by",
+	"reversal": "by",
 	"consumed": "winner",
 	"over": "winner",
 	# The next round of the series, by its number.
@@ -76,6 +77,8 @@ const SUBJECT := {
 ## is still nobody's blow.
 const THROWN := 3
 const POUNDED := 4
+## An execution: this and the stance it was done at.
+const EXECUTED := 5
 
 ## frame -> Array[Dictionary]: the presentable events the timeline holds there.
 var _held := {}
@@ -105,6 +108,8 @@ static func mark_heights(deaths: Array[Dictionary], fought: Array[Dictionary]) -
 			height = THROWN
 		elif bool(cut.get("pounded", false)):
 			height = POUNDED
+		elif bool(cut.get("executed", false)):
+			height = EXECUTED + height
 		for event: Dictionary in deaths:
 			if event["kind"] == "died" and event["victim"] == cut["victim"]:
 				event["height"] = height

@@ -108,9 +108,13 @@ static func resolve(a: Fighter, b: Fighter) -> Array[Dictionary]:
 	_apply_strike(a, b, a_strike, events)
 	_apply_strike(b, a, b_strike, events)
 
+	# --- a fighter who is down, and one standing over them -----------------
+	DuelExecution.resolve(a, b, events)
+
 	# --- swords in flight, and swords on the floor -------------------------
 	_resolve_flight(a, b, events)
 	_resolve_pickups(a, b, events)
+	DuelExecution.offer(a, b)
 	return events
 
 

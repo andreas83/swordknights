@@ -255,6 +255,23 @@ const DUCKED := 3
 ## to use it -- the thrower's one chance to get away or sweep.
 @export var catch_settle: int = 6
 
+# --- the execution (DuelExecution) --------------------------------------------
+
+## How far off a fighter who is down may lie, feet to feet: what a sweep leaves
+## between the two and a step. And where the executioner stands to do it.
+@export var execute_reach: float = 30.0
+@export var execute_stand: float = 16.0
+## The whole of it, and of one turned round, with the frame that one kills on.
+@export var execute_frames: int = 40
+@export var reversal_frames: int = 28
+@export var reversal_blow: int = 14
+## Frames the glint stands at the point, in which JUMP turns the move round. Well
+## under anybody's reaction, so it is met by following the glint up the blade and
+## not by waiting for it to arrive.
+@export var escape_window: int = 5
+## Frames the glint takes from the hilt to the point.
+@export var glint_run: int = 12
+
 
 ## The default profile. A match may load a .tres over it; nothing in the
 ## fighter reads anything but the resource it is handed.
@@ -303,6 +320,22 @@ func catch_rect(feet: Vector2, facing: int) -> Rect2:
 ## not reach.
 func catch_stance(height: float) -> int:
 	return Stance.HIGH if height > band_high_bottom else Stance.MID
+
+
+## The first frame of an execution at `stance` on which JUMP gets out of it.
+func escape_opens(stance: int) -> int:
+	match stance:
+		Stance.HIGH:
+			return 19
+		Stance.MID:
+			return 15
+		_:
+			return 23
+
+
+## The frame it kills on: the first one past the way out.
+func execute_blow(stance: int) -> int:
+	return escape_opens(stance) + escape_window
 
 
 ## A sword lying on the floor or in flight, centred on its own position.

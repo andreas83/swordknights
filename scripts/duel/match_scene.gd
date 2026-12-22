@@ -160,6 +160,7 @@ func _ready() -> void:
 	fight.match_over.connect(_on_match_over)
 	fight.round_started.connect(_on_round_started)
 	fight.blade_caught.connect(_on_blade_caught)
+	fight.execution_turned.connect(_on_execution_turned)
 	fight.stone_fell.connect(_on_stone_fell)
 
 
@@ -596,6 +597,13 @@ func _on_blade_caught(_catcher: int, _thrower: int, _at: Vector2) -> void:
 	camera.shake(1.6, 0.14)
 	GameAudio.cue(&"catch", {"pitch": 1.15})
 	hud.flash("CAUGHT")
+
+
+## Somebody on the floor has the sword that was over them.
+func _on_execution_turned(_by: int, _at: Vector2) -> void:
+	camera.shake(2.4, 0.2)
+	GameAudio.cue(&"disarm")
+	hud.flash("TURNED")
 
 
 ## A slab of the Aqueduct's deck gave way: a short shake and the stone's

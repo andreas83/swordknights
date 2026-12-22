@@ -39,9 +39,10 @@ func _ready() -> void:
 
 
 ## Throws `part` off a body whose feet are at `at`, toward `side`. `art` draws
-## it. `seed_from` makes it the same throw on both peers' screens.
+## it. `seed_from` makes it the same throw on both peers' screens; `force` is how
+## much harder than usual, along and up.
 func throw(art: Node2D, part: Severed.Part, at: Vector2, side: float, seed_from: int,
-		death: Vector2i, born: int) -> Severed:
+		death: Vector2i, born: int, force: Vector2 = Vector2.ONE) -> Severed:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector4(float(seed_from), float(part), snappedf(at.x, 0.25), side))
 	var way := side if side != 0.0 else (-1.0 if rng.randf() < 0.5 else 1.0)
@@ -53,7 +54,7 @@ func throw(art: Node2D, part: Severed.Part, at: Vector2, side: float, seed_from:
 	piece.born = born
 	piece.wear(art)
 	piece.fly(kind_at, at - Vector2(0.0, HEIGHT[part]),
-		Vector2(way * rng.randf_range(along.x, along.y), -rng.randf_range(up.x, up.y)),
+		Vector2(way * rng.randf_range(along.x, along.y), -rng.randf_range(up.x, up.y)) * force,
 		way * rng.randf_range(SPIN.x, SPIN.y))
 	add_child(piece)
 	_pieces.append(piece)

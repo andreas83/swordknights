@@ -22,7 +22,8 @@ extends RefCounted
 ## WHICH KILLS. A duel has a kill every few seconds, and one that stops for each
 ## is a duel that drags:
 ## - in the last zone at either end, where whoever falls, the round turns on it;
-## - with a thrown sword, which leaves the thrower with nothing if it misses.
+## - with a thrown sword, which leaves the thrower with nothing if it misses;
+## - an execution, or one turned round: somebody asked for an audience.
 ## Never a hazard's, which is nobody's feat, nor a double kill, which hands the
 ## rope to nobody; and never two within COOLDOWN.
 
@@ -77,7 +78,8 @@ static func earned(fight: DuelMatch, happened: Array[Dictionary]) -> bool:
 		return event["kind"] == "kill")
 	if kills.size() != 1 or not fight.is_fighter_alive(int(kills[0]["killer"])):
 		return false
-	return bool(kills[0].get("thrown", false)) or fight.zone_index == 0 \
+	return bool(kills[0].get("thrown", false)) or bool(kills[0].get("executed", false)) \
+		or fight.zone_index == 0 \
 		or fight.zone_index == fight.zone_count() - 1
 
 

@@ -226,6 +226,16 @@ static func fighter() -> Array[Dictionary]:
 		{"label": "DOWNED", "state": Fighter.State.DOWNED, "frame": 20},
 		{"label": "DEAD", "state": Fighter.State.DEAD, "frame": 40},
 	])
+	for stance: int in DuelTuning.Stance.values():
+		var named := _stance_name(stance)
+		out.append_array([
+			{"label": "EXECUTE " + named, "state": Fighter.State.EXECUTE, "stance": stance,
+				"frame": tuning.escape_opens(stance)},
+			{"label": "REVERSAL " + named, "state": Fighter.State.REVERSAL, "stance": stance,
+				"frame": tuning.reversal_blow},
+			{"label": "SEIZED " + named, "state": Fighter.State.SEIZED, "stance": stance,
+				"frame": 10},
+		])
 	var covered := {}
 	for entry: Dictionary in out:
 		covered[int(entry["state"])] = true
@@ -253,7 +263,8 @@ static func pin_fighter(fighter: Fighter, pose: Dictionary, feet: Vector2, frame
 	var ducked := bool(pose.get("ducked", false))
 	fighter.set("_ducked", ducked)
 	_pin_blade(fighter, pose, feet)
-	var folded := fighter.state == Fighter.State.ROLLING or fighter.state == Fighter.State.DOWNED
+	var folded := fighter.state in [Fighter.State.ROLLING, Fighter.State.DOWNED,
+		Fighter.State.SEIZED]
 	if not folded and (fighter.posture() == DuelTuning.DUCKED) != ducked:
 		push_error("could not pose %s: the duck did not take" % String(pose["label"]))
 		return false

@@ -48,6 +48,8 @@ const ON_ENTER := {
 	Fighter.State.POUND: ["cloth", 0.0, 0.8],
 	Fighter.State.ROLLING: ["cloth", -2.0, 1.0],
 	Fighter.State.SNATCH: ["cloth", -3.0, 1.2],
+	Fighter.State.EXECUTE: ["cloth", 0.0, 0.7],
+	Fighter.State.REVERSAL: ["sword", 0.0, 0.85],
 }
 
 ## How far under the steel the feet sit, in dB: a take-off, the hardest landing,
@@ -58,6 +60,8 @@ const LAND_RANGE_DB := 8.0
 
 var _fighter: Fighter
 var _last_state: int = -1
+## The frame of an execution last listened to, or -1.
+var _heard := -1
 var _watch := JumpWatch.new()
 
 
@@ -93,12 +97,27 @@ func _physics_process(_delta: float) -> void:
 		JumpWatch.Beat.LANDED:
 			_play("land_soft", LAND_DB - LAND_RANGE_DB * (1.0 - _watch.weight))
 	var state: int = _fighter.state
+	_hear_the_execution(state)
 	if state == _last_state:
 		return
 	_last_state = state
 	if ON_ENTER.has(state):
 		var row: Array = ON_ENTER[state]
 		_play(String(row[0]), float(row[1]), float(row[2]))
+
+
+## An execution is heard twice: steel ringing, small and high, as the glint sets
+## off up the blade, and the sword coming down.
+func _hear_the_execution(state: int) -> void:
+	var frame := _fighter.state_frame if state == Fighter.State.EXECUTE else -1
+	if frame == _heard:
+		return # the match was held, or there is none
+	_heard = frame
+	var tuning := _fighter.tuning
+	if frame == tuning.escape_opens(_fighter.stance) - tuning.glint_run:
+		_play("disarm", -7.0, 1.7)
+	elif frame == tuning.execute_blow(_fighter.stance) - 2:
+		_play("sword", 0.0, 0.75)
 
 
 func _on_died(_victim: int, _killer: int) -> void:

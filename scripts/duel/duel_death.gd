@@ -15,7 +15,8 @@ extends RefCounted
 ## moving it. The one thing that is a rule and not a picture is where the thrown
 ## sword ends (DuelBlade.carry): it is a sword, and somebody will want it back.
 
-enum Cause { PLAIN, HEAD, BODY, LEG, POUND, THROWN, PINNED, SPIKES, BLADE, WATER }
+enum Cause { PLAIN, HEAD, BODY, LEG, POUND, THROWN, PINNED, SPIKES, BLADE, WATER,
+	CHOPPED, NAILED, DRIVEN }
 
 ## How long the headless walk, the slide off the blade and the hops go on.
 const WALK := 0.62
@@ -91,6 +92,12 @@ static func _cause(height: int, going: int, hazard: Cause) -> Cause:
 			return Cause.POUND
 		MatchLedger.THROWN:
 			return Cause.THROWN
+		MatchLedger.EXECUTED + DuelTuning.Stance.HIGH:
+			return Cause.CHOPPED
+		MatchLedger.EXECUTED + DuelTuning.Stance.MID:
+			return Cause.NAILED
+		MatchLedger.EXECUTED + DuelTuning.Stance.LOW:
+			return Cause.DRIVEN
 	return hazard if going == 0 else Cause.PLAIN
 
 
@@ -207,6 +214,12 @@ func pose(t: float, lost: Severed.Part) -> Dictionary:
 			return _spun(t)
 		Cause.WATER:
 			return _afloat(t)
+		Cause.CHOPPED:
+			return ExecutionPoses.chopped(t, lost == Severed.Part.HEAD)
+		Cause.NAILED:
+			return ExecutionPoses.nailed(t)
+		Cause.DRIVEN:
+			return ExecutionPoses.driven(t, lost == Severed.Part.HEAD)
 	return {}
 
 

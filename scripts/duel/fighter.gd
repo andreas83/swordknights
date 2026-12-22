@@ -50,9 +50,11 @@ signal caught(catcher_id: int, thrower_id: int)
 ## states with an empty hand, where attack sweeps instead of thrusting and
 ## throw snatches instead of throwing). CATCH is the
 ## moment a snatched blade is taken into the hand.
+## EXECUTE, SEIZED and REVERSAL are the two ends of an execution and the same
+## turned round (DuelExecution, which moves both fighters through them).
 ## DEAD overrides every other state and is left only by respawn_at().
 ##
-## SNATCH, CATCH and RISING come after DEAD rather than beside the states they
+## SNATCH, CATCH, RISING and those three come after DEAD rather than beside the states they
 ## belong with because the state travels in the snapshot as its ordinal:
 ## appending them left every older state's number, and so the layout
 ## docs/netplay.md describes, exactly as it was.
@@ -63,6 +65,7 @@ enum State {
 	DEAD,
 	SNATCH, CATCH,
 	RISING,
+	EXECUTE, SEIZED, REVERSAL,
 }
 
 ## What the fighter's feet or fists are doing this frame, for DuelCombat.
@@ -90,6 +93,7 @@ const OFF_BLADE := 56
 const FLAG_DUCKED := 1 << 0
 const FLAG_GROUNDED := 1 << 1
 const FLAG_STANCE_CHANGED := 1 << 2
+const FLAG_PREY := 1 << 3
 ## The input's press-edge memory lives in the second byte of the flags word.
 const FLAG_INPUT_SHIFT := 8
 ## The jump's three frame counters -- coyote, buffer, cut lock -- live above it,
@@ -125,6 +129,9 @@ var facing: int = 1
 var stance: int = DuelTuning.Stance.MID
 ## Whether the stance moved this frame. The disarm read is built on it.
 var stance_changed := false
+## Whether the other lies in reach of an execution, as the referee saw it at the
+## end of the last frame (DuelExecution.offer). THROW reads it.
+var prey := false
 ## Whether the feet are on something, as this file worked it out. The engine's
 ## is_on_floor() is never set, because a duel does not call move_and_slide();
 ## see docs/netplay.md and _move().
@@ -132,11 +139,20 @@ var grounded := false
 ## This fighter's sword, wherever it is.
 var blade := DuelBlade.new()
 
+## Whether a SEIZED fighter has used up the one way out. Kept in the commitment
+## counter, so it is snapshot state.
+var escape_spent: bool:
+	get:
+		return _commit != 0
+	set(value):
+		_commit = int(value)
+
 var _ducked := false
 ## Frames of mandatory stillness left after a dive kick or a ground pound
 ## lands. -1 means "still in the air", 0 means "done". While DOWNED it holds
 ## how long this knockdown lasts, which depends on what knocked the fighter
 ## down (DuelTuning.downed_frames for a sweep, kick_downed_frames for a kick).
+## While SEIZED it is 1 once the way out has been spent.
 var _commit: int = 0
 ## The jump's forgiveness, in frames, as the adventure's prince has it and the
 ## duel did not (docs/duel-combat.md, "The jump"). `_coyote`: frames left in
@@ -182,6 +198,7 @@ func respawn_at(at: Vector2, face: int) -> void:
 	facing = 1 if face >= 0 else -1
 	stance = DuelTuning.Stance.MID
 	stance_changed = false
+	prey = false
 	grounded = false
 	_ducked = false
 	_commit = 0
@@ -249,6 +266,8 @@ func _flags() -> int:
 		flags |= FLAG_GROUNDED
 	if stance_changed:
 		flags |= FLAG_STANCE_CHANGED
+	if prey:
+		flags |= FLAG_PREY
 	flags |= _counter(_coyote) << FLAG_COYOTE_SHIFT
 	flags |= _counter(_buffer) << FLAG_BUFFER_SHIFT
 	flags |= _counter(_cut_lock) << FLAG_CUT_LOCK_SHIFT
@@ -278,6 +297,7 @@ func read_state(from: PackedByteArray, at: int) -> void:
 	_ducked = flags & FLAG_DUCKED != 0
 	grounded = flags & FLAG_GROUNDED != 0
 	stance_changed = flags & FLAG_STANCE_CHANGED != 0
+	prey = flags & FLAG_PREY != 0
 	input.restore_previous_bits((flags >> FLAG_INPUT_SHIFT) & 0xff)
 	_coyote = (flags >> FLAG_COYOTE_SHIFT) & JUMP_COUNTER_MAX
 	_buffer = (flags >> FLAG_BUFFER_SHIFT) & JUMP_COUNTER_MAX
@@ -335,7 +355,8 @@ func _update_stance() -> void:
 ##
 ##   1. a commitment that has run out ends, and the fighter is free this frame
 ##   2. a commitment that has not is immune to input: nothing below is read
-##   3. throw          — the sword leaves the hand; costs no frames. With an
+##   3. throw          — beside a fighter who is down, an EXECUTE. Otherwise
+##                       the sword leaves the hand; costs no frames. With an
 ##                       empty hand the same button is a SNATCH: the hands
 ##                       open for a thrown sword, and nothing below is read
 ##   4. attack         — THRUSTING armed, SWEEP or POUND empty-handed
@@ -357,6 +378,11 @@ func _decide() -> void:
 	if input.just_pressed_throw:
 		if not blade.is_held():
 			_snatch()
+			return
+		if prey and grounded and _can_stand():
+			_ducked = false
+			_enter(State.EXECUTE)
+			_sync_shape()
 			return
 		_throw()
 	if input.just_pressed_attack and _begin_attack():
@@ -398,6 +424,12 @@ func _expire() -> void:
 		State.DIVEKICK, State.POUND:
 			if _commit == 0:
 				_enter_free()
+		State.EXECUTE:
+			if state_frame > tuning.execute_frames:
+				_enter_free()
+		State.REVERSAL:
+			if state_frame > tuning.reversal_frames:
+				_leave_roll()
 		_:
 			pass
 
@@ -421,7 +453,9 @@ func _advance(dt: float) -> void:
 			_dive(dt, Vector2(facing * tuning.divekick_speed_x, tuning.divekick_speed_y))
 		State.POUND:
 			_dive(dt, Vector2(0.0, tuning.pound_speed_y))
-		State.SWEEP, State.DISARMED, State.DOWNED, State.SNATCH, State.CATCH:
+		State.EXECUTE, State.REVERSAL:
+			_apply_gravity(dt) # DuelExecution has the feet
+		State.SWEEP, State.DISARMED, State.DOWNED, State.SNATCH, State.CATCH, State.SEIZED:
 			velocity.x = move_toward(velocity.x, 0.0, tuning.ground_friction * dt)
 			_apply_gravity(dt)
 		_:
@@ -621,6 +655,26 @@ func knock_down(from_x: float, frames: int = -1) -> void:
 		knocked_down.emit(id)
 
 
+## This fighter's part in an execution, with the other at `other_x`
+## (DuelExecution): SEIZED, held down for it at `at_stance`, which is the version
+## of it, for the art and for a reversal; REVERSAL, up again with a sword in hand;
+## or IDLE, let go of. An executioner who is SEIZED has lost his sword by it.
+func take_part(part: State, other_x: float, at_stance: int) -> void:
+	_commit = 0
+	if part == State.IDLE:
+		_leave_roll()
+		return
+	if state == State.EXECUTE:
+		_drop_blade()
+	facing = -_away_from(other_x)
+	velocity.x = 0.0
+	stance = at_stance
+	_buffer = 0
+	_ducked = part == State.REVERSAL and not _can_stand()
+	_enter(part)
+	_sync_shape()
+
+
 ## Blade on blade: both fighters bounce off, which is applyKnockback(-2.0) in
 ## the spec's pseudocode. An attack in progress is over — that is what makes a
 ## held stance worth holding.
@@ -686,7 +740,7 @@ func strike_rect() -> Rect2:
 ## standing and presents its stance, but with no blade up to turn anything
 ## (blade_rect is empty), so every height cuts it.
 func posture() -> int:
-	if _ducked or state == State.ROLLING or state == State.DOWNED:
+	if _ducked or _is_floored():
 		return DuelTuning.DUCKED
 	return stance
 
@@ -731,8 +785,12 @@ func _blade_up() -> bool:
 	return is_free() or is_attacking()
 
 
+func _is_floored() -> bool:
+	return state == State.ROLLING or state == State.DOWNED or state == State.SEIZED
+
+
 func _height() -> float:
-	if state == State.ROLLING or state == State.DOWNED:
+	if _is_floored():
 		return tuning.roll_height
 	return tuning.duck_height if _ducked else tuning.body_height
 
@@ -745,7 +803,11 @@ func _away_from(from_x: float) -> int:
 func _drop_blade() -> void:
 	if not blade.is_held():
 		return
-	blade.drop(tuning.hand_position(position, facing, stance), stance, -facing, tuning)
+	var from := tuning.hand_position(position, facing, stance)
+	if state == State.SEIZED:
+		# Held behind them on the floor, not up where the stance would have it.
+		from = tuning.hand_position(position, -facing, DuelTuning.Stance.LOW)
+	blade.drop(from, stance, -facing, tuning)
 	stance = DuelTuning.Stance.MID
 
 

@@ -161,7 +161,7 @@ func _skip_frame() -> bool:
 ## The blade is the read. Whenever it is up it is drawn over the body, and so
 ## is a blade just caught, which is held up before the face to be seen.
 func _blade_in_front() -> bool:
-	return _blade_shown() or _fighter.state == Fighter.State.CATCH
+	return _blade_shown() or _fighter.state == Fighter.State.CATCH or DuelExecution.is_at_it(_fighter)
 
 
 func _show_grip() -> bool:
@@ -221,6 +221,14 @@ func _posture() -> Dictionary:
 			return _snatch()
 		Fighter.State.CATCH:
 			return _catch()
+		Fighter.State.EXECUTE:
+			return _pose(ExecutionPoses.stroke(f.stance, t * 60.0,
+				f.tuning.execute_blow(f.stance), f.tuning.execute_frames))
+		Fighter.State.REVERSAL:
+			return _pose(ExecutionPoses.stroke(f.stance, t * 60.0,
+				f.tuning.reversal_blow, f.tuning.reversal_frames))
+		Fighter.State.SEIZED:
+			return _pose(ExecutionPoses.held(f.stance, t * 60.0, f.escape_spent))
 		Fighter.State.DEAD:
 			return _dead(t)
 	return _guard()
@@ -715,6 +723,7 @@ func _draw() -> void:
 	_impacts.draw(self)
 	_draw_spark()
 	_draw_open_hands()
+	_draw_glint()
 	_draw_loose()
 	_draw_stuck()
 	if show_hitboxes:
@@ -811,6 +820,17 @@ func _draw_open_hands() -> void:
 	for hand: Vector2 in [_hand_back, _hand_front]:
 		draw_rect(Rect2(hand.x - 0.9, hand.y - 2.2, 1.8, 2.8), _c(ink))
 		draw_rect(Rect2(hand.x - 0.9, hand.y - 2.2, 1.8, 0.7), Palette.light_soft)
+
+
+## When to jump, for whoever is under the sword; and a wink at the point while
+## there is somebody in reach to be put there.
+func _draw_glint() -> void:
+	if _fighter.state == Fighter.State.EXECUTE:
+		var hilt := _hand_front.lerp(blade_tip, 0.1)
+		ExecutionPoses.draw_glint(self, hilt, blade_tip, ExecutionPoses.glint_at(
+			_fighter.tuning, _fighter.stance, age() * 60.0))
+	elif _fighter.prey and _fighter.is_free() and _blade_shown():
+		draw_circle(blade_tip, 1.2 + 0.6 * sin(_time * 14.0), Palette.paper)
 
 
 ## A sword that is not in a hand: flying, or on the floor. Drawn along the

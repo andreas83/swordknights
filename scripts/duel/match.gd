@@ -74,6 +74,8 @@ signal round_started(number: int)
 ## A thrown sword was caught out of the air. Presentation only: the catch itself
 ## happened in DuelCombat and is in both fighters' state already.
 signal blade_caught(catcher: int, thrower: int, at: Vector2)
+## An execution was turned round on whoever began it.
+signal execution_turned(by: int, at: Vector2)
 ## A slab of crumbling stone fell: the sound and the dust. Presentation; the
 ## fall itself is in `stones`, and what the floor looks like is read from
 ## there, so a predicted fall the host never had is put back by the state and
@@ -497,6 +499,8 @@ func _tell(event: Dictionary) -> void:
 			zone_changed.emit(int(event["index"]))
 		"catch":
 			blade_caught.emit(int(event["by"]), int(event["from"]), event["at"] as Vector2)
+		"reversal":
+			execution_turned.emit(int(event["by"]), event["at"] as Vector2)
 		"stone":
 			stone_fell.emit(int(event["index"]), event["at"] as Vector2)
 		"consumed":

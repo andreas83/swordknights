@@ -34,7 +34,7 @@ The test for every idea: *would a player tell a friend about it?* If not, cut it
 
 ## Technical guardrails
 
-- **Duel moves are simulation**: deterministic, in `write_state()`, `read_state()` and `checksum()`, and known to the CPU. Append new `Fighter.State` values **after `RISING`** (ordinals travel in the snapshot). Reuse `state_frame` and `_commit`. Flag bits 3–7 and 28–31 of the fighter's flags word are free.
+- **Duel moves are simulation**: deterministic, in `write_state()`, `read_state()` and `checksum()`, and known to the CPU. Append new `Fighter.State` values **after `RISING`** (ordinals travel in the snapshot). Reuse `state_frame` and `_commit`. Flag bits 3–7 and 28–31 of the fighter's flags word are free (3 has been taken by day 5).
 - **Each duel rule change bumps `NetProtocol.VERSION`**, with a pin test like `tests/unit/test_net_slow_version.gd` (relax the older `assert_eq` to `assert_gte`).
 - **All eight input bits are used.** New moves come from context, never from a new button.
 - **Gore is presentation**: a pure function of the death's frame, as in `scripts/duel/gore.gd`, so a rollback never re-spills. No `Engine.time_scale`, no hitstop in the duel.
@@ -224,3 +224,24 @@ some strips: from an average spot, 2 to 22 % of throws pin.
 
 **Try on the phone.** THE ROOFS: throw your sword at the computer near a wall,
 then pull it out of them.
+
+## Day 5 — Executions (2026-12-22)
+
+**Built.** THROW beside a fighter who is down, sword in hand: the headsman
+(HIGH), nailed to the floor (MID), a golf swing (LOW). A glint runs up the blade;
+JUMP in the five frames it stands at the point, and the victim does it to the
+other. Too early, and it is lost. Each height has its own moment. Always in slow
+motion. Protocol 10: both phones need the new build.
+
+**Checked.** JUMP on every frame of all three. All of it as rendered frames; the
+sword missed the body in MID and was moved. Eight breaks on purpose; one got
+through, and the test was mended.
+
+**Not verified.** Whether five frames can be hit by a thumb, and the two sounds.
+
+**Try on the phone.** Lose your sword, sweep the computer (SWORD, empty-handed),
+stand on a sword and pull down, then THROW.
+
+**For the owner.** An execution takes a sweep and a sword within reach, so it will
+be rare. Should an empty hand be able to take the victim's own sword for it? The
+computer neither does it on purpose nor escapes on purpose until day 6.
