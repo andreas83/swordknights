@@ -3,6 +3,8 @@ extends GutTest
 ## used to throw the sword, so a version-9 build would part from this one on the
 ## press: it is refused in the lobby (scripts/net/protocol.gd, VERSION).
 ## Protocol 11: with an empty hand too, where version 10 snatched at the air.
+## Protocol 12: nobody is knocked down again as they get up, and a kick floors a
+## fighter without a sword for as long as a sweep does.
 
 
 ## The frames are pinned beside the version they belong to: whoever moves the one
@@ -20,10 +22,17 @@ func test_executions_are_protocol_eleven() -> void:
 	assert_eq([tuning.execute_reach, tuning.execute_stand], [30.0, 16.0])
 
 
+func test_getting_up_is_protocol_twelve() -> void:
+	assert_gte(NetProtocol.VERSION, 12)
+	var tuning := DuelTuning.new()
+	assert_eq([tuning.steady_frames, tuning.kick_downed_frames, tuning.downed_frames],
+		[14, 12, 45], "a change to one of these is a new version")
+
+
 func test_older_messages_are_refused() -> void:
 	var bytes := NetProtocol.hello(NetProtocol.VERSION, "x")
 	assert_false(NetProtocol.decode(bytes).has("error"), "a current HELLO decodes")
-	for old: int in [9, 10]:
+	for old: int in [9, 10, 11]:
 		bytes[0] = old
 		var back := NetProtocol.decode(bytes)
 		assert_true(back.has("error"), "a protocol-%d HELLO is refused" % old)

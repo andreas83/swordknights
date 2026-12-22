@@ -80,8 +80,12 @@ extends RefCounted
 ##
 ## VERSION 11: an empty hand executes too, with the victim's own sword. Its THROW
 ## there was a snatch at the air in version 10.
+##
+## VERSION 12: getting up. For DuelTuning.steady_frames after it nobody is knocked
+## down again, and a kick keeps a fighter without a sword down as long as a sweep.
+## The counter rides in the flags word; no message changed shape.
 
-const VERSION := 11
+const VERSION := 12
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.

@@ -301,3 +301,24 @@ does it with that. Protocol 11.
 
 **For the owner.** The computer neither does it on purpose nor escapes on purpose
 until day 6.
+
+## Day 6 — The computer learns it (2026-12-22)
+
+**Built.** EASY is a coward and backs away from somebody who is down. MEDIUM does
+it when it feels like it. HARD kicks a swordless fighter over and executes them.
+They get out 5, 20 and 46 times in a hundred, by the glint their eyes gave them.
+
+**Found.** HARD was not hard: running in and thrusting HIGH beat it ten rounds in
+twelve. Seven faults, listed in `docs/duel-match.md`; now nothing scripted beats it.
+
+**Two rules.** Nobody is knocked down again for 14 frames after getting up: a
+timed sweep used to hold anyone on the floor for ever. And a kick floors a
+fighter without a sword as long as a sweep does, so an armed one can execute too.
+Protocol 12: both phones need the new build.
+
+**Checked.** 60 rounds a level, all finished. Eight breaks on purpose; one got
+through, but the suite it was aimed at does fail the computer of the day before.
+
+**For the owner.** Is HARD too hard now? No person has met it.
+
+**Try on the phone.** HARD: lose your sword and stay close. JUMP at the glint.

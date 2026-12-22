@@ -20,6 +20,14 @@ const LOW := DuelTuning.Stance.LOW
 
 ## Seconds before a respawn just ahead that the runner stops to let it happen.
 const RESPAWN_CAUTION := 0.6
+## How much less a HIGH thrust is worth at a LOW guard: from there it is one button
+## to a duck, and the thrust goes over it.
+const OVER_THE_HEAD := 0.02
+## How near a jump has to begin to be one at somebody.
+const LEAP_FROM := 80.0
+const LEAPS_KEPT := 4
+## How far up, in px, a fighter in the air is out of a standing thrust's way.
+const OVERHEAD := 9.0
 
 ## How often each of their heights has been seen: the least used is the open
 ## line most likely to stay open.
@@ -28,6 +36,10 @@ var _seen := PackedInt32Array([1, 1, 1])
 ## MID while walking and thrusts LOW every time is a LOW thrust coming, whatever
 ## the blade shows: this is what the guard is cut to at the edge of reach.
 var _thrusts := PackedInt32Array([0, 0, 0])
+## How often they have lately come at it through the air, less the times they have
+## thrust with their feet on the ground.
+var _leaps := 0
+var _aloft := false
 ## How far ahead of an old picture this level leads them, 0 to 1.
 var _anticipate := 0.0
 
@@ -45,9 +57,23 @@ func learn(view: DuelView) -> void:
 				_seen[i] = maxi(1, _seen[i] / 2)
 	if them.alive and them.state == Fighter.State.THRUSTING and them.state_frame == 1:
 		_thrusts[clampi(them.stance, 0, 2)] += 1
+		if them.grounded:
+			_leaps = maxi(0, _leaps - 1)
 		if _thrusts[them.stance] > 60:
 			for i: int in 3:
 				_thrusts[i] /= 2
+
+
+	if not them.grounded and them.alive and not _aloft \
+			and absf(them.position.x - view.me.position.x) < LEAP_FROM:
+		_leaps = mini(LEAPS_KEPT, _leaps + 1)
+	_aloft = not them.grounded
+
+
+## Whether they make a habit of it. A jump is seen too late to be answered; the
+## third one need not be seen.
+func leaper() -> bool:
+	return _leaps >= 2
 
 
 ## Where they probably are now: seen `age` frames ago, led by their speed as
@@ -55,6 +81,22 @@ func learn(view: DuelView) -> void:
 func their_x(view: DuelView) -> float:
 	var lead := float(view.age - 1) * DT * _anticipate
 	return view.them.position.x + view.them.velocity.x * lead
+
+
+## Whether they are in the air above a thrust from here. A blade put up at somebody
+## who is still coming down is in its recovery when they have landed.
+func overhead(view: DuelView) -> bool:
+	if view.them.grounded:
+		return false
+	var lead := float(view.age - 1) * DT * _anticipate
+	var fall := view.them.velocity.y * lead + 0.5 * view.tuning.gravity * lead * lead
+	return view.me.position.y - (view.them.position.y + fall) > OVERHEAD
+
+
+## Whether both stand, but not on the same ground.
+func on_another_level(view: DuelView) -> bool:
+	return view.me.grounded and view.them.grounded \
+		and absf(view.me.position.y - view.them.position.y) > OVERHEAD
 
 
 ## How many frames they will be unable to do anything, now, or 0.
@@ -111,6 +153,8 @@ func pick_line(view: DuelView, die: float) -> int:
 	var sum := float(_seen[0] + _seen[1] + _seen[2])
 	for line: int in lines:
 		var weight := 1.0 - float(_seen[line]) / sum + 0.15
+		if line == HIGH and view.them.stance == LOW:
+			weight *= OVER_THE_HEAD
 		weights.append(weight)
 		total += weight
 	var roll := die * total
@@ -131,6 +175,12 @@ func expected_thrust(view: DuelView) -> int:
 			if _thrusts[line] * 2 > total:
 				return line
 	return view.them.stance
+
+
+## The height a blade comes down at out of a jump: LOW, unless they have shown
+## another habit.
+func expected_drop(view: DuelView) -> int:
+	return expected_thrust(view) if _thrusts[0] + _thrusts[1] + _thrusts[2] >= 3 else LOW
 
 
 ## Whether the other fighter is about to reappear `within` px ahead. The rule is

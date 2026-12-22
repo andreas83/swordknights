@@ -252,11 +252,14 @@ static func safe_jump(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body,
 ##
 ## On the ground a thrust drifts half a tile forward (thrust_drift) and cannot
 ## stop for the beat, so it is unsafe if a blade or the water takes the place it
-## drifts to before it is over.
+## drifts to before it is over, or if there is no floor there: two who met across a
+## hole in the Aqueduct thrust themselves into it, and again after every respawn.
 static func safe_to_commit(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body) -> bool:
 	if me.grounded:
 		var drift := tuning.thrust_drift * DT * float(tuning.thrust_frames)
 		var to := me.position + Vector2(float(me.facing) * drift, 0.0)
+		if gap_between(strip, me, to.x):
+			return false
 		return not _timed(strip, tuning, to, _clock, _clock + tuning.thrust_frames)
 	return bool(leap(strip, tuning, me, 0, false, 0, true)["safe"])
 

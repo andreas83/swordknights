@@ -94,6 +94,7 @@ const FLAG_DUCKED := 1 << 0
 const FLAG_GROUNDED := 1 << 1
 const FLAG_STANCE_CHANGED := 1 << 2
 const FLAG_PREY := 1 << 3
+const FLAG_STEADY_SHIFT := 4
 ## The input's press-edge memory lives in the second byte of the flags word.
 const FLAG_INPUT_SHIFT := 8
 ## The jump's three frame counters -- coyote, buffer, cut lock -- live above it,
@@ -164,6 +165,9 @@ var _commit: int = 0
 var _coyote: int = 0
 var _buffer: int = 0
 var _cut_lock: int = 0
+## Frames left in which one who has just got up cannot be knocked down again
+## (DuelTuning.steady_frames). Counted in the snapshot like the three above.
+var steady: int = 0
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
@@ -205,6 +209,7 @@ func respawn_at(at: Vector2, face: int) -> void:
 	_coyote = 0
 	_buffer = 0
 	_cut_lock = 0
+	steady = 0
 	# A fighter always comes back with its own sword, wherever that sword was
 	# lying. Two records, two swords, never more: see DuelBlade.
 	blade.hold()
@@ -268,6 +273,7 @@ func _flags() -> int:
 		flags |= FLAG_STANCE_CHANGED
 	if prey:
 		flags |= FLAG_PREY
+	flags |= _counter(steady) << FLAG_STEADY_SHIFT
 	flags |= _counter(_coyote) << FLAG_COYOTE_SHIFT
 	flags |= _counter(_buffer) << FLAG_BUFFER_SHIFT
 	flags |= _counter(_cut_lock) << FLAG_CUT_LOCK_SHIFT
@@ -299,6 +305,7 @@ func read_state(from: PackedByteArray, at: int) -> void:
 	stance_changed = flags & FLAG_STANCE_CHANGED != 0
 	prey = flags & FLAG_PREY != 0
 	input.restore_previous_bits((flags >> FLAG_INPUT_SHIFT) & 0xff)
+	steady = (flags >> FLAG_STEADY_SHIFT) & JUMP_COUNTER_MAX
 	_coyote = (flags >> FLAG_COYOTE_SHIFT) & JUMP_COUNTER_MAX
 	_buffer = (flags >> FLAG_BUFFER_SHIFT) & JUMP_COUNTER_MAX
 	_cut_lock = (flags >> FLAG_CUT_LOCK_SHIFT) & JUMP_COUNTER_MAX
@@ -417,6 +424,7 @@ func _expire() -> void:
 		State.DOWNED:
 			if state_frame > _commit:
 				_leave_roll()
+				steady = tuning.steady_frames
 		State.SNATCH:
 			if state_frame > tuning.snatch_frames:
 				_enter_free()
@@ -868,6 +876,7 @@ func _count_jump_windows() -> void:
 	else:
 		_coyote = maxi(0, _coyote - 1)
 	_buffer = maxi(0, _buffer - 1)
+	steady = maxi(0, steady - 1)
 
 
 func _apply_gravity(dt: float, released: bool = false) -> void:

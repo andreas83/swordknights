@@ -64,22 +64,25 @@ const LEVEL_NAMES: Array[String] = ["EASY", "MEDIUM", "HARD"]
 ##   throw       chance per second of throwing at a back running away
 ##   contest     chance, per approach, that a runner fights a fighter in its way
 ##               rather than vaulting them (twice it against a LOW blade)
+##   lunge       how much further off than its blade's reach it thrusts, in px: the
+##               thrust carries it 2 px in. From nearer than it need be, two who
+##               each wait for the other strike on one frame, and both die
 ##   slop        frames late it jumps a hazard (never past the lip; DuelFeet)
 const PROFILES: Array[Dictionary] = [
 	{
 		"reaction": 20, "anticipate": 0.4, "tell": 22, "feint": 0.0, "guard": 0.3,
 		"flick": 0.0, "blunder": 0.35, "aggression": 0.45, "throw": 0.2, "slop": 2,
-		"contest": 0.1,
+		"contest": 0.1, "lunge": -2.0,
 	},
 	{
 		"reaction": 13, "anticipate": 0.8, "tell": 7, "feint": 0.15, "guard": 0.75,
 		"flick": 0.35, "blunder": 0.12, "aggression": 1.0, "throw": 0.5, "slop": 1,
-		"contest": 0.25,
+		"contest": 0.25, "lunge": -1.0,
 	},
 	{
 		"reaction": 8, "anticipate": 1.0, "tell": 4, "feint": 0.4, "guard": 0.9,
 		"flick": 0.5, "blunder": 0.04, "aggression": 1.2, "throw": 0.9, "slop": 0,
-		"contest": 0.35,
+		"contest": 0.35, "lunge": 1.0,
 	},
 ]
 
@@ -143,6 +146,8 @@ var _dodging := 0
 var _sword_seen := false
 ## What it makes of the other fighter (DuelRead), and all it remembers of them.
 var _read := DuelRead.new()
+## And what sort of person it is about it (DuelTemper).
+var _temper: DuelTemper
 ## Whether they were inside the edge of reach last frame: the guard is chosen
 ## again the frame they step into it.
 var _was_close := false
@@ -178,6 +183,7 @@ func reset(seed_value: int) -> void:
 	_dodging = 0
 	_sword_seen = false
 	_read = DuelRead.new(float(_p["anticipate"]))
+	_temper = DuelTemper.new(int(level), _rng)
 	_was_close = false
 	_waited = 0
 	_their_best = -INF
@@ -209,9 +215,11 @@ func decide(view: DuelView) -> int:
 		# A commitment ignores input. Let go of everything, so the first free
 		# frame can press anything as a fresh edge.
 		_hold = 0
-		return _emit(0)
+		return _emit(PlayerInput.BIT_JUMP if _temper.pulls_free(view) else 0)
 	if _mind_the_ground(view, want):
 		pass
+	elif _temper.finish(view, want):
+		_attack = -1
 	elif not _dodge(view, want):
 		if not view.me.armed:
 			_fetch(view, want)
@@ -243,6 +251,8 @@ class Want:
 	var duck := false
 	## WALK: move without turning round, blade still toward the other.
 	var walk := false
+	## The dive kick, from the air: down with JUMP.
+	var dive := false
 	## Getting off ground that is about to kill: the direction is the way out,
 	## taken as it is. Steering would see the slab going under the feet as a
 	## lip, and stop on it.
@@ -312,12 +322,41 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 	var dx := _read.their_x(view) - me.position.x
 	var d := absf(dx)
 	var toward := _sign(dx, me.facing)
+	# Where to is decided here. A runner who stops to fight came in with the way home
+	# still in its feet, and leaned on their blade with it instead of using its own.
+	want.dir = 0
 	if not them.alive:
 		_attack = -1
 		want.stance = _guard
 		return
 
-	want.stance = _guard_stance(view, d, reach, edge)
+	if _temper.kicks(view, want, d, toward):
+		_attack = -1
+		return
+	if _read.on_another_level(view) and d < ENGAGE:
+		# A step up or down from here every thrust goes over a head or into stone,
+		# and two who fence like that do it until the time is up.
+		_attack = -1
+		want.stance = _guard
+		want.dir = toward
+		return
+	var rushed := _temper.rushed(view, d)
+	# With a leaper it keeps its ground between two jumps as well: running in after
+	# the first is running in under the second. Not for ever, if they stop.
+	var again := d > reach and _read.leaper() and (rushed or _standoff % (WAIT * 2) < WAIT)
+	var turn := them.grounded and _read.helpless(view) > 0
+	if not turn and _temper.waits_under(view, d, again):
+		# In the air they can only come down with what they went up with. Blade in
+		# the way of that, feet still, and their landing is this one's turn.
+		_attack = -1
+		_face(want, me, toward)
+		want.stance = _read.expected_drop(view)
+		return
+	if rushed:
+		_flick = 0
+	want.stance = _guard_stance(view, d, reach, edge, rushed)
+	if rushed and _meet(view, want, d, toward, reach):
+		return
 	if _attack < 0 and _cool == 0:
 		var helpless := _read.helpless(view)
 		if helpless > 0 and d < edge + 2.0 * float(helpless):
@@ -362,11 +401,33 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 			want.walk = true
 
 
+## Somebody comes running: a thrust into them as they arrive, or a step back.
+## Returns true when the frame was spent on that.
+func _meet(view: DuelView, want: Want, d: float, toward: int, reach: float) -> bool:
+	if view.me.facing != toward:
+		return false
+	if _cool == 0 and not _read.overhead(view) and _temper.stops_them(view, d, reach):
+		want.stance = _choose_line(view)
+		want.attack = true
+		_attack = -1
+		_cool = view.tuning.thrust_frames + COOLDOWN
+		return true
+	if _temper.gives_way() and DuelFeet.safe_step(view.strip, view.tuning, view.me, -toward):
+		_attack = -1
+		want.dir = -toward
+		want.walk = true
+		return true
+	return false
+
+
 ## The stance held while not attacking: their height, as often as this level
 ## guards, reconsidered every few frames rather than every frame. At the edge,
 ## sometimes a flick: out of their height and back into it, on a rhythm that a
-## thrust's disarm window cannot fall between.
-func _guard_stance(view: DuelView, d: float, reach: float, edge: float) -> int:
+## thrust's disarm window cannot fall between. Not at one who is running in: they
+## are through the edge and in reach before the rhythm has come round, and it shows
+## them an open line three frames in four.
+func _guard_stance(view: DuelView, d: float, reach: float, edge: float,
+		rushed: bool = false) -> int:
 	var them := view.them
 	var theirs := _read.expected_thrust(view)
 	# Stepping into the edge of reach is when a guard matters: choose it again
@@ -380,7 +441,7 @@ func _guard_stance(view: DuelView, d: float, reach: float, edge: float) -> int:
 		_guard_left = _rng.randi_range(8, 24)
 		_guard = theirs if _chance(float(_p["guard"])) else _rng.randi_range(HIGH, LOW)
 		var at_edge := d >= reach + 1.0 and d <= edge + 4.0
-		if at_edge and them.armed and _chance(float(_p["flick"])):
+		if at_edge and not rushed and them.armed and _chance(float(_p["flick"])):
 			_flick = _rng.randi_range(16, 36)
 			_flick_base = (theirs + _rng.randi_range(1, 2)) % 3
 	if _flick > 0:
@@ -418,7 +479,9 @@ func _attacking(view: DuelView, want: Want, d: float, toward: int, reach: float)
 		else:
 			_face(want, me, toward)
 		return
-	var strike := reach - 2.0
+	if _read.overhead(view):
+		return # nothing there to hit yet, and a thrust at nothing is their turn
+	var strike := reach + float(_p["lunge"])
 	if _chance(float(_p["blunder"]) * 0.2):
 		strike += 10.0 # lunges from too far, and will be standing in recovery
 	if d > strike:
@@ -515,7 +578,7 @@ func _fetch(view: DuelView, want: Want) -> void:
 		_stamp(view, want, dx)
 		return
 	var sword := _read.nearest_sword(view)
-	if sword != null:
+	if sword != null and not _temper.hunts(view, d):
 		var sx := sword.position.x - me.position.x
 		if absf(sx) < 8.0:
 			want.down = true
@@ -587,6 +650,11 @@ func _run_home(view: DuelView, want: Want) -> void:
 		if chasing and _read.roll_room(view) and me.facing == dir:
 			want.roll = true
 		return
+	if d < VAULT_LOOK and me.armed and not them.armed:
+		# Nobody vaults an empty hand: it is swept on landing, and against a wall
+		# it never got off the ground to land, for as long as the round lasted.
+		_fence(view, want)
+		return
 	if d < VAULT_LOOK:
 		# Since a roll ends standing with no blade up, and a jump over a LOW
 		# blade comes down inside its reach, a vault past a fighter who is
@@ -595,7 +663,7 @@ func _run_home(view: DuelView, want: Want) -> void:
 		if _vault == 0 and them.armed:
 			var low := them.stance == LOW or them.posture == DuelTuning.DUCKED
 			var contest := float(_p["contest"]) * (2.0 if low else 1.0)
-			_vault = 4 if _chance(contest) else 0
+			_vault = 4 if _chance(contest) or _temper.meets(view, d) else 0
 		if _vault == 4:
 			_fence(view, want)
 			return
@@ -630,6 +698,12 @@ func _vault_over(view: DuelView, want: Want, dir: int, d: float) -> void:
 		want.dir = dir
 	elif _vault == 2 and d <= reach and not _read.roll_room(view):
 		want.jump = DuelFeet.HOLD
+	# Neither: stone in front, or nothing to land on. Running on would be running
+	# against it for the rest of the round, so whoever is there is fought.
+	if want.jump > 0 and view.me.grounded \
+			and not DuelFeet.safe_jump(view.strip, tuning, view.me, dir, want.jump):
+		want.jump = 0
+		_vault = 4
 
 
 ## --- without it ----------------------------------------------------------------
@@ -777,6 +851,9 @@ func _compose(view: DuelView, want: Want) -> int:
 		bits |= PlayerInput.BIT_LEFT
 	elif dir > 0:
 		bits |= PlayerInput.BIT_RIGHT
+	if want.dive and not me.grounded and _hold == 0 and (_last & PlayerInput.BIT_JUMP) == 0 \
+			and DuelFeet.safe_to_commit(strip, tuning, me):
+		return (bits & ~PlayerInput.BIT_UP) | PlayerInput.BIT_DOWN | PlayerInput.BIT_JUMP
 	var committing := want.attack or want.throw
 	if committing and not DuelFeet.safe_to_commit(strip, tuning, me):
 		return bits

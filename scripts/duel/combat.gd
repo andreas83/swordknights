@@ -206,9 +206,14 @@ static func _apply_strike(att: Fighter, def: Fighter, kind: int, events: Array[D
 				"pounded": true,
 			})
 		return
+	if def.steady > 0:
+		return
 	# A kick puts the fighter down for less time than the kicker spends getting
 	# up from it; a sweep for long enough to be finished. See DuelTuning.
-	var frames := att.tuning.kick_downed_frames if kind == Fighter.Strike.KICK else -1
+	# One whose sword is gone goes down for as long either way: they could have been
+	# cut where they stood, and it is how an armed fighter comes by an execution.
+	var short := kind == Fighter.Strike.KICK and def.is_armed()
+	var frames := att.tuning.kick_downed_frames if short else -1
 	def.knock_down(att.position.x, frames)
 	events.append({"kind": "knockdown", "victim": def.id, "by": att.id, "at": def.position})
 

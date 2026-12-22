@@ -486,7 +486,7 @@ is at duck height, as the end of a roll always was.
 | | Before | Now | Tuning field |
 |---|---|---|---|
 | Kicker planted after landing | 10 | 16 | `divekick_recover` |
-| Kicked fighter down | 45 (the sweep's) | 12 | `kick_downed_frames` |
+| Kicked fighter down | 45 (the sweep's) | 12, and 45 without a sword | `kick_downed_frames` |
 | Swept fighter down | 45 | 45 | `downed_frames` |
 
 The kick knocked its target down for the sweep's 45 frames while the kicker got
@@ -517,6 +517,23 @@ long this knockdown is in the commitment counter, which was already in the
 snapshot, so no bytes were added. `tests/unit/test_duel_fair_fencing.gd` plays a
 kick and the LOW thrust after it, and was seen to fail with the sweep's 45
 frames put back.
+
+### Without a sword, a kick is a sweep
+
+A fighter whose sword is gone goes down for the sweep's 45 frames from a kick
+too. They could have been cut where they stood, so nothing is lost to them by
+it, and it is how somebody with a sword in hand comes by an execution: read the
+thrust, kick them over, THROW. Before it only an empty hand could floor anybody
+for long enough.
+
+### Nobody is put down twice
+
+For 14 frames after getting up (`steady_frames`) no sweep and no kick takes a
+fighter's feet away. A sweep timed for the moment they rose hit on their first
+free frame, whatever they pressed, and so did the next: a computer was held on
+the floor like that until the clock ran out, and a person could have been. The
+counter is in bits 4 to 7 of the flags word. Both rules are protocol 12;
+`tests/unit/test_duel_temper.gd` tries fourteen timings.
 
 ## The execution
 
@@ -553,7 +570,7 @@ the answer would depend on which seat steps first. The referee answers it at the
 end of every frame, into bit 3 of the flags (`Fighter.prey`), and the next
 frame's THROW reads that. Three states are appended after `RISING`; the block is
 still 100 bytes. An execution is always slowed (`MatchSlow.earned`). The protocol
-is version 11 for it (`tests/unit/test_net_execution_version.gd`), and
+was version 11 for it (`tests/unit/test_net_execution_version.gd`), and
 `tests/unit/test_duel_execution.gd` presses JUMP on every frame of all three.
 
 ## The jump

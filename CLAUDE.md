@@ -110,6 +110,7 @@ far side.
 matching neither is silently skipped, which loses the coverage *and* leaves the
 build green. These match neither on purpose — support libraries
 (`duel_support.gd`, `fighter_support.gd`, `level_asserts.gd`, `cpu_support.gd`,
+`cpu_strategies.gd`,
 `eclipse_support.gd`), GUT's pre-run
 hook (`death_watch.gd`, which also sandboxes the run's `user://` files and
 ends every test in the reference palette), a live network harness (`net_live.gd`), and renderers

@@ -25,12 +25,13 @@ const Support := preload("res://tests/duel_support.gd")
 ## how often the ground kills -- is a round: the win rates and the frame limits
 ## in them were all set for one. So the match is asked for one round, unless
 ## `rounds` says otherwise.
+## `spy` is shown the match after every frame: `func(fight: DuelMatch) -> void`.
 ## Returns { winner, over, frames, kills, deaths, hazards, checksums, bits }:
 ## `deaths` and `hazards` count each seat's deaths, and those of them that were
 ## the ground's (spikes, water, falling out); `bits` is every frame's pair of
 ## inputs, and `checksums` every frame's checksum when `trace` is set.
 static func bout(root: Node, strip: ZoneStrip, drivers: Array, limit: int,
-		trace: bool = false, rounds: int = 1) -> Dictionary:
+		trace: bool = false, rounds: int = 1, spy: Callable = Callable()) -> Dictionary:
 	var fight := Support.spawn_match(root, strip)
 	if fight == null:
 		return {}
@@ -51,6 +52,8 @@ static func bout(root: Node, strip: ZoneStrip, drivers: Array, limit: int,
 		var pair := Vector2i(_ask(drivers[0], fight), _ask(drivers[1], fight))
 		fight.step(pair.x, pair.y)
 		_watch(drivers, fight)
+		if spy.is_valid():
+			spy.call(fight)
 		frames += 1
 		if trace:
 			checksums.append(fight.checksum())
@@ -103,20 +106,24 @@ static func closing_bot(seat: int, seed_value: int) -> Callable:
 			bits &= ~PlayerInput.BIT_THROW
 		if fight.leader_slot() == seat:
 			var stance := bits & (PlayerInput.BIT_UP | PlayerInput.BIT_DOWN)
-			return _run(fight, seat, held) | (stance if held[0] == 0 else 0)
+			return home(fight, seat, held) | (stance if held[0] == 0 else 0)
 		held[0] = 0
 		if absf(them.x - me.x) > 6.0:
 			bits |= PlayerInput.BIT_RIGHT if them.x > me.x else PlayerInput.BIT_LEFT
 		return bits
 
 
-## The way home, with a jump at whatever DuelFeet says needs one. `held` is the
-## frames of jump still to hold, kept between calls.
-static func _run(fight: DuelMatch, seat: int, held: PackedInt32Array) -> int:
+## The way home, with a jump at whatever DuelFeet says needs one.
+static func home(fight: DuelMatch, seat: int, held: PackedInt32Array) -> int:
+	return walk(fight, seat, held, ZoneStrip.goal_direction(seat))
+
+
+## One frame of the way `toward`, over what is in it. `held` is the frames of
+## jump still to hold, kept between calls.
+static func walk(fight: DuelMatch, seat: int, held: PackedInt32Array, toward: int) -> int:
 	var fighter := fight.seats[seat].node as Fighter
 	var body := DuelView.Body.of(fighter)
-	var way := DuelFeet.steer(fight.strip, fighter.tuning, body,
-		ZoneStrip.goal_direction(seat), held[0])
+	var way := DuelFeet.steer(fight.strip, fighter.tuning, body, toward, held[0])
 	var bits := 0
 	if bool(way["jump"]) and held[0] == 0 and body.grounded:
 		held[0] = int(way["hold"])

@@ -218,6 +218,12 @@ const DUCKED := 3
 @export var pound_speed_y: float = 600.0
 @export var pound_recover: int = 12
 @export var downed_frames: int = 45
+## Frames after getting up in which no sweep and no kick puts the fighter down
+## again. Without them a sweep timed for the moment they rise could not be answered
+## by any button, nor the next, nor the one after: a round that never ended. Enough
+## to outlast the sweep that was waiting and to act before the one after it. At most
+## Fighter.JUMP_COUNTER_MAX.
+@export var steady_frames: int = 14
 
 ## Frames from the start of a thrust during which a defender who moves their
 ## blade into its height disarms the attacker. THE most important number in the

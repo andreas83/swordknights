@@ -908,10 +908,11 @@ feel; none of them is how much it is allowed to know.
 | guard: chance to hold the height it expects | 0.3 | 0.75 | 0.9 |
 | flick: chance to fish for a disarm at the edge | 0 | 0.35 | 0.5 |
 | blunder: chance a thrust, vault or dodge goes wrong | 0.35 | 0.12 | 0.04 |
-| aggression: attacks a second at the edge | 0.45 | 1.0 | 1.8 |
+| aggression: attacks a second at the edge | 0.45 | 1.0 | 1.2 |
 | throw: chance a second at a back running away | 0.2 | 0.5 | 0.9 |
 | slop: frames late it jumps a hazard, never past the lip | 2 | 1 | 0 |
 | contest: chance a runner fights a fighter in its way | 0.1 | 0.25 | 0.35 |
+| lunge: px past its blade's reach it thrusts from | -2 | -1 | 1 |
 
 MEDIUM was retuned with the fairness changes (anticipate 0.5, tell 10, guard
 0.65 and flick 0.25 before). With a LOW guard that holds, a LOW-only bot no
@@ -955,51 +956,65 @@ separate two levels at its ceiling, and HARD's one loss is a first exchange),
 every computer-against-computer round to an end, and hazard deaths to one in
 twenty; each of those was seen to fail with the behaviour behind it broken.
 
-**Against scripted strategies**, measured for the fairness work: a scratch
-harness put one simple bot in seat one against each level, 12 seeds a cell, on
-the Tug of War, one round of at most three minutes. Each cell reads *bot wins -
-computer wins (rounds not finished)*. All of it was measured with the respawn
-a screen and a half ahead, and none of it again since the respawn came into
-the window (*Where a fighter comes back*): the harness is not in the
-repository. Read it as what the fairness work did, not as today's numbers.
+**Against scripted strategies.** Ten players with one idea each
+(`tests/cpu_strategies.gd`), who see the live match and press on the frame, so
+each is better at its one thing than a person. One round of at most three
+minutes on the Tug of War; 6 seeds a cell for EASY and MEDIUM; for HARD 24 for
+the two in the air, 12 for mid, high, low and random, and 6 for the rest. Each
+cell reads *strategy wins - computer wins (not finished)*.
 
-| Bot | EASY before | EASY after | MEDIUM before | MEDIUM after | HARD before | HARD after |
-| --- | --- | --- | --- | --- | --- | --- |
-| closes and thrusts MID | 9-3 | 10-2 | 5-7 | 1-11 | 1-11 | 1-11 |
-| runs in and thrusts LOW | 12-0 | 12-0 | 8-1 (3) | 5-3 (4) | 1-9 (2) | 1-1 (10) |
-| ducks, then thrusts LOW | 12-0 | 12-0 | 9-0 (3) | 4-8 | 2-8 (2) | 0-9 (3) |
-| closes and thrusts HIGH | 9-3 | 12-0 | 4-8 | 1-11 | 1-11 | 1-11 |
-| a random height each approach | 12-0 | 11-1 | 9-3 | 4-7 (1) | 1-10 (1) | 2-8 (2) |
-| dive kick, then LOW | 12-0 | 11-1 | 8-4 | 0-12 | 2-8 (2) | 0-12 |
-| throws LOW from range | 12-0 | 12-0 | 1-11 | 1-11 | 0-12 | 0-12 |
+| Strategy | EASY | MEDIUM | HARD | HARD the day before |
+| --- | --- | --- | --- | --- |
+| runs in, thrusts MID | 5-1 | 1-5 | 0-12 | 6-6 |
+| runs in, thrusts HIGH | 6-0 | 1-5 | 0-12 | 10-2 |
+| runs in, thrusts LOW | 6-0 | 1-5 | 0-11 (1) | 10-2 |
+| ducks, then LOW | 4-2 | 2-3 (1) | 0-4 (2) | 9-3 |
+| a random height each time | 6-0 | 5-1 | 0-12 | 11-1 |
+| jumps in, thrusts LOW | 6-0 | 6-0 | 2-20 (2) | 6-6 |
+| jumps in, dive kick | 3-3 | 2-4 | 0-24 | not measured |
+| throws LOW from range | 6-0 | 0-6 | 0-6 | 7-5 |
+| throws, then sweeps | 6-0 | 0-6 | 1-5 | 0-3 (9) |
+| stands and waits | 3-3 | 0-5 (1) | 0-5 (1) | 1-3 (8) |
 
-What moved, and why:
+HARD was not hard, and an older table here that said so had been measured with
+bots nobody kept. What was wrong, each found by reading the last frames of its
+deaths:
 
-- **LOW only** no longer beats MEDIUM. Down standing still parries it now, and
-  the computer guards the height a fighter thrusts at, not only the height it
-  shows. The LOW runner still takes more rounds off MEDIUM than it loses, but by
-  the last pass home, not by the exchanges: the kills were 116 to 117. Against
-  HARD, ten rounds in twelve do not finish. Neither side gets past the other's
-  respawn, and they trade 364 kills in 12 rounds. A pass is harder for
-  everybody now that a roll ends standing with no blade up.
-- **The dive kick** went from 12 kills in 12 kicks to none. Against MEDIUM and
-  HARD the kicking bot loses every round.
-- **The random bot** steps 11-1, 4-7, 2-8, against 12-0, 9-3, 1-10 before.
-- **EASY is still beaten by every scripted bot.** It sees a third of a second
-  late and shows every thrust for a third of a second, and the brief allowed it
-  to stay beatable. Against the closing bot it still wins half its rounds.
-- **First blood at EASY.** In twelve EASY mirror rounds the fighter who drew
-  first blood won 12, and 9 rounds had a single kill (11 and 10 before). The
-  comeback is not what decides these. From a kill in the middle zone, a
-  respawn a screen and a half ahead landed about a screen from the gate, so one
-  pass won the round; in the window it lands half a screen on, which should
-  ask for more than one pass, and has not been measured. An EASY chaser keeps up with the runner and so never
-  touches the trailing edge. The comeback fires for a fighter who stops, turns
-  back or falls behind, which is what a person does and the computer does not.
-  The best of three is the comeback at the level of the duel.
-- **MEDIUM and HARD mirrors** went from first blood winning 7 and 4 rounds in
-  12 to 5 and 11. Double kills are 8 and 11, and no longer hand seat two the
-  rope.
+- It **flicked at a runner**. The flick shows an open line three frames in four,
+  which is bait for a fencer at the edge and an invitation to somebody running
+  through it.
+- It never **struck at one who was running in**. It does now, as they arrive.
+- It **leaned on a blade**. A runner who stopped to fight kept the way home in
+  its feet, and pressed against parries for seconds without a thrust. This was
+  the largest single fault: with it gone the jumping bot went from 19-2 to 2-20.
+- It **thrust from two pixels too near**, so that two who waited for each other
+  struck on one frame and both died, dozens of times a round.
+- It thrust at fighters **above, below and in the air**, where no thrust lands.
+- It tried to **vault an empty hand** instead of cutting it down, and against a
+  wall it never got off the ground to do it.
+- It thrust itself **off ledges** (`DuelFeet.safe_to_commit`).
+
+`tests/unit/test_duel_cpu_strategies.gd` plays two rounds of each against HARD.
+The computer of the day before loses eleven of the twenty and fails it.
+
+Each level against itself, 60 seeds: all 180 rounds finished inside three
+minutes.
+
+### The tempers
+
+`DuelTemper` is what sort of person each level is; the knobs above are how good.
+
+| | EASY, a coward | MEDIUM, a fencer | HARD, a show-off |
+| --- | --- | --- | --- |
+| somebody is down beside it | backs away | executes them six times in ten | executes them |
+| they have lost their sword | thrusts | sometimes kicks them over first | kicks them over first |
+| it has lost its own | fetches it | fetches it, or sweeps | sweeps |
+| it is being executed | one blind press: out 5 % | sees the glint start, just: 20 % | follows it: 46 % |
+| somebody runs at it | often gives ground | stands, sometimes strikes | strikes as they arrive |
+
+The glint is seen through `DuelEyes` like everything else. It starts up the blade
+twelve frames before the way out opens, so HARD (8 frames late) and MEDIUM (13)
+can follow it and EASY (20) cannot, which is why EASY only guesses.
 
 ### Open
 
@@ -1009,16 +1024,12 @@ What moved, and why:
   one table for that.
 - **A real match cannot be replayed from its seed alone** until the player's
   inputs are recorded with it.
-- **Moves it does not use:** the dive kick, the thrust in the air, turning
+- **Moves it does not use:** the thrust in the air, turning
   a throw aside with a thrust, and WALK except to back out of reach.
-- **A LOW spammer and HARD do not finish.** Ten rounds in twelve run out the
-  three minutes with the kills even. Each kills the other's runner at the
-  respawn. Whether a pass should be easier -- a shorter `roll_recover`, a faster
-  roll, a rise that keeps the blade -- is a feel question for a phone.
-- **HARD is not clearly ahead of MEDIUM against every bot.** Against the
-  random bot it is (2-8 against 4-7), and against MID, HIGH, the kick and the
-  throw both levels win 11 or 12. Its edge against people is its reaction
-  time, which no bot here tests.
+- **HARD may now be too hard.** It beats every script here, and no person has
+  met it. `stop` in `DuelTemper.TEMPERS` is the first number to turn down.
+- **MEDIUM can stand either side of a hole** in the Aqueduct for minutes: one
+  round of 16,208 frames in the suite.
 - ~~**The duck on a phone is a lean.**~~ Tried on a phone: the duck works
   well, and the LOW guard was the unclear one -- a straight-down thumb drifted
   into ducks, and the two looked alike. The duel's stick now reads the push by
