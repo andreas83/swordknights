@@ -447,6 +447,7 @@ only cue anywhere in `scripts/duel/` was the catch.
 | `knocked_down` | `guard_hit` at 0.85 |
 | `blade_thrown` | `sword` at 0.7 |
 | `died`, unless `replaying` | `kill` |
+| slow motion on, off (`SlowSound`, in the scene) | `slow_in`, `slow_out` |
 
 Seat two is pitched a whole tone under seat one, so two thrusts in the air are
 still two people. The presentation signals are already silent while the match

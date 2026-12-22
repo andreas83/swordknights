@@ -199,6 +199,7 @@ static func _apply_strike(att: Fighter, def: Fighter, kind: int, events: Array[D
 			events.append({
 				"kind": "kill", "victim": def.id, "killer": att.id, "at": def.position,
 				"stance": DuelTuning.Stance.HIGH, # heels, on a head
+				"pounded": true,
 			})
 		return
 	# A kick puts the fighter down for less time than the kicker spends getting
@@ -262,8 +263,7 @@ static func _resolve_flight(a: Fighter, b: Fighter, events: Array[Dictionary]) -
 			if not rect.intersects(target.hurt_rect()):
 				continue
 			var killer := record.thrown_by
-			record.mode = DuelBlade.Mode.LOOSE
-			record.velocity = Vector2.ZERO
+			record.carry(int(signf(record.velocity.x)), owner.tuning, target.world)
 			target.kill(killer)
 			events.append({
 				"kind": "kill", "victim": target.id, "killer": killer, "at": target.position,

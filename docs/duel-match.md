@@ -37,6 +37,8 @@ Rings are respawn timers, the track at the top is zone and initiative.*
 | `scripts/duel/match_rope.gd` (`MatchRope`) | what the rope does to two bodies: respawns and where they land, the dragging window, the edges |
 | `scripts/duel/match_slow.gd` (`MatchSlow`) | which kills are slowed, and which frames the match is held for |
 | `scripts/duel/match_glide.gd` (`MatchGlide`) | draws the fighters between the frames a slowed match plays |
+| `scripts/duel/duel_death.gd`, `duel_deaths.gd` | how a fighter goes down, by what killed them |
+| `scripts/duel/slow_sound.gd` (`SlowSound`) | slow motion's sound, in and out |
 | `scripts/duel/match_floor.gd` (`MatchFloor`) | the strip as colliding stone, on a layer of the match's own, and the stones a round has dropped |
 | `scripts/duel/match_ground.gd` (`MatchGround`) | the strip with its unfallen stone, as a fighter's world |
 | `scripts/duel/hazard_view.gd` (`HazardView`) | the hazards drawn and heard; presentation |
@@ -658,10 +660,37 @@ every frame.
 
 **Drawn between.** The camera, the blood and the sound run on at full rate, and
 `MatchGlide` draws each figure on its way between two played frames, or it
-would step fifteen times a second. A flying sword is drawn with its owner and
-does step.
+would step fifteen times a second. A flying sword is drawn the same way, by its
+own two places, and a dying fighter's pose is taken between frames.
 
-It has no sound of its own yet.
+**Heard.** `SlowSound` rings it in and out (`slow_in`, `slow_out`), once each,
+whatever a correction does to the frame it began on.
+
+## How they go down
+
+Every death was one backwards topple. Now what did it can be read off the body
+(`DuelDeath`, one cause and one pose each; `DuelDeaths` says which):
+
+| What killed them | What the body does |
+| --- | --- |
+| HIGH | two more steps with no head, then the knees, then the face; with the blood turned down, hands to the throat |
+| MID | hangs folded over the blade, slides off it, down on the face; if the top half went, the legs stand there, knock at the knees and go over |
+| LOW | two hops on the leg that is left |
+| a pound | lies there; everything jumps once |
+| a thrown sword | goes with it: onto the wall and hung there, or onto the back with the sword upright in them |
+| spikes | bent over the points, twitching; down with them, and up again on the next beat |
+| a scythe | once right round |
+| water | floats, and rises with the flood |
+
+The pose is a function of the fighter's own frame count, so a corrected match
+shows the right moment of the right death. The body is drawn where the death
+puts it (`FighterArt.lay_out`), over a corpse that has not moved.
+
+**The thrown sword is a rule.** A pinned body needs a sword in it, and drawing
+one while the real one lay at their feet made two. So the sword that kills goes
+on (`DuelBlade.carry`): to a wall within seven tiles, else 22 px, and never over
+a gap in the floor. It is picked up there, and pulling it out of a pinned body
+sits the body down. Protocol 9.
 
 ## Gore
 

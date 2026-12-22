@@ -44,6 +44,8 @@ const APEX_BLEND := 130.0
 ## height is what a duellist reads, and a deep bend would move the eye off it.
 const TAKE_OFF_STRETCH := 0.14
 const LANDING_SQUASH := -0.3
+## Half a body, for the point of a sword that has gone through one.
+const HALF_BODY := 4.0
 
 static var show_hitboxes := OS.get_cmdline_user_args().has("--hitboxes")
 
@@ -51,6 +53,18 @@ var seat := 0:
 	set(value):
 		seat = value
 		wear_seat(self, value)
+
+## How this fighter died, while they lie there (DuelDeaths). Null is a plain
+## topple, and everybody on their feet.
+var death: DuelDeath
+## What the hazard it died on is doing (DuelDeaths.ground).
+var ground := Callable()
+## Whether the sword on the floor is drawn there: not while it is in somebody.
+var draws_loose := true
+## The share of a frame the picture is behind the match, and the way back to
+## where the loose sword was. Both nothing at full speed (MatchGlide).
+var behind := 0.0
+var blade_back := Vector2.ZERO
 
 var _fighter: Fighter
 ## The spark of the last clash: where, in this node's space, and seconds left.
@@ -155,7 +169,9 @@ func _show_grip() -> bool:
 
 
 func _grounded() -> bool:
-	return _fighter.grounded or _fighter.state == Fighter.State.DEAD
+	if _fighter.state == Fighter.State.DEAD:
+		return death == null or not death.aloft()
+	return _fighter.grounded
 
 
 func _kick(amount: float) -> void:
@@ -177,7 +193,7 @@ func _on_clashed() -> void:
 
 func _posture() -> Dictionary:
 	var f := _fighter
-	var t := float(f.state_frame) / 60.0
+	var t := age()
 	match f.state:
 		Fighter.State.IDLE, Fighter.State.DUCKING:
 			return _ducked_pose() if _is_ducked() else _guard()
@@ -208,6 +224,24 @@ func _posture() -> Dictionary:
 		Fighter.State.DEAD:
 			return _dead(t)
 	return _guard()
+
+
+## Seconds into the state, between two frames of a slowed match included.
+func age() -> float:
+	return maxf(0.0, float(_fighter.state_frame) - behind) / 60.0
+
+
+func _dead(t: float) -> Dictionary:
+	var how := death.pose(t, lost) if death != null else {}
+	return super._dead(t) if how.is_empty() else _pose(how)
+
+
+## Puts the figure where its death has it; `glide` where it has nothing to say.
+func lay_out(glide: Vector2) -> void:
+	if death == null or _fighter.state != Fighter.State.DEAD:
+		return
+	var at := death.place(age(), float(ground.call(death)) if ground.is_valid() else INF)
+	position = at - _fighter.position if at.is_finite() else glide
 
 
 func _is_ducked() -> bool:
@@ -682,6 +716,7 @@ func _draw() -> void:
 	_draw_spark()
 	_draw_open_hands()
 	_draw_loose()
+	_draw_stuck()
 	if show_hitboxes:
 		_draw_hitboxes()
 
@@ -690,6 +725,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if _fighter != null and _fighter.state != Fighter.State.DEAD:
 		lost = Severed.Part.NONE # back on their feet, and on both of them
+		death = null
 	_spark = maxf(0.0, _spark - delta)
 	_impacts.step(delta)
 	_see_take_off()
@@ -781,10 +817,10 @@ func _draw_open_hands() -> void:
 ## loose blade rect the simulation resolves pickups and hits against.
 func _draw_loose() -> void:
 	var blade := _fighter.blade
-	if blade.is_held():
+	if blade.is_held() or not draws_loose:
 		return
 	var rect := blade.rect(_fighter.tuning)
-	var local := Rect2(rect.position - _fighter.position, rect.size)
+	var local := Rect2(rect.position - _fighter.position - position + blade_back, rect.size)
 	var flying := blade.mode == DuelBlade.Mode.FLYING
 	var mid := local.position.y + local.size.y * 0.5
 	draw_rect(Rect2(local.position.x, mid - 0.7, local.size.x, 1.4),
@@ -792,6 +828,36 @@ func _draw_loose() -> void:
 	draw_rect(Rect2(local.position.x, mid - 0.7, local.size.x, 0.5), Palette.steel_dark)
 	var guard_x := local.position.x + local.size.x * (0.2 if blade.velocity.x >= 0.0 else 0.8)
 	draw_rect(Rect2(guard_x - 0.6, mid - 1.8, 1.2, 3.6), Palette.light_warm)
+
+
+## The sword that killed them, still in them: level through a body on a wall,
+## its point in the stone, or upright out of one on its back, and quivering.
+func _draw_stuck() -> void:
+	if _fighter.state != Fighter.State.DEAD or death == null or not death.stuck:
+		return
+	var t := age()
+	var long := _fighter.tuning.blade_length
+	var shake := exp(-t * 4.0) * sin(t * 70.0) * 0.14
+	if death.cause == DuelDeath.Cause.PINNED:
+		var tip := Vector2(HALF_BODY * death.blow, death.sword.y - death.at.y)
+		_draw_sword(tip, Vector2(-death.blow, 0.0).rotated(shake), long + 2.0)
+	else:
+		# Level while it has them in the air, upright once they are on their back.
+		var down := smoothstep(0.0, DuelDeath.THROWN_FOR, t)
+		var flying := Vector2(HALF_BODY * death.blow, death.sword.y - death.at.y)
+		var lying := Vector2(DuelDeath.CHEST * death.blow, -1.5)
+		var angle := lerpf(0.0, 1.39, down) * death.blow + shake * down
+		_draw_sword(flying.lerp(lying, down), Vector2(-death.blow, 0.0).rotated(angle), long)
+
+
+## A sword from its point to its pommel, along `dir`.
+func _draw_sword(tip: Vector2, dir: Vector2, long: float) -> void:
+	var side := Vector2(-dir.y, dir.x)
+	var hilt := tip + dir * (long - 3.0)
+	draw_line(tip, hilt, Palette.steel, 1.6)
+	draw_line(tip + side * 0.4, hilt + side * 0.4, Palette.paper, 0.6)
+	draw_line(hilt, tip + dir * long, Palette.shadow_warm, 1.4)
+	draw_line(hilt - side * 2.0, hilt + side * 2.0, Palette.light_warm, 1.2)
 
 
 func _draw_hitboxes() -> void:

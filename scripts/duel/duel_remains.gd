@@ -8,11 +8,11 @@ extends Remains
 ## Fed by the match's record of its deaths, as the blood is (scripts/duel/
 ## gore.gd), and like it wiped when the host says there was none.
 
-## Which part a death of `height` costs (a DuelTuning.Stance, or -1 for a blow
+## Which part a death of `height` costs (MatchLedger.mark_heights; -1 for a blow
 ## that has none). `frame` picks between the two MID ones, so both peers agree.
 static func part_for(height: int, frame: int) -> Severed.Part:
 	match height:
-		DuelTuning.Stance.HIGH:
+		DuelTuning.Stance.HIGH, MatchLedger.POUNDED:
 			return Severed.Part.HEAD
 		DuelTuning.Stance.MID:
 			return Severed.Part.HALF if posmod(hash(frame), 2) == 0 else Severed.Part.ARM

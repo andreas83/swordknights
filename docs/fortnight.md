@@ -204,3 +204,23 @@ by being told the answer, phase three was hard, the beam was all right. Each
 phase now says what to look at, and spells out the buttons after a death in it
 or twenty seconds without a wound. The skid after a dodged pounce is 60 frames,
 was 40. *Try:* phase three, dodging late.
+
+## Day 4 — Deaths worth watching (2026-12-22)
+
+**Built.** In the duel each cause has its own death: headless, two more steps;
+run through, a slide off the blade; a leg gone, two hops; a thrown sword nails
+them to a wall within seven tiles, or stands up out of them; spikes carry them
+up and down; a scythe spins them; water floats them. Slow motion has a sound
+in and out, and a flying sword and a dying body no longer step in it.
+
+**A rule changed.** The sword that kills goes with the body and is picked up
+there, not where they stood. Protocol 9: both phones need the new build.
+
+**Checked.** Every death rendered at seven ages. Seven breaks on purpose; one
+got through, and the test was mended.
+
+**Not verified.** How the two sounds sit on a phone's speaker. Walls are rare on
+some strips: from an average spot, 2 to 22 % of throws pin.
+
+**Try on the phone.** THE ROOFS: throw your sword at the computer near a wall,
+then pull it out of them.

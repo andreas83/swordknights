@@ -92,6 +92,9 @@ var _back_asked := false
 var _away := false
 ## Draws the fighters between the frames a slowed match plays.
 var _glide := MatchGlide.new()
+## How each of them went down, and what slow motion sounds like.
+var _deaths := DuelDeaths.new()
+var _slow_sound := SlowSound.new()
 
 
 func _ready() -> void:
@@ -206,6 +209,7 @@ func use_strip(id: String) -> bool:
 	hazards.setup(strip, fight, zones.zone_materials)
 	_start_in_zone_argument()
 	dress_fighters()
+	_deaths.setup(fight, strip)
 	camera.setup(fight)
 	_light_the_last_rooms()
 	sky.seed_value = hash(strip.name)
@@ -223,7 +227,7 @@ func dress_fighters() -> void:
 	for slot: int in fight.seats.size():
 		var fighter := fight.seats[slot].node as Fighter
 		if fighter != null:
-			FighterArt.dress(fighter, slot, look_for(slot))
+			FighterArt.dress(fighter, slot, look_for(slot)).ground = _deaths.ground
 
 
 ## The look a seat wears: the wardrobe's player one in the crimson seat and
@@ -467,7 +471,9 @@ func _step() -> void:
 ## Presentation that tracks the simulation rather than reacting to it: which
 ## zones to draw gore for, and how far through being consumed the winner is.
 func _follow_the_match() -> void:
+	_deaths.follow()
 	_glide.follow(fight)
+	_slow_sound.listen(fight)
 	gore.show_zones(camera.visible_zones())
 	gore.tick(fight.frame)
 	remains.tick(fight.frame)
@@ -483,6 +489,7 @@ func _rematch() -> void:
 	fight.reset_match()
 	gore.clear()
 	remains.clear()
+	_slow_sound.reset()
 	camera.setup(fight)
 	hud.footer = PLAY_FOOTER
 	hud.announce_round(1)
@@ -522,6 +529,7 @@ func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int,
 		height: int) -> void:
 	gore.spill(at, victim, frame, blow)
 	remains.take(fight.seats[victim].node as Fighter, victim, at, frame, blow, height)
+	_deaths.take(victim, at, blow, height)
 
 
 ## A kill the host never had. The shake and the sound are spent; the blood
@@ -530,6 +538,7 @@ func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int,
 func _on_death_retracted(victim: int, frame: int) -> void:
 	gore.wipe(victim, frame)
 	remains.give_back(fight.seats[victim].node as Fighter, victim, frame)
+	_deaths.give_back(victim)
 	hud.withdraw(_down(victim))
 
 

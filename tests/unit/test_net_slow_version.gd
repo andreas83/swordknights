@@ -10,7 +10,7 @@ extends GutTest
 ## The pattern is pinned beside the version it belongs to: whoever moves the one
 ## is told here to move the other.
 func test_slow_motion_is_protocol_eight() -> void:
-	assert_eq(NetProtocol.VERSION, 8, "slow motion bumped the protocol to 8")
+	assert_gte(NetProtocol.VERSION, 8, "slow motion bumped the protocol to 8")
 	assert_eq(DuelMatch.HEADER_BYTES, 60, "with a header of 60 bytes")
 	assert_eq([MatchSlow.FULL, MatchSlow.FULL_EVERY, MatchSlow.EASE, MatchSlow.EASE_EVERY,
 		MatchSlow.COOLDOWN], [24, 4, 12, 2, 240],

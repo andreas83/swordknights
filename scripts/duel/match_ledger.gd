@@ -71,6 +71,12 @@ const SUBJECT := {
 	"stone": "index",
 }
 
+## What a death's height says when the blow was not a thrust: a sword thrown, or
+## heels on somebody who was down. Past the stances (DuelTuning.Stance), and -1
+## is still nobody's blow.
+const THROWN := 3
+const POUNDED := 4
+
 ## frame -> Array[Dictionary]: the presentable events the timeline holds there.
 var _held := {}
 ## Every event the scene has been told and not had retracted, oldest first.
@@ -88,15 +94,20 @@ func clear() -> void:
 
 ## Writes the height a blade killed at onto the deaths of the same frame. A
 ## fighter reports its death before the referee has said what the blow was, so
-## the two are brought together here. For what comes off (DuelRemains); a death
-## with no height -- a thrown sword, a hazard -- has none written.
+## the two are brought together here. For what comes off (DuelRemains) and how
+## they go down (DuelDeath); a hazard's death has none written.
 static func mark_heights(deaths: Array[Dictionary], fought: Array[Dictionary]) -> void:
 	for cut: Dictionary in fought:
-		if cut["kind"] != "kill" or not cut.has("stance"):
+		if cut["kind"] != "kill":
 			continue
+		var height := int(cut.get("stance", -1))
+		if bool(cut.get("thrown", false)):
+			height = THROWN
+		elif bool(cut.get("pounded", false)):
+			height = POUNDED
 		for event: Dictionary in deaths:
 			if event["kind"] == "died" and event["victim"] == cut["victim"]:
-				event["height"] = int(cut["stance"])
+				event["height"] = height
 
 
 static func presentable(event: Dictionary) -> bool:

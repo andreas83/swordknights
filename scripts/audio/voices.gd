@@ -125,6 +125,14 @@ static func specs() -> Dictionary:
 			"peak": 0.90, "seed": 1207, "pitch_jitter": 0.04, "gain_jitter": 1.0,
 			"min_gap": 0.2, "duck": 6.0,
 		},
+		"slow_in": {
+			"peak": 0.6, "seed": 1209, "pitch_jitter": 0.0, "gain_jitter": 0.0,
+			"min_gap": 1.0,
+		},
+		"slow_out": {
+			"peak": 0.5, "seed": 1210, "pitch_jitter": 0.0, "gain_jitter": 0.0,
+			"min_gap": 1.0,
+		},
 		"kill": {
 			"peak": 0.95, "seed": 1208, "pitch_jitter": 0.04, "gain_jitter": 0.5,
 			"min_gap": 0.15, "duck": 10.0,
@@ -355,6 +363,8 @@ static func _render(name: String, rate: int, seed_value: int) -> PackedFloat32Ar
 		"clash": return SteelVoices.clash(rate, seed_value)
 		"disarm": return SteelVoices.disarm(rate, seed_value)
 		"kill": return SteelVoices.kill(rate, seed_value)
+		"slow_in": return SteelVoices.slow_in(rate, seed_value)
+		"slow_out": return SteelVoices.slow_out(rate, seed_value)
 		"relic": return GoldVoices.relic(rate, seed_value)
 		"exit": return GoldVoices.exit(rate, seed_value)
 		"level_complete": return GoldVoices.level_complete(rate, seed_value)

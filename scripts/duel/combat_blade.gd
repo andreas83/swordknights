@@ -26,6 +26,16 @@ enum Mode { HELD, FLYING, LOOSE }
 ## against a threshold is a GDScript float, and rounding those to 32 bits moves
 ## a transition by a frame often enough to matter.
 const BYTES := 44
+## How far a thrown sword carries whoever it kills to a wall -- it would have
+## flown on that far had it missed, and at half of it three strips of the five
+## have no wall anybody could be pinned to -- and how far it
+## carries them where there is none.
+const PIN_REACH := 112
+const CARRY := 22
+## How far under the blade there has to be floor all the way: about its height
+## over a standing fighter's feet. A pit in between, and nobody is carried: the
+## sword must end where a fighter can walk to it.
+const FLOOR_WITHIN := 26.0
 
 var mode: Mode = Mode.HELD
 var position := Vector2.ZERO
@@ -72,6 +82,32 @@ func drop(from: Vector2, at_stance: int, away: int, tuning: DuelTuning) -> void:
 	stance = at_stance
 	thrown_by = -1
 	velocity = Vector2(away * tuning.clash_knockback * 0.5, -tuning.clash_knockback * 0.5)
+
+
+## It has killed, going `away`, and takes the body along: to the wall, if there
+## is one in reach, else a little way back. Where it stops is where it is picked
+## up, so this is the duel's rule and not a picture. On the grid, as step() is.
+func carry(away: int, tuning: DuelTuning, world: DuelWorld) -> void:
+	mode = Mode.LOOSE
+	velocity = Vector2.ZERO
+	if world == null or away == 0:
+		return
+	var from := position
+	for px: int in PIN_REACH:
+		var next := from + Vector2(away * (px + 1), 0.0)
+		if world.rect_hits_solid(tuning.loose_blade_rect(next)):
+			position = next - Vector2(away, 0.0)
+			return
+		if not world.rect_hits_solid(Rect2(next.x - 1.0, next.y, 2.0, FLOOR_WITHIN)):
+			return
+		if px + 1 == CARRY:
+			position = next
+
+
+## Whether its point is in a wall on the side it was going.
+func is_against_a_wall(away: int, tuning: DuelTuning, world: DuelWorld) -> bool:
+	return world != null and away != 0 \
+		and world.rect_hits_solid(tuning.loose_blade_rect(position + Vector2(away * 1.5, 0.0)))
 
 
 func rect(tuning: DuelTuning) -> Rect2:

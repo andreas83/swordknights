@@ -129,3 +129,34 @@ static func kill(rate: int, seed_value: int) -> PackedFloat32Array:
 		"decay": 0.09, "curve": 2.2, "amp": 0.16,
 	})
 	return buf
+
+
+## Slow motion coming on: everything let down a fifth and more in half a second,
+## the ring of the steel first, with the air going out behind it. It begins under
+## the kill's own blow, so it starts soft and is heard when that is over.
+static func slow_in(rate: int, seed_value: int) -> PackedFloat32Array:
+	var buf := Synth.buffer(0.62, rate)
+	Synth.add_noise(buf, {
+		"rate": rate, "len": 0.6, "cutoff": 2600.0, "cutoff_end": 420.0,
+		"q": 2.4, "attack": 0.08, "decay": 0.5, "curve": 1.6, "amp": 0.5, "seed": seed_value,
+	})
+	for partial: Vector2 in [Vector2(880.0, 0.3), Vector2(1318.0, 0.18)]:
+		Synth.add_tone(buf, {
+			"rate": rate, "len": 0.58, "freq": partial.x, "freq_end": partial.x * 0.4,
+			"sweep_curve": 0.8, "attack": 0.06, "decay": 0.5, "curve": 1.8, "amp": partial.y,
+		})
+	return buf
+
+
+## And going off: the same way back up, in half the time, stopping short.
+static func slow_out(rate: int, seed_value: int) -> PackedFloat32Array:
+	var buf := Synth.buffer(0.3, rate)
+	Synth.add_noise(buf, {
+		"rate": rate, "len": 0.28, "cutoff": 900.0, "cutoff_end": 4200.0,
+		"q": 1.6, "attack": 0.14, "decay": 0.13, "curve": 1.6, "amp": 0.6, "seed": seed_value,
+	})
+	Synth.add_tone(buf, {
+		"rate": rate, "len": 0.27, "freq": 528.0, "freq_end": 1318.0,
+		"sweep_curve": 1.2, "attack": 0.12, "decay": 0.14, "curve": 1.8, "amp": 0.24,
+	})
+	return buf
