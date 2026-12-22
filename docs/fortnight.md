@@ -141,3 +141,22 @@ both workflows' lines against the engine's own name for the file.
 sword: the kill now plays in slow motion.
 
 **For the owner.** Nothing yet.
+
+## Day 2 — The pose lab goes, the blood becomes a choice (2026-12-22)
+
+**Built.** The pose lab is gone, 2,000 lines with it; its table of poses and
+the checks that none is missing stay. `Gore` (`scripts/core/gore.gd`) is OFF,
+STANDARD or BRUTAL, asked once on the first start and changed under SETTINGS,
+which is now two pages, SOUND and GAME. BRUTAL, the default, throws about
+twice the drops, thicker, over wider pools, in the duel and the Adventure.
+
+**Checked.** STANDARD leaves exactly the marks it left yesterday, in both. Six
+breaks on purpose, all six caught. The pages and all three amounts were looked
+at as rendered frames; four faults the tests had passed were fixed there.
+
+**Not verified.** Frame time on a phone with BRUTAL blood (day 7).
+
+**Try on the phone.** Start the game: it asks once. Then SETTINGS, tap GAME,
+and set BLOOD.
+
+**For the owner.** "Nobody leaves in one piece" is a promise until day 3.

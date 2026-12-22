@@ -105,6 +105,7 @@ func test_a_touch_on_a_thumb_button_is_not_a_row() -> void:
 
 func test_a_tap_selects_a_setting_and_flips_a_switch() -> void:
 	var panel := await _panel()
+	await _turn_to_game(panel)
 	var haptics := _setting(panel, "haptics")
 	assert_ne(panel.index(), haptics)
 	_touch(panel, panel.row_rect(haptics).get_center())
@@ -143,6 +144,7 @@ func test_a_tap_on_a_gauge_sets_the_volume_there() -> void:
 
 func test_a_hidden_page_takes_no_taps() -> void:
 	var panel := await _panel()
+	await _turn_to_game(panel)
 	var haptics := _setting(panel, "haptics")
 	var rect := panel.row_rect(haptics)
 	panel.visible = false
@@ -194,6 +196,11 @@ func _panel() -> SettingsPanel:
 	panel.visible = true
 	await wait_process_frames(3)
 	return panel
+
+
+func _turn_to_game(panel: SettingsPanel) -> void:
+	panel.turn_to(SettingsPanel.GAME)
+	await wait_process_frames(3)
 
 
 func _row_of(menu: MenuScene, id: String) -> int:

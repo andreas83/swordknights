@@ -22,6 +22,13 @@ extends Node2D
 ## and not a jet. A drop that meets stone becomes a stain on it: a short smear
 ## along a floor, a run down a wall. One pool goes on the floor under the body.
 ##
+## ## As much as the player asked for
+##
+## The numbers above are STANDARD (Gore, the settings page's blood row).
+## BRUTAL, the default, throws twice the drops, harder, over a wider pool. OFF
+## throws none and pools nothing; the kill is still counted and still heard,
+## because the sound is the blow's and not the blood's.
+##
 ## ## Its own red, two tones to every mark, hard pixels, no glow
 ##
 ## Blood used to be the cloth crimson, which is the architecture's crimson: it
@@ -75,10 +82,10 @@ extends Node2D
 ## anything else reads.
 
 ## Drops in the air at once, across every kill.
-const MAX_DROPS := 64
-## Stains a level keeps. Far more than a level's foes leave -- a kill leaves
-## about a score -- so the oldest only go in a level fought over at length.
-const MAX_STAINS := 240
+const MAX_DROPS := 128
+## Stains a level keeps. Two a landed drop, so a dozen STANDARD kills or half
+## that many BRUTAL ones before the oldest go; the pools outlast them.
+const MAX_STAINS := 600
 ## Pools a level keeps: one a kill and one a death of the prince's.
 const MAX_POOLS := 48
 ## Drops in one kill's burst, in the spatter when the prince is cut, and when
@@ -88,6 +95,13 @@ const MAX_POOLS := 48
 const KILL_DROPS := 24
 const HURT_DROPS := 4
 const DEATH_DROPS := 14
+## The same three at BRUTAL, how much harder they are thrown, and how much
+## wider the pools are.
+const BRUTAL_KILL_DROPS := 48
+const BRUTAL_HURT_DROPS := 8
+const BRUTAL_DEATH_DROPS := 28
+const BRUTAL_THROW := 1.25
+const BRUTAL_POOL := 1.5
 
 const GRAVITY := 300.0
 ## A drop that has not landed by then is let go without a stain.
@@ -144,7 +158,7 @@ static func install(game: Game, entities: Node) -> Bloodshed:
 	game.add_child(blood)
 	entities.child_entered_tree.connect(blood.watch)
 	if game.player != null:
-		game.player.hurt.connect(func(_left: int) -> void: blood.spatter(HURT_DROPS))
+		game.player.hurt.connect(func(_left: int) -> void: blood.spatter())
 		game.player.died.connect(blood.prince_down)
 	return blood
 
@@ -175,12 +189,17 @@ func bleed_for(foe: Foe) -> void:
 	if body.size == Vector2.ZERO:
 		body = Rect2(foe.global_position - Vector2(4.0, 16.0), Vector2(8.0, 16.0))
 	var origin := to_local(body.get_center())
-	burst(origin, _away_from_prince(origin.x), KILL_DROPS)
+	burst(origin, _away_from_prince(origin.x),
+		BRUTAL_KILL_DROPS if Gore.is_brutal() else KILL_DROPS)
 	pool(Vector2(origin.x, to_local(body.end).y), _rng.randi_range(POOL_MIN, POOL_MAX))
 
 
 ## The prince cut: a few drops, thrown the way the blow knocked him.
-func spatter(count: int = HURT_DROPS) -> void:
+func spatter() -> void:
+	_bleed_prince(BRUTAL_HURT_DROPS if Gore.is_brutal() else HURT_DROPS)
+
+
+func _bleed_prince(count: int) -> void:
 	if player == null:
 		return
 	var body := player.body_rect()
@@ -195,7 +214,7 @@ func spatter(count: int = HURT_DROPS) -> void:
 func prince_down() -> void:
 	if player == null:
 		return
-	spatter(DEATH_DROPS)
+	_bleed_prince(BRUTAL_DEATH_DROPS if Gore.is_brutal() else DEATH_DROPS)
 	var body := player.body_rect()
 	pool(Vector2(to_local(body.get_center()).x, to_local(body.end).y),
 		_rng.randi_range(PRINCE_POOL_MIN, PRINCE_POOL_MAX))
@@ -203,6 +222,9 @@ func prince_down() -> void:
 
 ## `count` drops from `origin`, thrown toward `direction` (-1 or 1) and up.
 func burst(origin: Vector2, direction: float, count: int) -> void:
+	if Gore.is_off():
+		return
+	var throw := BRUTAL_THROW if Gore.is_brutal() else 1.0
 	for i: int in count:
 		# One in five goes back over the shoulder: a burst, not a jet. The
 		# first few leave fast and flat -- the spurt that says which way the
@@ -214,8 +236,8 @@ func burst(origin: Vector2, direction: float, count: int) -> void:
 		var at := _next * STRIDE
 		_drops[at + D_X] = origin.x + _rng.randf_range(-2.0, 2.0)
 		_drops[at + D_Y] = origin.y + _rng.randf_range(-3.0, 3.0)
-		_drops[at + D_VX] = way * speed
-		_drops[at + D_VY] = -lift
+		_drops[at + D_VX] = way * speed * throw
+		_drops[at + D_VY] = -lift * throw
 		_drops[at + D_AGE] = 0.0001
 		_drops[at + D_SIZE] = float(3 - i % 3)
 		_next = (_next + 1) % MAX_DROPS
@@ -225,8 +247,9 @@ func burst(origin: Vector2, direction: float, count: int) -> void:
 ## A pool `width` pixels wide when spread, on the floor under `at`, if there
 ## is one within a few tiles. The oldest goes once there are MAX_POOLS.
 func pool(at: Vector2, width: int = POOL_MIN) -> void:
-	if level == null:
+	if level == null or Gore.is_off():
 		return
+	var spread := float(width) * (BRUTAL_POOL if Gore.is_brutal() else 1.0)
 	var probe := at
 	for _step: int in 3 * Level.TILE:
 		if level.is_solid_at(to_global(probe)):
@@ -235,7 +258,7 @@ func pool(at: Vector2, width: int = POOL_MIN) -> void:
 			_pools.append({
 				"x": roundf(at.x),
 				"top": floorf(probe.y / Level.TILE) * Level.TILE,
-				"width": float(width),
+				"width": spread,
 				"born": _clock,
 			})
 			_drying_until = _clock + WET_TIME + DRY_TIME

@@ -99,6 +99,7 @@ func test_the_settings_page_switches_it() -> void:
 	Assist.load_saved(_path)
 	var panel := SettingsPanel.new()
 	add_child_autofree(panel)
+	panel.turn_to(SettingsPanel.GAME)
 	var rows := panel.rows()
 	var at := -1
 	for i: int in rows.size():

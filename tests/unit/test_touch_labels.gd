@@ -153,6 +153,7 @@ func test_the_title_screen_and_settings() -> void:
 	panel.move(3)
 	await wait_frames(2)
 	_says(controls, "SWITCH", "BACK", "settings, on MUTE")
+	panel.turn_to(SettingsPanel.GAME)
 	var ids := panel.rows().map(func(row: Dictionary) -> String: return String(row["id"]))
 	panel.move(ids.find("theme") - panel.index())
 	await wait_frames(2)

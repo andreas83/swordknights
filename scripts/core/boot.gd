@@ -11,6 +11,9 @@ func _ready() -> void:
 	# The assists are a save, so they load here and only here: anything that
 	# never boots the game -- a test, the trace tool -- plays unassisted.
 	Assist.load_saved()
+	# How much blood, for the same reason. No answer yet, and the title screen
+	# asks before it is a title screen (scripts/ui/gore_note.gd).
+	Gore.load_saved()
 	# A theme is set here, before the first scene is built: the only time the
 	# palette allows it (GameTheme.use()). The player's choice (SETTINGS,
 	# THEME) is a save and loads here for the reason the assists do; the

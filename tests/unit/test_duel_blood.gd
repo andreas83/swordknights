@@ -18,6 +18,16 @@ func before_all() -> void:
 	_strip = ZoneStrip.from_manifest("res://levels/duel_zones.txt")
 
 
+## The counts here are STANDARD's; what the other two levels do to them is
+## tests/unit/test_gore_setting.gd's.
+func before_each() -> void:
+	Gore.use(Gore.Amount.STANDARD)
+
+
+func after_each() -> void:
+	Gore.reset()
+
+
 func after_all() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_wardrobe))
 

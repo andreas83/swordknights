@@ -1,6 +1,12 @@
 class_name SettingsPanel
 extends Control
-## Volume, the one switch that silences the game, haptics, and the one assist.
+## Two short pages of what a player can set: SOUND -- volume, and the one
+## switch that silences the game -- and GAME, everything that is not a sound.
+##
+## Two since the blood row made nine, which do not fit (docs/ui.md,
+## "Settings"). The first row of both is the pages' names, side by side: left
+## and right turn the page, JUMP turns it, and a tap on a name goes to it. A
+## page is not a way in, so BACK and SWORD leave from either.
 ##
 ## A sub-screen of the menu rather than a mode: it is not something you play,
 ## and ModeRegistry is the list of things you play.
@@ -14,7 +20,10 @@ extends Control
 ## Flow.set_haptics_enabled(), which saves for itself, and buzzes once when
 ## switched on, so the switch is felt as well as read.
 ##
-## Everything here already existed — AudioDirector persists master, music, SFX
+## The blood row is Gore's three levels (scripts/core/gore.gd), saved as they are
+## stepped through; it is the same choice the first start asks for.
+##
+## The SOUND page already existed — AudioDirector persists master, music, SFX
 ## and mute to user://audio.cfg — and only a keyboard `M` could reach any of
 ## it. This panel is the rest of that feature. It writes through
 ## `AudioDirector.set_volume()` and `AudioDirector.toggle_mute()`, which save
@@ -42,16 +51,14 @@ const REPEAT_DELAY := 0.22
 const REPEAT_FIRST := 0.42
 const STEP := 0.1
 const GAUGE_CELLS := 10
-## Twelve since THEME made it eight rows, and for the reason it was thirteen
-## when HAPTICS made it seven: at thirteen the build line under an eighth row
-## landed on the rail, on top of the hint. It is the selection band's height
-## as well, so the bands meet and a tap has no gap between rows to fall in.
-## The cap of the text is seven, so twelve still leaves a row its air; a ninth
-## row will not fit this way, and the page will have to turn instead.
-const ROW_HEIGHT := 12.0
-## From the top of the title to the first row: four units tighter again, which
-## with the row's one puts the build line a unit from where seven rows had it.
-const LIST_DROP := 26.0
+## Fifteen, now that a page is six rows at the most: as tall as they go with
+## the build line still clear of the rail. It is the selection band's height as
+## well, so the bands meet and a tap has no gap between rows to fall in.
+const ROW_HEIGHT := 15.0
+## From the top of a row's band to the cap of its text.
+const ROW_AIR := 4.0
+## From the top of the title to the first row's text.
+const LIST_DROP := 30.0
 ## The gauge's cells, as drawn and as tapped.
 const GAUGE_CELL := Vector2(4.0, 7.0)
 ## How long the stick is ignored after a tap: the same thumb is now on the
@@ -62,12 +69,18 @@ const TAP_HOLD := 0.42
 const SWORD_REACH := Vector2(110.0, 50.0)
 const COLUMN_WIDTH := 168.0
 
-enum Kind { GAUGE, TOGGLE, ACTION, CHOICE }
+enum Kind { GAUGE, TOGGLE, ACTION, CHOICE, PAGES }
+
+const PAGE_NAMES: Array[String] = ["SOUND", "GAME"]
+const SOUND := 0
+const GAME := 1
 
 ## Test seam: set before _ready to drive a panel without the autoload.
 var audio: Node
 
-var _index := 0
+var _page := SOUND
+## On the first row under the pages' names: what most visits are for.
+var _index := 1
 var _repeat := 0.0
 var _hold := 0.0
 var _settings: AudioSettings
@@ -75,16 +88,29 @@ var _theme: StringName = GameTheme.current
 ## Where each row, and each gauge's cells, can be tapped, as last drawn.
 var _row_rects: Array[Rect2] = []
 var _gauge_rects: Dictionary = {}
-var _rows: Array[Dictionary] = [
-	{"id": "master", "label": "MASTER", "kind": Kind.GAUGE, "bus": &"Master"},
-	{"id": "music", "label": "MUSIC", "kind": Kind.GAUGE, "bus": &"Music"},
-	{"id": "sfx", "label": "SWORDS", "kind": Kind.GAUGE, "bus": &"SFX"},
-	{"id": "mute", "label": "MUTE", "kind": Kind.TOGGLE, "bus": &""},
-	{"id": "haptics", "label": "HAPTICS", "kind": Kind.TOGGLE, "bus": &""},
-	{"id": "warnings", "label": "LONGER WARNINGS", "kind": Kind.TOGGLE, "bus": &""},
-	{"id": "theme", "label": "THEME", "kind": Kind.CHOICE, "bus": &""},
-	{"id": "back", "label": "BACK", "kind": Kind.ACTION, "bus": &""},
+var _pages: Array[Array] = [
+	[
+		{"id": "page", "label": "", "kind": Kind.PAGES, "bus": &""},
+		{"id": "master", "label": "MASTER", "kind": Kind.GAUGE, "bus": &"Master"},
+		{"id": "music", "label": "MUSIC", "kind": Kind.GAUGE, "bus": &"Music"},
+		{"id": "sfx", "label": "SWORDS", "kind": Kind.GAUGE, "bus": &"SFX"},
+		{"id": "mute", "label": "MUTE", "kind": Kind.TOGGLE, "bus": &""},
+		{"id": "back", "label": "BACK", "kind": Kind.ACTION, "bus": &""},
+	],
+	[
+		{"id": "page", "label": "", "kind": Kind.PAGES, "bus": &""},
+		{"id": "gore", "label": "BLOOD", "kind": Kind.CHOICE, "bus": &""},
+		{"id": "haptics", "label": "HAPTICS", "kind": Kind.TOGGLE, "bus": &""},
+		{"id": "warnings", "label": "LONGER WARNINGS", "kind": Kind.TOGGLE, "bus": &""},
+		{"id": "theme", "label": "THEME", "kind": Kind.CHOICE, "bus": &""},
+		{"id": "back", "label": "BACK", "kind": Kind.ACTION, "bus": &""},
+	],
 ]
+var _rows: Array[Dictionary] = []
+
+
+func _init() -> void:
+	_rows.assign(_pages[_page])
 
 
 func _ready() -> void:
@@ -102,8 +128,26 @@ func _ready() -> void:
 	visibility_changed.connect(queue_redraw)
 
 
+## The rows of the page that is open.
 func rows() -> Array[Dictionary]:
 	return _rows
+
+
+func page() -> int:
+	return _page
+
+
+## Opens page `to`, SOUND or GAME, on the row the cursor is on or the last.
+func turn_to(to: int) -> void:
+	if to == _page:
+		return
+	_page = to
+	_rows.assign(_pages[to])
+	_index = mini(_index, _rows.size() - 1)
+	# The old page's places are not this one's: nothing to tap until it is drawn.
+	_row_rects.clear()
+	_gauge_rects.clear()
+	queue_redraw()
 
 
 ## The running build, as this page prints it.
@@ -172,7 +216,13 @@ func adjust(by: int) -> void:
 			if (by > 0) != is_on(row):
 				_flip(row)
 		Kind.CHOICE:
-			_theme = GameTheme.step(_theme, by)
+			if String(row["id"]) == "gore":
+				_choose_gore(Gore.next(by))
+			else:
+				_theme = GameTheme.step(_theme, by)
+			_play("ui_move")
+		Kind.PAGES:
+			turn_to(wrapi(_page + by, 0, _pages.size()))
 			_play("ui_move")
 		_:
 			return
@@ -212,7 +262,12 @@ func tap(at: Vector2) -> bool:
 		if not _row_rects[row].has_point(at):
 			continue
 		_hold = TAP_HOLD
-		if row != _index:
+		if int(_rows[row]["kind"]) == Kind.PAGES:
+			# A name is a place to go, not a row to select first.
+			_index = row
+			turn_to(SOUND if at.x < _row_rects[row].get_center().x else GAME)
+			_play("ui_move")
+		elif row != _index:
 			_index = row
 			_play("ui_move")
 		elif _gauge_rects.has(row) and (_gauge_rects[row] as Rect2).has_point(at):
@@ -262,6 +317,8 @@ func jump_word() -> String:
 			return "SWITCH"
 		Kind.CHOICE:
 			return "NEXT"
+		Kind.PAGES:
+			return "TURN"
 		_:
 			return "BACK"
 
@@ -325,6 +382,12 @@ func _flip(row: Dictionary) -> void:
 	_play("ui_confirm")
 
 
+func _choose_gore(level: Gore.Amount) -> void:
+	var err := Gore.choose(level)
+	if err != OK:
+		push_warning("gore: could not save: %s" % error_string(err))
+
+
 func _toggle_mute() -> void:
 	if audio != null:
 		audio.toggle_mute()
@@ -364,7 +427,7 @@ func _draw() -> void:
 	_gauge_rects.clear()
 	for i: int in _rows.size():
 		var y := list_top + i * ROW_HEIGHT
-		_row_rects.append(Rect2(column.position.x, y - 3.0, column.size.x, ROW_HEIGHT))
+		_row_rects.append(Rect2(column.position.x, y - ROW_AIR, column.size.x, ROW_HEIGHT))
 		var gauge := _draw_row(_rows[i], column, y, i == _index)
 		if gauge.has_area():
 			_gauge_rects[i] = gauge
@@ -405,7 +468,7 @@ func _draw() -> void:
 func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect2:
 	var left := column.position.x + 12.0
 	var right := column.end.x
-	var band := Rect2(column.position.x + 4.0, y - 3.0, column.size.x - 8.0, ROW_HEIGHT)
+	var band := Rect2(column.position.x + 4.0, y - ROW_AIR, column.size.x - 8.0, ROW_HEIGHT)
 
 	if selected:
 		draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
@@ -421,11 +484,16 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 			var at := Vector2(right - wide - 2.0, y)
 			UiMarks.gauge(self, at, GAUGE_CELLS, GAUGE_CELL, value_of(row),
 				Palette.light_soft, selected)
-			return Rect2(at.x, y - 3.0, wide, ROW_HEIGHT)
+			return Rect2(at.x, y - ROW_AIR, wide, ROW_HEIGHT)
 		Kind.TOGGLE:
 			var on := is_on(row)
 			_draw_word("ON" if on else "OFF", Vector2(right, y),
 				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55))
+		Kind.PAGES:
+			_draw_pages(column, y)
+		Kind.CHOICE when String(row["id"]) == "gore":
+			_draw_word(Gore.word(Gore.level()), Vector2(right, y),
+				Palette.light if Gore.is_brutal() else Palette.with_alpha(Palette.paper, 0.7))
 		Kind.CHOICE:
 			# The choice by name; lit while it differs from the theme the
 			# title is standing in, which is the one it will be rebuilt in.
@@ -435,6 +503,20 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 		_:
 			pass
 	return Rect2()
+
+
+## The pages' names, each in the middle of its half of the row, the open one
+## lit and underlined.
+func _draw_pages(column: Rect2, y: float) -> void:
+	for i: int in PAGE_NAMES.size():
+		var open := i == _page
+		var x := column.position.x + column.size.x * (0.25 + 0.5 * i)
+		UiFont.draw_text(self, PAGE_NAMES[i], Vector2(x, y), UiFont.Cut.TEXT,
+			Palette.light if open else Palette.with_alpha(Palette.paper, 0.55),
+			UiFont.Align.CENTER, 0.5)
+		if open:
+			var half := UiFont.width(PAGE_NAMES[i], UiFont.Cut.TEXT) * 0.5
+			draw_rect(Rect2(roundf(x - half), y + 9.0, roundf(half * 2.0), 1.0), Palette.light)
 
 
 ## A row's value as a word, set against the row's right end where a gauge's

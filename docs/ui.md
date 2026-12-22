@@ -205,6 +205,7 @@ route, round it yourself.
 | --- | --- |
 | Title screen | `scripts/ui/menu.gd`, `scenes/menu.tscn` |
 | Settings | `scripts/ui/settings_panel.gd` |
+| The first start's note: 18+, and how much blood | `scripts/ui/gore_note.gd` |
 | Wardrobe | `scripts/ui/wardrobe_screen.gd`, `scripts/ui/figure_preview.gd`, `scenes/wardrobe.tscn` |
 | Chapter select | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
 | Duel page | `scripts/ui/duel_select.gd`, `scripts/ui/duel_choice.gd`, `scenes/duel_select.tscn` |
@@ -394,6 +395,12 @@ persist to `user://audio.cfg` for themselves. The panel subscribes to
 `AudioDirector.settings.changed`, so a change made elsewhere — the `M` key, the
 touch mute button — is on screen immediately.
 
+**Two pages, SOUND and GAME.** Their names are the first row of both, the
+open one lit and underlined: left, right and JUMP turn the page, and one tap
+on a name goes to it. SOUND is the volumes and MUTE; GAME is everything that is
+not a sound. The cursor starts on the row under the names. BACK and SWORD
+leave from either: a page is not a way in, so there is no way out of it first.
+
 The panel takes its director through an injected `audio` property rather than
 reaching for the global, so `tests/ui_layout_test.gd` can drive it with a stub
 and not touch the real mixer or write to `user://`.
@@ -410,19 +417,25 @@ tap selects, a tap on the selected row does what JUMP does there, and a tap
 on a gauge's cells sets the volume to the cell tapped — the first cell,
 tapped when it is all that is lit, is silence.
 
+**BLOOD** is how much of it: OFF, STANDARD or BRUTAL, the default
+(`scripts/core/gore.gd`). STANDARD is what a kill spilled before there was a
+choice. It is only a picture, so two players online may choose differently.
+Saved as it is stepped through to `user://gore.cfg` and read at boot. **The
+first start asks it** before the title screen shows, on a page of its own
+(`scripts/ui/gore_note.gd`): 18+, one line, three rows and the cursor on
+BRUTAL. An answer that cannot be read is asked for again.
+
 **HAPTICS** switches the buzz on landings and hits (`Flow.haptic()`), which
 is on by default on a phone and could not be switched off anywhere before it.
 It writes through `Flow.set_haptics_enabled()` to `user://feel.cfg` and buzzes
-once when switched on. Seven rows made the pitch 13 and the drop to the first
-row 30, or the build line landed on the rail.
+once when switched on.
 
 **LONGER WARNINGS** is the one assist (`scripts/core/assist.gd`): every foe's
 tell, and every timed window that guards a death, lasts half as long again.
 It is here rather than on a page of its own because this is where a player
 looks for anything they can set. Off by default, saved at once to
 `user://assist.cfg`, and loaded at boot only — so a test or a tool that never
-boots the game plays unassisted, whatever a developer last chose. Six rows
-made the pitch 15 rather than 16, or the build line landed on the rail's hint.
+boots the game plays unassisted, whatever a developer last chose.
 
 **THEME** chooses the place the game is in (`GameTheme`, `docs/roadmap.md`).
 It is the page's one row that is neither a gauge nor a switch: left, right,
@@ -435,9 +448,9 @@ down and building it again (`MenuScene._close_settings()`), at once, so the
 standing title is never drawn in a ramp it was not built in. The choice is
 saved to
 `user://theme.cfg` when it is used and read at boot; `-- --theme <id>` on the
-command line outranks it without changing it. Eight rows made the pitch 12
-and the drop 26, for the reason seven made them 13 and 30. Twelve is as tight
-as rows of seven-unit capitals go: a ninth row means a second page.
+command line outranks it without changing it. At eight rows
+the page was as tight as seven-unit capitals go; BLOOD would have been a
+ninth, which is why there are two pages, of six rows at a pitch of 15.
 
 ### Chapter select
 
@@ -737,7 +750,8 @@ a level and in a duel alike.
 | The duel's result | AGAIN | QUIT |
 | The online duel's result | — | LEAVE |
 | Title screen | OPEN | OPEN |
-| Settings | LOUDER / SWITCH / BACK, by row | BACK |
+| Settings | LOUDER / SWITCH / NEXT / TURN / BACK, by row | BACK |
+| The first start's note | CHOOSE | PICK |
 | Chapter select | PLAY (— on a locked row) | BACK |
 | Duel page | PLAY | BACK |
 | Wardrobe | NEXT | BACK |
@@ -853,7 +867,7 @@ answers as the button it already has for going back:
 | A page: chapter select, duel page, wardrobe, settings | SWORD: one page back |
 | The lobby | a text page to the list, the list to the duel page |
 | The dawn, a ruin that would not generate | its buttons: back |
-| The title screen | closes the app |
+| The title screen, and the first start's note over it | closes the app |
 
 Only one node per screen answers — the screen, not a panel on it — because
 the engine sends the notification to every node from the root down, and a

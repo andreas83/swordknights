@@ -178,7 +178,8 @@ Independent of themes; it can run beside phase 1.
 **More blood** is a budget question before it is a design one. The caps in
 `gore.gd` were set for a phone. Raising them means measuring frame time on
 one, and then a **gore setting** (off / standard / the new ceiling) so the
-ceiling is a choice. Two things to keep: gore stays deterministic and seeded,
+ceiling is a choice. *The setting is built (OFF / STANDARD / BRUTAL); the
+frame time on a phone is still to be measured.* Two things to keep: gore stays deterministic and seeded,
 because the replay and the netplay both redraw it; and the blood ramp stays
 separated from the stone by chroma in *every* theme — `test_blood_ramp.gd`
 holds that for the reference and must hold it per theme, or blood vanishes
@@ -337,10 +338,11 @@ players on old builds.
    license it. A middle is possible — effects stay synthesised, music may be
    either per theme — and costs nothing to allow. Best decided after the
    listening pass in phase 3.
-2. **How bloody, and for whom.** The ceiling sets the age rating on Steam and
-   in the phone stores, and the default of the gore setting decides what a
-   new player sees.
-3. **Which finishing moves**, and whether the loser can act during one.
+2. *Answered 2026-12-22:* **how bloody, and for whom.** For adults. BRUTAL is
+   the default, asked about once on the first start; OFF and STANDARD are the
+   other two (`scripts/core/gore.gd`). The stores will rate it accordingly.
+3. *Answered 2026-12-22:* **the loser can act during a finishing move**, once:
+   one escape, hard to hit, that turns it round (`docs/fortnight.md`, day 5).
 4. **The Forest and green** (phase 1).
 5. **Ranked play, ever?** It is the only thing that would justify an
    authoritative server.

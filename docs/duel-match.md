@@ -695,6 +695,12 @@ The blow's direction is read in the step from where the killer stood and
 carried only in the event (`death_recorded`'s fourth argument); no step reads
 it back.
 
+**As much as the player asked for** (`Gore`, `docs/ui.md`, *Settings*). The
+above is STANDARD. BRUTAL, the default, pumps five times instead of three, 47
+droplets to 25, each a pixel thicker in the air and on the stone, with the pool
+and the streak half as big again; the bounds are the same. OFF spills nothing.
+`tests/unit/test_gore_setting.gd` holds all three.
+
 **Blood is blood, for both seats.** Seat two used to bleed teal. Teal is
 water's, and a teal pool beside a gate zone's water read as a puddle, not a
 death; who died is already said by the body and by the HUD's flash in the

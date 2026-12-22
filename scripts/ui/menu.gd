@@ -67,6 +67,7 @@ var _time := 0.0
 var _repeat := 0.0
 var _rows: Array[Dictionary] = []
 var _settings: SettingsPanel
+var _note: GoreNote
 var _update: UpdateCheck
 var _offer: Dictionary = {}
 var _offer_rect := Rect2()
@@ -99,6 +100,13 @@ func _ready() -> void:
 	_settings.visible = false
 	_settings.closed.connect(_close_settings)
 	add_child(_settings)
+
+	# The first start's question, over a title that waits for the answer.
+	_note = GoreNote.new()
+	_note.name = "GoreNote"
+	_note.visible = Gore.is_unasked()
+	_note.answered.connect(queue_redraw)
+	add_child(_note)
 
 	_update = UpdateCheck.new()
 	_update.name = "UpdateCheck"
@@ -151,7 +159,7 @@ func _build_rows() -> Array[Dictionary]:
 	out.append({
 		"id": SETTINGS_ID,
 		"title": "SETTINGS",
-		"subtitle": "SOUND, HAPTICS AND ASSISTS",
+		"subtitle": "SOUND, BLOOD AND ASSISTS",
 		"scene": "",
 		"enabled": true,
 	})
@@ -222,7 +230,7 @@ func take_offer() -> void:
 ## a row. A tap that is a thumb button's is the button's alone
 ## (TouchControls.claims()). Public so a test can tap without a touch.
 func tap(at: Vector2) -> bool:
-	if _settings != null and _settings.visible:
+	if _page_is_up():
 		return false
 	if TouchControls.claims(self, at):
 		return false
@@ -250,7 +258,7 @@ func row_rect(row: int) -> Rect2:
 ## emulated mouse click -- so listening to the touch alone is what makes one
 ## tap open the browser, or a row, once.
 func _input(event: InputEvent) -> void:
-	if _settings == null or not _settings.visible:
+	if not _page_is_up():
 		TouchControls.tapped(self, event, _touched)
 
 
@@ -274,6 +282,12 @@ func _notification(what: int) -> void:
 		quit_app.call()
 	elif is_inside_tree():
 		get_tree().quit()
+
+
+## Whether a page covers the title: the settings, or the first start's note. It
+## has the buttons, the taps and the screen until it is gone.
+func _page_is_up() -> bool:
+	return (_settings != null and _settings.visible) or (_note != null and _note.visible)
 
 
 func _open_settings() -> void:
@@ -317,7 +331,7 @@ func _process(delta: float) -> void:
 	_hold = maxf(0.0, _hold - delta)
 	queue_redraw()
 
-	if _settings != null and _settings.visible:
+	if _page_is_up():
 		return
 	# Both buttons open the row here, as both always have: the title screen
 	# is the root, and there is nothing for a back button to go back to
@@ -360,8 +374,9 @@ func _draw() -> void:
 	var rail := _draw_balustrade(view)
 
 	# The settings page is a page, not a dialogue: it keeps the scenery and
-	# replaces everything else, so the two screens read as one place.
-	if _settings != null and _settings.visible:
+	# replaces everything else, so the two screens read as one place. So is the
+	# first start's note.
+	if _page_is_up():
 		return
 
 	if not _offer.is_empty():

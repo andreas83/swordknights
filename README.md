@@ -25,12 +25,15 @@ their windows lit, setbacks and spires, water tanks, fire escapes, a moon.
 
 ![City Night: the duel and the rooftops level](docs/city-night.png)
 
-Choose a theme under **Settings → Theme** on the title screen; the choice is
-saved. Or look at one without choosing it:
+Choose a theme under **Settings → Game → Theme** on the title screen; the
+choice is saved. Or look at one without choosing it:
 
 ```bash
 godot --path . -- --theme city_night
 ```
+
+The game is for adults: people bleed in it, a lot. **Settings → Game → Blood**
+offers BRUTAL (the default), STANDARD and OFF, and the first start asks.
 
 How a theme is built, and what is planned — a forest, the moon with its own
 physics, bloodier fights with slow motion, more sound, a public lobby, Steam —

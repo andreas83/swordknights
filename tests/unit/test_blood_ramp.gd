@@ -93,6 +93,8 @@ func test_only_the_blood_files_name_the_ramp() -> void:
 	var by_name := RegEx.create_from_string(
 		"\\bBLOOD(_DRIED|_WET)?\\b|\\bPalette\\.blood(_dried|_wet)?\\b"
 		+ "|&\"blood(_dried|_wet)?\"")
+	# A word on the screen is not a tone: the settings page has a row by the name.
+	var words := RegEx.create_from_string("(?<!&)\"[A-Z ,.]*\"")
 	var hexes: Array[String] = []
 	for tone: Color in _ramp():
 		hexes.append(tone.to_html(false).to_lower())
@@ -104,7 +106,7 @@ func test_only_the_blood_files_name_the_ramp() -> void:
 			scanned += 1
 			var text := FileAccess.get_file_as_string(path)
 			var lower := text.to_lower()
-			var hit := by_name.search(text) != null
+			var hit := by_name.search(words.sub(text, "", true)) != null
 			for hex: String in hexes:
 				hit = hit or lower.contains(hex)
 			if not hit:

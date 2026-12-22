@@ -82,13 +82,17 @@ func after_all() -> void:
 	EntityRegistry.remove_for_test(SHIELDED)
 
 
+## The counts here are STANDARD's; what the other two levels do to them is
+## tests/unit/test_gore_setting.gd's.
 func before_each() -> void:
+	Gore.use(Gore.Amount.STANDARD)
 	_cues = CueRecorder.new()
 	_previous = GameAudio._director
 	GameAudio._director = _cues
 
 
 func after_each() -> void:
+	Gore.reset()
 	GameAudio._director = _previous
 	_cues.free()
 

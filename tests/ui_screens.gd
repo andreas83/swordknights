@@ -74,6 +74,12 @@ func _catalogue() -> Array[Dictionary]:
 		{"name": "menu_touch", "scene": "res://scenes/menu.tscn", "pose": "touch"},
 		{"name": "menu_update", "scene": "res://scenes/menu.tscn", "pose": "update"},
 		{"name": "settings", "scene": "res://scenes/menu.tscn", "pose": "settings"},
+		{"name": "settings_game", "scene": "res://scenes/menu.tscn", "pose": "settings",
+			"page": SettingsPanel.GAME},
+		# The first start's question, and the same on a phone.
+		{"name": "gore_note", "scene": "res://scenes/menu.tscn", "pose": "note"},
+		{"name": "gore_note_touch", "scene": "res://scenes/menu.tscn", "pose": "note",
+			"thumbs": true},
 		{"name": "hud_title", "scene": "res://scenes/game.tscn", "pose": "title"},
 		{"name": "hud_hurt", "scene": "res://scenes/game.tscn", "pose": "hurt"},
 		{"name": "hud_pause", "scene": "res://scenes/game.tscn", "pose": "pause"},
@@ -185,7 +191,10 @@ func _pose(shot: Dictionary) -> void:
 			var panel := _stage.get_node_or_null(^"SettingsPanel")
 			if panel != null:
 				panel.visible = true
+				panel.turn_to(int(shot.get("page", SettingsPanel.SOUND)))
 				panel.queue_redraw()
+		"note":
+			(_stage.get_node(^"GoreNote") as GoreNote).visible = true
 		"title":
 			if hud != null:
 				hud.update_model(3, 3, 0, 3)

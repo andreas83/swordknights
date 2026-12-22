@@ -148,6 +148,7 @@ func _menu_on_the_theme_row() -> MenuScene:
 	var menu := _title()
 	add_child_autofree(menu)
 	var panel: SettingsPanel = menu._settings
+	panel.turn_to(SettingsPanel.GAME)
 	panel.move(_row(panel, "theme") - panel.index())
 	assert_eq(String(panel.rows()[panel.index()]["id"]), "theme", "the page has a THEME row")
 	return menu
@@ -180,6 +181,7 @@ func _running_title() -> MenuScene:
 	get_tree().current_scene = menu
 	await wait_process_frames(3)
 	menu._open_settings()
+	menu._settings.turn_to(SettingsPanel.GAME)
 	await wait_process_frames(3)
 	return menu
 

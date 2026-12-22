@@ -60,6 +60,14 @@ extends Node2D
 ## both tones, and a drop in the air has the glint on its leading pixel.
 ## Whatever a kill lands on, part of it reads.
 ##
+## AS MUCH AS THE PLAYER ASKED FOR
+## All of the above is STANDARD (Gore, the settings page's blood row). BRUTAL,
+## the default, is the same three things and more of each: the wound pumps five
+## times instead of three, starting harder, every drop is a pixel thicker, in
+## the air and where it lands, and the pool and the streak are half as big
+## again. OFF spills nothing. The list is asked once, at spill(),
+## and what one peer chose the other never hears of.
+##
 ## THE CLOCK IS THE MATCH'S, SO A CORRECTION NEVER RE-SPILLS
 ## The spurt is not a particle system with state of its own. Every droplet is
 ## a pure function of its death's frame and the match frame the scene hands to
@@ -117,6 +125,14 @@ const PULSES: Array[int] = [12, 8, 5]
 const PULSE_FRAMES: Array[int] = [0, 8, 16]
 const PULSE_STRENGTH: Array[float] = [1.0, 0.72, 0.48]
 const DROPS_PER_KILL := 25
+## The same at BRUTAL: a cut artery, which goes on after the body has started
+## to fall. The zone's bound is the same, so a brutal zone keeps eight kills'
+## spray rather than fifteen, and every pool all the same.
+const BRUTAL_PULSES: Array[int] = [16, 12, 9, 6, 4]
+const BRUTAL_PULSE_FRAMES: Array[int] = [0, 8, 17, 28, 41]
+const BRUTAL_PULSE_STRENGTH: Array[float] = [1.25, 1.0, 0.8, 0.6, 0.42]
+const BRUTAL_DROPS_PER_KILL := 47
+const BRUTAL_MARKS := 1.5
 const SPEED_MIN := 70.0
 const SPEED_MAX := 210.0
 ## Of each pulse, how many go back the other way: the spatter off the far side.
@@ -195,8 +211,13 @@ func tick(frame: int) -> void:
 ## from. `blow` is the way the killing blow travelled: +1 east, -1 west, 0 for
 ## a hazard.
 func spill(at: Vector2, slot: int, seed_from: int, blow: int = 0) -> void:
-	if strip == null:
+	if strip == null or Gore.is_off():
 		return
+	var brutal := Gore.is_brutal()
+	var pulses := BRUTAL_PULSES if brutal else PULSES
+	var frames := BRUTAL_PULSE_FRAMES if brutal else PULSE_FRAMES
+	var strength := BRUTAL_PULSE_STRENGTH if brutal else PULSE_STRENGTH
+	var spread := BRUTAL_MARKS if brutal else 1.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector4(float(seed_from), float(slot), snappedf(at.x, 0.25), float(blow)))
 	var death := Vector2i(seed_from, slot)
@@ -204,20 +225,22 @@ func spill(at: Vector2, slot: int, seed_from: int, blow: int = 0) -> void:
 
 	var floor_at := _settle(at + Vector2(0.0, -2.0))
 	floor_at.y = roundf(floor_at.y)
-	_add_mark(_pool(rng, floor_at, death))
+	_add_mark(_pool(rng, floor_at, death, spread))
 	if side != 0:
-		var streak := _streak(rng, floor_at, side, death)
+		var streak := _streak(rng, floor_at, side, death, spread)
 		if not streak.is_empty():
 			_add_mark(streak)
 
-	for pulse: int in PULSES.size():
+	for pulse: int in pulses.size():
 		var wound := at + Vector2(float(side) * 2.0, -WOUND + pulse * 3.0)
-		for i: int in PULSES[pulse]:
+		for i: int in pulses[pulse]:
 			var back := i < BACKSPRAY and side != 0
-			var velocity := _throw(rng, side, back) * PULSE_STRENGTH[pulse]
-			var drop := _droplet(rng, wound, velocity, PULSE_FRAMES[pulse], death)
+			var velocity := _throw(rng, side, back) * strength[pulse]
+			var drop := _droplet(rng, wound, velocity, frames[pulse], death)
+			if brutal:
+				_thicken(drop)
 			_add_drop(drop)
-	var settles := maxi(POOL_FRAMES, PULSE_FRAMES[PULSE_FRAMES.size() - 1] + FLIGHT_FRAMES)
+	var settles := maxi(POOL_FRAMES, frames[frames.size() - 1] + FLIGHT_FRAMES)
 	_moving_until = maxi(_moving_until, seed_from + maxi(settles, WET_FRAMES + DRY_FRAMES) + 1)
 	queue_redraw()
 
@@ -303,6 +326,25 @@ func _droplet(rng: RandomNumberGenerator, from: Vector2, velocity: Vector2, leav
 	}
 
 
+## A BRUTAL drop: a pixel more to its body in the air (_draw_drop()) and to its
+## mark -- a floor's smear longer and two rows deep, fresh over dried, a wall's
+## blob and run twice as wide. More drops alone did not read on a phone, where
+## one pixel or two of them are the same speck.
+func _thicken(drop: Dictionary) -> void:
+	drop["thick"] = true
+	var rects: Array[Rect2] = drop["rects"]
+	if rects.size() == 1:
+		var smear := rects[0].grow_individual(1.0, 0.0, 1.0, 0.0)
+		drop["rects"] = [smear, Rect2(smear.position + Vector2(1.0, 1.0),
+			smear.size - Vector2(1.0, 0.0))] as Array[Rect2]
+		drop["tones"] = PackedColorArray([Palette.blood, Palette.blood_dried])
+	elif rects.size() == 2:
+		# Away from the face it struck: the drop came in against its velocity.
+		var left := 0.0 if (drop["velocity"] as Vector2).x < 0.0 else 1.0
+		for i: int in rects.size():
+			rects[i] = rects[i].grow_individual(left, 0.0, 1.0 - left, 0.0)
+
+
 ## A landed droplet's mark, in whole pixels: a flat splat on a floor, longer the
 ## faster it came in sideways; on a wall, a blob and a run down from it.
 func _stain(rng: RandomNumberGenerator, at: Vector2, velocity: Vector2,
@@ -328,8 +370,9 @@ func _stain(rng: RandomNumberGenerator, at: Vector2, velocity: Vector2,
 			return []
 
 
-func _pool(rng: RandomNumberGenerator, at: Vector2, death: Vector2i) -> Dictionary:
-	var width := rng.randf_range(POOL_MIN, POOL_MAX)
+func _pool(rng: RandomNumberGenerator, at: Vector2, death: Vector2i,
+		spread: float) -> Dictionary:
+	var width := rng.randf_range(POOL_MIN, POOL_MAX) * spread
 	return {
 		"kind": "pool",
 		"at": at,
@@ -358,8 +401,8 @@ func _pool(rng: RandomNumberGenerator, at: Vector2, death: Vector2i) -> Dictiona
 ## A smear along the floor from under the body, in the blow's direction, cut
 ## short where the floor steps up or drops away.
 func _streak(rng: RandomNumberGenerator, at: Vector2, side: int,
-		death: Vector2i) -> Dictionary:
-	var want := rng.randf_range(STREAK_MIN, STREAK_MAX)
+		death: Vector2i, spread: float) -> Dictionary:
+	var want := rng.randf_range(STREAK_MIN, STREAK_MAX) * spread
 	var reach := 0.0
 	while reach < want:
 		var probe := at + Vector2(float(side) * (reach + 2.0), 0.0)
@@ -518,15 +561,16 @@ func _draw_drop(drop: Dictionary) -> void:
 		# Two pixels long along its flight, so it reads as thrown, not as a
 		# speck; the later, weaker pulses one.
 		var corner := air.round()
+		var body := Vector2(2.0, 2.0) if drop.has("thick") else Vector2.ONE
 		if int(drop["leaves"]) != 0:
-			draw_rect(Rect2(corner, Vector2.ONE), Palette.blood)
+			draw_rect(Rect2(corner, body), Palette.blood)
 			return
 		# The first pulse's drops are two pixels along their flight, so they
 		# read as thrown, and the sunward one -- left, or top: the sun is low
 		# on the left -- is the glint.
 		var velocity: Vector2 = drop["velocity"]
 		var along := Vector2(1.0, 0.0) if absf(velocity.x) > absf(velocity.y) else Vector2(0.0, 1.0)
-		draw_rect(Rect2(corner, Vector2.ONE + along), Palette.blood)
+		draw_rect(Rect2(corner, body + along), Palette.blood)
 		draw_rect(Rect2(corner, Vector2.ONE), Palette.blood_wet)
 		return
 	if _now >= 0 and age - int(drop["leaves"]) < int(drop["flight"]):
