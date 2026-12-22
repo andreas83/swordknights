@@ -759,6 +759,14 @@ above). A button lettered SKIP that also jumps would be a lie about the one
 thing the player is about to do. The dawn's card, whose press does nothing
 but leave, says so.
 
+**The lobby looks like the page before it.** Wash, title, rule, lit row, caret,
+rail and a caption for the row under the cursor are the duel page's, in
+UiFont's cuts. Its rows are Buttons that draw themselves (`DuelLobby.Row`), so
+focus, taps and the phone's keyboard still come from the GUI. The match's HUD
+is hidden while the lobby is up, and the page sits under the thumb buttons'
+layer rather than over it. `tests/unit/test_lobby_page.gd` holds all of it,
+and that every word on it is in the face: the typeface has no ellipsis.
+
 **The lobby is driven by the stick now.** Its rows are real Buttons, moved and
 pressed by the GUI's `ui_*` actions, which the touch stick and JUMP never
 send; on a phone the only way in was to tap a row. `DuelLobby.drive()` reads

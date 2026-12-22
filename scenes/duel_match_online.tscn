@@ -46,7 +46,7 @@ throw_button = true
 stance_stick = true
 
 [node name="LobbyLayer" type="CanvasLayer" parent="."]
-layer = 60
+layer = 40
 
 [node name="Lobby" type="Control" parent="LobbyLayer"]
 anchors_preset = 15

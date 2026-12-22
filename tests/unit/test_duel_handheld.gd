@@ -81,13 +81,12 @@ func test_the_lobby_on_a_phone_has_no_local_game() -> void:
 		add_child_autofree(scene)
 		await wait_process_frames(2)
 		var titles: Array[String] = []
-		for button: Button in lobby._buttons:
-			titles.append(button.text)
+		for button: DuelLobby.Row in lobby._buttons:
+			titles.append(button.title)
 		assert_eq(titles.has("LOCAL TWO-PLAYER"), not phone,
 			"LOCAL TWO-PLAYER %s" % ("is not offered on a phone" if phone
 				else "is offered on a desktop"))
-		assert_true(titles.has("HOST ON THIS WI-FI") or titles.has(
-			"HOST ON THIS WI-FI  —  NOT ON WEB"), "the rest of the list is there")
+		assert_true(titles.has("HOST ON THIS WI-FI"), "the rest of the list is there")
 		lobby.show_busy("WAITING")
 		assert_false(lobby._hint.contains("LOCAL"), "the wait promises no local game")
 		scene.free()

@@ -47,6 +47,10 @@ func _ready() -> void:
 	lobby.join_direct_requested.connect(_join_direct)
 	lobby.local_requested.connect(_play_locally)
 	lobby.back_requested.connect(_to_menu)
+	# The rope and its captions belong to a duel, and there is none behind the
+	# lobby: they showed through its title.
+	hud.visible = not lobby.visible
+	lobby.visibility_changed.connect(func() -> void: hud.visible = not lobby.visible)
 	_pair_from_arguments()
 
 
@@ -59,7 +63,7 @@ func _pair_from_arguments() -> void:
 			lobby._on_host_direct()
 		elif arg.begins_with("--join="):
 			var target := LanCode.resolve(arg.trim_prefix("--join="), LanCode.my_address())
-			lobby.show_busy("CONNECTING TO %s…" % target)
+			lobby.show_busy("CONNECTING TO %s..." % target)
 			_join_direct(target)
 
 

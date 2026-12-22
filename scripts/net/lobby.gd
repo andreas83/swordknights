@@ -19,12 +19,17 @@ extends Control
 ##                    keyboard seats, and a phone has no keyboard to share.
 ##
 ## A NOTE ON THE WIDGETS
-## The rest of this game draws its interface by hand, and so does the frame and
-## the title here. The rows and the text fields are real Control nodes, styled
-## from scripts/core/palette.gd. A lobby is a form: it needs focus, it needs a
-## tap target on a phone, and it needs a keyboard — including the on-screen one
-## a LineEdit asks for on mobile. Re-implementing that by hand would be worse,
-## not more consistent.
+## The rows and the text field are real Control nodes. A lobby is a form: it
+## needs focus, it needs a tap target on a phone, and it needs a keyboard —
+## including the on-screen one a LineEdit asks for on mobile. Re-implementing
+## that by hand would be worse, not more consistent.
+##
+## What they look like is another matter, and is the duel page's, since this is
+## the step after it (scripts/ui/duel_select.gd): the same wash, title, rule and
+## rail, the same lit row and caret, a caption under the list, all of it in
+## UiFont's cuts. A Row is a Button for everything but its drawing. The lobby
+## was once the one screen set in the engine's fallback font, over a match HUD
+## that showed through its title; the scene hides the HUD while this is up.
 
 signal host_room_requested(relay_url: String)
 signal join_room_requested(relay_url: String, code: String)
@@ -40,6 +45,14 @@ enum Page { MENU, ENTER_CODE, ENTER_ADDRESS, ENTER_RELAY, BUSY }
 ## and put its address in here. See docs/netplay.md.
 const DEFAULT_RELAY := "ws://127.0.0.1:45678"
 
+const TITLE := "ONLINE"
+## From the top of the safe area: the title, the list, the text field.
+const TITLE_DROP := 6.0
+const LIST_DROP := 34.0
+const FIELD_DROP := 58.0
+const FIELD_HEIGHT := 16.0
+const FIELD_WIDTH := 168.0
+
 var relay_url := DEFAULT_RELAY
 var page: Page = Page.MENU
 ## Seam, set before _ready: whether this is a phone, where LOCAL TWO-PLAYER
@@ -50,7 +63,6 @@ var handheld := UiLayout.handheld()
 var my_address: Callable = LanCode.my_address
 var direct_port := WsTransport.DEFAULT_PORT
 
-var _font: Font
 var _time := 0.0
 var _status := ""
 ## What a waiting page is for -- the code the other player types -- kept apart
@@ -61,21 +73,23 @@ var _status := ""
 var _headline := ""
 var _subline := ""
 var _hint := ""
+## The hint for a rail with the thumb buttons over its right end.
+var _hint_short := ""
 var _rows: VBoxContainer
 var _field: LineEdit
 var _field_row: HBoxContainer
-var _buttons: Array[Button] = []
+var _buttons: Array[Row] = []
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_font = ThemeDB.fallback_font
 	_build()
 	show_menu()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_lay_out()
 	queue_redraw()
 
 
@@ -83,21 +97,22 @@ func _process(delta: float) -> void:
 
 func show_menu() -> void:
 	page = Page.MENU
-	_hint = "UP / DOWN  ·  JUMP TO CONFIRM  ·  SWORD TO GO BACK"
+	_hint = "UP / DOWN TO CHOOSE   ·   JUMP TO SELECT   ·   SWORD TO GO BACK"
+	_hint_short = "JUMP TO SELECT"
 	# Same Wi-Fi first: two phones in one room is the common case, and it needs
 	# nothing running anywhere. A relay room is for players who are apart.
 	var rows: Array[Array] = [
-		["HOST ON THIS WI-FI", _on_host_direct],
-		["JOIN ON THIS WI-FI", _on_join_direct],
-		["HOST A ROOM", _on_host_room],
-		["JOIN A ROOM", _on_join_room],
-		["LOCAL TWO-PLAYER", _on_local],
-		["RELAY:  %s" % _shorten(relay_url), _on_edit_relay],
-		["BACK", _on_back],
+		["HOST ON THIS WI-FI", _on_host_direct, "SHOWS A CODE FOR THE OTHER PHONE"],
+		["JOIN ON THIS WI-FI", _on_join_direct, "TYPE THE CODE ON THE HOST'S SCREEN"],
+		["HOST A ROOM", _on_host_room, "FOR PLAYERS APART, THROUGH THE RELAY"],
+		["JOIN A ROOM", _on_join_room, "TYPE THE HOST'S FOUR LETTERS"],
+		["LOCAL TWO-PLAYER", _on_local, "TWO PLAYERS, ONE KEYBOARD"],
+		["RELAY", _on_edit_relay, "THE SERVER A ROOM IS OPENED ON", _shorten(relay_url)],
+		["BACK", _on_back, "TO THE DUEL PAGE"],
 	]
 	if not WsTransport.new().supports_hosting():
 		# A web build cannot accept a connection. Saying so beats offering it.
-		rows[0] = ["HOST ON THIS WI-FI  —  NOT ON WEB", Callable()]
+		rows[0] = ["HOST ON THIS WI-FI", Callable(), "", "NOT ON WEB"]
 	if handheld:
 		rows.assign(rows.filter(func(row: Array) -> bool: return row[1] != _on_local))
 	_set_rows(rows)
@@ -107,10 +122,12 @@ func show_menu() -> void:
 ## A text page: one field, confirm and cancel.
 func _show_field(
 	next: Page, label: String, value: String, placeholder: String,
-	limit: int, uppercase: bool, hint: String
+	limit: int, uppercase: bool, hint: String, hint_short: String
 ) -> void:
 	page = next
 	_hint = hint
+	_hint_short = hint_short
+	_status = ""
 	_set_rows([])
 	_field_row.visible = true
 	_field.max_length = limit
@@ -140,6 +157,7 @@ func show_busy(headline: String, subline: String = "") -> void:
 	_subline = subline
 	_status = ""
 	_hint = "SWORD TO GIVE UP WAITING"
+	_hint_short = _hint
 	_set_rows([])
 	_field_row.visible = false
 
@@ -203,16 +221,16 @@ static func pressed_alone(action: StringName, twin: StringName) -> bool:
 	return Input.is_action_just_pressed(action) and not Input.is_action_just_pressed(twin)
 
 
-func _focused() -> Button:
-	for button: Button in _buttons:
+func _focused() -> Row:
+	for button: Row in _buttons:
 		if button.has_focus():
 			return button
 	return null
 
 
 func _step_focus(by: int) -> void:
-	var open: Array[Button] = []
-	for button: Button in _buttons:
+	var open: Array[Row] = []
+	for button: Row in _buttons:
 		if not button.disabled:
 			open.append(button)
 	if open.is_empty():
@@ -224,14 +242,15 @@ func _step_focus(by: int) -> void:
 ## --- row handlers -----------------------------------------------------------
 
 func _on_host_room() -> void:
-	show_busy("OPENING A ROOM…")
+	show_busy("OPENING A ROOM...")
 	host_room_requested.emit(relay_url)
 
 
 func _on_join_room() -> void:
 	_show_field(
 		Page.ENTER_CODE, "ROOM CODE", "", "ABCD", NetProtocol.CODE_LENGTH, true,
-		"TYPE THE %d-LETTER CODE   ·   ENTER TO JOIN" % NetProtocol.CODE_LENGTH
+		"TYPE THE %d-LETTER CODE   ·   ENTER TO JOIN" % NetProtocol.CODE_LENGTH,
+		"ENTER TO JOIN"
 	)
 
 
@@ -252,14 +271,15 @@ func _on_host_direct() -> void:
 func _on_join_direct() -> void:
 	_show_field(
 		Page.ENTER_ADDRESS, "HOST CODE", "", "23", 64, false,
-		"THE CODE ON THE HOST'S SCREEN, OR ITS ADDRESS   ·   ENTER TO CONNECT"
+		"THE CODE ON THE HOST'S SCREEN, OR ITS ADDRESS   ·   ENTER TO CONNECT",
+		"ENTER TO CONNECT"
 	)
 
 
 func _on_edit_relay() -> void:
 	_show_field(
 		Page.ENTER_RELAY, "RELAY ADDRESS", relay_url, DEFAULT_RELAY, 64, false,
-		"THE RENDEZVOUS SERVER   ·   ENTER TO SAVE"
+		"THE RENDEZVOUS SERVER   ·   ENTER TO SAVE", "ENTER TO SAVE"
 	)
 
 
@@ -279,14 +299,14 @@ func _submit_field() -> void:
 			if not NetProtocol.is_room_code(code):
 				set_status("'%s' IS NOT A ROOM CODE" % code)
 				return
-			show_busy("JOINING ROOM %s…" % code)
+			show_busy("JOINING ROOM %s..." % code)
 			join_room_requested.emit(relay_url, code)
 		Page.ENTER_ADDRESS:
 			if value == "":
 				set_status("ENTER AN ADDRESS")
 				return
 			var target := LanCode.resolve(value, my_address.call())
-			show_busy("CONNECTING TO %s…" % target)
+			show_busy("CONNECTING TO %s..." % target)
 			join_direct_requested.emit(target)
 		Page.ENTER_RELAY:
 			relay_url = value if value != "" else DEFAULT_RELAY
@@ -310,156 +330,225 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build() -> void:
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"
-	_rows.alignment = BoxContainer.ALIGNMENT_BEGIN
-	_rows.add_theme_constant_override("separation", 1)
-	_rows.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_rows.anchor_left = 0.5
-	_rows.anchor_right = 0.5
-	_rows.offset_left = -78.0
-	_rows.offset_right = 78.0
-	_rows.offset_top = 50.0
+	_rows.add_theme_constant_override("separation", 0)
 	add_child(_rows)
 
 	_field_row = HBoxContainer.new()
 	_field_row.name = "Field"
-	_field_row.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_field_row.anchor_left = 0.5
-	_field_row.anchor_right = 0.5
-	_field_row.offset_left = -78.0
-	_field_row.offset_right = 78.0
-	_field_row.offset_top = 70.0
 	add_child(_field_row)
 
 	_field = LineEdit.new()
-	_field.custom_minimum_size = Vector2(156.0, 16.0)
+	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field.custom_minimum_size.y = FIELD_HEIGHT
 	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_field.add_theme_font_size_override("font_size", 9)
+	# The face is drawn tight and wants a unit of air, as UiFont sets it.
+	var face := FontVariation.new()
+	face.base_font = UiFont.face(UiFont.Cut.TEXT)
+	face.spacing_glyph = int(UiFont.tracking(UiFont.Cut.TEXT))
+	_field.add_theme_font_override("font", face)
+	_field.add_theme_font_size_override("font_size", int(UiFont.cap(UiFont.Cut.TEXT)))
 	_field.add_theme_color_override("font_color", Palette.paper)
 	_field.add_theme_color_override(
 		"font_placeholder_color", Palette.with_alpha(Palette.paper, 0.3)
 	)
 	_field.add_theme_color_override("caret_color", Palette.light)
-	_field.add_theme_stylebox_override("normal", _box(0.45, 0.5))
-	_field.add_theme_stylebox_override("focus", _box(0.55, 0.95))
+	_field.add_theme_stylebox_override("normal", _box(0.45, 0.4))
+	_field.add_theme_stylebox_override("focus", _box(0.6, 0.85))
 	_field.text_submitted.connect(func(_t: String) -> void: _submit_field())
 	_field_row.add_child(_field)
 
 
+## Each row is `[title, handler, caption]`, with what it is set to after them
+## for one that is set to something. No handler is a row that says why not.
 func _set_rows(rows: Array[Array]) -> void:
 	for child: Node in _rows.get_children():
 		child.queue_free()
 	_buttons.clear()
 
 	for row: Array in rows:
-		var button := Button.new()
-		button.text = String(row[0])
-		button.custom_minimum_size = Vector2(156.0, 13.0)
-		button.focus_mode = Control.FOCUS_ALL
-		button.add_theme_font_size_override("font_size", 7)
-		button.add_theme_color_override(
-			"font_color", Palette.with_alpha(Palette.paper, 0.72)
-		)
-		button.add_theme_color_override("font_hover_color", Palette.paper)
-		button.add_theme_color_override("font_focus_color", Palette.paper)
-		button.add_theme_color_override("font_pressed_color", Palette.light_soft)
-		button.add_theme_stylebox_override("normal", _box(0.22, 0.0))
-		button.add_theme_stylebox_override("hover", _box(0.34, 0.5))
-		button.add_theme_stylebox_override("focus", _box(0.34, 0.9))
-		button.add_theme_stylebox_override("pressed", _box(0.5, 0.9))
-
+		var button := Row.new()
+		button.title = String(row[0])
+		button.accessibility_name = button.title
+		button.caption = String(row[2])
+		button.value = String(row[3]) if row.size() > 3 else ""
 		var handler: Callable = row[1]
 		if handler.is_valid():
 			button.pressed.connect(handler)
 		else:
 			button.disabled = true
-			button.add_theme_color_override(
-				"font_disabled_color", Palette.with_alpha(Palette.paper, 0.22)
-			)
+			button.focus_mode = Control.FOCUS_NONE
 		_rows.add_child(button)
 		_buttons.append(button)
 
-	for button: Button in _buttons:
+	_lay_out()
+	for button: Row in _buttons:
 		if not button.disabled:
 			button.grab_focus()
 			break
 
 
-func _box(ink_alpha: float, edge_alpha: float) -> StyleBoxFlat:
+static func _box(ink_alpha: float, edge_alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.with_alpha(Palette.ink, ink_alpha)
-	box.content_margin_left = 6.0
-	box.content_margin_right = 6.0
-	box.content_margin_top = 1.0
-	box.content_margin_bottom = 1.0
-	if edge_alpha > 0.0:
-		box.border_width_left = 1
-		box.border_color = Palette.with_alpha(Palette.light_soft, edge_alpha)
+	box.set_content_margin_all(3.0)
+	box.border_width_bottom = 1
+	box.border_color = Palette.with_alpha(Palette.light_soft, edge_alpha)
 	return box
+
+
+## The list's column, clear of JUMP's corner while the thumb buttons are up,
+## as the duel page's is.
+func _column(view: Vector2) -> Rect2:
+	var content := UiLayout.content(view)
+	var right := content.end.x
+	if _thumbs_up():
+		right = minf(right, view.x - DuelSelect.JUMP_CORNER)
+	var wide := minf(DuelSelect.LIST_WIDTH, right - content.position.x)
+	return Rect2(roundf(content.position.x + (right - content.position.x - wide) * 0.5),
+		content.position.y, wide, content.size.y)
+
+
+func _lay_out() -> void:
+	var column := _column(size)
+	_rows.position = Vector2(column.position.x, column.position.y + LIST_DROP)
+	_rows.size = Vector2(column.size.x, 0.0)
+	var wide := minf(FIELD_WIDTH, column.size.x)
+	_field_row.position = Vector2(
+		roundf(column.position.x + (column.size.x - wide) * 0.5), column.position.y + FIELD_DROP)
+	_field_row.size = Vector2(wide, FIELD_HEIGHT)
+
+
+func _thumbs_up() -> bool:
+	# The scene's, not this page's own: the match under the lobby has them too.
+	var surface: Control = null
+	if owner != null:
+		surface = owner.get_node_or_null(^"TouchControls/Surface") as Control
+	return surface != null and surface.visible
 
 
 ## --- drawing ----------------------------------------------------------------
 
 func _draw() -> void:
 	var view := size
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.5))
+	if view.x <= 0.0:
+		return
+	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.5),
+		Palette.with_alpha(Palette.ink, 0.66), Palette.with_alpha(Palette.ink, 0.5))
+	UiMarks.wash(self, Rect2(0.0, view.y * 0.5, view.x, view.y * 0.5),
+		Palette.with_alpha(Palette.ink, 0.5), Palette.with_alpha(Palette.ink, 0.66))
+	var rail := UiMarks.balustrade(self, view)
 
-	var cx := view.x * 0.5
-	_centered("DUEL", cx, view.y * 0.14, 20, Palette.paper, 7.0)
-	draw_rect(Rect2(cx - 44.0, view.y * 0.14 + 13.0, 88.0, 1.0),
-		Palette.with_alpha(Palette.light_soft, 0.7))
-
-	if _field_row.visible:
-		_centered(
-			String(_field.get_meta("label", "")), cx, 60.0, 7,
-			Palette.with_alpha(Palette.light_soft, 0.8), 2.0
-		)
+	var column := _column(view)
+	var cx := roundf(column.get_center().x)
+	var top := column.position.y + TITLE_DROP
+	UiFont.draw_text(self, TITLE, Vector2(cx, top), UiFont.Cut.DISPLAY, Palette.paper,
+		UiFont.Align.CENTER, 0.85)
+	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
+		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
 
 	if page == Page.BUSY:
-		# A short headline is a code to read across a table: big. A long one
-		# ("CONNECTING TO 192.168.178.23…") has to fit a phone's width.
-		var big := _headline.length() <= 8
-		_centered(_headline, cx, view.y * 0.4, 18 if big else 9, Palette.paper,
-			4.0 if big else 1.6)
-		_centered(_subline, cx, view.y * 0.4 + (17.0 if big else 11.0), 6,
-			Palette.with_alpha(Palette.light_soft, 0.75), 1.2)
-		# Three dots marching, so a slow connection does not look like a freeze.
-		var lit := int(_time * 2.5) % 4
-		for i: int in 3:
-			var at := Vector2(cx - 10.0 + i * 10.0, view.y * 0.64)
-			draw_circle(at, 2.2, Palette.with_alpha(
-				Palette.light_soft, 0.85 if i < lit else 0.25
-			))
+		_draw_wait(view, cx)
+	elif _field_row.visible:
+		UiFont.draw_text(self, String(_field.get_meta("label", "")),
+			Vector2(cx, _field_row.position.y - 11.0), UiFont.Cut.MICRO,
+			Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.CENTER, 0.6)
 
-	if _status != "":
-		_centered(_status.to_upper(), cx, view.y - 30.0, 7, Palette.light_soft, 1.4)
-	if _hint != "":
-		_centered(_hint, cx, view.y - 14.0, 6,
-			Palette.with_alpha(Palette.light_soft, 0.5), 1.2)
+	_draw_foot(view, column, rail)
+	_draw_hint(view, cx, rail)
+
+
+## The waiting page: the code to read across a table as large as the room lets
+## it be, what to do with it, and three lozenges marching, so a slow
+## connection does not look like a freeze.
+func _draw_wait(view: Vector2, cx: float) -> void:
+	var room := UiLayout.content(view).size.x
+	var y := roundf(view.y * 0.36)
+	var cut := UiFont.Cut.DISPLAY
+	if UiFont.width(_headline, cut) > room * 0.8:
+		cut = UiFont.Cut.TEXT
+	UiFont.draw_text(self, _headline, Vector2(cx, y), cut, Palette.paper,
+		UiFont.Align.CENTER, 0.85)
+	# Too long for a tablet's width, it says its first half: the code is enough
+	# there, and the address after the dot is for a desktop.
+	var under := UiFont.fit(PackedStringArray([_subline, _subline.get_slice("   ·   ", 0)]),
+		room, UiFont.Cut.MICRO)
+	UiFont.draw_text(self, under, Vector2(cx, y + UiFont.cap(cut) + 8.0),
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85),
+		UiFont.Align.CENTER, 0.6)
+	var lit := int(_time * 2.5) % 4
+	for i: int in 3:
+		UiMarks.lozenge(self, Vector2(cx - 10.0 + i * 10.0, y + 42.0), 3.0,
+			Palette.with_alpha(Palette.light_soft, 0.9 if i < lit else 0.25))
+
+
+## The line above the rail: what the link last said, or, with nothing said,
+## what the row under the cursor does. Clear of SWORD's reach on a phone.
+func _draw_foot(view: Vector2, column: Rect2, rail: float) -> void:
+	var words := _status.to_upper().replace("…", "...")
+	var ink := Palette.light
+	if words == "":
+		var row := _focused()
+		words = row.caption if row != null else ""
+		ink = Palette.with_alpha(Palette.light_soft, 0.85)
+	var right := column.end.x
+	if _thumbs_up():
+		right = minf(right, view.x - DuelSelect.SWORD_REACH.x)
+	UiFont.draw_text(self, words, Vector2(roundf((column.position.x + right) * 0.5), rail - 11.0),
+		UiFont.Cut.MICRO, ink, UiFont.Align.CENTER, 0.6)
+
+
+## The hint, cut into the rail as every page's is.
+func _draw_hint(view: Vector2, cx: float, rail: float) -> void:
+	var content := UiLayout.content(view)
+	var thumbs := _thumbs_up()
+	var hint := UiFont.fit(PackedStringArray([_hint, _hint_short]),
+		content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
+	UiFont.draw_text(self, hint, Vector2(content.position.x if thumbs else cx, rail + 1.0),
+		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
+		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
 
 
 func _shorten(url: String) -> String:
-	var text := url.trim_prefix("ws://").trim_prefix("wss://")
-	return text if text.length() <= 22 else text.substr(0, 21) + "…"
+	var text := url.trim_prefix("ws://").trim_prefix("wss://").to_upper()
+	return text if text.length() <= 22 else text.substr(0, 19) + "..."
 
 
-## Centred text with letter spacing, as in scripts/ui/menu.gd.
-func _centered(
-	value: String, cx: float, cy: float, font_size: int, colour: Color, tracking: float
-) -> void:
-	if value == "":
-		return
-	var widths: Array[float] = []
-	var total := 0.0
-	for i: int in value.length():
-		var w := _font.get_string_size(
-			value[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
-		).x
-		widths.append(w)
-		total += w + tracking
-	total -= tracking
+## One row of the list: a Button to the GUI, and the duel page's row to the
+## eye. Its words are its own rather than Button.text, which the engine would
+## draw a second time in a face that is not the game's.
+class Row extends Button:
+	const HEIGHT := 13.0
 
-	var pen := cx - total * 0.5
-	for i: int in value.length():
-		draw_string(_font, Vector2(pen, cy + font_size * 0.35), value[i],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
-		pen += widths[i] + tracking
+	var title := ""
+	## What the row is set to, at its right end; "" for one that only acts.
+	var value := ""
+	## What it does, for the line under the list while it has the focus.
+	var caption := ""
+	var _time := 0.0
+
+	func _init() -> void:
+		custom_minimum_size.y = HEIGHT
+		focus_mode = Control.FOCUS_ALL
+		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+
+	func _process(delta: float) -> void:
+		_time += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var selected := has_focus()
+		if selected:
+			var pulse := 0.17 + sin(_time * 3.4) * 0.05
+			draw_rect(Rect2(Vector2.ZERO, size), Palette.with_alpha(Palette.light_soft, pulse))
+			UiMarks.caret(self, Vector2(-6.0, 6.5), 4.0, Palette.light)
+		var ink := Palette.paper
+		if disabled:
+			ink = Palette.with_alpha(Palette.paper, 0.35)
+		elif not selected and not is_hovered():
+			ink = Palette.with_alpha(Palette.paper, 0.74)
+		UiFont.draw_text(self, title, Vector2(12.0, 3.0), UiFont.Cut.TEXT, ink,
+			UiFont.Align.LEFT, 0.6)
+		UiFont.draw_text(self, value, Vector2(size.x - 6.0, 4.0), UiFont.Cut.MICRO,
+			Palette.light if selected else Palette.with_alpha(Palette.paper, 0.45),
+			UiFont.Align.RIGHT, 0.5)
