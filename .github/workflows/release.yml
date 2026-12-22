@@ -109,7 +109,10 @@ jobs:
       - name: Point Godot at the Android SDK and JDK
         run: |
           set -euo pipefail
-          settings="${HOME}/.config/godot/editor_settings-${GODOT_VERSION%.*}.tres"
+          # Named for major.minor, whether the version has a patch number
+          # (4.5.1) or not (4.8). Cutting the last part off made 4.8 into 4.
+          minor="$(cut -d. -f1,2 <<< "${GODOT_VERSION}")"
+          settings="${HOME}/.config/godot/editor_settings-${minor}.tres"
           test -f "${settings}"
           for entry in \
               "export/android/android_sdk_path = \"${ANDROID_HOME}\"" \
