@@ -576,10 +576,18 @@ chapter's hour lands on the blood through the canvas and on the stone through
 the world shader's tint, the same multiply, so a kill at night is as dark as
 the stone it lies on and no darker.
 
-**Phones.** At most 64 drops in the air, 240 stains and 48 pools in a level,
+**Phones.** At most 128 drops in the air, 600 stains and 48 pools in a level,
 in fixed arrays drawn as rects in one pass; past a cap the oldest goes. The
 field redraws every frame only while a drop is in the air or a pool is
 drying.
+
+**What comes off.** At BRUTAL a killed foe loses something: its head to a
+plunge or a stomp, and to a sword the next thing it has to lose, so three
+guards in a row do not die alike. The guard has a head, his upper half and an
+arm; every other foe a head, and the King his crown. The part is drawn by the
+art that drew it attached (`FoeArt.loose()`), so a new foe needs only to be
+drawn by a `FoeArt` to lose its head. Pieces bounce, roll, stay for the life of
+the level like the stains, and are held by `Remains`.
 
 **The foe contract.** Nothing names a kind of foe. Bloodshed watches the
 level's entity node and hears `defeated` on every Foe that enters it — placed,

@@ -701,6 +701,16 @@ droplets to 25, each a pixel thicker in the air and on the stone, with the pool
 and the streak half as big again; the bounds are the same. OFF spills nothing.
 `tests/unit/test_gore_setting.gd` holds all three.
 
+**What comes off follows the blow** (`DuelRemains`, BRUTAL only). HIGH takes
+the head, MID an arm or everything above the belt, LOW a leg; a pound on a
+fighter who is down takes the head. A thrown sword and a hazard take nothing.
+The referee's kill says the stance it was made at, `MatchLedger.mark_heights()`
+writes it onto the death, and `death_recorded` carries it, so a death the host
+takes back gives the leg back. The piece's whole flight is worked out at the
+blow (`scripts/world/severed.gd`) and drawn at its age, as the droplets are:
+none of it is in the snapshot. A zone's floor keeps the pieces for the match,
+twenty-four at most. `tests/unit/test_severed.gd` holds it.
+
 **Blood is blood, for both seats.** Seat two used to bleed teal. Teal is
 water's, and a teal pool beside a gate zone's water read as a puddle, not a
 death; who died is already said by the body and by the HUD's flash in the

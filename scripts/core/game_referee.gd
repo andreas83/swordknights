@@ -60,7 +60,7 @@ func resolve_foe(foe: Foe) -> void:
 		_struck[id] = true
 		var plunging := _game.player.is_plunging()
 		var blow := Foe.Blow.PLUNGE if plunging else Foe.Blow.SWORD
-		var outcome := foe.take_blow(blow, _game.player.global_position.x)
+		var outcome := foe.strike(blow, _game.player.global_position.x)
 		if plunging:
 			_plunge_hit(foe, outcome)
 		else:
@@ -73,7 +73,7 @@ func resolve_foe(foe: Foe) -> void:
 		and body.position.y + body.size.y - foe.bounds().position.y < 10.0
 	)
 	if stomping:
-		var outcome := foe.take_blow(Foe.Blow.STOMP, _game.player.global_position.x)
+		var outcome := foe.strike(Foe.Blow.STOMP, _game.player.global_position.x)
 		if outcome != Foe.Outcome.NONE:
 			_stomp_hit(foe, outcome)
 			return
@@ -122,7 +122,7 @@ func resolve_shot(shot: FoeProjectile) -> void:
 		var foe := node as Foe
 		if foe == null or not foe.is_alive() or not shot.rect().intersects(foe.hurt_rect()):
 			continue
-		var outcome := foe.take_blow(Foe.Blow.SHOT, shot.global_position.x - shot.velocity.x)
+		var outcome := foe.strike(Foe.Blow.SHOT, shot.global_position.x - shot.velocity.x)
 		_sword_hit(foe, outcome)
 		shot.spend()
 		return
@@ -137,7 +137,7 @@ func _resolve_thrown(foe: Foe) -> void:
 	var blade := _game.player.moves.blade
 	if not blade.is_flying() or not blade.rect().intersects(foe.hurt_rect()):
 		return
-	var outcome := foe.take_blow(Foe.Blow.THROWN, blade.strike_from_x())
+	var outcome := foe.strike(Foe.Blow.THROWN, blade.strike_from_x())
 	if outcome == Foe.Outcome.NONE:
 		return
 	_game.player.moves.blade_struck()
@@ -153,7 +153,7 @@ func _resolve_feet(foe: Foe, id: int) -> bool:
 	if not feet.has_area() or _struck.has(id) or not feet.intersects(foe.hurt_rect()):
 		return false
 	_struck[id] = true
-	var outcome := foe.take_blow(_game.player.moves.strike_blow(), _game.player.global_position.x)
+	var outcome := foe.strike(_game.player.moves.strike_blow(), _game.player.global_position.x)
 	match outcome:
 		Foe.Outcome.NONE:
 			return false

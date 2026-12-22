@@ -30,6 +30,7 @@ const RAMP_FILES: Array[String] = [
 	"res://scripts/core/palette.gd",
 	"res://scripts/duel/gore.gd",
 	"res://scripts/world/bloodshed.gd",
+	"res://scripts/world/severed.gd",
 ]
 const DRAWERS: Array[String] = ["res://scripts/duel/gore.gd", "res://scripts/world/bloodshed.gd"]
 const ROOTS: Array[String] = ["res://scripts", "res://scenes", "res://tools", "res://assets"]

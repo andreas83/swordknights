@@ -1,5 +1,5 @@
 class_name PatrolArt
-extends Node2D
+extends FoeArt
 ## Draws the palace sentinel, posed from the Patrol's state machine.
 ##
 ## ## Not the prince
@@ -155,6 +155,8 @@ func _c(base: Color) -> Color:
 ## --- drawing ---------------------------------------------------------------
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		_draw_loose()
 	if _guard == null:
 		return
 	var dying := _guard.state == Patrol.State.DYING
@@ -173,19 +175,73 @@ func _draw() -> void:
 
 	if not dying:
 		_draw_contact_shadow()
-	_draw_tail(pose)
+	if lost == Severed.Part.NONE or has_lost(Severed.Part.ARM):
+		_draw_tail(pose)
 	var in_front := bool(pose["blade_front"])
 	if not in_front and not dying:
 		_draw_blade(pose)
-	_draw_arm(_hand_back, armour_shade, armour_shade)
+	var halved := has_lost(Severed.Part.HALF)
+	if not halved:
+		_draw_arm(_hand_back, armour_shade, armour_shade)
 	_draw_leg(_knee_back, _foot_back, armour_shade, armour_shade)
 	_draw_leg(_knee_front, _foot_front, armour, armour_shade)
+	if halved:
+		_draw_skirt()
+		return
 	_draw_coat(pose)
 	_draw_pauldrons()
-	_draw_head(pose)
-	_draw_arm(_hand_front, armour, armour_shade)
+	if has_lost(Severed.Part.HEAD):
+		Severed.stump(self, _shoulder + Vector2(0.0, -1.4))
+	else:
+		_draw_head(pose)
+	if has_lost(Severed.Part.ARM):
+		Severed.stump(self, _shoulder + Vector2(HW_PAULDRON * 0.6 * _f, 1.4))
+	else:
+		_draw_arm(_hand_front, armour, armour_shade)
 	if in_front and not dying:
 		_draw_blade(pose)
+
+
+## He has the most to lose: a head, everything above the belt, or an arm.
+func parts() -> Array[Severed.Part]:
+	return [Severed.Part.HEAD, Severed.Part.HALF, Severed.Part.ARM]
+
+
+## One part of him about its own middle (FoeArt.only).
+func _draw_loose() -> void:
+	var pose := _pose({"arm_a": 1.2, "arm_b": 2.2})
+	_rig(pose)
+	match only:
+		Severed.Part.HEAD:
+			draw_set_transform(-_head)
+			_draw_head(pose)
+			Severed.stump(self, _head + Vector2(0.0, 3.0))
+		Severed.Part.ARM:
+			draw_set_transform(-_shoulder.lerp(_hand_front, 0.5))
+			_draw_arm(_hand_front, armour, armour_shade)
+			Severed.stump(self, _shoulder)
+		Severed.Part.HALF:
+			draw_set_transform(-_chest)
+			_draw_arm(_hand_back, armour_shade, armour_shade)
+			_plane(PackedVector2Array([
+				_shoulder + Vector2(-HW_CHEST - 0.4, 0.0),
+				_shoulder + Vector2(HW_CHEST + 0.4, 0.0),
+				_belt + Vector2(HW_BELT, 0.0), _belt + Vector2(-HW_BELT, 0.0),
+			]), armour, armour_shade, true)
+			_draw_pauldrons()
+			_draw_head(pose)
+			_draw_arm(_hand_front, armour, armour_shade)
+			Severed.stump(self, _belt, 3.6)
+
+
+## What is left standing when the rest is gone: the coat from the belt down.
+func _draw_skirt() -> void:
+	var hem := Vector2(_hip.x, _hem_y)
+	_plane(PackedVector2Array([
+		_belt + Vector2(-HW_BELT, 0.0), _belt + Vector2(HW_BELT, 0.0),
+		hem + Vector2(HW_HEM, 0.0), hem + Vector2(-HW_HEM, 0.0),
+	]), armour, armour_shade, true)
+	Severed.stump(self, _belt, 3.6)
 
 
 func _draw_contact_shadow() -> void:
@@ -430,7 +486,7 @@ func _limb(from: Vector2, to: Vector2, w0: float, w1: float, lit: Color, shade: 
 ## --- the rig ---------------------------------------------------------------
 
 func _rig(pose: Dictionary) -> void:
-	_f = float(_guard.facing)
+	_f = float(_guard.facing) if _guard != null else loose_facing
 	var sink: float = float(pose["sink"])
 	var bob: float = float(pose["bob"])
 	var lean: float = float(pose["lean"])

@@ -86,6 +86,19 @@ func clear() -> void:
 	_arrivals = 0
 
 
+## Writes the height a blade killed at onto the deaths of the same frame. A
+## fighter reports its death before the referee has said what the blow was, so
+## the two are brought together here. For what comes off (DuelRemains); a death
+## with no height -- a thrown sword, a hazard -- has none written.
+static func mark_heights(deaths: Array[Dictionary], fought: Array[Dictionary]) -> void:
+	for cut: Dictionary in fought:
+		if cut["kind"] != "kill" or not cut.has("stance"):
+			continue
+		for event: Dictionary in deaths:
+			if event["kind"] == "died" and event["victim"] == cut["victim"]:
+				event["height"] = int(cut["stance"])
+
+
 static func presentable(event: Dictionary) -> bool:
 	return SUBJECT.has(String(event.get("kind", "")))
 
@@ -196,6 +209,7 @@ func _weigh(since: int, seats: Array) -> void:
 			"killer": int(shown.get("killer", -1)),
 			"at": shown.get("at", down["at"]),
 			"blow": int(shown.get("blow", 0)),
+			"height": int(shown.get("height", -1)),
 		})
 
 
@@ -250,11 +264,13 @@ static func _subject(event: Dictionary) -> int:
 	return int(event.get(SUBJECT[event["kind"]], -1))
 
 
-## Whether a told event still says what the timeline says. Frame and place: a
+## Whether a told event still says what the timeline says. Frame, place and
+## height, because a head cannot stay off for a blow that took a leg: a
 ## death moved by a correction is the same death, but its blood belongs where
 ## the host says it fell.
 static func _same(a: Dictionary, b: Dictionary) -> bool:
-	return int(a["frame"]) == int(b["frame"]) and a.get("at") == b.get("at")
+	return int(a["frame"]) == int(b["frame"]) and a.get("at") == b.get("at") \
+		and int(a.get("height", -1)) == int(b.get("height", -1))
 
 
 static func _earlier(a: Dictionary, b: Dictionary) -> bool:

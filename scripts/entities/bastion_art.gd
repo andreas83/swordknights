@@ -1,5 +1,5 @@
 class_name BastionArt
-extends Node2D
+extends FoeArt
 ## Draws the Bastion, posed from its state machine (scripts/entities/bastion.gd).
 ##
 ## ## Not the sentinel, not the prince
@@ -176,6 +176,13 @@ func pose() -> Dictionary:
 ## --- drawing ---------------------------------------------------------------------
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		_f = loose_facing
+		draw_set_transform(Vector2(0.0, 18.2))
+		var level := {"lean": 0.0, "tilt": 0.0, "back": false}
+		_draw_face(level, 0.0)
+		_draw_hat(level, 0.0)
+		Severed.stump(self, Vector2(0.0, -15.2))
 	if _guard == null:
 		return
 	_f = float(_guard.facing)
@@ -199,7 +206,11 @@ func _draw() -> void:
 		_draw_board(p, sink)
 	_draw_boots(float(p["stance"]))
 	_draw_body(p, sink)
-	_draw_hat(p, sink)
+	if has_lost(Severed.Part.HEAD):
+		Severed.stump(self, _tilt(Vector2(0.0, -15.6 + sink), float(p["tilt"]) * _f), 3.2)
+	else:
+		_draw_face(p, sink)
+		_draw_hat(p, sink)
 	if not dying and not behind:
 		_draw_board(p, sink)
 
@@ -229,7 +240,12 @@ func _draw_body(p: Dictionary, sink: float) -> void:
 	# finds the waist.
 	var belt := _tilt(Vector2(0.0, -9.0 + sink), tilt)
 	draw_rect(Rect2(belt.x - 4.6, belt.y - 0.5, 9.2, 1.0), _c(rim_colour))
-	# The veiled face under the brim.
+
+
+## The veiled face under the brim.
+func _draw_face(p: Dictionary, sink: float) -> void:
+	var lean: float = float(p["lean"]) * _f
+	var tilt: float = float(p["tilt"]) * _f
 	var face := _tilt(Vector2(lean * 0.8 + 0.6 * _f, -17.0 + sink), tilt)
 	draw_rect(Rect2(face.x - 2.4, face.y - 1.5, 4.8, 3.0), _c(armour_shade))
 	if not bool(p["back"]):

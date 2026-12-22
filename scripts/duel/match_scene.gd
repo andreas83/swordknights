@@ -52,6 +52,8 @@ const HINT_STICK := "STICK STRAIGHT DOWN: LOW GUARD  ·  DOWN AND ASIDE: DUCK"
 @onready var fight: DuelMatch = $World/Match
 @onready var zones: ZoneView = $World/ZoneView
 @onready var gore: GoreField = $World/Gore
+## What has come off whom; beside the blood, and fed by the same record.
+var remains: DuelRemains
 @onready var camera: MatchCamera = $Camera
 @onready var sky: ParallaxSky = $Sky/ParallaxSky
 @onready var hud: MatchHud = $HudLayer/Hud
@@ -109,10 +111,14 @@ func _ready() -> void:
 	$World.move_child(hazards, gore.get_index() + 1)
 	# Where a fighter who is down comes back: over the floor and the hazards,
 	# under the fighters, so the one who arrives stands in front of the light.
+	remains = DuelRemains.new()
+	remains.name = "Remains"
+	$World.add_child(remains)
+	$World.move_child(remains, hazards.get_index() + 1)
 	beacon = RespawnBeacon.new()
 	beacon.name = "RespawnBeacon"
 	$World.add_child(beacon)
-	$World.move_child(beacon, hazards.get_index() + 1)
+	$World.move_child(beacon, remains.get_index() + 1)
 
 	fight.fighter_scene = FIGHTER_SCENE
 	fight.arena_switch = use_strip
@@ -193,6 +199,7 @@ func use_strip(id: String) -> bool:
 	zones.setup(strip)
 	gore.setup(strip)
 	gore.clear()
+	remains.setup(strip)
 	if not fight.build(strip, zones):
 		push_error("the match would not build on %s" % id)
 		return false
@@ -463,6 +470,7 @@ func _follow_the_match() -> void:
 	_glide.follow(fight)
 	gore.show_zones(camera.visible_zones())
 	gore.tick(fight.frame)
+	remains.tick(fight.frame)
 	for seat: int in _gates.size():
 		_gates[seat].consuming = (
 			clampf(fight.phase_time / DuelMatch.CONSUMED_TIME, 0.0, 1.0)
@@ -474,6 +482,7 @@ func _follow_the_match() -> void:
 func _rematch() -> void:
 	fight.reset_match()
 	gore.clear()
+	remains.clear()
 	camera.setup(fight)
 	hud.footer = PLAY_FOOTER
 	hud.announce_round(1)
@@ -509,8 +518,10 @@ func _on_fighter_died(victim: int, _killer: int, at: Vector2) -> void:
 
 ## The blood, and it stays for the match -- unless the host
 ## says the death did not happen, or happened elsewhere.
-func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int) -> void:
+func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int,
+		height: int) -> void:
 	gore.spill(at, victim, frame, blow)
+	remains.take(fight.seats[victim].node as Fighter, victim, at, frame, blow, height)
 
 
 ## A kill the host never had. The shake and the sound are spent; the blood
@@ -518,6 +529,7 @@ func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int) -> void
 ## saying something untrue.
 func _on_death_retracted(victim: int, frame: int) -> void:
 	gore.wipe(victim, frame)
+	remains.give_back(fight.seats[victim].node as Fighter, victim, frame)
 	hud.withdraw(_down(victim))
 
 

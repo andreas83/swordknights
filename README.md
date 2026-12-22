@@ -33,7 +33,8 @@ godot --path . -- --theme city_night
 ```
 
 The game is for adults: people bleed in it, a lot. **Settings → Game → Blood**
-offers BRUTAL (the default), STANDARD and OFF, and the first start asks.
+offers BRUTAL (the default: they come apart), STANDARD and OFF, and the first
+start asks.
 
 How a theme is built, and what is planned — a forest, the moon with its own
 physics, bloodier fights with slow motion, more sound, a public lobby, Steam —

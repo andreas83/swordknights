@@ -179,3 +179,22 @@ on. *Not verified:* on the phone itself; there was no crash report to compare.
 HAPTICS did nothing on Android either: the app never declared the permission
 to vibrate. It does now, with the owner's yes. *Try:* SETTINGS, GAME, switch
 HAPTICS off and on; it buzzes once.
+
+## Day 3 — Bodies come apart (2026-12-22)
+
+**Built.** At BRUTAL a kill takes something off, and it flies, bounces, rolls
+and stays. In the duel the height decides: HIGH the head, MID an arm or
+everything above the belt, LOW a leg. In the Adventure every foe loses its
+head to a blow from above, a guard also an arm or his upper half to the
+sword, and the King his crown. Each piece is drawn by the figure's own art, so
+the wardrobe's head that rolls is the one that was worn.
+
+**Checked.** Every foe and every height as rendered frames, in the air and at
+rest. Eight breaks on purpose; one got through, and the test was mended.
+
+**Not verified.** Frame time on a phone. Online, only the two halves were
+tested: a retracted death, and the same throw on both sides.
+
+**Changed from the plan.** A thrown sword takes nothing off: day 4 pins them.
+
+**Try on the phone.** Duel the computer and win one HIGH, one MID, one LOW.

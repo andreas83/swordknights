@@ -146,6 +146,9 @@ var _clock := 0.0
 var _drying_until := 0.0
 var _rng := RandomNumberGenerator.new()
 var _frozen := Callable()
+## Frames of unfrozen play, and what has come off the foes in them.
+var _frames := 0
+var _remains := Remains.new()
 
 
 ## Puts a Bloodshed in `game`, hearing every foe that enters `entities`.
@@ -168,6 +171,10 @@ func _ready() -> void:
 	# is thrown out of a body, and drawn behind it the burst would be lost.
 	z_index = 1
 	_drops.resize(MAX_DROPS * STRIDE)
+	_remains.name = "Remains"
+	_remains.kind_at = func(at: Vector2) -> Tiles.Kind:
+		return level.kind_at_world(to_global(at)) if level != null else Tiles.Kind.EMPTY
+	add_child(_remains)
 	_rng.seed = 7919
 
 
@@ -192,6 +199,31 @@ func bleed_for(foe: Foe) -> void:
 	burst(origin, _away_from_prince(origin.x),
 		BRUTAL_KILL_DROPS if Gore.is_brutal() else KILL_DROPS)
 	pool(Vector2(origin.x, to_local(body.end).y), _rng.randi_range(POOL_MIN, POOL_MAX))
+	if Gore.is_brutal():
+		_dismember(foe, Vector2(origin.x, to_local(body.end).y), _away_from_prince(origin.x))
+
+
+## Something comes off `foe`, whose feet are at `feet`. A blow from above takes
+## the head; a blade takes the next thing he has to lose, so three guards in a
+## row do not die alike. Every foe has a head (FoeArt.parts()).
+func _dismember(foe: Foe, feet: Vector2, away: float) -> void:
+	var art := foe.get_node_or_null("Art") as FoeArt
+	if art == null:
+		return
+	var part := part_for(foe.struck_by, art.parts(), kills)
+	var facing := float(foe.get("facing")) if foe.get("facing") != null else 1.0
+	_remains.throw(art.loose(part, facing), part, feet, away, kills,
+		Vector2i(kills, 0), _frames)
+
+
+static func part_for(blow: Foe.Blow, parts: Array[Severed.Part], kill: int) -> Severed.Part:
+	if blow == Foe.Blow.PLUNGE or blow == Foe.Blow.STOMP:
+		return Severed.Part.HEAD
+	return parts[posmod(kill - 1, parts.size())]
+
+
+func remains() -> Remains:
+	return _remains
 
 
 ## The prince cut: a few drops, thrown the way the blow knocked him.
@@ -280,6 +312,7 @@ func clear() -> void:
 	_drops.fill(0.0)
 	_stains.clear()
 	_pools.clear()
+	_remains.clear()
 	_clock = 0.0
 	_drying_until = 0.0
 	kills = 0
@@ -328,6 +361,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var was := _clock
 	_clock += delta
+	_frames += 1
+	_remains.tick(_frames)
 	var moved := was < _drying_until
 	for i: int in MAX_DROPS:
 		var at := i * STRIDE

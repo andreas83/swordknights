@@ -688,6 +688,8 @@ func _draw() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _fighter != null and _fighter.state != Fighter.State.DEAD:
+		lost = Severed.Part.NONE # back on their feet, and on both of them
 	_spark = maxf(0.0, _spark - delta)
 	_impacts.step(delta)
 	_see_take_off()

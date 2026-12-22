@@ -1,5 +1,5 @@
 class_name GlassbearerArt
-extends Node2D
+extends FoeArt
 ## Draws the Glassbearer, posed from his state machine.
 ##
 ## ## A circle on a stick
@@ -98,6 +98,11 @@ func _c(base: Color) -> Color:
 
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		_f = loose_facing
+		draw_set_transform(Vector2(0.0, -HOOD_Y + 2.0))
+		_draw_hood({"lean": 0.0, "bob": 0.0, "step": 0})
+		Severed.stump(self, Vector2(0.0, HOOD_Y + 2.6), 2.2)
 	if _foe == null:
 		return
 	_f = float(_foe.facing)
@@ -292,8 +297,11 @@ func _draw_death(death: float) -> void:
 	# The cap rolls off the way he falls.
 	var cap_at := Vector2(slump + 4.0 * sink, lerpf(HOOD_Y - 4.0, -2.0, smoothstep(0.1, 0.5,
 		death)))
-	draw_rect(Rect2(_mirror(PackedVector2Array([cap_at]))[0] - Vector2(2.0, 2.0),
-		Vector2(4.0, 3.0)), _c(robe))
+	if has_lost(Severed.Part.HEAD):
+		Severed.stump(self, Vector2(slump * _f, top - 0.4))
+	else:
+		draw_rect(Rect2(_mirror(PackedVector2Array([cap_at]))[0] - Vector2(2.0, 2.0),
+			Vector2(4.0, 3.0)), _c(robe))
 	# The staff, toppling away from where the blow came.
 	var fall := smoothstep(0.0, SINK_AT, death) * 1.45
 	var foot := Vector2(3.0 * _f, -1.0)

@@ -63,7 +63,7 @@ signal fighter_died(victim: int, killer: int, at: Vector2)
 ## splatter from. `blow` is the way the killing blow travelled, +1 east and -1
 ## west, from where the killer stood; 0 for a hazard. A correction that moves a
 ## death retracts it and records it again; one that undoes it only retracts it.
-signal death_recorded(victim: int, at: Vector2, frame: int, blow: int)
+signal death_recorded(victim: int, at: Vector2, frame: int, blow: int, height: int)
 signal death_retracted(victim: int, frame: int)
 signal fighter_respawned(slot: int, at: Vector2, facing: int)
 signal leader_consumed(winner: int, at: Vector2)
@@ -388,6 +388,7 @@ func _play(bits_a: int, bits_b: int, live: bool) -> void:
 	seats[0].simulate(DT)
 	seats[1].simulate(DT)
 	var fought := DuelSeat.referee(seats[0], seats[1], strip, clock)
+	MatchLedger.mark_heights(events, fought)
 	events.append_array(fought)
 	if live and MatchSlow.earned(self, fought):
 		slow_from = frame + 1
@@ -452,7 +453,7 @@ func _settle() -> void:
 		if now["kind"] == "died":
 			death_retracted.emit(int(was["victim"]), int(was["frame"]))
 			death_recorded.emit(int(now["victim"]), now["at"] as Vector2, int(now["frame"]),
-				int(now.get("blow", 0)))
+				int(now.get("blow", 0)), int(now.get("height", -1)))
 	for event: Dictionary in change["told"]:
 		_tell(event)
 
@@ -484,7 +485,8 @@ func _tell(event: Dictionary) -> void:
 		"died":
 			var victim := int(event["victim"])
 			var at: Vector2 = event["at"]
-			death_recorded.emit(victim, at, int(event["frame"]), int(event.get("blow", 0)))
+			death_recorded.emit(victim, at, int(event["frame"]), int(event.get("blow", 0)),
+				int(event.get("height", -1)))
 			fighter_died.emit(victim, int(event["killer"]), at)
 		"respawned":
 			fighter_respawned.emit(

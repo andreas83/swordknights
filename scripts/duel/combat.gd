@@ -97,10 +97,12 @@ static func resolve(a: Fighter, b: Fighter) -> Array[Dictionary]:
 		# in both directions from the same frame.
 		if ab == Outcome.KILL:
 			b.kill(a.id)
-			events.append({"kind": "kill", "victim": b.id, "killer": a.id, "at": b.position})
+			events.append({"kind": "kill", "victim": b.id, "killer": a.id, "at": b.position,
+				"stance": a.stance})
 		if ba == Outcome.KILL:
 			a.kill(b.id)
-			events.append({"kind": "kill", "victim": a.id, "killer": b.id, "at": a.position})
+			events.append({"kind": "kill", "victim": a.id, "killer": b.id, "at": a.position,
+				"stance": b.stance})
 
 	# --- feet and fists ----------------------------------------------------
 	_apply_strike(a, b, a_strike, events)
@@ -196,6 +198,7 @@ static func _apply_strike(att: Fighter, def: Fighter, kind: int, events: Array[D
 			def.kill(att.id)
 			events.append({
 				"kind": "kill", "victim": def.id, "killer": att.id, "at": def.position,
+				"stance": DuelTuning.Stance.HIGH, # heels, on a head
 			})
 		return
 	# A kick puts the fighter down for less time than the kicker spends getting

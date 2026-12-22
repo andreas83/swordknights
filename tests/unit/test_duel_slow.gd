@@ -194,7 +194,7 @@ func test_the_blood_stays_where_it_fell() -> void:
 	var fight := _fighting()
 	var told: Array[int] = []
 	var undone: Array[int] = []
-	fight.death_recorded.connect(func(_v: int, _at: Vector2, frame: int, _b: int) -> void:
+	fight.death_recorded.connect(func(_v: int, _at: Vector2, frame: int, _b: int, _h: int) -> void:
 		told.append(frame))
 	fight.death_retracted.connect(func(_v: int, frame: int) -> void: undone.append(frame))
 	_face_off(fight, 0, 20.0)

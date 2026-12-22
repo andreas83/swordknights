@@ -115,6 +115,8 @@ var target_rect := Rect2()
 ## air, on a ledge, a ladder or a lift. Written with `target_rect`; a foe that
 ## hunts what is not standing -- the owl -- reads it rather than the Player.
 var target_off_stone := false
+## The last blow the referee landed on it.
+var struck_by := Blow.SWORD
 
 
 ## On no collision layer, so the prince's body passes through and every
@@ -165,6 +167,13 @@ func dangers() -> Array[FoeDanger]:
 ## One wound from `from_x`. True when it killed. Override it.
 func hit(_from_x: float) -> bool:
 	return false
+
+
+## The one way the referee lands a blow: take_blow(), and what it was, for
+## whoever hears `defeated` and has to know how (Bloodshed).
+func strike(blow: Blow, from_x: float) -> Outcome:
+	struck_by = blow
+	return take_blow(blow, from_x)
 
 
 ## A blow from the prince landed on it. Every blade is a wound by default,

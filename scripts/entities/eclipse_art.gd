@@ -1,5 +1,5 @@
 class_name EclipseArt
-extends Node2D
+extends FoeArt
 ## Draws the King in his eclipse regalia, posed from the Eclipse's phase and
 ## state (scripts/entities/eclipse.gd).
 ##
@@ -202,6 +202,10 @@ func _sun_local() -> Vector2:
 ## --- drawing ------------------------------------------------------------------
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		# Not his head: the beam ended him, not a blade. His crown.
+		draw_set_transform(Vector2(0.0, 2.0))
+		_crown(0.0, 0, Vector2.ZERO)
 	if _king == null:
 		return
 	var pose := _posture()
@@ -216,7 +220,8 @@ func _draw() -> void:
 	_draw_feet()
 	_draw_robe()
 	_draw_head(pose)
-	_draw_crown(pose)
+	if not has_lost(Severed.Part.HEAD):
+		_draw_crown(pose)
 	_draw_front_arm()
 	match mode:
 		"black":
@@ -339,9 +344,11 @@ func _draw_head(pose: Dictionary) -> void:
 ## Nine gold spikes in a fan, a band under them. A spike is put out for every
 ## wound: a short stub of shade where the gold was.
 func _draw_crown(pose: Dictionary) -> void:
-	var flare := float(pose["flare"])
-	var out := _king.wounds_total()
-	var base := _head + Vector2(0.0, -HEAD_R + 0.4)
+	_crown(float(pose["flare"]), _king.wounds_total(), _head + Vector2(0.0, -HEAD_R + 0.4))
+
+
+## The band at `base` and its spikes, `out` of them gone dark.
+func _crown(flare: float, out: int, base: Vector2) -> void:
 	for i: int in SPIKES:
 		var a := lerpf(-1.25, 1.25, float(i) / float(SPIKES - 1)) + _tilt * _f
 		var dir := Vector2(sin(a), -cos(a))

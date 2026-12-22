@@ -1,5 +1,5 @@
 class_name CaracalArt
-extends Node2D
+extends FoeArt
 ## Draws the Caracal, posed from the cat's state machine.
 ##
 ## ## The only foe on four legs
@@ -100,6 +100,10 @@ func _p(x: float, y: float) -> Vector2:
 
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		_f = loose_facing
+		_draw_head({"head": Vector2.ZERO, "head_turn": 1.0, "ear_lean": 0.0, "glint": 0.0})
+		Severed.stump(self, _p(-2.2, 0.8), 2.2)
 	if _cat == null:
 		return
 	_f = float(_cat.facing)
@@ -127,7 +131,11 @@ func _draw_cat(pose: Dictionary) -> void:
 	_draw_body(pose)
 	_draw_leg(legs[0], fur, false)
 	_draw_leg(legs[2], fur, true)
-	_draw_head(pose)
+	if has_lost(Severed.Part.HEAD):
+		var neck: Vector2 = pose["head"]
+		Severed.stump(self, _p(neck.x - 2.4, neck.y + 1.2))
+	else:
+		_draw_head(pose)
 
 
 ## The torso: a lean bar from rump to shoulders, the back's top edge rimmed.

@@ -1,5 +1,5 @@
 class_name OwlArt
-extends Node2D
+extends FoeArt
 ## Draws the owl, posed from the Owl's state machine (scripts/entities/owl.gd).
 ##
 ## ## A silhouette nothing else has
@@ -70,6 +70,8 @@ func _c(base: Color) -> Color:
 
 
 func _draw() -> void:
+	if only != Severed.Part.NONE:
+		_draw_loose_head()
 	if _owl == null:
 		return
 	match _owl.state:
@@ -164,10 +166,23 @@ func _fallen() -> void:
 	var spin := _owl.state_time * 9.0
 	var xf := Transform2D(spin, Vector2.ZERO)
 	_outlined(xf * _oval(5.0, 4.0, Vector2.ZERO))
+	if has_lost(Severed.Part.HEAD):
+		Severed.stump(self, xf * Vector2(4.6, 0.0))
 	for i: int in 4:
 		var t := _owl.state_time + float(i) * 0.37
 		var at := Vector2(sin(float(i) * 2.1 + t * 3.0) * (4.0 + t * 8.0), -t * 10.0 + float(i))
 		draw_rect(Rect2(at.round(), Vector2.ONE), edge)
+
+
+## The head alone: the tufts and both eyes, which stay open. It is an owl.
+func _draw_loose_head() -> void:
+	for side: float in [-1.0, 1.0]:
+		_tri(Vector2(side * 0.8, -2.4), Vector2(side * 3.2, -6.0), Vector2(side * 3.6, -1.0), edge)
+	_outlined(_oval(3.6, 3.2, Vector2.ZERO))
+	for side: float in [-1.0, 1.0]:
+		draw_circle(Vector2(side * 1.6, -0.4), 1.2, _c(eye_colour))
+	draw_rect(Rect2(-0.5, 0.4, 1.0, 1.6), _c(beak))
+	Severed.stump(self, Vector2(0.0, 3.2), 2.2)
 
 
 ## `points` in INK inside a one-pixel SHADOW_DEEP edge: the shape grown by a

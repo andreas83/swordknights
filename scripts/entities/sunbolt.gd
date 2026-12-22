@@ -115,7 +115,7 @@ func _strike_bystander() -> bool:
 			continue
 		if not box.intersects(foe.hurt_rect()):
 			continue
-		var outcome := foe.take_blow(Foe.Blow.SHOT, global_position.x - velocity.x)
+		var outcome := foe.strike(Foe.Blow.SHOT, global_position.x - velocity.x)
 		if outcome == Foe.Outcome.WOUNDED or outcome == Foe.Outcome.KILLED:
 			cue.emit(foe.wound_voice(), {})
 			impact.emit(foe.global_position, 2, 1.0, 0.4)

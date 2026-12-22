@@ -81,6 +81,8 @@ const FLASH_TIME := 0.14 ## How long a hit burns the whole figure white.
 ## drift away from the sword it is following.
 var blade_tip := Vector2.ZERO
 var blade_hot: float = 0.0
+## What this body is missing. Only a dead duellist's ever is (DuelRemains).
+var lost := Severed.Part.NONE
 
 ## --- idle -----------------------------------------------------------------
 ##
@@ -239,7 +241,13 @@ func _draw() -> void:
 	# head over everything.
 	costume.draw_back(self, pose)
 	costume.draw_leg(self, _knee_back, _foot_back, true)
-	costume.draw_leg(self, _knee_front, _foot_front, false)
+	if lost == Severed.Part.LEG:
+		Severed.stump(self, _hip)
+	else:
+		costume.draw_leg(self, _knee_front, _foot_front, false)
+	if lost == Severed.Part.HALF:
+		Severed.stump(self, _hip.lerp(_waist, 0.5), 3.4)
+		return
 	costume.draw_arm(self, _hand_back, true)
 	# At rest the blade hangs behind the body; during a swing it comes round
 	# in front of everything but the head.
@@ -247,10 +255,16 @@ func _draw() -> void:
 	if not swinging:
 		_draw_weapon(pose)
 	costume.draw_body(self, pose)
-	costume.draw_arm(self, _hand_front, false)
+	if lost == Severed.Part.ARM:
+		Severed.stump(self, _shoulder)
+	else:
+		costume.draw_arm(self, _hand_front, false)
 	if swinging:
 		_draw_weapon(pose)
-	costume.draw_head(self, pose)
+	if lost == Severed.Part.HEAD:
+		Severed.stump(self, _shoulder + Vector2(0.0, -0.8))
+	else:
+		costume.draw_head(self, pose)
 	if _show_grip():
 		_draw_grip()
 
