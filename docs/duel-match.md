@@ -985,7 +985,9 @@ What moved, and why:
 - `tests/unit/test_net_jump_version.gd` — protocol 5 (the jump's forgiveness)
   and on refuse protocol 4.
 - `tests/unit/test_net_respawn_version.gd` — protocol 6 (the respawn in the
-  window) refuses protocol 5.
+  window) and on refuse protocol 5.
+- `tests/unit/test_net_release_version.gd` — protocol 7 (letting go of JUMP is a
+  pull) refuses protocol 6.
 - `tests/unit/test_duel_jump_feel.gd` — the tap, the coyote and buffer windows
   measured on the prince and the fighter alike, the held arc unchanged, the
   feet's prediction, and the windows through a snapshot.

@@ -60,8 +60,13 @@ extends RefCounted
 ## 233 px off (DuelMatch.RESPAWN_LEAD, MatchPlacement.ahead_of), where a
 ## version-5 build puts them a screen and a half ahead, 720 px. The two would
 ## agree on every frame up to the first respawn and on none after it.
+##
+## VERSION 7: letting go of JUMP is a heavier pull and no longer a cut. Not a
+## byte changed, and a held jump flies as it did -- but a tapped one rises
+## along another curve (DuelTuning.jump_release_gravity), so a version-6 build
+## would part from this one on the first tap.
 
-const VERSION := 6
+const VERSION := 7
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.

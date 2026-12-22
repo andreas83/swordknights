@@ -18,7 +18,8 @@ const POLLS := 60
 ## The distance is pinned beside the version it belongs to: whoever moves the
 ## one is told here to move the other.
 func test_the_respawn_in_the_window_is_protocol_six() -> void:
-	assert_eq(NetProtocol.VERSION, 6, "the respawn in the window bumped the protocol to 6")
+	assert_gte(NetProtocol.VERSION, 6,
+		"the respawn in the window bumped the protocol to 6, or past it")
 	assert_eq(float(DuelMatch.RESPAWN_LEAD), 233.0,
 		"and this is the distance version 6 plays: a change to it is a new version")
 	assert_eq(float(DuelMatch.RESPAWN_NEAREST), 96.0, "with its nearest")
@@ -61,5 +62,6 @@ func test_a_version_five_guest_is_told_it_is_a_different_build() -> void:
 		if session.stage == NetSession.Stage.ENDED:
 			break
 	assert_eq(session.stage, NetSession.Stage.ENDED, "the host does not seat it")
-	assert_string_contains(session.status_detail, "protocol 5, ours 6", "and says why")
+	assert_string_contains(session.status_detail,
+		"protocol 5, ours %d" % NetProtocol.VERSION, "and says why")
 	session.shutdown()

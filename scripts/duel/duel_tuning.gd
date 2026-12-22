@@ -128,10 +128,17 @@ const DUCKED := 3
 ## all three of those suites, and watch the peak as closely as the band.
 @export var apex_threshold: float = 52.0
 @export var apex_gravity_scale: float = 0.62
-## Releasing jump on the way up cuts the arc, every frame it is let go. The
-## arc is still quick and two tiles high; the apex float above is the only
-## change to its shape.
-@export var jump_cut: float = 0.35
+## Gravity's multiple while the fighter still rises and JUMP is up: letting go
+## is a heavier pull, so the rise slows evenly to its top. It used to be a cut,
+## the speed times 0.35 on every such frame, and a tap went from 4.3 px a frame
+## to 0.9 in one: the hop met a ceiling nobody could see, on most jumps a thumb
+## makes. With jump_min_hold this keeps a tap at the height and airtime the cut
+## gave it (22 px, 15 frames) and changes only how it gets there.
+##
+## Not a rounder number: at 2.5 a tap comes to exactly zero speed on one frame,
+## and at 2.6 a four-frame one to exactly apex_threshold, and which side of the
+## line that frame falls would hang on the last bit of a float.
+@export var jump_release_gravity: float = 2.55
 
 # --- the jump's forgiveness, in frames ---------------------------------------
 #
@@ -147,11 +154,12 @@ const DUCKED := 3
 # ledge changes. Each is under Fighter.JUMP_COUNTER_MAX (15), which is what
 # lets the three ride in the snapshot's flags word.
 
-## Frames of rise before letting go of JUMP may cut it. A tap of one frame
-## jumps as a four-frame hold did: 22 px, two thirds of a full jump -- the same
-## share the adventure's tap gets (its MIN_JUMP_HOLD) -- so a tap is a hop
-## that clears a body and a held press is still the only way up two tiles.
-@export var jump_min_hold: int = 4
+## Frames of rise before letting go of JUMP may shorten it. Every tap up to
+## this long is one hop: 22 px, two thirds of a full jump -- the same share the
+## adventure's tap gets (its MIN_JUMP_HOLD) -- so a tap clears a body and a held
+## press is still the only way up two tiles. Four while letting go was a cut;
+## three now, because the release takes frames of its own to stop the rise.
+@export var jump_min_hold: int = 3
 ## Frames after the feet leave an edge in which JUMP still jumps as if from it:
 ## a press on any of the first six frames off the lip jumps, exactly as many as
 ## the adventure's 0.1 s gives the prince (measured the same way for both,
@@ -344,8 +352,8 @@ func hop_frames() -> int:
 
 
 ## Airtime on level ground with JUMP held for `hold` frames from take-off,
-## the cut applied where Fighter._advance_free() applies it: every rising
-## frame the button is up, once jump_min_hold frames have risen.
+## the release's pull applied where Fighter._advance_free() applies it: every
+## rising frame the button is up, once jump_min_hold frames have risen.
 func _air_frames(hold: int) -> int:
 	var dt := 1.0 / 60.0
 	var vy := -jump_speed
@@ -353,19 +361,21 @@ func _air_frames(hold: int) -> int:
 	var frames := 0
 	while frames < 600:
 		frames += 1
-		if vy < 0.0 and frames > maxi(hold, jump_min_hold):
-			vy *= jump_cut
-		vy = minf(vy + gravity * gravity_scale(vy) * dt, max_fall_speed)
+		var released := frames > maxi(hold, jump_min_hold)
+		vy = minf(vy + gravity * gravity_scale(vy, released) * dt, max_fall_speed)
 		height += vy * dt
 		if height >= 0.0:
 			break
 	return frames
 
 
-## Gravity's share at this vertical speed: the apex float near the top of an
-## arc, full gravity everywhere else. Used by the simulation and the arithmetic
-## above, so the two cannot disagree.
-func gravity_scale(vy: float) -> float:
+## Gravity's share at this vertical speed: the release's pull while a jump let
+## go of still rises, the apex float near the top of an arc, full gravity
+## everywhere else. Used by the simulation, the computer's feet and the
+## arithmetic above, so they cannot disagree.
+func gravity_scale(vy: float, released: bool = false) -> float:
+	if released and vy < 0.0:
+		return jump_release_gravity
 	return apex_gravity_scale if absf(vy) < apex_threshold else 1.0
 
 

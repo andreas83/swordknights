@@ -1,8 +1,9 @@
 class_name DuelImpacts
 extends RefCounted
-## The three duel effects that are a body's weight, not the figure itself: the
-## dust a roll throws up when it lands, the sparks a clash sprays, and the
-## thud and grit a dive kick leaves when its heel hits the floor.
+## The duel effects that are a body's weight, not the figure itself: the dust a
+## jump leaves and lands in, the dust a roll throws up when it lands, the
+## sparks a clash sprays, and the thud and grit a dive kick leaves when its heel
+## hits the floor.
 ##
 ## Presentation only. Nothing here is read by the simulation, a replay or the
 ## netplay, so a rollback redraws them and no peer can disagree about them.
@@ -20,6 +21,8 @@ enum Kind { DUST, RING, SPARK, FLARE, TRAIL }
 const MAX_LIVE := 80
 
 const DUST_TTL := 0.55
+## A jump's dust: gone before the next jump could land in it.
+const STEP_TTL := 0.28
 const DUST_GRAVITY := 40.0
 const DUST_DRAG := 3.0
 const RING_TTL := 0.34
@@ -73,6 +76,30 @@ func roll_landing(at: Vector2) -> void:
 	for i: int in 3:
 		_add(Kind.DUST, at, Vector2(randf_range(-30.0, 30.0), randf_range(-26.0, -14.0)),
 			DUST_TTL, 1.5, 4.0)
+
+
+## A jump leaves the floor: one low puff kicked out behind, `facing` away.
+func take_off(at: Vector2, facing: int) -> void:
+	_add(Kind.DUST, at, Vector2(-24.0 * facing, -8.0), STEP_TTL, 1.0, 3.5, true)
+
+
+## A jump lands: a puff to each side, wider the harder it came down. Small
+## beside a roll's or a dive kick's, because it happens ten times as often and
+## must never be what the eye goes to.
+func jump_landing(at: Vector2, weight: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		_add(Kind.DUST, at + Vector2(side * 3.0, 0.0),
+			Vector2(side * lerpf(18.0, 42.0, weight), -9.0), STEP_TTL,
+			1.2, lerpf(2.5, 5.0, weight), true)
+
+
+## The figure has moved by `moved` since the last look. A jump's dust stays on
+## the stone it was raised from: a runner lands at two pixels a frame, and dust
+## that kept up with them read as smoke off their boots.
+func carry(moved: Vector2) -> void:
+	for p: Dictionary in _live:
+		if bool(p["stays"]):
+			p["p"] = (p["p"] as Vector2) - moved
 
 
 ## Two blades met: sparks thrown off the blade's tip, falling as they go.
@@ -130,12 +157,12 @@ func dive_impact(at: Vector2) -> void:
 
 
 func _add(kind: int, at: Vector2, velocity: Vector2, ttl: float,
-		size_from: float, size_to: float) -> void:
+		size_from: float, size_to: float, stays: bool = false) -> void:
 	if _live.size() >= MAX_LIVE:
 		_live.pop_front()
 	_live.append({
 		"kind": kind, "p": at, "v": velocity, "age": 0.0, "ttl": ttl,
-		"from": size_from, "to": size_to,
+		"from": size_from, "to": size_to, "stays": stays,
 	})
 
 

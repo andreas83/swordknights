@@ -127,7 +127,7 @@ static func leap(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body, dir: i
 	var grounded := me.grounded
 	var half := tuning.body_width * 0.5
 	for f: int in HORIZON:
-		# The fighter will not cut a rise before jump_min_hold frames, so a
+		# The fighter will not shorten a rise before jump_min_hold frames, so a
 		# shorter hold flies as that one does.
 		var pressed := jump and f < maxi(hold, tuning.jump_min_hold)
 		if jump and f == 0 and grounded:
@@ -141,9 +141,7 @@ static func leap(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body, dir: i
 			vel.x = move_toward(vel.x, dir * tuning.run_speed, accel * DT)
 		else:
 			vel.x = move_toward(vel.x, 0.0, friction * DT)
-		if vel.y < 0.0 and not pressed:
-			vel.y *= tuning.jump_cut
-		vel.y = minf(vel.y + tuning.gravity * tuning.gravity_scale(vel.y) * DT,
+		vel.y = minf(vel.y + tuning.gravity * tuning.gravity_scale(vel.y, not pressed) * DT,
 			tuning.max_fall_speed)
 
 		var x := pos.x + vel.x * DT

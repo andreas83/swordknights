@@ -23,6 +23,10 @@ extends Node
 ## and a roll are heard on the frame the fighter is first seen in them, which
 ## this node checks once a physics frame -- the same frame the match steps.
 ##
+## A jump and its landing are heard too, and only just: they are the fighter's
+## weight, not news, and a duel is mostly jumps. They come from JumpWatch, the
+## one reader of when a jump began and ended, which the art asks as well.
+##
 ## The two seats are pitched a little apart, so with both blades in the air
 ## the ear can still tell whose thrust it was.
 ##
@@ -46,8 +50,15 @@ const ON_ENTER := {
 	Fighter.State.SNATCH: ["cloth", -3.0, 1.2],
 }
 
+## How far under the steel the feet sit, in dB: a take-off, the hardest landing,
+## and what the lightest one loses on top of that.
+const JUMP_DB := -9.0
+const LAND_DB := -5.0
+const LAND_RANGE_DB := 8.0
+
 var _fighter: Fighter
 var _last_state: int = -1
+var _watch := JumpWatch.new()
 
 
 func _ready() -> void:
@@ -66,7 +77,8 @@ func _ready() -> void:
 
 ## Every voice this node can ask for. The test checks each one resolves.
 static func event_names() -> PackedStringArray:
-	var out := PackedStringArray(["clash", "disarm", "guard_hit", "sword", "kill"])
+	var out := PackedStringArray(["clash", "disarm", "guard_hit", "sword", "kill",
+		"jump", "land_soft"])
 	for state: int in ON_ENTER:
 		out.append(String((ON_ENTER[state] as Array)[0]))
 	return out
@@ -75,6 +87,11 @@ static func event_names() -> PackedStringArray:
 func _physics_process(_delta: float) -> void:
 	if _fighter == null:
 		return
+	match _watch.look(_fighter):
+		JumpWatch.Beat.TOOK_OFF:
+			_play("jump", JUMP_DB)
+		JumpWatch.Beat.LANDED:
+			_play("land_soft", LAND_DB - LAND_RANGE_DB * (1.0 - _watch.weight))
 	var state: int = _fighter.state
 	if state == _last_state:
 		return

@@ -532,7 +532,7 @@ the fighter on a ledge of tiles, stepped one 60 Hz frame at a time):
 | Gravity | 900 px/s², 0.62 of it while \|vy\| < 52 | 2400 px/s², no float | unchanged |
 | Terminal fall | 360 px/s | 660 px/s | unchanged |
 | Air accel / friction | 480 / 260 px/s² | 2400 / 900 px/s² | unchanged |
-| Jump cut on release | ×0.38 a frame, from frame 6 | ×0.35 a frame, from frame 1 | ×0.35 a frame, from frame 4 |
+| JUMP let go while rising | speed ×0.38 a frame, from frame 6 | speed ×0.35 a frame, from frame 1 | gravity ×2.55, from frame 3 (*The release*) |
 | Tap of 1 / 2 / 3 / 4 frames | 25.5 px each | 8.0 / 13.4 / 18.2 / 22.3 px | 22.3 px each |
 | Coyote: presses off an edge that jump | 6 | 0 | 6 |
 | Buffer: presses before landing that jump on it | 8 | 0 | 8 |
@@ -549,8 +549,8 @@ thumb lives:
 
 - **A tap was a twitch.** The cut multiplied the rise by 0.35 on every frame
   JUMP was up, from the first, and a tap on glass is one to four frames. Most
-  phone jumps were 8 to 22 px hops. Now the cut waits `jump_min_hold` (4)
-  frames, so a tap of one to four frames is the four-frame hop, 22 px: two
+  phone jumps were 8 to 22 px hops. Now letting go waits `jump_min_hold` (3)
+  frames, so every shorter tap is the same hop, 22 px: two
   thirds of a held jump, the same share the prince's tap gets. Holding is still
   the only way up two tiles.
 - **A late press was eaten.** No coyote time: a press on the first frame after
@@ -567,6 +567,26 @@ thumb lives:
   frame, and one queued from the air or from a recovery would be a roll the
   player did not choose.
 - **A run's thumb rolled.** See *The stick*.
+
+**The release.** The owner, later: make the jump more natural. A held arc was
+not what jarred. Letting go was a cut, the speed times 0.35, and a tap rose
+6.3, 5.7, 5.0, 4.3 and then 0.9 px: it met a ceiling nobody could see. Letting
+go is now a pull, gravity times `jump_release_gravity` (2.55) until the rise is
+over, and the same tap rises 6.3, 5.7, 5.0, 3.3, 1.6 and turns over. It is as
+high and as long as it was (22 px, 15 frames), so nothing it clears has moved;
+the held jump is the same to the pixel. Every frame of hold in between buys
+height, as before. The protocol is version 7 for it
+(`tests/unit/test_net_release_version.gd`).
+
+**The weight.** Nothing used to happen when a jump began or ended. Now the
+figure stretches off the floor and bends as it lands, by how fast it came down;
+a puff is kicked back at the take-off and one goes out to each side at the
+landing, and stays on the stone while the fighter runs on; both are heard, far
+under the steel; and the rising pose turns into the falling one across the apex
+instead of on one frame of it. `JumpWatch` reads the two moments off the state
+for the art and the audio. None of it is simulation: the hitbox does not bend,
+and a landing still costs no frames.
+`tests/unit/test_duel_jump_weight.gd` holds the release and all of this.
 
 **Why the arc was not matched.** The prince's arc is longer (39 frames against
 21) and floats at the apex. The duel now floats too, by the prince's own two

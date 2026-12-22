@@ -36,6 +36,15 @@ static var seat_cloth_dark: Array[Color]:
 	get:
 		return [Palette.cloth_dark, Palette.water_shade]
 
+## Either side of the apex, in px/s, over which the rise becomes the fall: six
+## or seven frames of a held jump.
+const APEX_BLEND := 130.0
+## The figure's spring at a take-off, and at a landing at terminal speed. The
+## prince's two (PlayerArt._on_jumped, _on_landed), a little less: the blade's
+## height is what a duellist reads, and a deep bend would move the eye off it.
+const TAKE_OFF_STRETCH := 0.14
+const LANDING_SQUASH := -0.3
+
 static var show_hitboxes := OS.get_cmdline_user_args().has("--hitboxes")
 
 var seat := 0:
@@ -57,6 +66,10 @@ var _seen_state := -1
 ## adventure's art keeps `_flipping`: see _flip() and _see_take_off().
 var _flip_from := -1
 var _taking_off := false
+## The jump's own weight: when it left the floor and when it came down, and
+## where the figure stood last look, so the dust it raised can stay there.
+var _watch := JumpWatch.new()
+var _stood := Vector2.INF
 
 
 ## Puts seat `which`'s colour on a figure that is already in its look: all of
@@ -171,7 +184,7 @@ func _posture() -> Dictionary:
 		Fighter.State.RUNNING:
 			return _ducked_pose() if _is_ducked() else _run(t)
 		Fighter.State.JUMPING:
-			return _flip(_jump() if f.velocity.y < 0.0 else _drop())
+			return _flip(_in_the_air())
 		Fighter.State.THRUSTING:
 			return _lunge()
 		Fighter.State.ROLLING, Fighter.State.RISING:
@@ -295,6 +308,21 @@ func _ducked_pose() -> Dictionary:
 		"arm_b": 1.3, "arm_b_len": 4.8,
 		"blade": -2.2, "blade_len": 8.0,
 	})
+
+
+## The jump's stretch turning into the drop's reach across the top of the arc,
+## by the vertical speed: a pure function of the state, so a replay draws it the
+## same. The two poses used to change places on the one frame the speed did.
+func _in_the_air() -> Dictionary:
+	var t := smoothstep(-APEX_BLEND, APEX_BLEND, _fighter.velocity.y)
+	var up := _jump()
+	var down := _drop()
+	var out := down if t >= 0.5 else up
+	for key: String in up:
+		# A blade angle of INF is "no blade", which has no halfway.
+		if is_finite(float(up[key])) and is_finite(float(down[key])):
+			out[key] = lerpf(float(up[key]), float(down[key]), t)
+	return out
 
 
 ## Coming down: legs reaching for the floor, cloth streaming up.
@@ -663,6 +691,7 @@ func _process(delta: float) -> void:
 	_spark = maxf(0.0, _spark - delta)
 	_impacts.step(delta)
 	_see_take_off()
+	_see_jump()
 	_see_landings()
 	_see_thrust()
 
@@ -684,6 +713,23 @@ func _see_thrust() -> void:
 		_impacts.trail(_tip_last, blade_tip)
 	_tip_last = blade_tip
 	_tip_live = true
+
+
+## Gives a jump its weight: a stretch and a puff behind as it leaves the floor,
+## bent knees and dust as it comes down.
+func _see_jump() -> void:
+	if not _has_body():
+		return
+	if _stood.is_finite():
+		_impacts.carry(_fighter.position - _stood)
+	_stood = _fighter.position
+	match _watch.look(_fighter):
+		JumpWatch.Beat.TOOK_OFF:
+			_kick(TAKE_OFF_STRETCH)
+			_impacts.take_off(Vector2.ZERO, _fighter.facing)
+		JumpWatch.Beat.LANDED:
+			_kick(LANDING_SQUASH * _watch.weight)
+			_impacts.jump_landing(Vector2.ZERO, _watch.weight)
 
 
 ## Watches the body's state for the two landings that throw up dust, and calls

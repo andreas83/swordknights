@@ -143,7 +143,7 @@ var _commit: int = 0
 ## which a fighter who walked or was knocked off an edge may still jump as if
 ## standing. `_buffer`: frames left in which a JUMP pressed too early -- in the
 ## air, or in a commitment -- still fires on the first frame it can.
-## `_cut_lock`: frames left before letting go of JUMP may cut the rise, so a
+## `_cut_lock`: frames left before letting go of JUMP may shorten the rise, so a
 ## thumb's tap is a hop and not a twitch.
 var _coyote: int = 0
 var _buffer: int = 0
@@ -455,12 +455,12 @@ func _advance_free(dt: float) -> void:
 		velocity.x = move_toward(velocity.x, want_x * top, accel * dt)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * dt)
-	# Releasing jump on the way up cuts the arc short -- but not before
-	# jump_min_hold frames of rise, so a tap is a hop (DuelTuning.jump_min_hold).
-	if velocity.y < 0.0 and not input.jump and _cut_lock <= 0:
-		velocity.y *= tuning.jump_cut
+	# Letting go of jump on the way up weighs the fighter down, so the rise ends
+	# sooner -- but not before jump_min_hold frames of it, so a tap is a hop
+	# (DuelTuning.jump_release_gravity, jump_min_hold).
+	var released := not input.jump and _cut_lock <= 0
 	_cut_lock = maxi(0, _cut_lock - 1)
-	_apply_gravity(dt)
+	_apply_gravity(dt, released)
 
 
 ## A dive is a fixed trajectory, not a jump: no gravity on the way down, no
@@ -806,10 +806,10 @@ func _count_jump_windows() -> void:
 	_buffer = maxi(0, _buffer - 1)
 
 
-func _apply_gravity(dt: float) -> void:
+func _apply_gravity(dt: float, released: bool = false) -> void:
 	# The apex float is a hang, not a moon jump: a few frames at the top, then
 	# full gravity (DuelTuning.gravity_scale).
-	var scale := tuning.gravity_scale(velocity.y)
+	var scale := tuning.gravity_scale(velocity.y, released)
 	velocity.y = minf(velocity.y + tuning.gravity * scale * dt, tuning.max_fall_speed)
 
 

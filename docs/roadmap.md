@@ -79,7 +79,7 @@ The facts the plan is built on.
   38-second music loop that the document itself lists first under "What is
   weak", from "code that nobody here has been able to hear".
 - **Online.** Host-authoritative prediction and reconciliation over WebSocket,
-  protocol version 5. A relay exists (`scenes/rendezvous.tscn`) and pairs two
+  protocol version 7. A relay exists (`scenes/rendezvous.tscn`) and pairs two
   players by a four-letter code. `docs/netplay.md` lists what is missing: no
   public relay, no reconnect, no rollback, no matchmaking.
 - **Shipping.** Export presets for Web, Android and iOS. None for desktop.
