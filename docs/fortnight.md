@@ -198,3 +198,9 @@ tested: a retracted death, and the same throw on both sides.
 **Changed from the plan.** A thrown sword takes nothing off: day 4 pins them.
 
 **Try on the phone.** Duel the computer and win one HIGH, one MID, one LOW.
+
+**After Day 3 — the Eclipse, from the owner's playtest.** Phase two was won only
+by being told the answer, phase three was hard, the beam was all right. Each
+phase now says what to look at, and spells out the buttons after a death in it
+or twenty seconds without a wound. The skid after a dodged pounce is 60 frames,
+was 40. *Try:* phase three, dodging late.

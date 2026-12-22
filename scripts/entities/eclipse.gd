@@ -175,9 +175,10 @@ const SLAM_BEFORE := 0.1
 const SLAM_AFTER := 4.0 / 60.0
 ## How far past his front the slam reaches.
 const SLAM_REACH := 4.0
-## Landed short: 40 frames, longer than the backstep's remainder plus a
-## swing's lead, so the prince who stepped out of it has time to step in.
-const SKID_TIME := 40.0 / 60.0
+## Landed short: a second. The backstep is 27 frames, and the run back in and a
+## swing's lead about 17 more, so the cat's 40 left a prince who stepped at the
+## last moment no time to see that it had worked -- in the dark, on a phone.
+const SKID_TIME := 60.0 / 60.0
 const SKID_SLIDE := 8.0
 
 ## Finale. Twice the standard tell, the only one that long.
@@ -220,6 +221,7 @@ var gallery_y := 0.0
 var sun_x := 0.0
 
 var _memory: Dictionary = {}
+var _lessons := EclipseLessons.new()
 var _leap_from := 0.0
 var _leap_to := 0.0
 var _slam_landed := false
@@ -458,6 +460,8 @@ func _physics_process(delta: float) -> void:
 ## One frame of decision and movement on the fixed step.
 func tick(delta: float) -> void:
 	state_time += delta
+	if is_engaged() and state != State.RISE and state != State.WON:
+		_say(_lessons.wait(phase, delta))
 	match state:
 		State.AWAIT:
 			if _in_arena():
@@ -720,6 +724,7 @@ func _opens_to(blow: Blow) -> bool:
 func _wound() -> Outcome:
 	wounds += 1
 	pass_wounds += 1
+	_lessons.wounded()
 	velocity = Vector2.ZERO
 	if phase == Phase.FINALE:
 		_fall()
@@ -811,6 +816,7 @@ func _step_rise(delta: float) -> void:
 ## The phase's first move, from under the kept sun.
 func _begin() -> void:
 	phase_begun.emit(phase)
+	_say(_lessons.begin(phase, _memory))
 	match phase:
 		Phase.SHIELD:
 			_enter(State.WALK)
@@ -822,6 +828,11 @@ func _begin() -> void:
 			cue.emit(&"masonry", {"pitch": 0.5})
 		Phase.FINALE:
 			_gather()
+
+
+func _say(words: PackedStringArray) -> void:
+	if not words.is_empty():
+		said.emit(words[0], words[1])
 
 
 func _reset_phase() -> void:

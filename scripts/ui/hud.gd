@@ -49,6 +49,10 @@ const PLAY_ACTIONS: Array[StringName] = [
 ## opening it, so it says its piece and gets out of the way of the room.
 const SECRET_HOLD := 1.5
 const SECRET_FADE := 0.5
+## A lesson is read in the middle of a fight: longer than the secret's, and
+## longer again when it says what to press.
+const LESSON_HOLD := 2.6
+const LESSON_PRESS_HOLD := 4.0
 ## How long the corner answers a change: a relic count that pops, a health
 ## mark that burns white and then goes dark, or one that burns white and then
 ## stays lit. A number that silently changes in the corner is a number nobody
@@ -83,6 +87,10 @@ var _heal_pulse: float = 0.0
 # --- secrets --- the found banner: which one of how many, and how long ago.
 var _secret_text: String = ""
 var _secret_time: float = 999.0
+# --- the lesson --- what a boss's phase wants, and the buttons for it, or "".
+var _lesson := ""
+var _lesson_press := ""
+var _lesson_time: float = 999.0
 
 
 func _ready() -> void:
@@ -192,6 +200,9 @@ func _process(delta: float) -> void:
 	if _secret_time <= SECRET_HOLD + SECRET_FADE:
 		_secret_time += delta
 		queue_redraw()
+	if lesson_showing():
+		_lesson_time += delta
+		queue_redraw()
 	if _relic_pulse > 0.0 or _hurt_pulse > 0.0 or _heal_pulse > 0.0:
 		_relic_pulse = maxf(0.0, _relic_pulse - delta)
 		_hurt_pulse = maxf(0.0, _hurt_pulse - delta)
@@ -211,6 +222,8 @@ func _draw() -> void:
 		_draw_overlay(view)
 	elif _secret_text != "" and _secret_time <= SECRET_HOLD + SECRET_FADE:
 		_draw_secret(UiLayout.banner(view))
+	elif lesson_showing():
+		_draw_lesson(UiLayout.banner(view))
 	elif title_showing():
 		if _is_chapter_card():
 			_draw_chapter_card(UiLayout.banner(view), title_alpha())
@@ -304,6 +317,36 @@ func _draw_secret(band: Rect2) -> void:
 	UiFont.draw_text(self, _secret_text,
 		Vector2(cx, top + UiFont.line(UiFont.Cut.TEXT) + 2.0), UiFont.Cut.MICRO,
 		Palette.with_alpha(Palette.light_soft, alpha), UiFont.Align.CENTER, alpha * 0.6)
+
+
+## Words from a foe (Foe.said): `line` over the fight, and `press` under it.
+func show_lesson(line: String, press: String) -> void:
+	_lesson = line
+	_lesson_press = press
+	_lesson_time = 0.0
+	queue_redraw()
+
+
+func lesson_showing() -> bool:
+	return _lesson != "" and _lesson_time <= _lesson_hold() + SECRET_FADE
+
+
+func _lesson_hold() -> float:
+	return LESSON_PRESS_HOLD if _lesson_press != "" else LESSON_HOLD
+
+
+## In the secret banner's place and its cuts, without its rule: nothing was
+## found, somebody is only telling you.
+func _draw_lesson(band: Rect2) -> void:
+	var alpha := clampf(1.0 - (_lesson_time - _lesson_hold()) / SECRET_FADE, 0.0, 1.0)
+	var cx := band.position.x + band.size.x * 0.5
+	var top := band.position.y + (band.size.y - UiFont.cap(UiFont.Cut.TEXT)) * 0.5 - 6.0
+	UiFont.draw_text(self, _lesson, Vector2(cx, top), UiFont.Cut.TEXT,
+		Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.75)
+	if _lesson_press != "":
+		UiFont.draw_text(self, _lesson_press,
+			Vector2(cx, top + UiFont.line(UiFont.Cut.TEXT) + 2.0), UiFont.Cut.MICRO,
+			Palette.with_alpha(Palette.light, alpha), UiFont.Align.CENTER, alpha * 0.8)
 
 
 ## The level name, in the reserved band, over the picture rather than in a box.

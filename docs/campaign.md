@@ -76,7 +76,7 @@ and clear run to this table, and fails when a run moves without it):
 | III | The Aqueduct | sunset | 2:15 | 32.13 s | 0 | 5 | the Caracal; crumbling stone (and the doves) |
 | IV | The Mirror Tower | dusk | 3:00 | 56.02 s | 0 | 5 | the Glassbearer; mirrors, sun-seals |
 | V | The Sun Well | night | 2:15 | 34.82 s | 0 | 27 | the owl; scythes and spike slots |
-| — | The Eclipse | night | 1:45 | 79.07 s | 0 | 9 | the King; the kept sun |
+| — | The Eclipse | night | 1:45 | 79.05 s | 0 | 9 | the King; the kept sun |
 
 Four minutes nine seconds on the game's clocks, 4:19 from the first frame to
 the last door with the cards and the complete screens between; the pars add
@@ -1140,13 +1140,20 @@ you. Dawn's door is in the east wall.
 | --- | --- | --- | --- | --- | --- | --- |
 | **1. The Shield** | the Bastion | walks the floor end to end at 30 px/s, black face forward; front blows clang; a shove like a Bastion's | the shove's 27-frame draw-back; a 30-frame pause under each gallery's lip before he turns | plunge onto his crown from a gallery as he pauses below; the rebound can chain a second | 3 | ~25 s |
 | **2. The Burning** | the Glassbearer | stands under the kept sun with the polished face to it, and throws its light at you: volleys of three sunbolts, 42 frames apart, faster each volley (150, 180, 210 px/s). The spacing is the parry's 24-frame cycle plus its 12-frame window and six to spare, because a press *inside* a parry that turned something is a riposte swing, not a second parry (`Player._update_parry()`): each bolt needs a fresh parry raised after the last one has ended | the disc's rim burns brighter in steps for 27 frames | a parried bolt flies back and strikes his chest: his disc faces the sun, not you | 3 | ~25 s |
-| **3. The Eclipse** | the Caracal | raises the disc before the kept sun: the vault goes dark, and he pounces out of it | the corona flares and his eyes ignite, 27 frames | backstep the leap; he lands short and skids for 40 frames; cut him | 2 | ~25 s |
+| **3. The Eclipse** | the Caracal | raises the disc before the kept sun: the vault goes dark, and he pounces out of it | the corona flares and his eyes ignite, 27 frames | backstep the leap; he lands short and skids for 60 frames; cut him | 2 | ~25 s |
 | **Finale** | the parry | pours the whole kept sun through the disc as one beam, at chest height, 120 px/s | the corona contracts to a point for 54 frames — twice the standard tell, the only one that long | parry as it arrives: the beam goes back into the disc, the disc cracks, he falls | 1 | ~10 s |
 
 About 85 seconds in all. The structure is a final exam — each phase is a
 foe's lesson from an earlier chapter, and the last blow is the move the
 prince has had since Chapter I — and the parry is also the story: the
 swordknight's blade was always a mirror.
+
+**What he tells you in words.** Each phase opens with a line in the reserved
+band about what to look at ("He throws the light. Throw it back."), and spells
+out the buttons once they are needed: the phase was died in, or twenty seconds
+went by without a wound (`EclipseLessons`). Played on a phone, the second phase
+was won only by being told the answer, and the third's opening, forty frames
+like the cat's, was gone before a late dodge had been seen to work.
 
 **How he uses the light.** It is the player's own: the ray sent down in
 Chapter IV is what he hoards and throws. Phase 3's darkness is a runtime
@@ -1218,7 +1225,7 @@ vault.
 **How long it takes.** The clear run (`tests/unit/test_eclipse_clear_run.gd`, a
 recorded input program, no warps, no kills, under the death watch) is a steady
 player — one plunge a pass, the first bolt of each volley parried, every
-pounce backstepped — and takes **79.07 s** on the game's clock. The expert line
+pounce backstepped — and takes **79.05 s** on the game's clock. The expert line
 (the double plunge, the rest the same) takes 61.08 s; under LONGER WARNINGS the
 pilot clears it in 62.85 s.
 
@@ -1228,7 +1235,7 @@ pilot clears it in 62.85 s.
 | --- | --- | --- | --- |
 | bolts | a 27-frame tell per volley | each bolt its own 27-frame charge, 15 frames of rest before it: 42 apart | every threat told 27 frames ahead; the spacing is unchanged, and under the assist only the charge stretches |
 | a wound in phase 2 | — | puts out what is left of the volley | otherwise one perfect volley ends the phase and the 150/180/210 escalation is never seen |
-| a pounce that lands | skids 40 frames | recovers 33 with no opening; only a miss skids | taking the hit and cutting him in the skid made the backstep optional |
+| a pounce that lands | skids 60 frames | recovers 33 with no opening; only a miss skids | taking the hit and cutting him in the skid made the backstep optional |
 | the leap | to where the prince stood, at most 5 tiles | at most 6, and never past the prince's near edge — at point-blank he comes straight down | a landing past the near edge is one no backstep clears |
 | after a wound in phase 3 | — | he leaps back under the kept sun | the next pounce comes from across the floor, told from a distance |
 | the beam | at chest height | a band 16 px tall at chest height | a crouch under the whole kept sun stalled the finale forever; now only the parry answers it |

@@ -32,6 +32,30 @@ class Held extends PlayerInput:
 		apply_bits(bits)
 
 
+## The pilot with a thumb: it dodges `late` frames into the leap, the last
+## moment that still works, and takes `slow` frames to see that it did.
+class Thumb extends EclipseSupport.Pilot:
+	var late := 20
+	var slow := 14
+	var _dodged := false
+	var _seen := 0
+
+	func _eclipse(prince: Player, boss: Eclipse) -> int:
+		if boss.state == Eclipse.State.LEAP:
+			_seen = 0
+			if _dodged or boss.state_time < float(late) / 60.0:
+				return 0
+			_dodged = true
+			return (L if boss.position.x > prince.position.x else R) | A
+		if boss.state == Eclipse.State.CROUCH:
+			_dodged = false
+		if boss.state == Eclipse.State.SKID and prince.state != Player.State.BACKSTEP:
+			_seen += 1
+			if _seen <= slow:
+				return 0
+		return super(prince, boss)
+
+
 var _game: Game
 var _king: Eclipse
 var _held: Held
@@ -188,6 +212,70 @@ func test_the_eclipse_falls_to_a_backstep_and_a_cut() -> void:
 	assert_true(skidded[0], "the backstep let him by and he skidded")
 	assert_eq(_king.wounds, 1, "and the cut in the skid wounded him")
 	assert_eq(_game.player.health, Tuning.MAX_HEALTH, "with no heart lost")
+
+
+## The owner's phone: a dodge at the last moment, and time to see it worked.
+func test_a_late_dodge_still_leaves_time_for_the_cut() -> void:
+	await _arena(Eclipse.Phase.ECLIPSE, 200.0)
+	_game.player.input = Thumb.new(_game)
+	var skids := [0]
+	var was := [-1]
+	await wait_until(func() -> bool:
+		if _king.state == Eclipse.State.SKID and was[0] != Eclipse.State.SKID:
+			skids[0] += 1
+		was[0] = _king.state
+		return _king.wounds >= 1 or skids[0] > 1, 12.0)
+	assert_eq(_game.player.health, Tuning.MAX_HEALTH, "the late dodge let him by")
+	assert_eq(_king.wounds, 1, "and the cut landed in the first skid")
+
+
+## A line says what to look at; the buttons come once they are needed.
+func test_each_phase_says_what_it_wants_and_spells_it_out_when_asked_twice() -> void:
+	for phase: int in Eclipse.WOUNDS.size():
+		var king := Eclipse.new()
+		autofree(king)
+		king.set_arena({"floor_y": 240.0, "west_x": 96.0, "east_x": 512.0,
+			"west_lip": 176.0, "east_lip": 432.0, "gallery_y": 176.0})
+		var heard: Array = []
+		king.said.connect(func(line: String, press: String) -> void:
+			heard.append([line, press]))
+		king.resume(phase)
+		king._begin()
+		assert_eq(heard.size(), 1, "phase %d opens with a line" % phase)
+		assert_eq(heard[0][0], String(EclipseLessons.LINES[phase][0]), "its own")
+		assert_eq(heard[0][1], "", "and keeps the buttons to itself")
+		# He died in it: the King is placed again and the phase begun again.
+		king.resume(phase)
+		king._begin()
+		assert_string_contains(heard[1][1], "SWORD", "phase %d, again: what to press" % phase)
+
+
+func test_a_player_who_is_stuck_is_told() -> void:
+	await _arena(Eclipse.Phase.BURNING, 100.0)
+	var hud := _game.hud
+	assert_true(hud.lesson_showing(), "the phase's line is in the band")
+	var told := [""]
+	_king.said.connect(func(_line: String, press: String) -> void: told[0] = press)
+	for _frame: int in int(EclipseLessons.STUCK * 60.0) - 60:
+		_king._say(_king._lessons.wait(_king.phase, 1.0 / 60.0))
+	_king._lessons.wounded()
+	for _frame: int in 120:
+		_king._say(_king._lessons.wait(_king.phase, 1.0 / 60.0))
+	assert_eq(told[0], "", "a wound is getting somewhere: nothing is said")
+	for _frame: int in int(EclipseLessons.STUCK * 60.0):
+		_king._say(_king._lessons.wait(_king.phase, 1.0 / 60.0))
+	assert_string_contains(told[0], "UP + SWORD", "and stuck, the answer is")
+
+
+## The narrowest phone still holds every line.
+func test_the_lines_fit_the_band() -> void:
+	var room := UiLayout.banner(Vector2(320.0, 180.0)).size.x
+	for words: Array in EclipseLessons.LINES:
+		for i: int in 2:
+			var cut := UiFont.Cut.TEXT if i == 0 else UiFont.Cut.MICRO
+			var wide := UiFont.width(String(words[i]), cut)
+			assert_gt(wide, 0.0, "there is something to measure")
+			assert_lt(wide, room, String(words[i]))
 
 
 func test_the_finale_strikes_a_crouch_and_gathers_again() -> void:

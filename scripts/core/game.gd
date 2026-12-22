@@ -426,6 +426,7 @@ func _adopt(node: Node) -> void:
 		return
 	foe.launched.connect(_adopt_runtime)
 	foe.summoned.connect(_adopt_runtime)
+	foe.said.connect(hud.show_lesson)
 	# --- checkpoints --- a foe cut down stays down after a respawn.
 	if foe.post != "":
 		var post := foe.post
