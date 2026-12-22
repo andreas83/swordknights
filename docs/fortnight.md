@@ -100,7 +100,14 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 **Day 13 — The cabinet.** A page behind the title, itself found and not listed: a shelf with one object per secret, silhouettes and a dry one-line hint for the rest. Beside it **OBITUARIES**: every way you have died, counted, with an epitaph ("SPIKES. AGAIN."). Add three small secrets: a title-screen input code, something on Friday the 13th (date injected, never read directly in tests), and a duel after both players stand idle for 30 seconds.
 *Done when:* every secret of the fortnight registers here, and a test fails for one that does not.
 
-**Day 14 — Finish.** Play everything through with bots and scripted runs. Fix, do not add. Update README without spoiling (secrets go in `docs/secrets.md`), refresh the images for the public page, and write the closing report: what works, what is untested by human hands, and the five best next ideas.
+**Day 14 — Finish.** Play everything through with bots and scripted runs. Fix, do not add. Then the public page and the README, below, and the closing report: what works, what is untested by human hands, and the five best next ideas.
+
+*The public page and the README* (the owner's request, 2026-12-22: on the last day, once, when there is a finished game to show). In its own commit.
+- **The page** (`site/public/`): the text says what the game is now -- brutal, funny, with something to find -- and carries the 18+ note. Every picture is rendered anew from the final build (`site/render_images.sh`), the link preview (`img/card.png`) included. Known to be out of date already: it names the pose lab, which is gone, offers Feel Lab, which no exported build lists, and never says that you can duel the computer.
+- **The README:** the opening, the pictures, the controls and *Status* match the game as built.
+- **No spoilers in either.** They may say there are secrets, never which. Those go in `docs/secrets.md`.
+- Until then a day touches the README only where it would otherwise be wrong, and leaves the page alone.
+- *Done when:* every claim has been checked against the build, the page has been looked at at phone and desktop width, its links work, and the live page is seen to have changed after the push.
 
 ### If a day finishes early
 Take one, never more: a boss execution for the Eclipse · blood footprints · sword stuck in a wall that must be pulled out · trousers fall down on a LOW parry · a duel strip that is one long banquet table · a guard asleep standing up.
