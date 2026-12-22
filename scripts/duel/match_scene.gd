@@ -88,6 +88,8 @@ var _demo_cpus: Array[DuelCpu] = []
 ## for the next physics step to answer (_pause_pressed(), _went_away()).
 var _back_asked := false
 var _away := false
+## Draws the fighters between the frames a slowed match plays.
+var _glide := MatchGlide.new()
 
 
 func _ready() -> void:
@@ -458,6 +460,7 @@ func _step() -> void:
 ## Presentation that tracks the simulation rather than reacting to it: which
 ## zones to draw gore for, and how far through being consumed the winner is.
 func _follow_the_match() -> void:
+	_glide.follow(fight)
 	gore.show_zones(camera.visible_zones())
 	gore.tick(fight.frame)
 	for seat: int in _gates.size():

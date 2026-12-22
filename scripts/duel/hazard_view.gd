@@ -121,7 +121,7 @@ func _seen() -> Rect2:
 ## --- sound --------------------------------------------------------------------
 
 func _ring() -> void:
-	var now := fight.frame - 1
+	var now := fight.clock - 1
 	if _heard < 0 or now - _heard > 30:
 		_heard = now - 1
 	var seen := _seen()
@@ -194,7 +194,7 @@ func _draw() -> void:
 ## The Well's spike slot: a grille cut in the floor's lip, four steel points a
 ## cell while up, the tips rattling at the lip through the tell.
 func _draw_slot(blade: Dictionary) -> void:
-	var frame := fight.frame
+	var frame := fight.clock
 	var live := StripHazards.is_live(blade, frame)
 	var t := StripHazards.beat_of(blade, frame)
 	var height := 0.0
@@ -236,12 +236,12 @@ func _draw_scythe(blade: Dictionary) -> void:
 	var tile := float(ZoneStrip.TILE)
 	var pivot := Vector2(cut[0].x * tile + tile * 0.5, top * tile)
 	var length := (cut[0].y - top) * tile + tile * 0.5
-	var angle := scythe_angle(blade, fight.frame)
+	var angle := scythe_angle(blade, fight.clock)
 	var tip := pivot + Vector2(sin(angle), cos(angle)) * length
 	# Cutting, the blade drags a darker one a few frames behind it: the swing
 	# is read as a sweep across the lane, not a blade that blinks into it.
-	if StripHazards.is_live(blade, fight.frame):
-		var behind := scythe_angle(blade, fight.frame - 3)
+	if StripHazards.is_live(blade, fight.clock):
+		var behind := scythe_angle(blade, fight.clock - 3)
 		_draw_crescent(pivot + Vector2(sin(behind), cos(behind)) * length, behind, false,
 			Palette.steel_dark)
 	# The arm, as the Well's scythe draws its own: ink on a shadow edge, so it
@@ -251,7 +251,7 @@ func _draw_scythe(blade: Dictionary) -> void:
 	draw_circle(pivot, 3.5, Palette.shadow_deep)
 	draw_circle(pivot, 2.5, Palette.ink)
 	draw_rect(Rect2(pivot - Vector2(0.5, 0.5), Vector2.ONE), Palette.shadow_warm)
-	_draw_crescent(tip, angle, StripHazards.is_telling(blade, fight.frame))
+	_draw_crescent(tip, angle, StripHazards.is_telling(blade, fight.clock))
 
 
 ## The swing, as an angle off the vertical (0 is the blade in its lane).
@@ -303,7 +303,7 @@ func _draw_crescent(tip: Vector2, angle: float, glint: bool,
 ## and static), and their gush while the tell runs and the water rises.
 func _draw_sluices(flood: Dictionary) -> void:
 	var rect: Rect2 = flood["rect"]
-	var frame := fight.frame
+	var frame := fight.clock
 	var gushing := StripHazards.is_gushing(flood, frame)
 	var t := posmod(frame - int(flood["phase"]), StripHazards.FLOOD_PERIOD)
 	var rising := t >= StripHazards.FLOOD_DRY \
@@ -329,7 +329,7 @@ func _draw_sluices(flood: Dictionary) -> void:
 func _draw_water() -> void:
 	if not is_active():
 		return
-	var frame := fight.frame
+	var frame := fight.clock
 	for flood: Dictionary in strip.hazards.floods:
 		var rect: Rect2 = flood["rect"]
 		var surface := roundf(StripHazards.surface_of(flood, frame))

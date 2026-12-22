@@ -52,10 +52,15 @@ func forget() -> void:
 ## Copies what can be seen of `fight` after a step. Only the real fighter can
 ## be seen; a match on the placeholder shows nothing, and the brain then holds
 ## still rather than guessing.
+##
+## A frame the match was held for (MatchSlow) shows nothing new and is not kept:
+## a reaction time is counted in frames played, as everything it reacts to is.
 func record(fight: DuelMatch) -> void:
 	_strip = fight.strip
+	if fight.stopped > 0 and not _ring.is_empty() and _ring[-1].frame == fight.clock:
+		return
 	var glance := Glance.new()
-	glance.frame = fight.frame
+	glance.frame = fight.clock
 	glance.phase = int(fight.phase)
 	glance.leader = fight.leader_slot()
 	glance.respawn = PackedFloat64Array([fight.respawn_left(0), fight.respawn_left(1)])

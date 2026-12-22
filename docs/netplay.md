@@ -209,8 +209,8 @@ from 427 to 504 of the 510 or so that arrive; it matters below, too, because
 the frames the client can replay are the ones whose blood it can put where the
 host's was.
 
-The snapshot is *exact*. A 52-byte match header (frame, phase, initiative,
-zone, kills, the series, the two trailing-edge counters, and the timers and
+The snapshot is *exact*. A 60-byte match header (frame, phase, initiative,
+zone, kills, the series, the two trailing-edge counters, the slow motion, and the timers and
 scroll as doubles) and a 100-byte block per fighter: position and velocity as doubles, then the discrete state — state,
 frame count, facing, stance, the input's press-edge memory and the jump's three
 frame counters (coyote, buffer, cut lock, four bits each in the flags word) —

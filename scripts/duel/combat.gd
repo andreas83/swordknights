@@ -264,6 +264,7 @@ static func _resolve_flight(a: Fighter, b: Fighter, events: Array[Dictionary]) -
 			target.kill(killer)
 			events.append({
 				"kind": "kill", "victim": target.id, "killer": killer, "at": target.position,
+				"thrown": true,
 			})
 			break
 

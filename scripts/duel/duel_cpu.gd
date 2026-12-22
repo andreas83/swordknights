@@ -20,6 +20,10 @@ extends RefCounted
 var seat := 1
 var brain: DuelBrain
 var _eyes := DuelEyes.new()
+var _bits := 0
+## The next frame is one the match is held for: nothing to decide, and the thumbs
+## stay where they are.
+var _waits := false
 
 
 func _init(at_seat: int = 1, level: DuelBrain.Difficulty = DuelBrain.Difficulty.MEDIUM,
@@ -30,16 +34,21 @@ func _init(at_seat: int = 1, level: DuelBrain.Difficulty = DuelBrain.Difficulty.
 
 ## The bits for the next frame, from what has been seen of the frames before it.
 func next_bits() -> int:
-	return brain.decide(_eyes.view(seat, brain.reaction()))
+	if not _waits:
+		_bits = brain.decide(_eyes.view(seat, brain.reaction()))
+	return _bits
 
 
 ## Look at the frame just stepped. Call it after every step, and once after the
 ## match is built or reset, so the first decision has something to go on.
 func watch(fight: DuelMatch) -> void:
 	_eyes.record(fight)
+	_waits = fight.holding
 
 
 ## A rematch: nothing seen, nothing learned, the dice reseeded.
 func reset(seed_value: int) -> void:
 	_eyes.forget()
+	_bits = 0
+	_waits = false
 	brain.reset(seed_value)

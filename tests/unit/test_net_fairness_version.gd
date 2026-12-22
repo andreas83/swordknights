@@ -18,7 +18,7 @@ const POLLS := 60
 
 func test_duel_fairness_is_protocol_four() -> void:
 	assert_gte(NetProtocol.VERSION, 4, "duel fairness bumped the protocol to 4, or past it")
-	assert_eq(DuelMatch.HEADER_BYTES, 52, "and the match header to 52 bytes")
+	assert_gte(DuelMatch.HEADER_BYTES, 52, "and the match header to 52 bytes, or past it")
 
 
 ## Every message a version-3 peer sends -- HELLO, WELCOME, INPUT, SNAPSHOT --

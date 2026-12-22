@@ -34,6 +34,8 @@ Rings are respawn timers, the track at the top is zone and initiative.*
 | `scripts/duel/duel_strips.gd` (`DuelStrips`) | the strips by name: the catalogue, RANDOM, the page's captions |
 | `scripts/duel/strip_hazards.gd` (`StripHazards`) | blades, floods and crumbling stone: their rules, as functions of the frame and the stones |
 | `scripts/duel/match_rope.gd` (`MatchRope`) | what the rope does to two bodies: respawns and where they land, the dragging window, the edges |
+| `scripts/duel/match_slow.gd` (`MatchSlow`) | which kills are slowed, and which frames the match is held for |
+| `scripts/duel/match_glide.gd` (`MatchGlide`) | draws the fighters between the frames a slowed match plays |
 | `scripts/duel/match_floor.gd` (`MatchFloor`) | the strip as colliding stone, on a layer of the match's own, and the stones a round has dropped |
 | `scripts/duel/match_ground.gd` (`MatchGround`) | the strip with its unfallen stone, as a fighter's world |
 | `scripts/duel/hazard_view.gd` (`HazardView`) | the hazards drawn and heard; presentation |
@@ -85,13 +87,15 @@ disagree about.
 
 ## The snapshot is the bandwidth
 
-`snapshot_bytes()` is `HEADER_BYTES` (52) plus two fighter blocks. The four
+`snapshot_bytes()` is `HEADER_BYTES` (60) plus two fighter blocks. The four
 time-and-distance values in the header are doubles, not floats: they are
 compared against thresholds, and rounding a threshold comparison to 32 bits
 moves a transition by a whole frame. Ahead of them are the series (each seat's
 rounds and the rounds that win, a byte each; *The series* below) and the two
 trailing-edge counters (`held`, *Passed* below) as 16-bit frame counts. They
 grew the header from 44 bytes, which is one reason the protocol is version 4.
+The slow motion's eight (the frame it began on, the frames held; *Slow motion*
+below) made it 60, and version 8.
 
 The checksum quantises every float to 1/256 before hashing, so noise in the
 last bit cannot fire it. The real fighter supplies its own share
@@ -631,6 +635,32 @@ camera treats it as a subject before anyone stands on it:
 `tests/unit/test_match_camera.gd` plays matches at four screen sizes and
 checks every frame, and brings a fighter back on every strip: in the window,
 and 316 and 460 px ahead where the window holds no ground.
+
+## Slow motion
+
+A kill that decides something is slowed: thirty-six frames of which twelve are
+played, at a quarter speed and then at half. `MatchSlow` has the rule and the
+argument.
+
+**Which kills.** One in the last zone at either end, where whoever falls, the
+round turns on it; and one with a thrown sword, anywhere. Never a hazard's,
+never a double kill, and never two within four seconds. A disarm and a kick
+are too common to stop for.
+
+**Held, not scaled.** On a held frame the whole match stands still: fighters,
+timers, the window, and the blades and floods, which go by `DuelMatch.clock`
+(frames played) and not by `frame` (the network's count). A press on a held
+frame is kept for the next one played, and the computer decides on played
+frames only. So a slowed fight is the fight it would have been, byte for byte:
+`tests/unit/test_duel_slow.gd` plays the same bouts both ways and compares
+every frame.
+
+**Drawn between.** The camera, the blood and the sound run on at full rate, and
+`MatchGlide` draws each figure on its way between two played frames, or it
+would step fifteen times a second. A flying sword is drawn with its owner and
+does step.
+
+It has no sound of its own yet.
 
 ## Gore
 

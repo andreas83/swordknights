@@ -194,9 +194,10 @@ The gate is ordinary match state, so it is in the snapshot, a replay
 reproduces it, and both peers compute it from the same inputs — nothing new
 can desync. The camera, the blood and the sound keep running at full rate
 through the held ticks, which is what makes it read as slow motion and not as
-a stutter. What triggers it is a short list in the match rules, and the list is
-design: a disarm, a dive-kick kill, a thrown-sword kill and the kill that
-decides a match are the candidates.
+a stutter. **Built** (`MatchSlow`; `docs/duel-match.md`, *Slow motion*). What
+triggers it is a kill in the last zone at either end and a thrown-sword kill.
+A disarm and a kick were candidates and are left out: they come too often. The
+list is the owner's to change.
 
 **Finishing moves are new fighter states**, which is the expensive word in
 that sentence. Each one is a row and a column in the combat matrix, bits in

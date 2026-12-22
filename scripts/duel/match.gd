@@ -163,6 +163,22 @@ var winner: int = DuelRules.DRAW
 ## floor, and it is in the snapshot and the checksum. Empty on a strip with
 ## none. The blades and floods need no state here; they are the frame's.
 var stones := PackedByteArray()
+## The frame the latest slow motion began on, -1 for none this round; how many
+## frames have been held in this duel; and the buttons pressed on held frames,
+## which the next one played is owed. All of it in the snapshot and the
+## checksum: MatchSlow says what they decide.
+var slow_from := -1
+var stopped := 0
+var carried := PackedInt32Array([0, 0])
+## Frames played, which is what the blades and the floods go by: they slow with
+## the fighters who have to pass them. `frame` stays the network's clock.
+var clock: int:
+	get:
+		return frame - stopped
+## Whether the next step() is one the match stands still for.
+var holding: bool:
+	get:
+		return MatchSlow.holds(slow_from, frame)
 
 var seats: Array[DuelSeat] = []
 
@@ -296,6 +312,7 @@ func reset_match() -> void:
 	frame = 0
 	series = PackedInt32Array([0, 0])
 	kills = PackedInt32Array([0, 0])
+	stopped = 0
 	events.clear()
 	_between.clear()
 	_claims.clear()
@@ -316,6 +333,8 @@ func _start_round() -> void:
 	respawn = PackedFloat64Array([0.0, 0.0])
 	held = PackedInt32Array([0, 0])
 	winner = DuelRules.DRAW
+	slow_from = -1
+	carried = PackedInt32Array([0, 0])
 	stones = strip.hazards.fresh_stones()
 	_floor.apply(stones)
 
@@ -347,12 +366,31 @@ func step(bits_a: int, bits_b: int) -> void:
 	# corpse still falls — and stops a button held through the countdown from
 	# firing the instant it ends.
 	var live := phase == Phase.FIGHTING
-	seats[0].apply_bits(bits_a if live else 0)
-	seats[1].apply_bits(bits_b if live else 0)
+	if holding:
+		carried[0] |= MatchSlow.pressed(seats[0], bits_a)
+		carried[1] |= MatchSlow.pressed(seats[1], bits_b)
+		stopped += 1
+	else:
+		_play(bits_a | carried[0] if live else 0, bits_b | carried[1] if live else 0, live)
+	_ledger.record(frame, events)
+	frame += 1
+	_stepping = false
+	if not replaying:
+		_settle()
+
+
+## A frame of the match that is not held.
+func _play(bits_a: int, bits_b: int, live: bool) -> void:
+	carried = PackedInt32Array([0, 0])
+	seats[0].apply_bits(bits_a)
+	seats[1].apply_bits(bits_b)
 
 	seats[0].simulate(DT)
 	seats[1].simulate(DT)
-	events.append_array(DuelSeat.referee(seats[0], seats[1], strip, frame))
+	var fought := DuelSeat.referee(seats[0], seats[1], strip, clock)
+	events.append_array(fought)
+	if live and MatchSlow.earned(self, fought):
+		slow_from = frame + 1
 	_settle_initiative()
 	_advance_stones()
 
@@ -366,11 +404,6 @@ func step(bits_a: int, bits_b: int) -> void:
 
 	_advance_phase()
 	_refresh_streaming()
-	_ledger.record(frame, events)
-	frame += 1
-	_stepping = false
-	if not replaying:
-		_settle()
 
 
 ## --- telling the scene -----------------------------------------------------
@@ -426,8 +459,9 @@ func _settle() -> void:
 
 ## What the state says about recent deaths, for the ledger to hold the
 ## timeline to. A respawn timer is set on the frame a fighter falls and runs
-## down by one frame's worth every step after, so it names that frame exactly,
-## and it is in the snapshot, so both peers read the same frame off it. It
+## down by one frame's worth every step played after, so it names that frame
+## exactly (MatchSlow.frame_of() counts the held ones back in), and it is in the
+## snapshot, so both peers read the same frame off it. It
 ## covers the two seconds it runs for, less a frame each end for rounding, and
 ## not at all once the match is over, when the timers stop.
 func _evidence() -> Dictionary:
@@ -439,8 +473,10 @@ func _evidence() -> Dictionary:
 			down.append({})
 			continue
 		var ago := roundi((RESPAWN_DELAY - respawn[slot]) / DT)
-		down.append({"frame": frame - ago, "at": seats[slot].position()})
-	return {"since": frame - roundi(RESPAWN_DELAY / DT) + 2, "seats": down}
+		down.append({"frame": MatchSlow.frame_of(slow_from, frame, ago),
+			"at": seats[slot].position()})
+	var covered := roundi(RESPAWN_DELAY / DT) - 2
+	return {"since": MatchSlow.frame_of(slow_from, frame, covered), "seats": down}
 
 
 func _tell(event: Dictionary) -> void:
@@ -684,7 +720,8 @@ func set_match_length(length: int) -> bool:
 ## --- snapshots and the checksum --------------------------------------------
 ##
 ## The header is the match: initiative, the zone index, the scroll, both respawn
-## timers, both trailing-edge counters, the series, the kills and the phase. Then both
+## timers, both trailing-edge counters, the slow motion, the series, the kills and
+## the phase. Then both
 ## fighters' state blocks, written by the fighters themselves at their own
 ## offsets.
 ##
@@ -694,7 +731,7 @@ func set_match_length(length: int) -> bool:
 ## frame. A respawn landing a frame early is a fighter appearing in a different
 ## place; a scroll a frame late is a gate reached or not reached.
 
-const HEADER_BYTES := 52
+const HEADER_BYTES := 60
 
 
 ## The header, both fighters, then one byte per slab of crumbling stone -- after
@@ -723,7 +760,10 @@ func write_state() -> PackedByteArray:
 	buf.put_u8(series_wins)
 	buf.put_u16(clampi(held[0], 0, 0xffff))
 	buf.put_u16(clampi(held[1], 0, 0xffff))
-	buf.put_u16(0) # padding, keeps the float block 4-byte aligned
+	buf.put_u8(carried[0])
+	buf.put_u8(carried[1])
+	buf.put_32(slow_from)
+	buf.put_u32(stopped)
 	buf.put_double(phase_time)
 	buf.put_double(respawn[0])
 	buf.put_double(respawn[1])
@@ -761,7 +801,10 @@ func read_state(bytes: PackedByteArray) -> bool:
 	series_wins = buf.get_u8()
 	held[0] = buf.get_u16()
 	held[1] = buf.get_u16()
-	buf.get_u16()
+	carried[0] = buf.get_u8()
+	carried[1] = buf.get_u8()
+	slow_from = buf.get_32()
+	stopped = buf.get_u32()
 	phase_time = buf.get_double()
 	respawn[0] = buf.get_double()
 	respawn[1] = buf.get_double()
@@ -804,6 +847,9 @@ func checksum() -> int:
 	words.append(series[0])
 	words.append(series[1])
 	words.append(series_wins)
+	words.append_array(carried)
+	words.append(slow_from)
+	words.append(stopped)
 	words.append(quantise(phase_time))
 	words.append(quantise(respawn[0]))
 	words.append(quantise(respawn[1]))

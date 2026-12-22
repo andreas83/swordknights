@@ -10,7 +10,8 @@ extends GutTest
 ## The curve is pinned beside the version it belongs to: whoever moves the one
 ## is told here to move the other.
 func test_the_release_is_protocol_seven() -> void:
-	assert_eq(NetProtocol.VERSION, 7, "the release's pull bumped the protocol to 7")
+	assert_gte(NetProtocol.VERSION, 7,
+		"the release's pull bumped the protocol to 7, or past it")
 	var tuning := DuelTuning.new()
 	assert_eq(tuning.jump_release_gravity, 2.55,
 		"and this is the pull version 7 plays: a change to it is a new version")

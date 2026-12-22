@@ -65,8 +65,12 @@ extends RefCounted
 ## byte changed, and a held jump flies as it did -- but a tapped one rises
 ## along another curve (DuelTuning.jump_release_gravity), so a version-6 build
 ## would part from this one on the first tap.
+##
+## VERSION 8: slow motion. The match is held on some frames after a deciding kill
+## (MatchSlow), and the header grew from 52 bytes to 60 by the frame it began on
+## and the frames held. A version-7 build would play every frame of it.
 
-const VERSION := 7
+const VERSION := 8
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.
