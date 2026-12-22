@@ -538,18 +538,18 @@ func _draw_mark(decal: Dictionary) -> void:
 	var scale := Vector2(grown, 1.0)
 	var points: PackedVector2Array = decal["points"]
 	if _now < 0 or age >= WET_FRAMES + DRY_FRAMES:
-		draw_colored_polygon(_placed(points, at, scale), decal["dried"])
+		_draw_shape(points, at, scale, decal["dried"])
 		return
 	if age < WET_FRAMES:
-		draw_colored_polygon(_placed(points, at, scale), decal["colour"])
+		_draw_shape(points, at, scale, decal["colour"])
 		if decal.has("sheen"):
-			draw_colored_polygon(_placed(decal["sheen_points"], at, scale), decal["sheen"])
+			_draw_shape(decal["sheen_points"], at, scale, decal["sheen"])
 		return
 	# Drying from the rim in: the dried shape, and the wet one inside it
 	# shrinking to nothing. A hard edge moving, not a fade.
 	var wet := 1.0 - float(age - WET_FRAMES) / DRY_FRAMES
-	draw_colored_polygon(_placed(points, at, scale), decal["dried"])
-	draw_colored_polygon(_placed(points, at, scale * wet), decal["colour"])
+	_draw_shape(points, at, scale, decal["dried"])
+	_draw_shape(points, at, scale * wet, decal["colour"])
 
 
 func _draw_drop(drop: Dictionary) -> void:
@@ -603,10 +603,12 @@ func _in_flight(drop: Dictionary) -> Vector2:
 	return from + velocity * seconds + Vector2(0.0, GRAVITY * 0.5) * seconds * seconds
 
 
-static func _placed(points: PackedVector2Array, at: Vector2,
-		scale: Vector2) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	out.resize(points.size())
-	for i: int in points.size():
-		out[i] = at + points[i] * scale
-	return out
+## One shape at its place and size, by the canvas's own transform. The engine cuts a
+## polygon into triangles in the numbers it is given: with the points moved out along
+## the strip and shrunk first, the last wet of every pool was too thin to cut, and
+## each frame of it was an error in the log.
+func _draw_shape(points: PackedVector2Array, at: Vector2, scale: Vector2,
+		colour: Color) -> void:
+	draw_set_transform(at, 0.0, scale)
+	draw_colored_polygon(points, colour)
+	draw_set_transform(Vector2.ZERO)

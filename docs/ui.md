@@ -166,15 +166,17 @@ Consequences:
 `UiLayout.banner(view)` is a 48-unit band across the middle of the safe area.
 **It is the only place an overlay may put words.** Level title cards,
 ESCAPED, round results, match results, the duel's round openings (with the
-guard's hint under them), the desync warning and the duel's hit flashes all
-live there and nowhere else.
+guard's hint under them) and the desync warning all live there and nowhere
+else.
 
 This is a promise to the level art: nothing will be written outside that band,
 so the floor can be a row of spikes. `PAUSE TO QUIT` used to be printed across
 them. Persistent duel hints now sit at the top centre, under the network line,
 for the same reason.
 
-`UiLayout.lesson(view)` is the one exception: a strip under the health marks,
+What is said while a fight goes on is the exception, and is said at the top. The
+duel's words (ONE DOWN, YOU HAVE THE INITIATIVE) stand under the rope and its
+hint. `UiLayout.lesson(view)` is the adventure's: a strip under the health marks,
 for what a boss's phase says while the fight goes on (`Hud.show_lesson`). Across
 the middle it covered the eyes it was telling the player to watch.
 
@@ -386,9 +388,10 @@ result speak to the player: `YOU ARE DOWN`, `YOU HAVE THE INITIATIVE`,
 as before.
 
 Everything an event throws up — a death, the initiative changing hands, the
-gate — goes in the band, at the display cut if it fits and the text cut if it
-does not. `MatchHud.flash(text, terse)` takes a second, shorter phrasing for
-the narrow screen. The result is the band plate with title, rule, how the
+gate — is set under the rope at the text cut. It used to go in the band at the
+display cut; one is up for a third of a match, and it lay across the two
+fighters while they fought. `MatchHud.flash(text, terse)` takes a second, shorter
+phrasing for the narrow screen. The result is the band plate with title, rule, how the
 match was won and the hint. A desync takes the band over. The only things
 drawn at the bottom are the two respawn rings, which are marks, not words.
 

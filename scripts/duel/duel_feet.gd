@@ -256,12 +256,22 @@ static func safe_jump(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body,
 ## hole in the Aqueduct thrust themselves into it, and again after every respawn.
 static func safe_to_commit(strip: ZoneStrip, tuning: DuelTuning, me: DuelView.Body) -> bool:
 	if me.grounded:
-		var drift := tuning.thrust_drift * DT * float(tuning.thrust_frames)
-		var to := me.position + Vector2(float(me.facing) * drift, 0.0)
-		if gap_between(strip, me, to.x):
+		if drifts_into_a_hole(strip, tuning, me):
 			return false
+		var to := _drifted(tuning, me)
 		return not _timed(strip, tuning, to, _clock, _clock + tuning.thrust_frames)
 	return bool(leap(strip, tuning, me, 0, false, 0, true)["safe"])
+
+
+## Whether a thrust from here would carry `me` over an edge.
+static func drifts_into_a_hole(strip: ZoneStrip, tuning: DuelTuning,
+		me: DuelView.Body) -> bool:
+	return me.grounded and gap_between(strip, me, _drifted(tuning, me).x)
+
+
+static func _drifted(tuning: DuelTuning, me: DuelView.Body) -> Vector2:
+	var drift := tuning.thrust_drift * DT * float(tuning.thrust_frames)
+	return me.position + Vector2(float(me.facing) * drift, 0.0)
 
 
 ## Whether anything between `me` and `x`, along the floor, would kill a fighter
@@ -386,10 +396,17 @@ static func _standing_row(strip: ZoneStrip, column: int, row: int) -> int:
 	return -1
 
 
+## Whether what is under `feet` is a slab that is still there to go. Where one has
+## gone there is a hole like any other, and somebody whose middle is over it stands
+## on the edge of the pier beside it: backing off from that is backing off from the
+## jump, a frame before it, for the rest of the match.
 static func _on_stone(strip: ZoneStrip, feet: Vector2) -> bool:
 	var tile := float(ZoneStrip.TILE)
 	var row := _feet_row(feet.y)
-	return strip.hazards.stone_index(Vector2i(floori(feet.x / tile), row)) >= 0
+	var index := strip.hazards.stone_index(Vector2i(floori(feet.x / tile), row))
+	if index < 0:
+		return false
+	return index >= _stones_seen.size() or not StripHazards.has_fallen(_stones_seen[index])
 
 
 ## --- the grid ---------------------------------------------------------------

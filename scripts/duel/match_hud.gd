@@ -10,11 +10,14 @@ extends Control
 ##
 ## WHERE THINGS GO
 ## Chrome hangs from the top of `UiLayout.content()`: the rope, the line that
-## names it, the network line, then the persistent hint. Words thrown up by an
-## event (a death, the initiative, the gate) and the result go in
-## `UiLayout.banner()` and nowhere else. The bottom of the screen is the floor
-## the fight is on, and a zone's floor can be a row of spikes; the only things
-## drawn down there are the two respawn rings, which are marks, not words.
+## names it, the network line, then the persistent hint, and under those the
+## words thrown up by an event (a death, the initiative, the gate). Those used to
+## be set large across the middle, in `UiLayout.banner()`: one is up for a third
+## of a match, and it lay over the two it was about while they fought. The band is
+## for when nobody does: a round's opening, its result, the match's. The bottom of
+## the screen is the floor the fight is on, and a zone's floor can be a row of
+## spikes; the only things drawn down there are the two respawn rings, which are
+## marks, not words.
 ##
 ## THE INITIATIVE INDICATOR
 ## The specification calls for showArrowUI(currentLeader), and an arrow is right
@@ -69,6 +72,8 @@ const ARROW := 13.0
 const TAG_OFFSET := ARROW + 14.0
 ## Seconds a flashed word stays up.
 const FLASH_TIME := 1.1
+## How far under the last line of chrome it is set.
+const FLASH_DROP := 4.0
 ## Seconds a round's plate stays up: the countdown (DuelRules.COUNTDOWN_TIME)
 ## and a little of the fight, fading over the last of it.
 const ROUND_TIME := 2.4
@@ -99,6 +104,9 @@ var stance_hint := ""
 var _time := 0.0
 var _flash := 0.0
 var _flash_options := PackedStringArray()
+## Where the last word drawn ended, down the screen: what a test holds against the
+## band the fight is seen through.
+var word_bottom := 0.0
 ## The round on the plate, and seconds left on it; 0 for none.
 var _round := 0
 var _round_left := 0.0
@@ -116,9 +124,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
 
 
-## A short line thrown up in the band. `terse` is said instead when `text` will
-## not fit across the screen at the display cut -- a 4:3 tablet is 320 units
-## wide and "ONE HAS THE INITIATIVE" is not.
+## A short line thrown up under the rope. `terse` is said instead when
+## `text` will not fit across the safe area.
 func flash(text: String, terse: String = "") -> void:
 	_flash_options = PackedStringArray([text])
 	if terse != "":
@@ -174,13 +181,13 @@ func _draw() -> void:
 	if fight.phase == DuelMatch.Phase.MATCH_OVER or between:
 		_draw_result(band)
 		return
-	_draw_hint(content, y)
+	y = _draw_hint(content, y)
 	if session != null and session.desync_count > 0:
 		_draw_desync(band)
 	elif is_announcing():
 		_draw_round(band)
 	else:
-		_draw_flash(band)
+		_draw_flash(content, y)
 
 
 ## The zone pips, with the arrow of initiative over them, and the line that
@@ -297,9 +304,10 @@ func _draw_status(content: Rect2, y: float) -> float:
 
 ## The persistent hint, under the rope. Broken at its separators when it is
 ## wider than the safe area.
-func _draw_hint(content: Rect2, y: float) -> void:
+## Returns the y below it.
+func _draw_hint(content: Rect2, y: float) -> float:
 	if footer == "":
-		return
+		return y
 	var cx := content.position.x + content.size.x * 0.5
 	var lines := PackedStringArray([footer])
 	if UiFont.width(footer, UiFont.Cut.MICRO) > content.size.x:
@@ -308,6 +316,7 @@ func _draw_hint(content: Rect2, y: float) -> void:
 		UiFont.draw_text(self, line, Vector2(cx, y), UiFont.Cut.MICRO,
 			Palette.with_alpha(Palette.paper, 0.5), UiFont.Align.CENTER, 0.5)
 		y += UiFont.line(UiFont.Cut.MICRO)
+	return y
 
 
 ## A ring closing on each fighter who is down, so the leader can see how long
@@ -400,21 +409,16 @@ func _draw_arrow(at: Vector2, direction: Vector2, colour: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), colour)
 
 
-## A struck word in the reserved band, where nothing of the fight is.
-func _draw_flash(band: Rect2) -> void:
+## A struck word under the rope, over the sky and not over the fight.
+func _draw_flash(content: Rect2, y: float) -> void:
 	if _flash <= 0.0 or _flash_options.is_empty():
 		return
 	var alpha := clampf(_flash, 0.0, 1.0)
-	var room := band.size.x - UiLayout.GUTTER * 2.0
-	var cut := UiFont.Cut.DISPLAY
-	var said := UiFont.fit(_flash_options, room, cut)
-	if UiFont.width(said, cut) > room:
-		cut = UiFont.Cut.TEXT
-		said = UiFont.fit(_flash_options, room, cut)
-	UiFont.draw_text(self, said,
-		Vector2(band.position.x + band.size.x * 0.5,
-			band.position.y + (band.size.y - UiFont.cap(cut)) * 0.5),
-		cut, Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.8)
+	var said := UiFont.fit(_flash_options, content.size.x, UiFont.Cut.TEXT)
+	UiFont.draw_text(self, said, Vector2(content.get_center().x, y + FLASH_DROP),
+		UiFont.Cut.TEXT, Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER,
+		alpha * 0.8)
+	word_bottom = y + FLASH_DROP + UiFont.cap(UiFont.Cut.TEXT)
 
 
 ## Who was taken through which gate, on the carved plate the adventure HUD

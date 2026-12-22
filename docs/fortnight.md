@@ -322,3 +322,52 @@ through, but the suite it was aimed at does fail the computer of the day before.
 **For the owner.** Is HARD too hard now? No person has met it.
 
 **Try on the phone.** HARD: lose your sword and stay close. JUMP at the glint.
+
+## Day 7 — Play it back (2026-12-23)
+
+**Watched.** Computers against each other on all five strips, some 500 rounds
+counted and a dozen filmed, and the campaign's clear runs from the first terrace to
+the dawn. The ten worst moments, worst first:
+
+1. *Fixed.* Two at the lips of a hole, both in reach, neither able to thrust
+   without falling in: they stood there until the time was up, 172 seconds once.
+   Day 6 made this one. They now jump it, or step back.
+2. *Fixed.* A leader at a hole it could jump backed away from it for three minutes.
+   It took the hole for a slab about to fall.
+3. *Fixed.* HARD stood still for two seconds in front of anybody who jumps, and two
+   of them then set off on the same frame and died together. Each now has a
+   patience of its own.
+4. *Fixed.* The columns in the foreground went over the fighters. At dusk and by
+   night that hid a body and half a blade.
+5. *Fixed.* Every death was announced in large letters across the fight, a third of
+   the time. The words are now under the rope. A double kill was "ONE DOWN"; it is
+   BOTH DOWN.
+6. On the Rooftops two equals can kill each other thirty times and be no further.
+   3 of 18 HARD rounds went past three minutes.
+7. A quarter of a HARD round is one fighter running and nobody to stop them.
+8. At MEDIUM, one death in nine or so is still a double kill.
+9. The Clockwork Well by night is dark red on dark red. The crimson fighter is the
+   hardest thing on it to find.
+10. When the two are far apart the camera steps back until they are specks.
+
+**Found on the way.** Every pool of blood ended in a burst of engine errors as its
+last wet dried. Gone.
+
+![Before and after](duel-playback.png)
+![The five strips](duel-playback-strips.png)
+![The campaign's clear runs](campaign-playback.png)
+
+**What it costs.** On this machine, with the phone's renderer (Compatibility) and
+gore at BRUTAL: a kill's blood is worked out in 1.3 ms, once. Drawing it takes 0.9 ms
+a frame after six deaths and 2.7 in a field as full as it can get, for the ten
+seconds it takes to dry; then nothing. No phone was measured.
+
+**Checked.** Seven new tests, each seen to fail. No round of the last ninety stood
+still for longer than the countdown.
+
+**What is still not fun.** Numbers 6 and 7. The fight is good; what comes after a
+kill is a run through an empty room, and on the Rooftops it starts again at the end
+of it. That wants a rule, not a repair, and a rule is the owner's to choose.
+
+**Try on the phone.** THE ROOFTOPS, HARD: jump on the spot three times and see
+whether it still stands and watches.

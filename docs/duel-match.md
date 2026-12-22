@@ -161,7 +161,8 @@ and a half ahead. Now it is shown where it happens (`RespawnBeacon`,
   whole view apart with six pixels beside each, so each stood in plain view
   with a dot stamped over them.
 - **The arrival** flares the column and runs a ring along the floor, and the
-  band says it -- ONE RETURNS, YOU RETURN -- two seconds after ONE DOWN.
+  word under the rope says it -- ONE RETURNS, YOU RETURN -- two seconds after ONE
+  DOWN. Two who fell together are BOTH DOWN, and BOTH RETURN.
 
 All of it reads the match and writes nothing; the flare is started by the
 `fighter_respawned` event, which a rewinding client does not re-fire.
@@ -1028,8 +1029,14 @@ can follow it and EASY (20) cannot, which is why EASY only guesses.
   a throw aside with a thrust, and WALK except to back out of reach.
 - **HARD may now be too hard.** It beats every script here, and no person has
   met it. `stop` in `DuelTemper.TEMPERS` is the first number to turn down.
-- **MEDIUM can stand either side of a hole** in the Aqueduct for minutes: one
-  round of 16,208 frames in the suite.
+- ~~**MEDIUM can stand either side of a hole** in the Aqueduct for minutes.~~ Two
+  faults, both gone: a thrust refused because it would end in the hole had no
+  second idea (`DuelBrain._across()`: over it, or back), and the hole where a slab
+  had been was taken for a slab about to go. And each computer now has a patience
+  of its own (`_patience`), so two who wait for each other do not set off on one
+  frame. `tests/unit/test_duel_playback.gd` holds all three.
+- **On the Rooftops equals take long.** 3 of 18 HARD rounds went past three
+  minutes, fighting all the way.
 - ~~**The duck on a phone is a lean.**~~ Tried on a phone: the duck works
   well, and the LOW guard was the unclear one -- a straight-down thumb drifted
   into ducks, and the two looked alike. The duel's stick now reads the push by
@@ -1191,11 +1198,12 @@ The five items that stood between the match and replacing the round duel:
    off, the strip's identity does not change, and
    `tests/unit/test_zone_dressing.gd` holds both, plus a per-zone shadow
    that matches a solve over everything to its west pixel for pixel. In a
-   duel the foreground plane is drawn at 55% so it never hides a fighter.
+   duel the foreground plane is drawn at 55%, and under the figures, so it never
+   hides a fighter.
 4. ~~The HUD is on the fallback font.~~ **The HUD is set in Alcazar**, on
    `UiFont`, `UiLayout` and `UiMarks` like every other screen
    ([`ui.md`](ui.md#duel-hud)): chrome at the top of the safe area, words for
-   events and the result only in the reserved band, and a second, shorter
+   events under it, the result only in the reserved band, and a second, shorter
    phrasing for a 320-unit screen. `tests/ui_screens.gd` renders it as
    `match`, `match_flash` and `match_over`.
 5. ~~The menu and the network session.~~ The duel page's **One keyboard** is

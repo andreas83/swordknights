@@ -356,7 +356,9 @@ the countdown. Streaming a zone in writes cells and nothing else.
 
 In a duel the foreground plane is drawn at 55% (`ZoneView.FORE_ALPHA`): a
 column in front of the prince costs nothing, a column in front of the other
-fighter hides the stance you are reading.
+fighter hides the stance you are reading. It is also drawn under the figures
+(`FORE_Z`), over everything else: at dusk 55% of near black over a fighter left a
+near-black fighter.
 
 The room moods are **not** run on the duel's zones: `ZoneView` draws the
 architecture and the foreground the dresser returns and leaves its `props`

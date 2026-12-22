@@ -81,9 +81,14 @@ const SHADOW_LEAD := 8
 ## front of the prince hides him for a step and costs nothing; in a duel it
 ## hides the other fighter's stance at the moment it is being read, and seeing
 ## your opponent at all times is the mode. So the plane stays -- it is the third
-## depth plane, and the strip is flat without it -- but a fighter always reads
-## through it.
+## depth plane, and the strip is flat without it -- but lighter, and the two
+## fighters stand in front of it.
 const FORE_ALPHA := 0.55
+## Over the stone, the blood and what lies on the floor, and under a figure
+## (FighterArt: the same z, later in the tree). It used to be over the fighters
+## too, to be read through; at dusk and by night a column at 55% of near black
+## left a near-black fighter and half a blade.
+const FORE_Z := 1
 
 var strip: ZoneStrip
 
@@ -247,7 +252,7 @@ func _realize(zone: int) -> void:
 	node.name = "Zone%d" % zone
 	var tiles := Level.new_layer("Tiles", false, 0)
 	var decor := Level.new_layer("Decor", false, 0)
-	var fore := Level.new_layer("Fore", false, Level.FOREGROUND_Z)
+	var fore := Level.new_layer("Fore", false, FORE_Z)
 	fore.self_modulate = Color(1.0, 1.0, 1.0, FORE_ALPHA)
 	tiles.material = zone_materials[zone]
 	decor.material = zone_materials[zone]

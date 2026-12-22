@@ -108,6 +108,12 @@ const FLICK_PERIOD := 4
 ## How long it waits on its ground for a runner who has stopped running, in
 ## frames, before it goes to them.
 const WAIT := 150
+## How long it keeps its ground in front of somebody it could go to, in frames,
+## at the least and at the most. Drawn for each standoff from its own dice: two
+## who count to the same number from the same moment set off on the same frame,
+## meet in the middle and both die, and until then nothing happens at all.
+const PATIENCE_MIN := 25
+const PATIENCE_MAX := 90
 ## A sword in flight is worth reacting to this many frames before it arrives.
 const DODGE_LOOK := 16.0
 ## How far ahead it checks that the place it stands will not cut it: a little
@@ -158,6 +164,9 @@ var _their_best := -INF
 ## Frames spent within ENGAGE of a living opponent without anyone dying.
 ## Patience running out is what ends a standoff between two careful fighters.
 var _standoff := 0
+## The frames of the present standoff it keeps its ground for, then as many it
+## does not.
+var _patience := PATIENCE_MIN
 
 
 func _init(at_seat: int = 1, at_level: Difficulty = Difficulty.MEDIUM,
@@ -188,6 +197,7 @@ func reset(seed_value: int) -> void:
 	_waited = 0
 	_their_best = -INF
 	_standoff = 0
+	_patience = _rng.randi_range(PATIENCE_MIN, PATIENCE_MAX)
 
 
 ## Frames between a thing happening and this brain seeing it.
@@ -296,6 +306,8 @@ func _learn(view: DuelView) -> void:
 	if view.them.alive and view.me.alive \
 			and absf(_read.their_x(view) - view.me.position.x) < ENGAGE:
 		_standoff += 1
+		if _standoff == 1:
+			_patience = _rng.randi_range(PATIENCE_MIN, PATIENCE_MAX)
 	if not view.them.alive:
 		_standoff = 0
 
@@ -343,7 +355,7 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 	var rushed := _temper.rushed(view, d)
 	# With a leaper it keeps its ground between two jumps as well: running in after
 	# the first is running in under the second. Not for ever, if they stop.
-	var again := d > reach and _read.leaper() and (rushed or _standoff % (WAIT * 2) < WAIT)
+	var again := d > reach and _read.leaper() and (rushed or _standoff % (_patience * 2) < _patience)
 	var turn := them.grounded and _read.helpless(view) > 0
 	if not turn and _temper.waits_under(view, d, again):
 		# In the air they can only come down with what they went up with. Blade in
@@ -376,9 +388,9 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 		# and land in reach. Far off, it is only ground to cover.
 		# Not for ever: two fighters each waiting for the other to cross -- the
 		# Aqueduct worn through between them after a double kill put both back
-		# on their marks -- would wait out the match. After WAIT, it crosses.
+		# on their marks -- would wait out the match. Out of patience, it crosses.
 		var near_gap := d < ENGAGE and DuelFeet.gap_between(view.strip, me, _read.their_x(view)) \
-			and _standoff < WAIT
+			and _standoff < _patience
 		if hold or near_gap:
 			_face(want, me, toward)
 		else:
@@ -810,6 +822,8 @@ func _compose(view: DuelView, want: Want) -> int:
 	var me := view.me
 	var strip := view.strip
 	var tuning := view.tuning
+	if want.attack and DuelFeet.drifts_into_a_hole(strip, tuning, me):
+		_across(view, want)
 	var steer := DuelFeet.steer(strip, tuning, me, want.dir, _hold, int(_p["slop"]))
 	var dir := int(steer["dir"])
 	if want.flee and dir == 0:
@@ -862,6 +876,20 @@ func _compose(view: DuelView, want: Want) -> int:
 	if want.throw and (_last & PlayerInput.BIT_THROW) == 0:
 		bits |= PlayerInput.BIT_THROW
 	return bits
+
+
+## A thrust that would end in the hole between them. Two at the lips of one, each
+## in reach and neither able to, stood there until the time was up. So: over the
+## hole and over them, or, where there is nothing to land on, back from it.
+func _across(view: DuelView, want: Want) -> void:
+	var me := view.me
+	want.attack = false
+	if DuelFeet.safe_jump(view.strip, view.tuning, me, me.facing):
+		want.dir = me.facing
+		want.jump = DuelFeet.HOLD
+	elif DuelFeet.safe_step(view.strip, view.tuning, me, -me.facing):
+		want.dir = -me.facing
+		want.walk = true
 
 
 func _emit(bits: int) -> int:

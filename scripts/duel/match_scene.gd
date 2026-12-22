@@ -40,6 +40,9 @@ const TITLE_SCENE := "res://scenes/menu.tscn"
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter.tscn")
 ## The persistent hint while the match is played, and once it is over.
 const PLAY_FOOTER := "PAUSE FOR THE MENU"
+const ONE_DOWN := "%s DOWN"
+const YOU_DOWN := "YOU ARE DOWN"
+const BOTH_DOWN := "BOTH DOWN"
 const OVER_FOOTER := "JUMP FOR A REMATCH  ·  SWORD TO LEAVE"
 ## How the LOW guard and the duck are held, for the round's plate (MatchHud,
 ## THE ROUND): on one keyboard both seats' keys, on the shared actions a
@@ -94,6 +97,8 @@ var _away := false
 var _glide := MatchGlide.new()
 ## How each of them went down, and what slow motion sounds like.
 var _deaths := DuelDeaths.new()
+## Who came back last, and on which frame: two on one frame are said as two.
+var _returned := Vector2i(-1, -1)
 var _slow_sound := SlowSound.new()
 
 
@@ -540,11 +545,16 @@ func _on_death_retracted(victim: int, frame: int) -> void:
 	gore.wipe(victim, frame)
 	remains.give_back(fight.seats[victim].node as Fighter, victim, frame)
 	_deaths.give_back(victim)
-	hud.withdraw(_down(victim))
+	hud.withdraw(_said(victim, ONE_DOWN, YOU_DOWN))
+	hud.withdraw(BOTH_DOWN)
 
 
+## What the word is for a death: both, when the other one is down as well. Said
+## one after the other, a double kill read as the second one's alone.
 func _down(victim: int) -> String:
-	return _said(victim, "%s DOWN", "YOU ARE DOWN")
+	if not fight.is_fighter_alive(1 - victim):
+		return BOTH_DOWN
+	return _said(victim, ONE_DOWN, YOU_DOWN)
 
 
 ## What a seat is called in the band: ONE and TWO on one keyboard. A scene
@@ -578,6 +588,11 @@ func _on_initiative_changed(leader: int) -> void:
 func _on_fighter_respawned(slot: int, at: Vector2, _facing: int) -> void:
 	camera.shake(1.0, 0.16)
 	beacon.burst(slot, at)
+	var together := _returned.x == 1 - slot and _returned.y == fight.frame
+	_returned = Vector2i(slot, fight.frame)
+	if together:
+		hud.flash("BOTH RETURN", "BOTH BACK")
+		return
 	hud.flash(_said(slot, "%s RETURNS", "YOU RETURN"), _said(slot, "%s BACK", "YOU'RE BACK"))
 
 
