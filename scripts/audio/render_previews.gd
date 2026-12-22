@@ -32,7 +32,9 @@ func _initialize() -> void:
 		var buf := Voices.build_buffer(name)
 		var stream := Voices.build(name)
 		var path := "%s/%s.wav" % [OUT_DIR, name]
-		var err := stream.save_to_wav(path)
+		# What is heard: a loop also carries a frame for the mixer (Synth.to_wav).
+		var heard := Synth.to_wav(Synth.from_wav(stream), stream.mix_rate)
+		var err := heard.save_to_wav(path)
 		if err != OK:
 			printerr("could not write %s: %d" % [path, err])
 			failures += 1
@@ -67,7 +69,7 @@ func _render_music(failures: int) -> void:
 	for name: String in stems:
 		var buf: PackedFloat32Array = stems[name]
 		var stem_path := "%s/%s.wav" % [OUT_DIR, name]
-		if Synth.to_wav(buf, Music.RATE, true).save_to_wav(stem_path) != OK:
+		if Synth.to_wav(buf, Music.RATE).save_to_wav(stem_path) != OK:
 			printerr("could not write " + stem_path)
 			failures += 1
 			continue

@@ -156,6 +156,10 @@ combat — so the game gets this for free. `FighterAudio` claims the duel's mood
 (`GameAudio.set_mood(Mix.MOOD_DUEL, self)`); the claim lasts while the fighter
 is in the tree, so leaving a duel can never leave the menu in its mood.
 
+Every looping buffer is one frame longer than its loop, a copy of the first
+frame: the engine's mixer reads that far, and on Android reading past the
+buffer kills the app (`Synth.to_wav`).
+
 The loop joins seamlessly: notes are rendered into a buffer three seconds
 longer than the loop and the tail is then **folded back onto the head**
 (`Synth.fold_tail`), so a pluck ringing past the end rings into the start of

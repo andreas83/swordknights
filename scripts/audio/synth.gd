@@ -565,13 +565,22 @@ static func envelope(buf: PackedFloat32Array, slices: int = 8) -> PackedFloat32A
 ## Bakes a float buffer into 16-bit PCM. Not a stream: AudioStreamWAV holds the
 ## samples in memory, which on a phone is cheaper per voice than decoding Ogg
 ## and keeps the download at zero bytes of audio.
+##
+## A loop carries one frame more than it plays, a copy of its first. The
+## engine's mixer reads the frame *at* loop_end before it wraps to the second
+## (godot#124849, still so in 4.8). Without the copy that read is past the end
+## of the buffer: a wrong sample on a desktop, and on Android a dead app as
+## soon as the music has gone round. A copy and not a zero, or it clicks.
 static func to_wav(buf: PackedFloat32Array, rate: int = RATE,
 		loop: bool = false) -> AudioStreamWAV:
 	var n := buf.size()
 	var bytes := PackedByteArray()
-	bytes.resize(n * 2)
+	var guard := 1 if loop and n > 0 else 0
+	bytes.resize((n + guard) * 2)
 	for i: int in n:
 		bytes.encode_s16(i * 2, int(round(clampf(buf[i], -1.0, 1.0) * 32767.0)))
+	if guard == 1:
+		bytes.encode_s16(n * 2, bytes.decode_s16(0))
 
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
@@ -585,10 +594,13 @@ static func to_wav(buf: PackedFloat32Array, rate: int = RATE,
 	return stream
 
 
-## The inverse, for tests and the preview renderer.
+## The inverse, for tests and the preview renderer: what is heard, so without
+## a loop's extra frame.
 static func from_wav(stream: AudioStreamWAV) -> PackedFloat32Array:
 	var bytes := stream.data
 	var n := bytes.size() / 2
+	if stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+		n = stream.loop_end
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for i: int in n:

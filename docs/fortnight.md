@@ -167,3 +167,11 @@ at as rendered frames; four faults the tests had passed were fixed there.
 and set BLOOD.
 
 **For the owner.** "Nobody leaves in one piece" is a promise until day 3.
+
+**The same day, from the owner's phone: the app crashed once play started.**
+The engine's mixer reads one frame past the end of a looping sound, which a
+desktop forgives and Android need not (godot#124849, still so in 4.8). Our
+loops ended exactly at the end of their buffer. They now carry one frame more,
+a copy of the first (`Synth.to_wav`). With an unmapped page put behind the
+buffers here, the old build dies when a loop comes round and the new one plays
+on. *Not verified:* on the phone itself; there was no crash report to compare.

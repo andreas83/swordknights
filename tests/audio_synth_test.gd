@@ -96,7 +96,7 @@ func _check_every_voice() -> void:
 		_equal(stream.mix_rate, float(rate), "%s: stream mix rate" % name)
 		_equal(stream.stereo, false, "%s: stream is mono" % name)
 		_equal(stream.format, AudioStreamWAV.FORMAT_16_BITS, "%s: stream format" % name)
-		_equal(stream.data.size(), buf.size() * 2, "%s: stream byte length" % name)
+		_equal(_heard(stream).size(), buf.size() * 2, "%s: stream byte length" % name)
 
 
 ## Same parameters, same samples — always. The previews committed under
@@ -137,7 +137,16 @@ func _check_loop_points() -> void:
 			continue
 		_equal(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "%s: loop mode" % name)
 		_equal(stream.loop_begin, 0, "%s: loop begin" % name)
-		_equal(stream.loop_end, stream.data.size() / 2, "%s: loop end" % name)
+		_check_guard_frame(stream, name)
+
+
+## The mixer reads the frame at loop_end. It has to exist, or Android kills the
+## app, and to repeat the first, or every pass clicks.
+func _check_guard_frame(stream: AudioStreamWAV, name: String) -> void:
+	_equal(stream.data.size() / 2, stream.loop_end + 1, "%s: one frame past the loop" % name)
+	if stream.data.size() / 2 > stream.loop_end:
+		_equal(stream.data.decode_s16(stream.loop_end * 2), stream.data.decode_s16(0),
+			"%s: the frame past the loop repeats the first" % name)
 
 
 func _check_music_loop() -> void:
@@ -153,7 +162,8 @@ func _check_music_loop() -> void:
 		_equal(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "stem %d loops" % i)
 		# Both stems must be the same length to the sample, or the drum walks
 		# away from the oud after a few passes.
-		_equal(stream.data.size() / 2, Music.loop_samples(), "stem %d length" % i)
+		_equal(stream.loop_end, Music.loop_samples(), "stem %d length" % i)
+		_check_guard_frame(stream, "stem %d" % i)
 		var buf := Synth.from_wav(stream)
 		_true(Synth.peak(buf) <= CEILING, "stem %d peak %.3f" % [i, Synth.peak(buf)])
 		_true(Synth.rms(buf) > 0.01, "stem %d is not silent" % i)
@@ -182,8 +192,15 @@ func _check_previews_match_the_code() -> void:
 			_fail("%s: no preview at %s — run render_previews.gd" % [name, path])
 			continue
 		var stream := Voices.build(name)
-		_true(pcm == stream.data,
+		_true(pcm == _heard(stream),
 			"%s: the preview no longer matches the synthesis — re-render it" % name)
+
+
+## A stream's samples without the extra frame a loop carries for the mixer.
+func _heard(stream: AudioStreamWAV) -> PackedByteArray:
+	if stream.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		return stream.data
+	return stream.data.slice(0, stream.loop_end * 2)
 
 
 ## Minimal RIFF reader: returns the bytes of the `data` chunk.
