@@ -126,6 +126,7 @@ func _ready() -> void:
 	collision_mask = Tiles.MASK_SOLID | Tiles.MASK_ONE_WAY
 	add_to_group(GROUP)
 	add_to_group(MatchDusk.LIT)
+	FoeRim.dress(self)
 
 
 ## --- the contract -----------------------------------------------------------

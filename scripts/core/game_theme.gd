@@ -29,17 +29,19 @@ const REFERENCE := &"alcazar"
 ## `skyline`: which silhouettes ParallaxSky builds.
 ## `sky`: the sky's four bands by tone, top to bottom, or [] for the palette's
 ## own, which move with the level's hour.
+## `foe_rim`: the tone a foe is outlined in (FoeRim), or &"" where the stone is
+## bright enough to show a dark figure by itself.
 ## `moon`: a moon where the reference has its sun.
 const CATALOGUE := {
 	&"alcazar": {
 		"name": "THE ALCAZAR", "ramp": "", "atlas": "res://assets/tiles.png",
-		"skyline": &"domes", "sky": [], "moon": false,
+		"skyline": &"domes", "sky": [], "moon": false, "foe_rim": &"",
 	},
 	&"city_night": {
 		"name": "CITY NIGHT", "ramp": "res://themes/city_night/ramp.json",
 		"atlas": "res://themes/city_night/tiles.png",
 		"skyline": &"towers", "sky": [&"ink", &"shadow_pit", &"shadow_deep", &"shadow_warm"],
-		"moon": true,
+		"moon": true, "foe_rim": &"light_warm",
 	},
 }
 

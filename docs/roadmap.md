@@ -122,6 +122,12 @@ when the page closes -- a theme is never set under a standing scene. A duel
 or a run cannot yet name its own theme, and online it is each player's own,
 which is allowed because a theme changes nothing two peers must agree on.
 
+A foe is dark on dark there, so City Night outlines him: the recipe's
+`foe_rim` names a tone and `FoeRim` draws one world pixel of it round every
+foe. The Alcázar names none and is drawn exactly as before.
+`tests/unit/test_foe_rim.gd` holds each theme's rim, or its stone, to a
+distance a glance can read.
+
 Known to be wrong in City Night today: the hour's grade still pulls toward
 crimson (2); the brazier is still a brazier; the HUD's dim lines were tuned
 against a crimson sky and are faint on this one; the campaign's tower is not
