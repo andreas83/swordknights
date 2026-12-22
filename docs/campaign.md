@@ -8,8 +8,11 @@ II–V exist as playable-shaped ASCII drafts in
 [`docs/campaign/drafts/`](campaign/drafts/), each with a static stand-in that
 `LevelReachability` already proves today.
 
-Nothing here is built yet except Chapter I, the Sun Terrace, which stays as it
-is. Anything named below that does not exist is marked **(to be built)**.
+All of it is built: the five chapters and the finale, in the order
+`scripts/campaign/campaign.gd` lists them. Chapter I, the Sun Terrace, stayed
+as it was. The plan is kept as written, with *As built* notes where the game
+came out differently; anything named below that still does not exist is marked
+**(to be built)**.
 
 ![The five chapters, dressed and lit by the game's own world renderer](campaign/chapters.png)
 
@@ -1161,7 +1164,7 @@ A missed final parry costs a heart and he gathers the beam again after 3 s.
 whine as the Glassbearer's; in the dark, the music drops to its bed stem
 (`AudioDirector.set_intensity(0)`); the finale's beam is a rising tone and the
 cracked disc is `masonry` under `sword_hit`; the release is
-`level_complete`, then a `sunrise` voice (to be built).
+`level_complete`, then a `sunrise` voice.
 
 #### As built
 
@@ -1356,7 +1359,7 @@ in the next shaft. A moving gate or lift draws its own contact shadow, as the
 characters do; the static shadow mask is not re-solved.
 
 **Audio:** the plate's click (`masonry` 1.8, −10 dB); the chain (a `chain`
-voice (to be built), Karplus–Strong on a short delay); the slam (`land_hard`
+voice, Karplus–Strong on a short delay); the slam (`land_hard`
 0.8 under `masonry`).
 
 **Reachability.** The proof must model, in order:
@@ -1812,7 +1815,7 @@ thing they guard broken (`CLAUDE.md`).
 1. **Grades.** The multiply along `MatchDusk.DUSK`, a `NIGHT` endpoint and
    `NIGHT_SKY_STOPS` in `Palette`, shadow reach per grade, the horizon row,
    no-sun (skip the solve), and the lit group for actors, lights, beams and
-   bolts. *Done when* `tests/unit/test_time_of_day.gd` (to be built) shows
+   bolts. *Done when* `tests/unit/test_time_of_day.gd` shows
    each grade's multiply and sky, no lit mask pixel below a horizon, an all-
    shade mask with no solve at night, and every lit-group node unmultiplied —
    and a 1:1 screenshot of each chapter from `tools/screenshot.gd` reads every
@@ -1827,14 +1830,14 @@ thing they guard broken (`CLAUDE.md`).
 4. **Counterweights.** Plates, gates (never closing on a body), lifts, the
    visible counterweight; respawn resets them, latches stay; and the proof:
    two-phase doors and the race with 25% slack. *Done when*
-   `tests/unit/test_counterweights.gd` (to be built) plays a race won and lost
+   `tests/unit/test_counterweights.gd` plays a race won and lost
    in the real scene, proves Chapter II's races against their holds, and
    refuses a race with 10% slack.
 5. **Crumbling stone.** The fuse on feet, the chain, the foes' rules, the
    respawn; the transient stand and the collapse audit. *Done:*
    `tests/unit/test_crumbling.gd` shows a walker falls and a runner does not,
    and refuses a four-slab run between single stones.
-6. **The Bastion.** *Done when* `tests/unit/test_bastion.gd` (to be built)
+6. **The Bastion.** *Done when* `tests/unit/test_bastion.gd`
    pins, the way `tests/unit/test_patrol.gd` and `tests/unit/test_specials.gd`
    pin the sentinel: the shove's tell is `WINDUP_TIME`; front blows clang; two
    plunges kill; the turn exposes his back for longer than a swing's lead; the
