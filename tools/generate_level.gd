@@ -6,6 +6,9 @@ extends SceneTree
 ##       --seed 1234 --length 160 --difficulty 0.6
 ##
 ##     godot --headless --path . --script tools/generate_level.gd -- \
+##       --seed 1234 --full        # with the campaign's beats, as Endless plays it
+##
+##     godot --headless --path . --script tools/generate_level.gd -- \
 ##       --seed 1234 --out levels/level_gen_1234.txt
 ##
 ## With no --out the ASCII goes to stdout, which makes the generator diffable
@@ -22,6 +25,7 @@ var _length := DEFAULT_LENGTH
 var _difficulty := DEFAULT_DIFFICULTY
 var _out := ""
 var _quiet := false
+var _full := false
 var _show_envelope := false
 var _seed_given := false
 
@@ -39,7 +43,7 @@ func _initialize() -> void:
 	if _show_envelope:
 		_print_envelope()
 
-	var result := LevelGenerator.build(_seed, _length, _difficulty)
+	var result := LevelGenerator.build(_seed, _length, _difficulty, _full)
 	if not bool(result["ok"]):
 		printerr(String(result["reason"]))
 		quit(1)
@@ -114,6 +118,9 @@ func _parse_args() -> bool:
 			"--envelope":
 				_show_envelope = true
 				i += 1
+			"--full":
+				_full = true
+				i += 1
 			"--quiet":
 				_quiet = true
 				i += 1
@@ -133,6 +140,7 @@ func _usage() -> String:
   --length <tiles>      target level width, minimum %d (default: %d)
   --difficulty <0..1>   how hard the beats are allowed to be (default: %.1f)
   --out <path>          write a .txt instead of printing to stdout
+  --full                with the campaign's beats too, as Endless builds them
   --envelope            also report the reach envelope read out of Tuning
   --quiet               suppress the progress notes on stderr
   --help                this text""" % [

@@ -201,7 +201,9 @@ way to the door, and none can trap you.
 
 **Endless** is a descent: each ruin you escape leads down into a new one, a
 step harder, from a gentle first ruin up to the generator's hardest. The ruin
-number and its seed sit bottom-left, and the first seed replays the whole run.
+number, the deepest you have got and the seed sit bottom-left, and the first seed
+replays the whole run. Deeper ruins bring the campaign's own foes and mechanisms:
+crumbling stone, plates and gates, the Bastion, the Caracal.
 
 The local duel is a tug of war in the spirit of *Nidhogg*: one hit kills, and
 every kill sends the world scrolling toward the killer's gate. Both players

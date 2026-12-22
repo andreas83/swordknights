@@ -8,9 +8,11 @@ extends GutTest
 ## line from both sides:
 ##
 ## - **Nothing without a mechanism takes the new path.** Every level in levels/
-##   with no mechanism in it, and every ruin the generator builds, has an
-##   empty model. A campaign chapter built on plates and gates takes the
-##   masked path, as it must, and is proved by its own tests.
+##   with no mechanism in it, and every ruin the generator builds of its first
+##   nine beats, has an empty model. (Endless asks for the campaign's beats as
+##   well, some of which are mechanisms: test_full_ruins.gd.) A campaign
+##   chapter built on plates and gates takes the masked path, as it must, and
+##   is proved by its own tests.
 ## - **The old path gives the old answers.** The Sun Terrace's proof and four
 ##   Endless ruins are pinned to numbers taken from the proof on the commit
 ##   before the framework landed: states explored, the audit's states, the

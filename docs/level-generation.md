@@ -67,6 +67,32 @@ beats. Every segment declares:
 | `water_basin` | 0 | 0.65 | a brim-full basin — no lip to scramble onto |
 | `grab_wall` | +4 | 0.75 | a vertical face exactly `grab_rise()` tall |
 
+### The campaign's beats
+
+Endless builds with four more, asked for with `full` (`--full` on the command
+line). Without it the generator is what it always was, cell for cell, which is
+what `test_reach_guard_rail.gd` pins.
+
+| Segment | Difficulty | What it is |
+|---|---|---|
+| `tired_deck` | 0.40 | one or two runs of crumbling stone over a chasm, a two-wide pier between |
+| `gatehouse` | 0.50 | a plate on a pedestal, and a gate under a wall one row too tall to grab from it; from 0.6 the gate holds for a time instead of latching |
+| `bastion_post` | 0.65 | a Bastion, with room to be shoved into |
+| `cat_run` | 0.75 | a Caracal, on ground wide enough for her pounce |
+
+- **One family of mechanism a ruin**, crumbling stone or gates, drawn per
+  seed (`LevelGenerator.FAMILIES`). It is the campaign's rule for a chapter,
+  and every wire can double what the proof searches while the player waits.
+- **More foes the deeper it is**, because the Bastion's and the Caracal's beats
+  come into reach as the dial climbs: about two foes in the first ruin and six
+  in the sixth. With the guard alone, ruin six held no more than ruin one.
+- **Two proofs are taken small.** Each deck is audited by `CrumbleAudit` as a
+  level of its own, because a run changes no cell outside its deck. A secret is
+  audited with the wires at rest, because its room is a pocket off one floor.
+  Asked of the whole ruin, the two took up to sixteen seconds.
+
+`tests/unit/test_full_ruins.gd` holds all of this.
+
 ### Why chaining cannot leave a seam
 
 Two properties do it, and neither depends on the generator being careful:
@@ -481,7 +507,8 @@ A fresh seed is rolled each entry and shown bottom-left for the whole level, so
 a good roll can be written down and replayed:
 
 ```
-godot --headless --path . --script tools/generate_level.gd -- --seed <that one>
+godot --headless --path . --script tools/generate_level.gd -- \
+  --seed <that one> --length 170 --difficulty <its difficulty> --full
 ```
 
 Set `seed_override` on the scene to pin one from the editor.
@@ -497,11 +524,14 @@ within-level ramp (55% → 100% of the request) stacks with that, so each ruin
 opens a little easier than the last one ended — a breather at every door —
 and still opens harder than the last one opened. Ruin *n*'s seed is
 `GeneratedGame.next_seed(first, n)`, so the seed on screen for ruin 1 pins
-the whole descent; the readout shows `RUIN n · SEED s` for the ruin in play.
+the whole descent; the readout shows `RUIN n · BEST m` over the seed of the ruin
+in play. The best is the most ruins escaped in one descent, saved as each door is
+reached (`EndlessRecord`). A build that shows the dev tools adds the columns, beats
+and difficulty.
 `tests/unit/test_endless_descent.gd` escapes a ruin through the real jump
 press and checks where it leads.
 
-Some seeds worth looking at, all at the default length 170:
+Some seeds worth looking at, all at length 170 and without `--full`:
 
 | Seed | Difficulty | Why |
 |---|---|---|
@@ -536,6 +566,8 @@ godot --headless --path . --script tests/level_solvability_test.gd
 | `level_difficulty_test` | the vocabulary gate, hazard and guard density, gap and rise sizes, both ends of the dial playable |
 | `level_solvability_test` | 240 seeds across four lengths and six difficulties, independently re-verified |
 | `unit/test_secret_proof.gd` | the secret audit on the Sun Terrace, and one broken level per clause |
+| `unit/test_full_ruins.gd` | the campaign's beats in Endless: proved, wired, one family a ruin, more foes with depth |
+| `unit/test_endless_record.gd` | the deepest descent, kept |
 | `unit/test_secret_generator.gd` | where Endless hides a secret, and that it moves nothing else |
 | `unit/test_reach_mechanisms.gd` | the proof over a channel mask, on a toy plate and gate and a trapdoor |
 | `unit/test_reach_guard_rail.gd` | levels without mechanisms proved exactly as before the framework |

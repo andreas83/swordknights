@@ -45,6 +45,11 @@ const RELIC := "*"
 const EXIT := "D"
 const TORCH := "t"
 const PATROL := "p"
+const CARACAL := "j"
+const BASTION := "w"
+const CRUMBLING := ","
+const PLATE := "o"
+const GATE := "!"
 
 
 ## --- vertical layout -------------------------------------------------------
@@ -60,6 +65,17 @@ const BEDROCK_ROWS := 2      ## Solid rows kept under the deepest pit.
 const BASE_ROW := SKY_ROWS + MAX_HEIGHT
 
 const ROWS := BASE_ROW + PIT_DEPTH + BEDROCK_ROWS + 1
+
+
+## The stone between two crumbling runs, the plate's pedestal and the wall over
+## a gate, in columns.
+const DECK_PIER := 2
+const PEDESTAL := 2
+const GATE_DEPTH := 2
+## From this difficulty a gate's wire holds for a time instead of latching.
+const RACE_FROM := 0.6
+## What a race loses stepping off the pedestal and finding its stride, in frames.
+const RACE_START := 30.0
 
 
 ## Row of the topmost solid tile of ground at `height`.
@@ -115,7 +131,31 @@ static func gap_limit(difficulty: float) -> int:
 
 ## `difficulty` is the segment's intrinsic hardness on the same 0..1 scale the
 ## generator is asked for; `ascent` is a hint for the chainer, not a promise.
-static func templates() -> Array[Dictionary]:
+##
+## `full` adds the campaign's own beats -- its foes, its tired stone, its gates
+## -- which is what Endless plays. They are a second list rather than four more
+## lines of the first because the first is what the proof is pinned to: four
+## ruins of it, cell for cell (tests/unit/test_reach_guard_rail.gd), and that
+## test is worth more than one list. The new beats' hardnesses sit where the
+## descent brings one in at a time: stone and gates in the first ruins, the
+## Bastion after them, the Caracal from about the third.
+static func templates(full: bool = false) -> Array[Dictionary]:
+	var out := _first_templates()
+	if full:
+		out.append_array([
+			{"id": "tired_deck", "difficulty": 0.40, "ascent": 0,
+				"teaches": "keep moving"},
+			{"id": "gatehouse", "difficulty": 0.50, "ascent": 0,
+				"teaches": "a plate and the gate that carries its mark"},
+			{"id": "bastion_post", "difficulty": 0.65, "ascent": 0,
+				"teaches": "over the top of a shield"},
+			{"id": "cat_run", "difficulty": 0.75, "ascent": 0,
+				"teaches": "the backstep"},
+		] as Array[Dictionary])
+	return out
+
+
+static func _first_templates() -> Array[Dictionary]:
 	return [
 		{"id": "terrace", "difficulty": 0.00, "ascent": 0,
 			"teaches": "run and jump"},
@@ -151,8 +191,29 @@ static func fits(id: String, entry: int) -> bool:
 			return entry + step_rise() <= MAX_HEIGHT
 		"relic_alcove":
 			return entry + hop_rise() <= MAX_HEIGHT
+		"gatehouse":
+			return surface_row(entry) >= gate_wall()
 		_:
 			return true
+
+
+## How tall the wall over a gate stands from the floor: one more than a ledge
+## grab from the top of the plate's pedestal, or the gate would be a thing to
+## climb over.
+static func gate_wall() -> int:
+	return hop_rise() + grab_rise() + 1
+
+
+## How many wires a segment costs the proof: each doubles the states it may have
+## to search, so the generator keeps a budget of them.
+static func wires_of(spec: Dictionary) -> int:
+	match String(spec["id"]):
+		"tired_deck":
+			return int(spec["params"]["runs"])
+		"gatehouse":
+			return 1
+		_:
+			return 0
 
 
 ## Resolves a template into a concrete segment spec. Every random choice this
@@ -166,7 +227,7 @@ static func instantiate(id: String, entry: int, difficulty: float,
 		return {}
 
 	var difficulty_of := {}
-	for template: Dictionary in templates():
+	for template: Dictionary in templates(true):
 		difficulty_of[String(template["id"])] = float(template["difficulty"])
 
 	var params := {}
@@ -256,6 +317,42 @@ static func instantiate(id: String, entry: int, difficulty: float,
 			params = {"left": left, "pedestal": pedestal, "right": right,
 				"torch": _maybe_torch(rng, left)}
 
+		"tired_deck":
+			# A run's ends must meet two of stone (CrumbleAudit), so that with it
+			# gone there is still a runway either side of the hole it leaves.
+			var left := _pick(rng, 3, 4, 1.0 - difficulty)
+			var runs := _pick(rng, 1, 2, difficulty)
+			var slabs := _pick(rng, 2, mini(3, gap_limit(difficulty)), difficulty)
+			var right := _pick(rng, 3, 5, 1.0 - difficulty)
+			width = left + runs * slabs + (runs - 1) * DECK_PIER + right
+			params = {"left": left, "runs": runs, "slabs": slabs, "right": right,
+				"torch": _maybe_torch(rng, left)}
+
+		"gatehouse":
+			var left := _pick(rng, 3, 4, 1.0 - difficulty)
+			var run := _pick(rng, 3, 6, difficulty)
+			var right := _pick(rng, 3, 4, 1.0 - difficulty)
+			width = left + PEDESTAL + run + GATE_DEPTH + right
+			# Early gates latch. Later ones fall again: a race, with the hold the
+			# race's own arithmetic asks for and half as much again.
+			var hold := 0.0
+			if difficulty >= RACE_FROM:
+				var frames := (float(run + 2) * ReachRace.RUN_TILE + RACE_START) * 1.5
+				hold = snappedf(frames / ReachRace.SLACK / 60.0, 0.1)
+			params = {"left": left, "run": run, "right": right, "hold": hold,
+				"torch": _maybe_torch(rng, left)}
+
+		"bastion_post":
+			# Room in front of him to be shoved into, and behind him to turn in.
+			var before := _pick(rng, 5, 6, 1.0 - difficulty)
+			width = before + _pick(rng, 4, 5, 1.0 - difficulty)
+			params = {"at": before, "torch": _maybe_torch(rng, before - 1)}
+
+		"cat_run":
+			# A pounce covers five tiles: she needs them, and so does the prince.
+			width = _pick(rng, 10, 13, 1.0 - difficulty)
+			params = {"torch": _maybe_torch(rng, 4)}
+
 		_:
 			return {}
 
@@ -313,6 +410,14 @@ static func stamp(canvas: Canvas, x0: int, spec: Dictionary) -> Array[Dictionary
 			marks = _stamp_guard_post(canvas, x0, spec)
 		"relic_alcove":
 			marks = _stamp_relic_alcove(canvas, x0, spec)
+		"tired_deck":
+			marks = _stamp_tired_deck(canvas, x0, spec)
+		"gatehouse":
+			marks = _stamp_gatehouse(canvas, x0, spec)
+		"bastion_post":
+			marks = _stamp_foe_floor(canvas, x0, spec, "bastion", int(spec["params"]["at"]))
+		"cat_run":
+			marks = _stamp_foe_floor(canvas, x0, spec, "caracal", int(spec["width"]) - 4)
 		_:
 			push_error("unknown segment id '%s'" % str(spec.get("id", "?")))
 	return marks
@@ -490,6 +595,59 @@ static func _stamp_relic_alcove(canvas: Canvas, x0: int, spec: Dictionary) -> Ar
 
 	var marks := _torch_marks(canvas, spec, x0, entry)
 	marks.append({"kind": "relic", "cell": Vector2i(pedestal_x, niche_row)})
+	return marks
+
+
+## Runs of crumbling stone over a chasm, a two-wide pier between them: a floor
+## for as long as it is run over.
+static func _stamp_tired_deck(canvas: Canvas, x0: int, spec: Dictionary) -> Array[Dictionary]:
+	var entry: int = spec["entry"]
+	var slabs: int = spec["params"]["slabs"]
+	var runs: int = spec["params"]["runs"]
+	for i: int in int(spec["width"]):
+		_ground(canvas, x0 + i, entry)
+	var x := x0 + int(spec["params"]["left"])
+	for _run: int in runs:
+		for i: int in slabs:
+			canvas.fill_column(x + i, 0, ROWS - 1, EMPTY)
+			canvas.set_cell(x + i, surface_row(entry), CRUMBLING)
+		x += slabs + DECK_PIER
+	return _torch_marks(canvas, spec, x0, entry)
+
+
+## A plate on a pedestal, and past it a wall too tall to climb with a gate at its
+## foot. The same mason's mark is cut under the plate and over the gate; which
+## one is the generator's to give, since it is a wire of the whole level's.
+static func _stamp_gatehouse(canvas: Canvas, x0: int, spec: Dictionary) -> Array[Dictionary]:
+	var entry: int = spec["entry"]
+	var mark := str(int(spec["params"].get("wire", 1)))
+	for i: int in int(spec["width"]):
+		_ground(canvas, x0 + i, entry)
+
+	var plate_x := x0 + int(spec["params"]["left"])
+	for i: int in PEDESTAL:
+		_ground(canvas, plate_x + i, entry + hop_rise())
+	var top := surface_row(entry + hop_rise())
+	canvas.set_cell(plate_x, top, PLATE)
+	canvas.set_cell(plate_x, top + 1, mark)
+
+	var floor_row := surface_row(entry)
+	var gate_x := plate_x + PEDESTAL + int(spec["params"]["run"])
+	for i: int in GATE_DEPTH:
+		canvas.fill_column(gate_x + i, floor_row - gate_wall(), floor_row - 3, SOLID)
+	canvas.fill_column(gate_x, floor_row - 2, floor_row - 1, GATE)
+	canvas.set_cell(gate_x, floor_row - 3, mark)
+	return _torch_marks(canvas, spec, x0, entry)
+
+
+## Flat ground with one foe on it, `at` columns in.
+static func _stamp_foe_floor(canvas: Canvas, x0: int, spec: Dictionary, kind: String,
+		at: int) -> Array[Dictionary]:
+	var entry: int = spec["entry"]
+	for i: int in int(spec["width"]):
+		_ground(canvas, x0 + i, entry)
+	var marks := _torch_marks(canvas, spec, x0, entry)
+	marks.append({"kind": kind, "cell": Vector2i(x0 + at, stand_row(entry))})
 	return marks
 
 

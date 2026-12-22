@@ -11,8 +11,8 @@ extends Node2D
 ## Every entry picks a new seed, and the seed is on screen for as long as the
 ## level is: a generator is only useful if a good roll can be reported and
 ## played again. `godot --headless --script tools/generate_level.gd --
-## --seed <n>` reproduces exactly what was played, and `seed_override` pins a
-## seed from the editor.
+## --seed <n> --length 170 --difficulty <d> --full` reproduces exactly what was
+## played, and `seed_override` pins a seed from the editor.
 ##
 ## ## The descent
 ##
@@ -27,6 +27,11 @@ extends Node2D
 ##
 ## Ruin n's seed follows from ruin 1's (`next_seed()`), so a pinned seed pins
 ## the whole descent and the readout's seed is still the one to report.
+##
+## A ruin is built of the campaign's beats as well as the generator's first nine
+## (LevelGenerator.build(), `full`): its foes, more of them the deeper it is, and
+## one family of its mechanisms -- crumbling stone or gates -- a ruin. The
+## deepest descent is kept (EndlessRecord) and stands beside the depth.
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
@@ -52,6 +57,10 @@ var depth: int = 1
 ## Test seam: what leaving a ruin that would not generate does instead of
 ## changing to the title screen.
 var leave := Callable()
+## Test seam, set before _ready: where the deepest descent is kept.
+var record_path := ""
+
+var record: EndlessRecord
 
 var _first_seed: int = 0
 var _stranded := false
@@ -78,6 +87,7 @@ func current_difficulty() -> float:
 func _ready() -> void:
 	_first_seed = seed_override if seed_override != 0 else _fresh_seed()
 	seed_value = _first_seed
+	record = EndlessRecord.open(record_path)
 	_readout = Readout.new()
 	_mount_readout()
 	_build()
@@ -95,10 +105,11 @@ func _descend() -> void:
 
 
 func _build() -> void:
-	var result := LevelGenerator.build(seed_value, length, current_difficulty())
+	var result := LevelGenerator.build(seed_value, length, current_difficulty(), true)
 	_readout.seed_value = seed_value
 	_readout.difficulty = current_difficulty()
 	_readout.depth = depth
+	_readout.best = record.best
 	_readout.queue_redraw()
 
 	if not bool(result["ok"]):
@@ -125,6 +136,7 @@ func _build() -> void:
 	_game.restart_label = "RESTART RUIN"
 	if leave.is_valid():
 		_game.leave = leave
+	_game.level_completed.connect(_on_escaped)
 	add_child(_game)
 
 	_readout.level_name = level.name
@@ -136,6 +148,13 @@ func _build() -> void:
 		seed_value, level.cols, _readout.beats, int(result["attempts"]),
 		String((result["report"] as Dictionary).get("reason", "")),
 	])
+
+
+## The door reached: the descent is this deep now, whatever is pressed next.
+func _on_escaped(_elapsed: float, _relics: int, _relics_total: int) -> void:
+	if record.escaped(depth, _first_seed):
+		_readout.best = record.best
+		_readout.queue_redraw()
 
 
 ## A ruin that would not generate leaves a screen with no game on it, so no
@@ -198,6 +217,11 @@ class Readout extends Control:
 	var seed_value: int = 0
 	var difficulty: float = 0.0
 	var depth: int = 1
+	## Ruins escaped in the deepest descent yet; 0 for none.
+	var best: int = 0
+	## Whether the generator's own numbers are shown under the seed: to whoever is
+	## working on the game, and never to a player.
+	var bench := ModeRegistry.shows_dev_tools()
 	var level_name: String = ""
 	var beats: int = 0
 	var columns: int = 0
@@ -237,10 +261,17 @@ class Readout extends Control:
 					UiFont.Cut.MICRO, Palette.paper, UiFont.Align.LEFT, 0.7)
 			return
 
-		UiFont.draw_text(self, "RUIN %d  ·  SEED %d" % [depth, seed_value],
-			Vector2(left, bottom - 14.0),
+		UiFont.draw_text(self, headline(), Vector2(left, bottom - 14.0),
 			UiFont.Cut.TEXT, Palette.paper, UiFont.Align.LEFT, 0.7)
-		UiFont.draw_text(self,
-			"%d COLS  %d BEATS  DIFF %.2f" % [columns, beats, difficulty],
-			Vector2(left, bottom - 5.0), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.light_soft, 0.75), UiFont.Align.LEFT, 0.7)
+		UiFont.draw_text(self, small_print(), Vector2(left, bottom - 5.0),
+			UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.75),
+			UiFont.Align.LEFT, 0.7)
+
+	func headline() -> String:
+		return "RUIN %d" % depth if best <= 0 else "RUIN %d  ·  BEST %d" % [depth, best]
+
+	func small_print() -> String:
+		var words := "SEED %d" % seed_value
+		if bench:
+			words += "  ·  %d COLS  %d BEATS  DIFF %.2f" % [columns, beats, difficulty]
+		return words
