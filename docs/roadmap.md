@@ -105,6 +105,9 @@ atlas's copy had three tones the real one had never heard of. They read
 
 ## Phase 1 — themes
 
+*Next: a whole design of its own for every level, not only a theme: days 15 to 32
+of [`fortnight.md`](fortnight.md). Where the two differ, that plan holds.*
+
 A theme is a directory of data, not code: a ramp, the atlas baked from it,
 and a recipe for the four things below. (Not a class called `Theme`: Godot's
 UI already has one.)

@@ -109,6 +109,60 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 - Until then a day touches the README only where it would otherwise be wrong, and leaves the page alone.
 - *Done when:* every claim has been checked against the build, the page has been looked at at phone and desktop width, its links work, and the live page is seen to have changed after the push.
 
+### Follow-up: every level a design of its own (days 15 to 32)
+
+*The owner's request, 2026-12-22: a comic-like level, a city night unlike the rest, the Aladdin level we have, and so on, with many new details; and, the same day: "not only a different theme but a whole different design".* It starts when day 14 is done, by the same routine, one day per session. Day 14 still finishes the game as it is then.
+
+**What is missing.** A theme (`GameTheme`) repaints one design: ramp, tiles and skyline, chosen once for the whole game. The layouts, the masonry, the way things are drawn, the display and the music are the Alcázar's everywhere (`docs/roadmap.md`, *Phase 1*).
+
+**What a design is.** Each level has all seven of its own, and a level that shares one with another is not finished:
+1. **Layout:** ground composed for the place, not the old strip in new paint.
+2. **Architecture:** what it is built of, and what stands in it.
+3. **Drawing:** line, shade and light; how a thing is drawn and not only its colour.
+4. **One rule** that changes how a fight there goes, and one thing to do nowhere else.
+5. **People:** what the fighters wear there, who watches, and which foes in the Adventure.
+6. **Display:** lettering, round plate, transitions and the word for a kill.
+7. **Sound:** ambience, footsteps, music.
+
+| Level | Design | Drawing | Layout and rule |
+|---|---|---|---|
+| Tug of War | **The Alcázar**, the Arabian Nights | hard gold light, long cast shadows | courtyards and a bazaar; awnings that throw you up |
+| Rooftops | **City Night** | black shapes, light only from neon and windows, wet reflections | roofs at many heights, fire escapes; a train through the middle, on a timetable |
+| *new strip* | **The Comic** | ink of varying weight, dots, flat colour, white gutters | a page of panels; the gutters are the pits, and a panel can be knocked over |
+| Clockwork Well | The Works *(proposal)* | cut-away engineering drawing, lit from the furnace below | climbs through turning wheels; the floor is the machine |
+| Floodgates | The Drowned Garden *(proposal)* | brush and wash, soft edges, rain | islands and lily pads that sink under who stands too long |
+| Aqueduct | The High Pass *(proposal)* | pale paper, few lines, much emptiness | a rope bridge over a drop; planks go, and the wind can be seen coming |
+
+The first three designs are the owner's wish. The other three, and every rule in the last column, are proposals.
+
+**Rules for all of it**
+- **The fighters move the same everywhere.** `Tuning` and `DuelTuning` do not change, so what a player's thumbs know holds in every level. Layouts and rules do change: each is proved again by the strip, CPU and reachability suites, and new rules are simulation (snapshot, checksum, protocol, known to the CPU).
+- **Test for a design:** in grey, at phone size, with the fighters taken out, nobody confuses two levels.
+- **At least ten details each**, three of which move and two of which answer to a fight: a window goes dark at a scream, a frog leaves, snow comes off a ledge. Those are presentation only.
+- **The fight is read first.** Blood, blade, glint and both seats' colours keep their distance from every new ground, and decoration never looks like a ledge.
+- `docs/art-direction.md` describes the Alcázar. Each design gets a page of its own there before it is built, and may break the Alcázar's rules, not its own.
+- Nothing is copied: no character, name, logo or lettering of anybody's comic, film or city.
+- Frame cost is measured for each design against the Alcázar's.
+
+**Day 15 — Six pictures first.** One rendered frame per design, as it is meant to look, with its page in `docs/art-direction.md`. No game code. *For the owner:* yes, no or change, per picture. Without an answer, start with the three that were asked for.
+
+**Day 16 — A level brings its own design.** Each strip and chapter names its design, set before its scene is built and put back after: tiles, architecture, drawing, display, sound. SETTINGS, THEME goes. Endless draws one from the seed.
+*Done when:* the Alcázar goes through it pixel-identical, going between levels leaves nothing behind, and a design with one of the seven missing fails a test.
+
+**Then level by level.** On its first day the layout and the rule, proved, in plain blocks; then architecture and drawing; then people, display and details.
+- **Days 17 to 19 — City Night.**
+- **Days 20 to 22 — The Comic.** The lettering never covers a blade.
+- **Days 23 and 24 — The Alcázar**, richer: it is the oldest and must not end up the plainest.
+- **Days 25 and 26 — The Works.**
+- **Days 27 and 28 — The Drowned Garden.**
+- **Days 29 and 30 — The High Pass.**
+
+*Each done when:* all seven are its own, the suites are green on its layout, and its frames have been looked at beside the finished ones. The Adventure's chapters keep their proven layouts at first and get the design; new rooms for them are the next plan's.
+
+**Day 31 — What each sounds like.** Through `GameAudio.cue()`.
+
+**Day 32 — Side by side.** All six on one contact sheet, in colour and in grey; fix the two weakest. Bot matches on all six. Then the public page's and the README's pictures once more, because day 14's no longer show the game.
+
 ### If a day finishes early
 Take one, never more: a boss execution for the Eclipse · blood footprints · sword stuck in a wall that must be pulled out · trousers fall down on a LOW parry · a duel strip that is one long banquet table · a guard asleep standing up.
 
