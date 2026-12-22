@@ -14,6 +14,11 @@ extends RefCounted
 ## scripts/world/bloodshed.gd) and by nothing that decides one. Two players
 ## online may have chosen differently and are still in the same fight.
 ##
+## ## The most there may be
+##
+## A player who is not old enough for a level is not offered it (PlayerAge):
+## allow() caps what is in use and what next() steps through, whatever is saved.
+##
 ## ## The file
 ##
 ## user://gore.cfg, the level as a word, read at boot like the assists and for
@@ -29,6 +34,8 @@ const SECTION := "gore"
 const DEFAULT := Amount.BRUTAL
 
 static var _level := DEFAULT
+## The most this player may be shown (allow()).
+static var _most := Amount.BRUTAL
 ## Whether the player has still to be asked. False until a boot finds no
 ## answer, so a menu built by a test or a tool is the menu, not the question.
 static var _unasked := false
@@ -36,15 +43,25 @@ static var _path := ""
 
 
 static func level() -> Amount:
-	return _level
+	return mini(_level, _most) as Amount
+
+
+## Caps the level at `amount`. Not saved: it follows from the player's age, which
+## is.
+static func allow(amount: Amount) -> void:
+	_most = amount
+
+
+static func most() -> Amount:
+	return _most
 
 
 static func is_off() -> bool:
-	return _level == Amount.OFF
+	return level() == Amount.OFF
 
 
 static func is_brutal() -> bool:
-	return _level == Amount.BRUTAL
+	return level() == Amount.BRUTAL
 
 
 static func is_unasked() -> bool:
@@ -56,13 +73,14 @@ static func word(of: Amount) -> String:
 	return String(Amount.keys()[of])
 
 
-## The level `by` steps from the one in use, round the ends.
+## The level `by` steps from the one in use, round the ends of what is allowed.
 static func next(by: int) -> Amount:
-	return wrapi(_level + by, 0, Amount.size()) as Amount
+	return wrapi(level() + by, 0, _most + 1) as Amount
 
 
 ## Uses `chosen` and saves it at once, which also answers the question.
 static func choose(chosen: Amount) -> Error:
+	chosen = mini(chosen, _most) as Amount
 	use(chosen)
 	_unasked = false
 	var file := ConfigFile.new()
@@ -96,5 +114,6 @@ static func load_saved(at: String = "") -> bool:
 ## Test seam: the default, nothing to ask, saving to the default path again.
 static func reset() -> void:
 	_level = DEFAULT
+	_most = Amount.BRUTAL
 	_unasked = false
 	_path = ""

@@ -8,6 +8,15 @@ extends GutTest
 const BOOT_SCENE_PATH := "res://scenes/boot.tscn"
 
 
+## A first start is City Night, with the first start's questions open and no
+## blood until they are answered: none of it is for the tests after this one.
+func after_each() -> void:
+	GameTheme.reset()
+	Assist.reset()
+	Gore.reset()
+	PlayerAge.reset()
+
+
 func test_boot_scene_resource_exists() -> void:
 	assert_true(
 		ResourceLoader.exists(BOOT_SCENE_PATH),

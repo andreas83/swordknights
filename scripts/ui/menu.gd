@@ -43,6 +43,7 @@ const REPEAT_DELAY := 0.26
 ## Depth of the lintel across the top, before its scalloped fringe.
 const LINTEL_HEIGHT := 9.0
 const SETTINGS_ID := "settings"
+const CREDITS_ID := "credits"
 ## The figure editor. Like SETTINGS it is not a mode -- nothing is played there --
 ## so it is a row of this menu rather than an entry in ModeRegistry.
 const WARDROBE_SCENE := "res://scenes/wardrobe.tscn"
@@ -68,6 +69,8 @@ var _repeat := 0.0
 var _rows: Array[Dictionary] = []
 var _settings: SettingsPanel
 var _note: GoreNote
+var _age: AgeNote
+var _credits: CreditsPage
 var _update: UpdateCheck
 var _offer: Dictionary = {}
 var _offer_rect := Rect2()
@@ -101,12 +104,26 @@ func _ready() -> void:
 	_settings.closed.connect(_close_settings)
 	add_child(_settings)
 
+	_credits = CreditsPage.new()
+	_credits.name = "CreditsPage"
+	_credits.visible = false
+	_credits.closed.connect(queue_redraw)
+	add_child(_credits)
+
 	# The first start's question, over a title that waits for the answer.
 	_note = GoreNote.new()
 	_note.name = "GoreNote"
-	_note.visible = Gore.is_unasked()
+	_note.visible = Gore.is_unasked() and not PlayerAge.is_unasked()
 	_note.answered.connect(queue_redraw)
 	add_child(_note)
+
+	# And the one before it. After it in the tree, so that the press answering
+	# this one is over by the time the next page looks for a press of its own.
+	_age = AgeNote.new()
+	_age.name = "AgeNote"
+	_age.visible = PlayerAge.is_unasked()
+	_age.answered.connect(_age_answered)
+	add_child(_age)
 
 	_update = UpdateCheck.new()
 	_update.name = "UpdateCheck"
@@ -137,8 +154,9 @@ func offer_rect() -> Rect2:
 	return _offer_rect
 
 
-## The modes, plus the one entry that is not a mode. Settings is a sub-screen
-## of this menu, not something ModeRegistry should have to know about.
+## The modes, plus the entries that are not modes. Settings and credits are
+## sub-screens of this menu, not something ModeRegistry should have to know
+## about.
 func _build_rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for mode: Dictionary in ModeRegistry.modes(benches):
@@ -160,6 +178,13 @@ func _build_rows() -> Array[Dictionary]:
 		"id": SETTINGS_ID,
 		"title": "SETTINGS",
 		"subtitle": "SOUND, BLOOD AND ASSISTS",
+		"scene": "",
+		"enabled": true,
+	})
+	out.append({
+		"id": CREDITS_ID,
+		"title": "CREDITS",
+		"subtitle": "MOVING-BYTES.AT",
 		"scene": "",
 		"enabled": true,
 	})
@@ -204,6 +229,11 @@ func confirm() -> void:
 	if String(row["id"]) == SETTINGS_ID:
 		GameAudio.cue("ui_confirm")
 		_open_settings()
+		return
+	if String(row["id"]) == CREDITS_ID:
+		GameAudio.cue("ui_confirm")
+		_credits.open()
+		queue_redraw()
 		return
 
 	var scene := String(row["scene"])
@@ -269,7 +299,7 @@ func _touched(at: Vector2) -> bool:
 	return tap(at)
 
 
-## Android's Back: closes the settings page, as SWORD does, or -- on the
+## Android's Back: closes the settings or the credits, as SWORD does, or -- on the
 ## title screen itself, the root -- closes the app. With
 ## `quit_on_go_back` off (tools/configure_project.gd) this is the only place
 ## Back quits, rather than every screen.
@@ -278,16 +308,32 @@ func _notification(what: int) -> void:
 		return
 	if _settings != null and _settings.visible:
 		_settings.back()
+	elif _credits != null and _credits.visible:
+		_credits.back()
 	elif quit_app.is_valid():
 		quit_app.call()
 	elif is_inside_tree():
 		get_tree().quit()
 
 
-## Whether a page covers the title: the settings, or the first start's note. It
-## has the buttons, the taps and the screen until it is gone.
+## Whether a page covers the title: the settings, the credits, or one
+## of the first start's notes. It has the buttons, the taps and the screen until it is gone.
 func _page_is_up() -> bool:
-	return (_settings != null and _settings.visible) or (_note != null and _note.visible)
+	for page: Control in [_settings, _credits, _note, _age]:
+		if page != null and page.visible:
+			return true
+	return false
+
+
+## The blood question next, unless it was answered before there was an age to
+## ask, or the age leaves only one answer.
+func _age_answered() -> void:
+	if Gore.is_unasked() and Gore.most() == Gore.Amount.OFF:
+		var err := Gore.choose(Gore.Amount.OFF)
+		if err != OK:
+			push_warning("gore: could not save the choice: %s" % error_string(err))
+	_note.visible = Gore.is_unasked()
+	queue_redraw()
 
 
 func _open_settings() -> void:

@@ -103,13 +103,13 @@ func test_a_theme_there_is_none_of_is_refused_with_nothing_changed() -> void:
 
 ## --- the player's choice ---
 
-func test_the_choice_is_kept_and_a_theme_this_build_has_not_is_the_reference() -> void:
-	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE, "nothing saved is the reference")
-	assert_eq(GameTheme.save_choice(&"city_night"), OK)
-	assert_eq(GameTheme.saved_choice(), &"city_night", "kept")
+func test_the_choice_is_kept_and_a_theme_this_build_has_not_is_the_default() -> void:
+	assert_eq(GameTheme.saved_choice(), GameTheme.DEFAULT, "nothing saved is the default")
+	assert_eq(GameTheme.save_choice(&"alcazar"), OK)
+	assert_eq(GameTheme.saved_choice(), &"alcazar", "kept, though it is not the default")
 	assert_true(GameTheme.is_reference(), "and keeping a choice is not using it")
 	GameTheme.save_choice(&"atlantis")
-	assert_eq(GameTheme.saved_choice(), GameTheme.REFERENCE,
+	assert_eq(GameTheme.saved_choice(), GameTheme.DEFAULT,
 		"a save from a build with a theme this one lacks does not strand the player")
 
 
@@ -127,6 +127,21 @@ func test_boot_uses_the_saved_choice() -> void:
 	autofree(boot)
 	boot.call(&"_use_the_theme_asked_for")
 	assert_eq(GameTheme.current, &"city_night", "the game starts in the theme the player chose")
+
+
+func test_a_first_start_is_in_the_city() -> void:
+	var boot: Node = BOOT.new()
+	autofree(boot)
+	boot.call(&"_use_the_theme_asked_for")
+	assert_eq(GameTheme.current, &"city_night", "nothing chosen yet: City Night")
+
+
+func test_the_alcazar_chosen_is_the_alcazar_kept() -> void:
+	GameTheme.save_choice(&"alcazar")
+	var boot: Node = BOOT.new()
+	autofree(boot)
+	boot.call(&"_use_the_theme_asked_for")
+	assert_true(GameTheme.is_reference(), "the default does not outrank a choice")
 
 
 func _row(panel: SettingsPanel, id: String) -> int:

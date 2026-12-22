@@ -1,7 +1,11 @@
 class_name GoreNote
 extends Control
-## The first page of the first start: this game is for adults, and how much of
-## that would you like.
+## The first start's question after the player's age (AgeNote): this game is for
+## adults, and how much of that would you like.
+##
+## Somebody not old enough for BRUTAL is asked about the rest, in other words
+## (Gore.most()); somebody old enough for none of it is not asked at all
+## (MenuScene._age_answered()).
 ##
 ## Asked once, before the title screen, because BRUTAL is the default and
 ## nobody should learn that from the first kill. It is a page of the title
@@ -48,11 +52,16 @@ func _ready() -> void:
 
 ## The level under the cursor.
 func pointed_at() -> Gore.Amount:
-	return ORDER[_index]
+	return offered()[_index]
+
+
+## The levels this player may choose from, most first.
+func offered() -> Array[Gore.Amount]:
+	return ORDER.filter(func(of: Gore.Amount) -> bool: return of <= Gore.most())
 
 
 func move(by: int) -> void:
-	_index = wrapi(_index + by, 0, ORDER.size())
+	_index = wrapi(_index + by, 0, offered().size())
 	GameAudio.cue("ui_move")
 	queue_redraw()
 
@@ -118,17 +127,21 @@ func _draw() -> void:
 	var cx := column.position.x + column.size.x * 0.5
 	var top := UiLayout.content(view).position.y + 14.0
 
-	UiFont.draw_text(self, "18+", Vector2(cx, top), UiFont.Cut.DISPLAY,
+	var grown := Gore.most() == Gore.Amount.BRUTAL
+	UiFont.draw_text(self, "18+" if grown else "BLOOD", Vector2(cx, top), UiFont.Cut.DISPLAY,
 		Palette.paper, UiFont.Align.CENTER, 0.85)
 	var y := top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0
 	UiMarks.rule(self, Vector2(cx, y), 54.0, Palette.with_alpha(Palette.light_soft, 0.8))
 	y += 10.0
-	UiFont.draw_text(self, "PEOPLE COME APART IN THIS GAME.", Vector2(cx, y),
-		UiFont.Cut.TEXT, Palette.paper, UiFont.Align.CENTER, 0.7)
+	var warning := "PEOPLE COME APART IN THIS GAME." if grown \
+		else "THE SWORDS IN THIS GAME ARE SHARP."
+	UiFont.draw_text(self, warning, Vector2(cx, y), UiFont.Cut.TEXT, Palette.paper,
+		UiFont.Align.CENTER, 0.7)
 
 	y += 23.0
 	_row_rects.clear()
-	for i: int in ORDER.size():
+	var order := offered()
+	for i: int in order.size():
 		var row_y := y + i * ROW_HEIGHT
 		var band := Rect2(column.position.x, row_y - 4.0, column.size.x, ROW_HEIGHT)
 		_row_rects.append(band)
@@ -136,11 +149,11 @@ func _draw() -> void:
 		if chosen:
 			draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
 			UiMarks.caret(self, Vector2(band.position.x - 6.0, row_y + 3.5), 4.0, Palette.light)
-		UiFont.draw_text(self, Gore.word(ORDER[i]), Vector2(cx, row_y), UiFont.Cut.TEXT,
+		UiFont.draw_text(self, Gore.word(order[i]), Vector2(cx, row_y), UiFont.Cut.TEXT,
 			Palette.paper if chosen else Palette.with_alpha(Palette.paper, 0.7),
 			UiFont.Align.CENTER, 0.5)
 
-	y += ORDER.size() * ROW_HEIGHT + 5.0
+	y += order.size() * ROW_HEIGHT + 5.0
 	UiFont.draw_text(self, String(CAPTIONS[pointed_at()]), Vector2(cx, y), UiFont.Cut.MICRO,
 		Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.CENTER, 0.6)
 	_draw_hint(UiLayout.content(view), cx, UiLayout.rail(view))

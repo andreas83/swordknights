@@ -76,9 +76,15 @@ func _catalogue() -> Array[Dictionary]:
 		{"name": "settings", "scene": "res://scenes/menu.tscn", "pose": "settings"},
 		{"name": "settings_game", "scene": "res://scenes/menu.tscn", "pose": "settings",
 			"page": SettingsPanel.GAME},
-		# The first start's question, and the same on a phone.
+		# The first start's questions, and the same on a phone.
+		{"name": "age_note", "scene": "res://scenes/menu.tscn", "pose": "age"},
+		{"name": "age_note_touch", "scene": "res://scenes/menu.tscn", "pose": "age",
+			"thumbs": true},
 		{"name": "gore_note", "scene": "res://scenes/menu.tscn", "pose": "note"},
 		{"name": "gore_note_touch", "scene": "res://scenes/menu.tscn", "pose": "note",
+			"thumbs": true},
+		{"name": "credits", "scene": "res://scenes/menu.tscn", "pose": "credits"},
+		{"name": "credits_touch", "scene": "res://scenes/menu.tscn", "pose": "credits",
 			"thumbs": true},
 		{"name": "hud_title", "scene": "res://scenes/game.tscn", "pose": "title"},
 		{"name": "hud_hurt", "scene": "res://scenes/game.tscn", "pose": "hurt"},
@@ -193,6 +199,10 @@ func _pose(shot: Dictionary) -> void:
 				panel.visible = true
 				panel.turn_to(int(shot.get("page", SettingsPanel.SOUND)))
 				panel.queue_redraw()
+		"credits":
+			(_stage.get_node(^"CreditsPage") as CreditsPage).open()
+		"age":
+			(_stage.get_node(^"AgeNote") as AgeNote).visible = true
 		"note":
 			(_stage.get_node(^"GoreNote") as GoreNote).visible = true
 		"title":

@@ -168,7 +168,9 @@ it applies the theme's ramp, puts the atlas baked from that ramp into the
 game's one `TileSet`, and names the recipe `ParallaxSky` builds its skyline
 from -- domes and minarets under a sun for the Alcázar, flat-roofed towers
 with lit windows under a moon for City Night. All of it or none: a ramp over
-another theme's atlas is a look nobody designed.
+another theme's atlas is a look nobody designed. A player who has chosen
+nothing gets `GameTheme.DEFAULT`, City Night; tools and tests, which never boot
+the game, draw in `REFERENCE`.
 
 Every theme's atlas has the same tiles in the same cells, so the `TileSet`'s
 collision and custom data are the reference's, untouched. A theme repaints

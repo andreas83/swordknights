@@ -257,7 +257,13 @@ editor's own binary (`OS.has_feature("editor")`), not on a debug build: the
 APK the owner plays is CI's debug export. So FEEL LAB is not on the phone,
 and screenshots taken with the editor binary show it.
 
-The title screen has five rows on the phone and six in the editor.
+The title screen has six rows on the phone and seven in the editor. DUEL is
+the first, where the cursor starts.
+
+**CREDITS** is a page over the title like the settings
+(`scripts/ui/credits_page.gd`): who made the game, and what the engine's
+licence and the game's own ask to have named. The maker's line is the one that
+does something: JUMP, or a tap on it, opens the site.
 
 The hint line is cut into the rail (`UiLayout.rail(view)`, shared with the
 settings page). When the on-screen stick is up, a sword button covers the right
@@ -428,6 +434,15 @@ Saved as it is stepped through to `user://gore.cfg` and read at boot. **The
 first start asks it** before the title screen shows, on a page of its own
 (`scripts/ui/gore_note.gd`): 18+, one line, three rows and the cursor on
 BRUTAL. An answer that cannot be read is asked for again.
+
+**Before that it asks the year the player was born**
+(`scripts/ui/age_note.gd`, `scripts/core/player_age.gd`), and the answer caps
+the blood, there and on this page: BRUTAL from 18, STANDARD from 16, OFF below,
+where the blood question is skipped. Only the year is asked, and the lower of
+the two ages it allows counts. The page does not say what hangs on it, opens on
+the current year and takes no answer until that has been moved. It is a
+question, not a check of anybody's papers; the year stays on the device in
+`user://age.cfg`, and there is no second try in the game.
 
 **HAPTICS** switches the buzz on landings and hits (`Flow.haptic()`), which
 is on by default on a phone and could not be switched off anywhere before it.
@@ -871,7 +886,8 @@ answers as the button it already has for going back:
 | A page: chapter select, duel page, wardrobe, settings | SWORD: one page back |
 | The lobby | a text page to the list, the list to the duel page |
 | The dawn, a ruin that would not generate | its buttons: back |
-| The title screen, and the first start's note over it | closes the app |
+| The credits | SWORD: closes the page |
+| The title screen, and the first start's notes over it | closes the app |
 
 Only one node per screen answers — the screen, not a panel on it — because
 the engine sends the notification to every node from the root down, and a

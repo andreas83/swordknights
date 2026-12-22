@@ -23,6 +23,10 @@ extends RefCounted
 ## (tools/generate_tiles_png.py --style).
 
 const REFERENCE := &"alcazar"
+## What a player who has chosen nothing plays in. Not the reference: that is the
+## theme every other is measured against, and what a tool or a test that never
+## boots the game is drawn in; this is only the first impression.
+const DEFAULT := &"city_night"
 
 ## `ramp`: the theme's ramp file, or "" for the ramp palette.gd declares.
 ## `atlas`: the tile atlas baked from that ramp.
@@ -92,15 +96,15 @@ static func use(id: StringName) -> bool:
 	return true
 
 
-## The theme the player chose, or the reference when nothing usable is saved:
+## The theme the player chose, or DEFAULT when nothing usable is saved:
 ## no file, a file that is not one, or the id of a theme this build does not
 ## have -- a save outlives the build that wrote it.
 static func saved_choice() -> StringName:
 	var file := ConfigFile.new()
 	if file.load(UserData.at(PATH)) != OK:
-		return REFERENCE
-	var id := StringName(str(file.get_value(SECTION, "id", REFERENCE)))
-	return id if CATALOGUE.has(id) else REFERENCE
+		return DEFAULT
+	var id := StringName(str(file.get_value(SECTION, "id", DEFAULT)))
+	return id if CATALOGUE.has(id) else DEFAULT
 
 
 ## Keeps `id` as the player's choice. It does not use it: use() does.

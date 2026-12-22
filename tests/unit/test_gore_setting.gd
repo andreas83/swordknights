@@ -202,6 +202,8 @@ func test_the_boot_is_what_looks_for_an_answer() -> void:
 	add_child_autofree(StayingBoot.new())
 	assert_eq(Gore.level(), Gore.Amount.OFF, "booted again: the answer is in use")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(saved))
+	PlayerAge.reset()
+	GameTheme.reset()
 	Assist.reset()
 
 

@@ -39,6 +39,7 @@ func test_the_run_keeps_its_files_in_a_sandbox() -> void:
 		UserData.at(Assist.PATH): Assist.PATH,
 		UserData.at(Flow.SETTINGS_PATH): Flow.SETTINGS_PATH,
 		UserData.at(GameTheme.PATH): GameTheme.PATH,
+		UserData.at(PlayerAge.PATH): PlayerAge.PATH,
 	}
 	for path: String in defaults:
 		assert_true(path.begins_with(root), "the default is in the sandbox: %s" % path)

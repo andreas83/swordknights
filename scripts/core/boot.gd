@@ -14,9 +14,11 @@ func _ready() -> void:
 	# How much blood, for the same reason. No answer yet, and the title screen
 	# asks before it is a title screen (scripts/ui/gore_note.gd).
 	Gore.load_saved()
+	# And how much of it they are old enough for, which the title asks first.
+	PlayerAge.load_saved()
 	# A theme is set here, before the first scene is built: the only time the
 	# palette allows it (GameTheme.use()). The player's choice (SETTINGS,
-	# THEME) is a save and loads here for the reason the assists do; the
+	# THEME; City Night until there is one) is a save and loads here for the reason the assists do; the
 	# command line outranks it, for a look at a theme without choosing it:
 	#     godot --path . -- --theme city_night
 	_use_the_theme_asked_for()

@@ -20,7 +20,8 @@ else. A **theme** is a ramp of colours, the tile atlas baked from it, and a
 skyline: it changes the look of a place and nothing a jump can measure, so
 every level and every duel plays in every theme.
 
-**City Night** is the first other place — New York after dark: towers with
+**City Night** is the first other place, and the one the game starts in — New York
+after dark: towers with
 their windows lit, setbacks and spires, water tanks, fire escapes, a moon.
 
 ![City Night: the duel and the rooftops level](docs/city-night.png)
@@ -34,7 +35,8 @@ godot --path . -- --theme city_night
 
 The game is for adults: people bleed in it, a lot. **Settings → Game → Blood**
 offers BRUTAL (the default: they come apart), STANDARD and OFF, and the first
-start asks.
+start asks — after the year you were born, which decides how much of it is on
+offer.
 
 How a theme is built, and what is planned — a forest, the moon with its own
 physics, bloodier fights with slow motion, more sound, a public lobby, Steam —
@@ -450,6 +452,9 @@ moving to Godot. Both are preserved under `legacy/` — the feel tuning, the
 ASCII level format and the palette were carried across rather than reinvented.
 
 ## Credits
+
+A game by [moving-bytes.at](https://www.moving-bytes.at), made with
+[Claude](https://claude.com/claude-code) by Anthropic.
 
 Original prototype by Andreas, with support from Harald P. and Michael W.
 

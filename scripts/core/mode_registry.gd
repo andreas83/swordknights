@@ -51,8 +51,20 @@ static func dev_tools_for(editor: bool, debug: bool, channel: String) -> bool:
 	return editor or DevUpdate.is_dev_build(debug, channel)
 
 
+## In the order the title screen lists them, so the first is where its cursor
+## starts: the duel, which is what the game is opened for.
 static func _catalogue() -> Array[Dictionary]:
 	return [
+		{
+			# One row; how to duel is the page's second step (DuelSelect).
+			"id": "duel",
+			"title": "Duel",
+			# A phone has no keyboard to share (DuelSelect, "On a phone").
+			"subtitle": "The computer, or online" if UiLayout.handheld()
+				else "One keyboard, the computer, or online",
+			"scene": "res://scenes/duel_select.tscn",
+			"available": true,
+		},
 		{
 			"id": "adventure",
 			"title": "Adventure",
@@ -65,16 +77,6 @@ static func _catalogue() -> Array[Dictionary]:
 			"title": "Endless",
 			"subtitle": "A new ruin every run",
 			"scene": "res://scenes/generated_game.tscn",
-			"available": true,
-		},
-		{
-			# One row; how to duel is the page's second step (DuelSelect).
-			"id": "duel",
-			"title": "Duel",
-			# A phone has no keyboard to share (DuelSelect, "On a phone").
-			"subtitle": "The computer, or online" if UiLayout.handheld()
-				else "One keyboard, the computer, or online",
-			"scene": "res://scenes/duel_select.tscn",
 			"available": true,
 		},
 		{
