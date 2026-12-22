@@ -547,6 +547,9 @@ so a desktop or web build never pays for it and a phone gets it without a
 trip to the settings page. The page's **HAPTICS** row switches it, and buzzes
 once when it is switched on, so the switch is felt as well as read.
 
+Android also has to be asked: `permissions/vibrate` in `export_presets.cfg`.
+Without it every buzz is refused in silence.
+
 ---
 
 ## Blood

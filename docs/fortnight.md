@@ -175,3 +175,7 @@ loops ended exactly at the end of their buffer. They now carry one frame more,
 a copy of the first (`Synth.to_wav`). With an unmapped page put behind the
 buffers here, the old build dies when a loop comes round and the new one plays
 on. *Not verified:* on the phone itself; there was no crash report to compare.
+
+HAPTICS did nothing on Android either: the app never declared the permission
+to vibrate. It does now, with the owner's yes. *Try:* SETTINGS, GAME, switch
+HAPTICS off and on; it buzzes once.
