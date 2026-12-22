@@ -7,10 +7,10 @@ description: >
 inputs:
   version:
     description: >
-      Godot version, without the release suffix (e.g. "4.5.1"). Must match the
-      "4.5" entry in project.godot's config/features.
+      Godot version, without the release suffix (e.g. "4.8"). Must match the
+      "4.8" entry in project.godot's config/features.
     required: false
-    default: '4.5.1'
+    default: '4.8'
   release-suffix:
     description: 'Release channel suffix, e.g. "stable" or "rc1".'
     required: false
@@ -39,8 +39,8 @@ runs:
         full="${{ inputs.version }}-${{ inputs.release-suffix }}"
         echo "full-version=${full}" >> "$GITHUB_OUTPUT"
         # Godot names its template directory, and writes version.txt inside
-        # it, with a DOT before the release suffix -- 4.5.1.stable -- while
-        # the release tag and every file name use a dash: 4.5.1-stable.
+        # it, with a DOT before the release suffix -- 4.8.stable -- while
+        # the release tag and every file name use a dash: 4.8-stable.
         # Installing under the dashed name put the templates where Godot never
         # looks, and the version check below compared the two spellings and
         # could not pass; every export job failed at that check.

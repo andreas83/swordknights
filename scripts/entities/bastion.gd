@@ -80,7 +80,6 @@ enum State { STAND, BRACE, WINDUP, SHOVE, RECOVER, TURN, STAGGER, DYING, OPENED 
 
 const BODY := Vector2(14.0, 22.0)
 const MAX_HEALTH := 2
-const GRAVITY := 900.0
 const MAX_FALL := 320.0
 
 ## The sentinel's clock, so a player who has learned him reads this one.
@@ -251,7 +250,7 @@ func windup_time() -> float:
 ## --- simulation ---------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	tick(delta, is_on_floor())
+	tick(delta, is_on_floor(), BodyGravity.of(self))
 	move_and_slide()
 	if state == State.DYING and state_time >= DEATH_TIME:
 		queue_free()
@@ -261,10 +260,10 @@ func _physics_process(delta: float) -> void:
 
 ## One frame of decision. Takes `grounded` so a test can run it without a
 ## physics world.
-func tick(delta: float, grounded: bool) -> void:
+func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 	state_time += delta
 	_recoil = maxi(0, _recoil - 1)
-	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+	velocity.y = minf(velocity.y + pull * delta, MAX_FALL)
 	match state:
 		State.STAND, State.BRACE:
 			_hold_post(grounded)

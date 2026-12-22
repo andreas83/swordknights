@@ -67,7 +67,6 @@ signal fired(bolt: Sunbolt)
 enum State { WALK, LOOK, AIM, SPENT, DYING }
 
 const SPEED := 20.0
-const GRAVITY := 900.0
 const MAX_FALL := 320.0
 ## The robe: what a blade and a stomp find.
 const BODY := Vector2(9.0, 22.0)
@@ -183,7 +182,7 @@ func glass_point() -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	glass = glass_lit()
-	tick(delta, is_on_floor())
+	tick(delta, is_on_floor(), BodyGravity.of(self))
 	move_and_slide()
 	if is_on_wall() and state == State.WALK:
 		facing = -facing
@@ -195,9 +194,9 @@ func _physics_process(delta: float) -> void:
 
 ## One frame of decision. Takes `grounded` rather than asking the physics
 ## body, and reads `glass` as set, so it runs with no physics world.
-func tick(delta: float, grounded: bool) -> void:
+func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 	state_time += delta
-	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+	velocity.y = minf(velocity.y + pull * delta, MAX_FALL)
 	match state:
 		State.WALK:
 			velocity.x = facing * SPEED

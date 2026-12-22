@@ -9,6 +9,8 @@ extends SceneTree
 ##
 ## It rewrites project.godot in place and exits.
 
+const TuningTable := preload("res://scripts/core/tuning.gd")
+
 const BASE_WIDTH := 320
 const BASE_HEIGHT := 180
 
@@ -71,7 +73,10 @@ func _apply_settings() -> void:
 		# in step. Everything gameplay-related lives in _physics_process.
 		"physics/common/physics_ticks_per_second": 60,
 		"physics/common/max_physics_steps_per_frame": 5,
-		"physics/2d/default_gravity": 0, # the player applies its own gravity
+		# The adventure's own number, so that get_gravity() answers with it
+		# (scripts/core/body_gravity.gd). Generated from Tuning and never
+		# written here as a figure: the level grammar is derived from it.
+		"physics/2d/default_gravity": TuningTable.GRAVITY,
 
 		"rendering/renderer/rendering_method": "gl_compatibility",
 		"rendering/renderer/rendering_method.mobile": "gl_compatibility",

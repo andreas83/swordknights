@@ -130,12 +130,14 @@ is in units. `UiLayout.safe(view)` does the conversion and returns the usable
 rectangle. Chrome goes inside `UiLayout.content(view)`, which is that
 rectangle pulled in by a 7-unit gutter.
 
-Two things it does that a naive conversion does not:
+Three things it does that a naive conversion does not:
 
 - It clamps negative insets to zero. On desktop the "safe area" is the whole
   desktop, not the window, so the right inset comes out as a large negative
   number. Believing it pushed the touch buttons clean off the right edge.
 - It refuses any single inset larger than `MAX_INSET` (22%) of the screen.
+- It ignores a report with no area. Headless, Godot 4.8 gives a 64-pixel window
+  and an empty safe area, which read as the largest inset allowed on two sides.
 
 Never write a literal offset from a screen edge. `10.0` from the corner is
 underneath the notch on half the phones sold since 2017.

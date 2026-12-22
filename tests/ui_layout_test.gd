@@ -125,6 +125,10 @@ func _test_safe_area_is_sane() -> void:
 			"safe area ends off-screen at %s: %s" % [view, safe])
 		_check(safe.size.x >= view.x * (1.0 - 2.0 * UiLayout.MAX_INSET),
 			"safe area ate more than the cap allows at %s" % view)
+		if not DisplayServer.get_display_safe_area().has_area():
+			_check(safe == Rect2(Vector2.ZERO, view),
+				"a display that reports no safe area cost the page room at %s: %s"
+					% [view, safe])
 
 
 func _test_banner_is_inside_the_safe_area() -> void:

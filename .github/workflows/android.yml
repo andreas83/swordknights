@@ -54,7 +54,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  GODOT_VERSION: '4.5.1'
+  GODOT_VERSION: '4.8'
 
 jobs:
   apk:

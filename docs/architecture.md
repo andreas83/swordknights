@@ -41,8 +41,18 @@ geometry becomes device-dependent, and networked play cannot agree on
 anything. `max_physics_steps_per_frame` is capped at 5 so a stalled frame
 cannot trigger a catch-up spiral.
 
-`default_gravity` is set to zero on purpose: the character applies its own
-gravity, including the reduced pull near the apex of a jump.
+`default_gravity` is generated from `Tuning.GRAVITY`. The prince and the foes
+that walk read it back through `BodyGravity.of()` (`get_gravity()`, plus the
+answer for a body's first tick, when the engine still says zero) and apply it
+themselves, including the reduced pull near the apex of a jump. The duel does
+not: `get_gravity()` is engine-side state a rollback cannot restore, so its
+gravity is `DuelTuning.gravity`.
+
+An `Area2D` that overrides gravity does nothing to the prince or a foe: the
+engine applies one only to a body on a layer the area watches, and they are on
+none (`collision_layer = 0`). A level that wants a gravity zone has to give
+them a layer, and teach `LevelReachability`, which proves levels with
+`Tuning.GRAVITY`, about the zone.
 
 ## Virtual resolution
 

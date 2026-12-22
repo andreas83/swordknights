@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Must stay in step with the "4.5" entry in project.godot's config/features.
-  GODOT_VERSION: '4.5.1'
+  # Must stay in step with the "4.8" entry in project.godot's config/features.
+  GODOT_VERSION: '4.8'
 
 jobs:
   lint:

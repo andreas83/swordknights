@@ -1,7 +1,7 @@
 # Working on Swordknights
 
 A mobile-first platform adventure (Prince of Persia cadence) plus a two-player
-sword duel (Nidhogg tug-of-war), in **Godot 4.5.1 / GDScript**. No hand-drawn
+sword duel (Nidhogg tug-of-war), in **Godot 4.8 / GDScript**. No hand-drawn
 assets: terrain, skyline, characters, effects and audio are generated from one
 palette and one tuning table.
 

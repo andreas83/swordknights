@@ -68,7 +68,6 @@ signal landed()
 enum State { PROWL, LOOK, STALK, CROUCH, POUNCE, SKID, FALL, DYING }
 
 const WALK_SPEED := 40.0
-const GRAVITY := 900.0
 const MAX_FALL := 360.0
 const BODY := Vector2(16.0, 9.0)
 const MAX_HEALTH := 1
@@ -227,7 +226,7 @@ func crouch_time() -> float:
 
 func _physics_process(delta: float) -> void:
 	on_screen = _in_view()
-	tick(delta, is_on_floor())
+	tick(delta, is_on_floor(), BodyGravity.of(self))
 	move_and_slide()
 	if is_on_wall() and state == State.PROWL:
 		_enter(State.LOOK)
@@ -244,9 +243,9 @@ func _physics_process(delta: float) -> void:
 
 ## One frame of decision. Takes `grounded` rather than asking the body, so a
 ## test can step it with no physics world.
-func tick(delta: float, grounded: bool) -> void:
+func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 	state_time += delta
-	var gravity := _pounce_gravity() if state == State.POUNCE else GRAVITY
+	var gravity := _pounce_gravity() if state == State.POUNCE else pull
 	velocity.y = minf(velocity.y + gravity * delta, MAX_FALL)
 	match state:
 		State.PROWL:

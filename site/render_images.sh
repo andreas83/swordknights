@@ -7,7 +7,7 @@
 # Usage, from the repository root:
 #   site/render_images.sh
 #
-# Needs godot 4.5.1, xvfb-run and Python with Pillow. Run
+# Needs godot 4.8, xvfb-run and Python with Pillow. Run
 # `godot --headless --path . --import` once first on a fresh clone.
 #
 # The screenshots are committed rather than rendered in the Pages workflow on

@@ -1,6 +1,6 @@
 # Build, test and release pipeline
 
-Everything here runs on **Godot 4.5.1-stable**, pinned by exact version in
+Everything here runs on **Godot 4.8-stable**, pinned by exact version in
 every workflow. The engine binary and the export templates are downloaded from
 the official GitHub release and verified against that release's own
 `SHA512-SUMS.txt` before use.
@@ -264,7 +264,7 @@ Two jobs, run in parallel.
 2. `gdformat --check scripts tools tests` — advisory, see
    [below](#gdformat-is-advisory-everywhere).
 
-**`check`** — Godot 4.5.1, no export templates (they are a 1.3 GB download and
+**`check`** — Godot 4.8, no export templates (they are a 1.3 GB download and
 nothing in this job exports).
 
 1. `godot --headless --path . --import` — builds the import cache, the UID cache
@@ -887,4 +887,5 @@ is ours.
 Copying a new release over the directory restores them and the suite goes red
 with two errors that have nothing to do with the change being made. Delete the
 two lines again, or check upstream has dropped them. If a later Godot adds the
-classes back, the patch can go.
+classes back, the patch can go. Godot 4.8 has: `class_exists()` says `true` for
+both, so the next GUT release can be copied over ours unpatched.

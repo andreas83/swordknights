@@ -5,7 +5,7 @@ deliberate, weighty movement, ledge grabs, and a sun-bleached duotone city —
 plus a two-player sword duel in the spirit of *Nidhogg*, playable on one
 keyboard, over the network, or against the computer.
 
-Built with **Godot 4.5.1**. There are no hand-drawn assets — terrain, skyline,
+Built with **Godot 4.8**. There are no hand-drawn assets — terrain, skyline,
 characters and effects are all generated or drawn from one small palette.
 
 **[Play it in the browser, or get the Android build](https://andreas83.github.io/swordknights/)**
@@ -38,15 +38,15 @@ is in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Running it
 
-Open the project folder in Godot 4.5, or from a terminal:
+Open the project folder in Godot 4.8, or from a terminal:
 
 ```bash
 godot --path .                 # play
 godot --headless --path . --import   # import assets / rebuild the class cache
 ```
 
-The engine binary is not vendored. Get 4.5.1 from the
-[Godot releases page](https://github.com/godotengine/godot/releases/tag/4.5.1-stable).
+The engine binary is not vendored. Get 4.8 from the
+[Godot releases page](https://github.com/godotengine/godot/releases/tag/4.8-stable).
 
 ## Installing development builds
 

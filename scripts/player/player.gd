@@ -634,7 +634,7 @@ func _apply_gravity(delta: float) -> void:
 	# Reduced gravity near the apex keeps mid-air steering readable.
 	var near_apex := absf(velocity.y) < Tuning.APEX_THRESHOLD and not is_grounded()
 	var scale := Tuning.APEX_GRAVITY_SCALE if near_apex else 1.0
-	velocity.y = minf(velocity.y + Tuning.GRAVITY * scale * delta, Tuning.MAX_FALL_SPEED)
+	velocity.y = minf(velocity.y + BodyGravity.of(self) * scale * delta, Tuning.MAX_FALL_SPEED)
 
 
 func _on_touch_ground(impact: float) -> void:

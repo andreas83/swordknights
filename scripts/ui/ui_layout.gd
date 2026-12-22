@@ -60,6 +60,11 @@ static func safe(view: Vector2) -> Rect2:
 	# The safe area is reported in physical pixels; the canvas is in units.
 	var to_units := view.x / window.x
 	var area := DisplayServer.get_display_safe_area()
+	# No area at all is a display that did not answer, not one with no room on
+	# it. Headless, 4.8 reports a 64-pixel window around an empty safe area, and
+	# believing it took the largest inset allowed off the right and the bottom.
+	if not area.has_area():
+		return Rect2(Vector2.ZERO, view)
 	var left := maxf(0.0, float(area.position.x)) * to_units
 	var top := maxf(0.0, float(area.position.y)) * to_units
 	var right := maxf(0.0, window.x - float(area.position.x + area.size.x)) * to_units

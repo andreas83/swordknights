@@ -52,7 +52,6 @@ signal staggered()
 enum State { WALK, LOOK, WINDUP, STRIKE, RECOVER, STAGGER, DYING }
 
 const SPEED := 26.0
-const GRAVITY := 900.0
 const MAX_FALL := 320.0
 const BODY := Vector2(10.0, 20.0)
 const MAX_HEALTH := 2
@@ -215,7 +214,7 @@ func parried() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	tick(delta, is_on_floor())
+	tick(delta, is_on_floor(), BodyGravity.of(self))
 	move_and_slide()
 	if is_on_wall() and state == State.WALK:
 		facing = -facing
@@ -228,9 +227,9 @@ func _physics_process(delta: float) -> void:
 
 ## One frame of decision: state, facing and velocity. Takes `grounded` rather
 ## than asking the physics body, so it runs without a physics world.
-func tick(delta: float, grounded: bool) -> void:
+func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 	state_time += delta
-	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+	velocity.y = minf(velocity.y + pull * delta, MAX_FALL)
 
 	match state:
 		State.WALK:
