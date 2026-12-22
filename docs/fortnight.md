@@ -49,7 +49,14 @@ The test for every idea: *would a player tell a friend about it?* If not, cut it
 **Day 1 — Ground.** Copy this plan to `docs/fortnight.md` and start the log. Gate `main`, then push the six local commits already on it. Move combat handling out of `scripts/core/game.gd` and one coherent part out of `scripts/duel/duel_brain.gd`, with no behaviour change.
 *Done when:* both files are under 850 lines, clear-run and CPU bout tests are unchanged.
 
-**Day 2 — BLOOD setting and age note.** The settings page is full at 8 rows, so split `scripts/ui/settings_panel.gd` into SOUND and GAME pages. Add a `Gore` class shaped like `scripts/core/assist.gd` (`user://gore.cfg`, default BRUTAL). First start shows one page: *"PEOPLE COME APART IN THIS GAME. 18+"* with the three choices. Wire OFF and STANDARD to both blood files.
+**Day 2 — No more pose lab, then the BLOOD setting and the age note.**
+
+*First, remove the pose lab* (the owner has no use for it, and debugging does not need it). Its own commit.
+- **Goes:** the POSE LAB row in `ModeRegistry._catalogue()`, `scenes/pose_lab.tscn`, `scripts/ui/pose_lab*.gd`, `test_pose_lab_try.gd`, its cases in `test_back_button.gd`, `test_touch_labels.gd` and `test_quit_routes.gd`, and its passages in `README.md`, `docs/character.md` and `docs/ui.md`.
+- **Stays:** `scripts/ui/pose_catalogue.gd`, which the contact sheets are drawn from (`tests/character_poses.gd`), and `ModeRegistry.shows_dev_tools()`, which Endless uses too. The checks in `test_pose_lab.gd` that every state and idle bit has a pose, that the sheet shares the table, and who sees dev tools move to test files of their own before that one goes.
+- *Done when:* nothing names the pose lab any more, the contact sheets still render, and a moved check still fails when a pose is taken out of the table.
+
+*Then the setting.* The settings page is full at 8 rows, so split `scripts/ui/settings_panel.gd` into SOUND and GAME pages. Add a `Gore` class shaped like `scripts/core/assist.gd` (`user://gore.cfg`, default BRUTAL). First start shows one page: *"PEOPLE COME APART IN THIS GAME. 18+"* with the three choices. Wire OFF and STANDARD to both blood files.
 *Done when:* OFF draws no blood anywhere, STANDARD matches today's pixels, and the note shows once.
 
 **Day 3 — Bodies come apart.** New `scripts/world/severed.gd`: head, arm, leg or upper half flies on a real arc, bounces, rolls and stays. What comes off follows the blow: HIGH takes the head, MID opens the body, LOW takes a leg. Kill events carry the stance, as `"thrown"` already does in `DuelCombat`. Used by the duel and by every foe in the Adventure.
