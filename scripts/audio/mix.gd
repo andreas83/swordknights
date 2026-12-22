@@ -25,8 +25,10 @@ extends RefCounted
 
 ## Under the player's fader, always. A fader at the old default of 0.65 was
 ## -3.7 dB; with this and the new default the bed is about 6 dB lower before
-## the drone stopped buzzing (Music.DRONE_LOWPASS), and further on a phone.
-const MUSIC_TRIM_DB := -4.0
+## the drone stopped buzzing, and further on a phone. The score since then is a
+## bright one: less of it is bass a phone cannot play, so at -4 it was 5 dB
+## louder there than the one it replaced. Two of those are taken back here.
+const MUSIC_TRIM_DB := -6.0
 
 ## How fast the music climbs back after a duck, in dB per second.
 const DUCK_RECOVERY := 11.0

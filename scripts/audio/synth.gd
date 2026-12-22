@@ -17,11 +17,13 @@ extends RefCounted
 ##    with an explicit target peak, which is what keeps the relative loudness of
 ##    a footstep and a hard landing intact instead of flattening them.
 ##
-## The sound design this serves: hard edges, dry decays, grit and gold. Short
-## attacks, no reverb tails, noise that reads as sand on stone, metal that rings
-## briefly and stops.
+## The sound design this serves: a dry courtyard at noon. Short attacks, no
+## reverb tails, noise that reads as sand on stone, metal and glass that ring
+## sweetly and stop.
 
-const RATE := 22050
+## 32 kHz, not 22: at 22 nothing exists above 11 kHz and the filters are already
+## closing at 8, which is most of what "bright" is made of.
+const RATE := 32000
 
 const SHAPE_SINE := 0
 const SHAPE_TRIANGLE := 1
@@ -309,7 +311,19 @@ static func add_pluck(buf: PackedFloat32Array, cfg: Dictionary) -> void:
 	var release := float(cfg.get("release", minf(0.08, length * 0.3)))
 	var rng := Rng.new(int(cfg.get("seed", 1)))
 
-	var n := maxi(2, int(round(float(rate) / freq)))
+	# The loop has to be exactly one period long, and a period is almost never a
+	# whole number of samples. Rounded to one, and with the loop's own filter
+	# left out of the sum, every note was sharp by its own amount -- up to 47
+	# cents, so no two notes of the score agreed. The whole samples are the
+	# delay line; an allpass makes up the fraction. The average reads one sample
+	# ahead, which is half a sample less delay; the lowpass adds its own.
+	var bright_coef := 0.35 + 0.6 * brightness
+	var w := TAU * freq / float(rate)
+	var lag := atan2((1.0 - bright_coef) * sin(w), 1.0 - (1.0 - bright_coef) * cos(w)) / w
+	var period := float(rate) / freq + 0.5 - lag
+	var n := maxi(2, int(floorf(period - 0.1)))
+	var fraction := clampf(period - float(n), 0.05, 1.2)
+	var allpass := (1.0 - fraction) / (1.0 + fraction)
 	var line := PackedFloat32Array()
 	line.resize(n)
 	# A dull pick sounds like a finger, a bright one like a plectrum.
@@ -329,9 +343,10 @@ static func add_pluck(buf: PackedFloat32Array, cfg: Dictionary) -> void:
 	# Round trips per second is the pitch, so the loop gain that reaches
 	# -60 dB after `decay` seconds falls straight out of the frequency.
 	var loop_gain := pow(0.001, 1.0 / maxf(1.0, freq * decay))
-	var bright_coef := 0.35 + 0.6 * brightness
 	var pos := 0
 	var held := 0.0
+	var last_in := 0.0
+	var last_out := 0.0
 	var size := buf.size()
 
 	for i: int in count:
@@ -342,11 +357,45 @@ static func add_pluck(buf: PackedFloat32Array, cfg: Dictionary) -> void:
 		var current := line[pos]
 		var next := line[(pos + 1) % n]
 		held = lerpf(held, (current + next) * 0.5, bright_coef)
-		line[pos] = held * loop_gain
+		var tuned := allpass * (held - last_out) + last_in
+		last_in = held
+		last_out = tuned
+		line[pos] = tuned * loop_gain
 		pos = (pos + 1) % n
 		if idx < 0:
 			continue
 		buf[idx] += current * amp * env_asr(t, length, 0.001, release)
+
+
+## --- struck metal and glass -------------------------------------------------
+
+## The partials of a small bell, as multiples of the note, with the level and
+## the share of the decay each gets. The first three are the harmonic series, so
+## it is in tune with a string playing the same note; the top two are not, which
+## is what makes it metal.
+const BELL := [
+	[1.0, 1.0, 1.0], [2.0, 0.5, 0.75], [3.0, 0.3, 0.55], [4.16, 0.16, 0.35], [5.43, 0.08, 0.22],
+]
+
+
+## Adds a bell: the gold in relics, doors, secrets and the sun.
+##
+## cfg: start, freq, amp, decay, rate
+static func add_bell(buf: PackedFloat32Array, cfg: Dictionary) -> void:
+	var rate := int(cfg.get("rate", RATE))
+	var freq := float(cfg.get("freq", 880.0))
+	var amp := float(cfg.get("amp", 0.3))
+	var decay := float(cfg.get("decay", 0.6))
+	for partial: Array in BELL:
+		var hz := freq * float(partial[0])
+		if hz > float(rate) * 0.45:
+			continue
+		var ring := decay * float(partial[2])
+		add_tone(buf, {
+			"rate": rate, "start": float(cfg.get("start", 0.0)), "len": ring + 0.002,
+			"freq": hz, "attack": 0.0015, "decay": ring, "curve": 2.6,
+			"amp": amp * float(partial[1]),
+		})
 
 
 ## --- buffer maths ----------------------------------------------------------
@@ -397,6 +446,18 @@ static func one_pole(buf: PackedFloat32Array, cutoff: float,
 	for i: int in buf.size():
 		state += coef * (buf[i] - state)
 		buf[i] = (buf[i] - state) if high else state
+
+
+## Raises everything above `cutoff` by `gain_db`, gently: the one-pole split
+## that `one_pole()` makes, put back together with more of the top.
+static func air(buf: PackedFloat32Array, cutoff: float, gain_db: float,
+		rate: int = RATE) -> void:
+	var lift := db_to_linear(gain_db) - 1.0
+	var coef := clampf(1.0 - exp(-TAU * cutoff / float(rate)), 0.0001, 1.0)
+	var state := 0.0
+	for i: int in buf.size():
+		state += coef * (buf[i] - state)
+		buf[i] += (buf[i] - state) * lift
 
 
 ## tanh saturation. Rounds the transients off a stacked voice without the hard
@@ -464,6 +525,16 @@ static func rms(buf: PackedFloat32Array) -> float:
 	for i: int in buf.size():
 		sum += buf[i] * buf[i]
 	return sqrt(sum / float(buf.size()))
+
+
+## How far the part of a sound above 1 kHz stands below the whole of it, in dB:
+## 0 is all sparkle, -20 is a thud. Loudness divides out, so this is a statement
+## about colour only.
+static func brightness_db(buf: PackedFloat32Array, rate: int = RATE) -> float:
+	var top := buf.duplicate()
+	one_pole(top, 1000.0, true, rate)
+	one_pole(top, 1000.0, true, rate)
+	return linear_to_db(maxf(rms(top), 1e-6) / maxf(rms(buf), 1e-6))
 
 
 static func dc_offset(buf: PackedFloat32Array) -> float:

@@ -76,7 +76,7 @@ The facts the plan is built on.
 - **Blood.** `scripts/duel/gore.gd` is deterministic and capped: 48 marks, 384
   drops, 25 drops a kill.
 - **Sound.** Everything is synthesised (`docs/audio.md`), including one
-  26.7-second music loop that the document itself lists first under "What is
+  38-second music loop that the document itself lists first under "What is
   weak", from "code that nobody here has been able to hear".
 - **Online.** Host-authoritative prediction and reconciliation over WebSocket,
   protocol version 5. A relay exists (`scenes/rendezvous.tscn`) and pairs two

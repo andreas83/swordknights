@@ -46,19 +46,20 @@ static func yowl(rate: int, seed_value: int) -> PackedFloat32Array:
 		"decay": 0.25, "curve": 1.8, "amp": 0.3, "vibrato_hz": 9.0, "vibrato_cents": 55.0,
 	})
 	Synth.add_noise(buf, {
-		"rate": rate, "len": 0.36, "cutoff": 1600.0, "cutoff_end": 700.0, "q": 1.3,
+		"rate": rate, "len": 0.36, "cutoff": 2600.0, "cutoff_end": 1300.0, "q": 1.3,
 		"attack": 0.02, "decay": 0.32, "curve": 1.6, "amp": 0.2, "seed": seed_value,
 	})
-	Synth.one_pole(buf, 3400.0, false, rate)
+	Synth.one_pole(buf, 7000.0, false, rate)
 	return buf
 
 
 ## The owl: two soft notes, the second lower and longer -- a sine with a
 ## slight fall, a breath of second harmonic and a little filtered air through
-## it. Dry, like everything else: the call stops where the bird stops.
+## it. Pitched for a small owl, not a churchyard one: it warns, it does not
+## haunt. Dry, like everything else: the call stops where the bird stops.
 static func hoot(rate: int, seed_value: int) -> PackedFloat32Array:
 	var buf := Synth.buffer(0.5, rate)
-	var notes := [[0.0, 0.15, 410.0, 392.0], [0.21, 0.24, 368.0, 346.0]]
+	var notes := [[0.0, 0.15, 620.0, 587.0], [0.21, 0.24, 523.0, 494.0]]
 	for i: int in notes.size():
 		var note: Array = notes[i]
 		var start := float(note[0])
@@ -70,11 +71,11 @@ static func hoot(rate: int, seed_value: int) -> PackedFloat32Array:
 		Synth.add_tone(buf, {
 			"rate": rate, "start": start, "len": length, "freq": float(note[2]) * 2.0,
 			"freq_end": float(note[3]) * 2.0, "attack": 0.03, "decay": length * 0.6,
-			"curve": 2.0, "amp": 0.05,
+			"curve": 2.0, "amp": 0.14,
 		})
 		Synth.add_noise(buf, {
-			"rate": rate, "start": start, "len": length, "cutoff": 900.0, "q": 1.4,
-			"attack": 0.03, "decay": length - 0.03, "curve": 1.6, "amp": 0.07,
+			"rate": rate, "start": start, "len": length, "cutoff": 2200.0, "q": 1.2,
+			"attack": 0.03, "decay": length - 0.03, "curve": 1.6, "amp": 0.14,
 			"seed": seed_value + i,
 		})
 	return buf

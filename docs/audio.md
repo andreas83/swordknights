@@ -10,6 +10,7 @@ anywhere in the build, no importer settings for audio, and no
 scripts/audio/
   synth.gd ............ oscillators, filtered noise, plucked strings, envelopes
   voices.gd ........... the catalogue: one entry per sound the game can make
+  gold_voices.gd ...... good news: relic, door, secret, level end, the kept sun
   steel_voices.gd ..... the catalogue's fight recipes: clash, disarm, kill, the blow
   creature_voices.gd .. the animals' throats: the cat's hiss and yowl, the owl's hoot
   music.gd ............ the procedural loop, in two stems
@@ -80,56 +81,71 @@ footsteps.
 
 ### The sound design
 
-The art direction is a sun-bleached Moorish city at low sun: crimson shadow,
-gold light, hard edges, nothing soft or gradient. In audio terms:
+A sun-bleached Moorish city, and the sound takes the sun rather than the
+shadow. The first catalogue took the crimson -- "damage is low", stone is a
+thud, everything over a thump -- and the owner's verdict was that it sounded too
+dark. It measured that way: the hard landing had 98% of its energy under
+300 Hz, a wound on a guard 84%, the death 74%, the music 95%. It was rewritten:
 
-* **No reverb anywhere.** Decays are dry and short, the way sound behaves in
-  dusty open air off hard stone. Nothing is allowed to bloom.
-* **Grit, not thud.** Feet, hands and scrapes are narrow bands of noise around
-  1–2 kHz, which reads as sandstone rather than as a boot on a boardwalk.
-* **Gold is metal that stops.** The sword, the relic and the door are small
-  stacks of *inharmonic* partials — 1240 / 1867 / 2631 Hz, not a chord — that
-  ring briefly and quit. No shimmer, no sparkle tails.
-* **Damage is crimson and low.** Saturated square waves and a drone, not a
-  cartoon impact.
-* **Pitch carries the mode.** The death figure walks the Hijaz tetrachord down
-  (D, Db, Bb, A) and the level-complete flourish answers it, so the sound
-  effects and the music are in the same world.
+* **Bright by default.** A low thump is a hint of weight under a sound, never
+  most of it. `Synth.brightness_db()` measures how far the part above 1 kHz
+  stands under the whole, and `tests/unit/test_sound_is_bright.gd` holds every
+  voice above −8 dB, with a short named list of heavier ones.
+* **Air on everything.** `Voices.AIR_DB` lifts each voice above 3 kHz as the
+  last step before saturation. It is the one knob that turns the whole game
+  brighter or softer; a row's `air` overrides it.
+* **32 kHz effects.** At 22 kHz there is nothing above 11, and the filters are
+  already closing at 8.
+* **Sand, not mud.** Feet, hands and scrapes are noise around 2–4 kHz.
+* **Steel shimmers, gold is in tune.** Steel is pairs of partials a few hertz
+  apart. The relic, the door, the secret and the sun (`gold_voices.gd`) are the
+  music's string with a small bell (`Synth.add_bell`) on D major, the music's
+  key, so good news never clashes with the score.
+* **Damage is a sharp knock, and a death comes to rest.** `hurt` falls F♯ to D;
+  `die` walks A, F♯, E and settles on D on the music's own string. No squares,
+  no drone.
+* **Still no reverb.** Decays are dry and short.
+
+| Above 1 kHz against the whole, dB | Was | Is |
+| --- | --- | --- |
+| `land_soft` / `land_hard` | −25.1 / −23.2 | −6.8 / −8.5 |
+| `guard_hit` | −15.9 | −5.8 |
+| `hurt` / `die` / `kill` | −13.9 / −13.9 / −12.2 | −7.7 / −6.1 / −5.3 |
+| `exit` / `level_complete` | −14.9 / −12.0 | −5.7 / −6.6 |
+| `jump` | −13.7 | −5.2 |
+| `step_run` | −8.5 | −3.4 |
+| music bed | −26.9 | −9.5 |
+
+**In tune.** The other half of "dark" was sour. A plucked string's loop was
+rounded to whole samples and left its own filter out of the sum, so every note
+was sharp by its own amount: 25, 32, 35 cents, up to 47. The loop now has an
+allpass for the fraction of a sample, and every note measures within 2 cents.
 
 ### The music
 
-`music.gd` bakes an Andalusian cadence — i / VII / VI / V, two bars each: Dm, C,
-B flat, A — under a melody in **Hijaz on D** (D Eb F# G A Bb C), the
-Phrygian-dominant colour with the augmented second between Eb and F#. The last
-two bars switch to Hijaz on A so the C sharp pulls the cadence back to the top.
-Eight bars at 72 BPM is a **26.7 second loop**, written as fourteen lines of
-note data: short in code, long in loop.
+`music.gd` bakes an **alegrías**, the major-key flamenco of Cádiz: the same
+coast as the Andalusian cadence in D minor it replaced, in sunlight. Eight
+chords of two bars, D, C, G, D, B minor, G, A, D. The C is the flattened seventh
+of the old modes; it keeps the tune in the same town as the arches. Sixteen bars
+at 100 BPM is a **38.4 second loop**, written as thirty lines of note data.
 
-The ensemble is a tonic drone that never moves (two saws four cents apart), a
-moving root and fifth per section — both lowpassed at 420 Hz before they are
-mixed — a plucked oud with grace notes a semitone below the long notes, a
-frame drum (`dum` on 1 and the second half of 3, `tek` on 4), and a reed that
-doubles the melody, at pitch, over the last two bars.
+A plucked oud has the melody, with a grace note a tone below the long notes; the
+same string rolls the chords softly under it; a one-note pad is only warmth.
+There is no drone.
 
 It is baked as **two stems of identical length**, not two mixes:
 
-* `bed` — drone and oud, always playing;
-* `drive` — frame drum and reed.
+* `bed` — melody, chords and pad, always playing;
+* `drive` — a light frame drum, handclaps (*palmas*) on 2 and 4, and a reed that
+  doubles the tune over bars 13–15.
 
-**Why it is this sparse.** The first score was played on a phone and called
-annoying. Measured (below, "The mix"), it was also simply loud: within a
-decibel of the sound effects' RMS over a fight. What changed, and why:
-
-| Was | Is | Why |
-| --- | --- | --- |
-| 27 melody notes, eighth-note ornaments in every bar, top note D5 | 15 notes, mostly long, nothing above the C sharp | a busy phrase every 27 s is learned by the third pass and heard as a nag from then on; the gaps are where the swords are heard |
-| raw saw drone and root | the same saws lowpassed at 420 Hz (`Music.DRONE_LOWPASS`) | a saw's harmonics run through the band a phone plays: on the device the drone was a buzz, not a floor |
-| shaker on every eighth, 4–5 kHz | gone | the loudest, most tiring thing in the loop on a phone speaker, and it ticked whenever the prince moved |
-| `tek` on 2, 4 and 4& | `tek` on 4 | the drum says "a fight" without competing with the exchange's own rhythm |
-| reed an octave up in four bars | at pitch, two bars | the octave put it at 600–1200 Hz, exactly where a phone is loudest and where the sword lives |
-| drive resting at 0.28 and rising to ~0.9 in a fight | silent at rest, at most 0.5 in a fight (`PlayerAudio.combat_intensity`); still zero while anything in `PlayerAudio.HUSH` is in the tree (the Eclipse) | the old law made the drum loudest exactly when the swords had to be heard |
-| music fader default 0.65 (−3.7 dB) | 0.5 under a fixed −4 dB trim (`Mix.MUSIC_TRIM_DB`) | the trim is under the fader, so a settings file saved at the old default still gets the quieter bed |
-| one level everywhere | a duel is 5 dB quieter and has no drum (`Mix.MOODS`) | a duel is two people listening for steel |
+**What the first phone test taught, and this keeps.** The very first score was
+called annoying: busy in every bar, a shaker on every eighth, and as loud as the
+swords. So each four bars are a phrase and a rest, nothing goes above the octave,
+there is no shaker, the drive is silent at rest and at most 0.5 in a fight
+(`PlayerAudio.combat_intensity`; zero while anything in `PlayerAudio.HUSH` is in
+the tree), a duel is 5 dB quieter with no drum (`Mix.MOODS`), and the music sits
+under a fixed trim the fader cannot undo (`Mix.MUSIC_TRIM_DB`).
 
 `AudioDirector.set_intensity(0..1)` cross-fades the drive over 2.5 seconds,
 capped by the mood's ceiling.
@@ -147,39 +163,8 @@ the next pass. The wind, which has no note structure, is crossfaded instead
 (`Synth.crossfade_loop`). The tests assert the step across the seam is small
 enough not to click.
 
-Music runs at 16 kHz and the wind at 11 kHz, both mono. They are the largest
-resident samples in the game and neither carries anything above 5 kHz, so the
-full 22 kHz the sound effects use would be about a megabyte of headroom spent
-on nothing.
-
-## Buses
-
-Created from code in `AudioDirector._ensure_buses()` — there is no bus layout
-resource to keep in sync:
-
-| Bus | Index | Sends to | Carries |
-| --- | --- | --- | --- |
-| `Master` | 0 | — | the mute, master volume, a hard limiter at −0.3 dB |
-| `Music` | 1 | Master | the two music stems; the trim, the mood and the duck are applied here |
-| `SFX` | 2 | Master | the one-shot pool and the ambience bed |
-
-Adding a bus is idempotent by name, so reloading a scene or instantiating a
-second director in a test cannot stack duplicates.
-
-Twelve `AudioStreamPlayer`s make up the one-shot pool. Overlapping one-shots
-are the normal case in a platformer — a footstep under a sword swing under a
-relic pickup — so a single player would cut them off; the pool hands out the
-longest-idle player and only steals a busy one when all twelve are in use.
-
-**Ducking.** A voice with a `duck` value in its spec pulls the music bus down
-by that many dB when it plays; the bus climbs back at 11 dB/s after a 180 ms
-hold (`Mix.DUCK_HOLD`, long enough to cover the body of a blow). Every combat
-voice ducks: a swing 2.5 dB, a wound or a steel-on-steel hit 4, a clash 5, a
-disarm or a hurt 6, a kill 10, the prince's death 12. A hard landing takes 4.5.
-
-**The limiter.** A killing blow is the wound and the kill on the same frame;
-offline that sums to +4.5 dBFS before the master fader. A hard limiter on
-Master rounds it instead of letting a phone's DAC square it off.
+Music runs at 22 kHz and the wind at 16, both mono: about 1.7 MB resident per
+stem. The old score saved half of that by having nothing above 5 kHz.
 
 ## The mix
 
@@ -239,6 +224,27 @@ was at the music's level from 1 kHz up.
 | `sword_hit` (parry) | −11.0 | +32 | +28 |
 | `hurt` | −15.6 | +29 | +24 |
 | `die` | −14.6 | +37 | +27 |
+
+**Now**, with the bright catalogue and score (the tables above are the shadow
+version's, kept for the argument they settled). The music carries less bass, so
+more of it reaches a phone; the trim went from −4 to −6 dB to pay for most of
+that, and the blows gained more than the bed did.
+
+| Scene | Music RMS (full) | Music RMS (phone) | SFX RMS (phone) | Bed, whole loop (phone) |
+| --- | --- | --- | --- | --- |
+| duel exchange | −39.4 dBFS | −44.8 | −21.4 | −42.1 |
+| guard fight (drive 0.35) | −34.2 dBFS | −39.0 | −22.1 | −37.0 |
+
+| Cue | Level (phone) | Margin, duck included | Margin, no duck |
+| --- | --- | --- | --- |
+| `sword` (duel / adventure) | −12.7 | +37 / +33 | +34 / +29 |
+| `clash` | −10.4 | +39 | +35 |
+| `disarm` | −10.3 | +44 | +38 |
+| `kill` (duel / adventure) | −12.7 | +40 / +37 | +31 / +28 |
+| `guard_hit` | −16.2 | +29 | +26 |
+| `sword_hit` (parry) | −11.1 | +34 | +31 |
+| `hurt` | −13.5 | +36 | +31 |
+| `die` | −13.3 | +40 | +28 |
 
 `tests/unit/test_mix_margins.gd` holds this: every combat voice at least
 15 dB over the loudest bed a fight plays over (the adventure's drum at the
@@ -348,45 +354,45 @@ the game loads anything from there.
 ```
 | voice | s | rate | peak | rms | dc | file kB |
 | --- | --- | --- | --- | --- | --- | --- |
-| step_run | 0.085 | 22050 | 0.400 | 0.0671 | -0.00015 | 3 |
-| step_walk | 0.085 | 22050 | 0.260 | 0.0377 | -0.00009 | 3 |
-| cloth | 0.140 | 22050 | 0.220 | 0.0442 | -0.00000 | 6 |
-| jump | 0.200 | 22050 | 0.520 | 0.0998 | -0.00003 | 8 |
-| land_soft | 0.220 | 22050 | 0.620 | 0.1406 | -0.00001 | 9 |
-| land_hard | 0.420 | 22050 | 0.950 | 0.2248 | +0.00022 | 18 |
-| ledge_grab | 0.260 | 22050 | 0.600 | 0.0820 | +0.00000 | 11 |
-| climb | 0.340 | 22050 | 0.460 | 0.0612 | +0.00002 | 14 |
-| ladder | 0.100 | 22050 | 0.380 | 0.0453 | -0.00006 | 4 |
-| sword | 0.300 | 22050 | 0.780 | 0.1128 | -0.00002 | 12 |
-| sword_hit | 0.400 | 22050 | 0.860 | 0.1604 | +0.00012 | 17 |
-| guard_hit | 0.260 | 22050 | 0.800 | 0.1515 | +0.00065 | 11 |
-| hurt | 0.340 | 22050 | 0.840 | 0.2013 | -0.00071 | 14 |
-| die | 1.500 | 22050 | 0.950 | 0.1851 | +0.00046 | 64 |
-| clash | 0.300 | 22050 | 0.920 | 0.1397 | +0.00008 | 12 |
-| disarm | 0.620 | 22050 | 0.900 | 0.1251 | -0.00006 | 26 |
-| kill | 0.720 | 22050 | 0.950 | 0.1472 | +0.00001 | 31 |
-| relic | 0.600 | 22050 | 0.700 | 0.0594 | -0.00003 | 25 |
-| exit | 1.100 | 22050 | 0.720 | 0.1160 | +0.00033 | 47 |
-| level_complete | 1.900 | 22050 | 0.860 | 0.1104 | +0.00014 | 81 |
-| secret | 1.200 | 22050 | 0.740 | 0.0920 | -0.00002 | 51 |
-| masonry | 0.800 | 22050 | 0.880 | 0.1207 | +0.00001 | 34 |
-| chain | 0.120 | 22050 | 0.550 | 0.0545 | -0.00018 | 5 |
-| hiss | 0.260 | 22050 | 0.460 | 0.1005 | -0.00006 | 11 |
-| yowl | 0.420 | 22050 | 0.620 | 0.1844 | -0.00067 | 18 |
-| glass_charge | 0.470 | 22050 | 0.400 | 0.1583 | -0.00000 | 20 |
-| shatter | 0.550 | 22050 | 0.600 | 0.0391 | -0.00002 | 23 |
-| hoot | 0.500 | 22050 | 0.500 | 0.1669 | -0.00006 | 21 |
-| ui_move | 0.075 | 22050 | 0.420 | 0.0416 | -0.00001 | 3 |
-| ui_confirm | 0.360 | 22050 | 0.580 | 0.0428 | -0.00003 | 15 |
-| ui_back | 0.360 | 22050 | 0.500 | 0.0423 | -0.00002 | 15 |
-| pause_in | 0.340 | 22050 | 0.580 | 0.0789 | -0.00000 | 14 |
-| pause_out | 0.340 | 22050 | 0.540 | 0.0571 | -0.00001 | 14 |
-| sun_gather | 0.900 | 22050 | 0.620 | 0.1856 | -0.00002 | 38 |
-| sunrise | 2.800 | 22050 | 0.800 | 0.1930 | +0.00011 | 120 |
-| wind | 3.500 | 11025 | 0.300 | 0.0595 | -0.00001 | 75 |
-| music_excerpt | 42.000 | 16000 | 0.920 | 0.1139 | -0.00005 | 1312 |
-| music_bed | 26.667 | 16000 | 0.800 | 0.1745 | -0.00007 | 833 |
-| music_drive | 26.667 | 16000 | 0.780 | 0.0933 | -0.00003 | 833 |
+| step_run | 0.085 | 32000 | 0.400 | 0.0545 | -0.00004 | 5 |
+| step_walk | 0.085 | 32000 | 0.260 | 0.0360 | -0.00003 | 5 |
+| cloth | 0.140 | 32000 | 0.220 | 0.0418 | -0.00000 | 8 |
+| jump | 0.200 | 32000 | 0.520 | 0.0914 | -0.00001 | 12 |
+| land_soft | 0.200 | 32000 | 0.620 | 0.0676 | -0.00003 | 12 |
+| land_hard | 0.360 | 32000 | 0.950 | 0.1438 | +0.00004 | 22 |
+| ledge_grab | 0.240 | 32000 | 0.600 | 0.0621 | -0.00001 | 15 |
+| climb | 0.340 | 32000 | 0.460 | 0.0694 | -0.00000 | 21 |
+| ladder | 0.100 | 32000 | 0.380 | 0.0398 | -0.00012 | 6 |
+| sword | 0.280 | 32000 | 0.780 | 0.1375 | -0.00009 | 17 |
+| sword_hit | 0.400 | 32000 | 0.860 | 0.1477 | +0.00004 | 25 |
+| guard_hit | 0.240 | 32000 | 0.800 | 0.1017 | -0.00002 | 15 |
+| hurt | 0.320 | 32000 | 0.840 | 0.1336 | +0.00024 | 20 |
+| die | 1.500 | 32000 | 0.950 | 0.0734 | +0.00002 | 93 |
+| clash | 0.300 | 32000 | 0.920 | 0.1529 | -0.00017 | 18 |
+| disarm | 0.620 | 32000 | 0.900 | 0.1232 | -0.00004 | 38 |
+| kill | 0.720 | 32000 | 0.950 | 0.0952 | +0.00004 | 45 |
+| relic | 0.600 | 32000 | 0.700 | 0.1391 | -0.00003 | 37 |
+| exit | 1.100 | 32000 | 0.720 | 0.0956 | -0.00000 | 68 |
+| level_complete | 1.900 | 32000 | 0.860 | 0.1163 | +0.00001 | 118 |
+| secret | 1.200 | 32000 | 0.740 | 0.1279 | -0.00002 | 75 |
+| masonry | 0.800 | 32000 | 0.880 | 0.0894 | +0.00001 | 50 |
+| chain | 0.120 | 32000 | 0.550 | 0.0626 | -0.00013 | 7 |
+| hiss | 0.260 | 32000 | 0.460 | 0.0954 | -0.00000 | 16 |
+| yowl | 0.420 | 32000 | 0.620 | 0.1727 | -0.00101 | 26 |
+| glass_charge | 0.470 | 32000 | 0.400 | 0.1505 | -0.00000 | 29 |
+| shatter | 0.550 | 32000 | 0.600 | 0.0433 | -0.00002 | 34 |
+| hoot | 0.500 | 32000 | 0.500 | 0.1507 | -0.00011 | 31 |
+| ui_move | 0.075 | 32000 | 0.420 | 0.0431 | -0.00009 | 4 |
+| ui_confirm | 0.360 | 32000 | 0.580 | 0.0656 | -0.00005 | 22 |
+| ui_back | 0.360 | 32000 | 0.500 | 0.0451 | -0.00002 | 22 |
+| pause_in | 0.340 | 32000 | 0.580 | 0.0611 | -0.00001 | 21 |
+| pause_out | 0.340 | 32000 | 0.540 | 0.0469 | -0.00002 | 21 |
+| sun_gather | 0.900 | 32000 | 0.620 | 0.1556 | -0.00010 | 56 |
+| sunrise | 2.800 | 32000 | 0.800 | 0.1536 | -0.00011 | 175 |
+| wind | 3.500 | 16000 | 0.300 | 0.0602 | -0.00000 | 109 |
+| music_excerpt | 42.000 | 22050 | 0.920 | 0.0797 | -0.00000 | 1808 |
+| music_bed | 38.400 | 22050 | 0.800 | 0.0963 | -0.00004 | 1653 |
+| music_drive | 38.400 | 22050 | 0.550 | 0.0604 | +0.00000 | 1653 |
 ```
 
 ## The character
@@ -483,7 +489,7 @@ the separate music volume, and run down to empty it is music off.
 
 ## Startup cost
 
-Synthesising every voice plus the two music stems is roughly 2.3 seconds of
+Synthesising every voice plus the two music stems is roughly 4 to 5 seconds of
 GDScript on a desktop CPU, which would be a visible freeze at load. The
 director therefore bakes on a `Thread` (`OS.has_feature("threads")`), gameplay
 voices first and the music last, and `play()` is simply a no-op for a voice
@@ -509,31 +515,25 @@ start the music or the ambience until then.
 Honest list, from code that nobody here has been able to hear:
 
 * **The music is the most likely thing to be wrong.** The notes are
-  hand-written data and the cadence is real, but 26.7 seconds is a short loop
-  for a mode this static, and the oud is a Karplus–Strong string without any
-  of the slides or finger noise that make the instrument. Expect it to read as
-  "procedural" rather than as a player.
+  hand-written data and the harmony is real, but 38 seconds is still a short
+  loop, and the oud is a Karplus–Strong string without the slides or finger
+  noise that make the instrument.
+* **Brightness was measured, not heard.** The numbers say the thud is gone. That
+  the result is sunny rather than thin or sharp is for a listener; if it is too
+  much, `Voices.AIR_DB` is the first thing to turn down.
+* **It takes twice as long to bake** as the catalogue before it: higher rates
+  and a longer loop. On a phone that is a background thread and a few more
+  dropped cues at launch; on the single-threaded web build it is a longer hitch.
 * **The reed in the drive stem is thin.** A ney is mostly breath; a triangle
   with vibrato and a band of noise is a sketch of one. It may sound synthetic
   enough to want cutting at low intensity.
-* **The wind may be pointless.** It is eleven overlapping gusts of filtered
-  noise at −13 dB, which is honest hot-rooftop air with nothing to say. If it
-  reads as tape hiss on a phone speaker, delete `wind` from `specs()` and call
-  `set_ambience(false)`; nothing else depends on it.
-* **`climb` is a sequence of five scrapes and may read as a stutter** rather
-  than as one continuous movement over the lip.
-* **The music was measured, not heard, after its rewrite.** The margins above
-  say combat now cuts through on a phone; whether the sparser loop is *less
-  annoying* is a judgement only a listener can make. If it still is, the next
-  lever is length: a sixteen-bar loop with a second, emptier half costs one
-  more stem's worth of memory (about 0.85 MB per stem).
-* **`hurt` and `die` use saturated squares,** which is the most chiptune-ish
-  corner of the whole set and sits slightly apart from the noise-and-pluck
-  palette everywhere else.
+* **The wind may be pointless.** It is eleven overlapping breaths of filtered
+  noise at −17 dB. If it reads as tape hiss on a phone speaker, delete `wind`
+  from `specs()` and call `set_ambience(false)`; nothing else depends on it.
 * **Everything is mono and unpositioned.** There is no panning from the
   character's position relative to the camera, which on headphones is a missed
   opportunity on a game this wide.
 * **Nothing is heard below about 300 Hz on a phone speaker.** The low thump of
-  a landing, the frame drum's `dum` and the drone's bottom octave are all for
+  a landing, and the frame drum's `dum` are for
   headphones; the voices are stacked so they still read without them, but that
   is an assumption, not a measurement.
