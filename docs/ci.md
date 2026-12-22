@@ -388,6 +388,18 @@ keys, so Android never installs one over the other whatever their codes say.
 | `ios` | `macos-latest` | `.ipa` if signing secrets are set, otherwise a zipped Xcode project |
 | `publish` | `ubuntu-latest` | the GitHub Release, with everything above attached |
 
+None of these goes to Google Play, which takes an app bundle under the id
+`at.movingbytes.swordknight`: that is the **Google Play** preset, built by hand
+with `.github/scripts/build_play.sh v1.2.3` (its header lists what it needs).
+The preset is the Android one but for the id and the wrapper, which
+`tests/unit/test_play_preset.gd` holds. The store's text, pictures and the
+answers to its questionnaires are in `store/google-play/`.
+
+`.github/scripts/upload_play.py BUNDLE.aab` puts the bundle on the internal
+track as a draft, with a service account's key named by `PLAY_SERVICE_ACCOUNT`;
+`--check` only asks whether that key may edit the app. The app itself has to be
+created in the Console first.
+
 The `ios` job is `continue-on-error: true` — best effort by design. Without an
 Apple Developer team id, a signing identity and a provisioning profile there is
 no signed `.ipa` to be had, and the release should still go out with Web and
