@@ -1,23 +1,22 @@
 class_name PoseCatalogue
 extends RefCounted
 ## Every pose either figure can be drawn in, as data, and the one way to pin a
-## body to one of them: what the pose lab browses and tests/character_poses.gd
-## renders.
+## body to one of them: what tests/character_poses.gd renders.
 ##
 ## A pose is a moment of a state, not a drawing. PlayerArt and FighterArt pose
 ## the figure from the body's state, its clock and its velocity, so a pose here
 ## is the handful of fields that put a body into that moment -- the state, how
-## far into it, which way it is moving -- and the lab or the contact sheet
-## draws it with the shipping art. Nothing here draws.
+## far into it, which way it is moving -- and the contact sheet draws it with
+## the shipping art. Nothing here draws.
 ##
 ## ## Read from the enums, so nothing is missed
 ##
 ## Both lists are built from the state enums, not only from the curated rows:
 ## every `Player.State`, every `Fighter.State`, every `DuelTuning.Stance` and
 ## every `IdleArt.Bit` gets at least one entry, and a state or stance added
-## later -- the duel's guard poses are being redrawn as this is written -- is
-## in the lab the day it exists, as a default entry until someone writes it a
-## better row. tests/unit/test_pose_lab.gd fails the lab if any is missing.
+## later is in the table the day it exists, as a default entry until someone
+## writes it a better row. tests/unit/test_pose_catalogue.gd fails if any is
+## missing.
 ##
 ## The curated rows are the moments worth a name: both ends of a thrust, a
 ## jump going up and coming down, a snatch with the sword still coming.
@@ -27,17 +26,11 @@ extends RefCounted
 ## tests/fighter_poses.gd lays its twenty poses out on one 5x4 frame and is
 ## the documentation image; it keeps its own table so the picture stays one
 ## frame. The prince's sheet has no such limit, so its table is the one below
-## (`prince_table()`), and a row added here is a row on both.
+## (`prince_table()`), and a row added here is a frame on the sheet.
 
 ## The guard's moment: standing, blade at the stance's height. Every stance
 ## the duel has gets one, read from the enum.
 const GUARD_PREFIX := "GUARD "
-
-## Seconds a playing prince pose loops over when its state has no length of
-## its own, and frames for a fighter's.
-const PRINCE_SPAN := 1.2
-const FIGHTER_SPAN := 60
-
 
 ## --- the prince ---------------------------------------------------------------
 
@@ -107,17 +100,15 @@ static func prince_table() -> Array[Dictionary]:
 	]
 
 
-## Everything the lab shows of the prince: the curated table, a default moment
+## Every pose of the prince: the curated table, a default moment
 ## for any Player.State it does not cover, and every idle bit (IdleArt.Bit) at a
-## point where it reads. Each entry carries a `label` to show and a `span`, the
-## seconds a playing pose loops over.
+## point where it reads. Each entry carries a `label`.
 static func prince() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var covered := {}
 	for pose: Dictionary in prince_table():
 		var entry := pose.duplicate()
 		entry["label"] = String(pose["name"]).replace("-", " ").to_upper()
-		entry["span"] = prince_span(int(pose["state"]))
 		out.append(entry)
 		covered[int(pose["state"])] = true
 	for state: int in Player.State.values():
@@ -126,44 +117,18 @@ static func prince() -> Array[Dictionary]:
 		out.append({
 			"name": String(Player.State.keys()[state]).to_lower(),
 			"label": String(Player.State.keys()[state]).replace("_", " "),
-			"state": state, "t": 0.2, "span": prince_span(state),
+			"state": state, "t": 0.2,
 		})
 	for bit: int in IdleArt.Bit.values():
 		if bit == IdleArt.Bit.NONE:
 			continue
-		var length := float(IdleArt.LENGTH.get(bit, PRINCE_SPAN))
 		out.append({
 			"name": "idle-" + String(IdleArt.Bit.keys()[bit]).to_lower(),
 			"label": "IDLE · " + String(IdleArt.Bit.keys()[bit]),
 			"state": Player.State.IDLE, "t": 0.45, "bit": bit,
-			"bit_t": length * 0.4, "span": length,
+			"bit_t": float(IdleArt.LENGTH[bit]) * 0.4,
 		})
 	return out
-
-
-## How long a playing prince pose loops: the state's own length where Tuning
-## gives one, so a swing is seen whole and then again.
-static func prince_span(state: int) -> float:
-	match state:
-		Player.State.ATTACK, Player.State.AIR_SLASH:
-			return Tuning.ATTACK_TIME + 0.3
-		Player.State.PARRY:
-			return Tuning.PARRY_TIME + 0.2
-		Player.State.BACKSTEP:
-			return Tuning.BACKSTEP_TIME + 0.2
-		Player.State.ROLL:
-			return Tuning.ROLL_TIME + 0.2
-		Player.State.THROW:
-			return Tuning.THROW_TIME + 0.3
-		Player.State.PICKUP:
-			return Tuning.PICKUP_TIME + 0.3
-		Player.State.SWEEP:
-			return Tuning.SWEEP_TIME + 0.3
-		Player.State.TURN:
-			return Tuning.TURN_TIME + 0.3
-		Player.State.DEAD:
-			return 1.6
-	return PRINCE_SPAN
 
 
 ## Puts `player` into `pose` with its feet at `feet`, `t` seconds into the
@@ -198,13 +163,13 @@ static func pin_player(player: Player, pose: Dictionary, feet: Vector2, t: float
 
 ## --- the duel fighter -----------------------------------------------------------
 
-## Everything the lab shows of the duel fighter: a guard at every stance, the
+## Every pose of the duel fighter: a guard at every stance, the
 ## duck, the moments worth a name, and a default moment for any Fighter.State
 ## none of those covers. Fields are the fighter's: `state`, `frame` (1 on the
 ## frame a state is entered), `stance`, `velocity` in the facing's terms,
 ## `grounded`, `ducked`, and what its sword is doing -- `drop_blade` (lying
 ## behind), `incoming` (flying at open hands, from the feet), `thrown` (just
-## left the hand). `span` is the frames a playing pose loops over.
+## left the hand).
 static func fighter() -> Array[Dictionary]:
 	var tuning := DuelTuning.default()
 	var run := Vector2(tuning.run_speed, 0.0)
@@ -218,14 +183,12 @@ static func fighter() -> Array[Dictionary]:
 		# is LOW, whatever it was before (Fighter._update_stance).
 		{"label": "DUCK", "state": Fighter.State.DUCKING, "ducked": true,
 			"stance": DuelTuning.Stance.LOW},
-		{"label": "WALK", "state": Fighter.State.RUNNING, "velocity": walk, "frame": 6,
-			"span": 120},
-		{"label": "WALK BACK", "state": Fighter.State.RUNNING, "velocity": -walk, "frame": 6,
-			"span": 120},
+		{"label": "WALK", "state": Fighter.State.RUNNING, "velocity": walk, "frame": 6},
+		{"label": "WALK BACK", "state": Fighter.State.RUNNING, "velocity": -walk, "frame": 6},
 	])
 	for stance: int in DuelTuning.Stance.values():
 		out.append({"label": "RUN " + _stance_name(stance), "state": Fighter.State.RUNNING,
-			"stance": stance, "velocity": run, "frame": 6, "span": 120})
+			"stance": stance, "velocity": run, "frame": 6})
 	out.append_array([
 		{"label": "JUMP", "state": Fighter.State.JUMPING,
 			"velocity": Vector2(60.0, -300.0), "grounded": false, "offset": Vector2(0.0, -14.0)},
@@ -234,41 +197,34 @@ static func fighter() -> Array[Dictionary]:
 	])
 	for stance: int in DuelTuning.Stance.values():
 		out.append({"label": "THRUST " + _stance_name(stance),
-			"state": Fighter.State.THRUSTING, "stance": stance, "frame": 2,
-			"span": tuning.thrust_frames + 10})
+			"state": Fighter.State.THRUSTING, "stance": stance, "frame": 2})
 	for stance: int in DuelTuning.Stance.values():
 		out.append({"label": "RECOVER " + _stance_name(stance),
-			"state": Fighter.State.THRUSTING, "stance": stance, "frame": 10,
-			"span": tuning.thrust_frames + 10})
+			"state": Fighter.State.THRUSTING, "stance": stance, "frame": 10})
 	out.append_array([
-		{"label": "ROLL", "state": Fighter.State.ROLLING, "frame": 8, "velocity": run,
-			"span": tuning.roll_frames},
+		{"label": "ROLL", "state": Fighter.State.ROLLING, "frame": 8, "velocity": run},
 		{"label": "RISING", "state": Fighter.State.RISING, "frame": 3,
-			"velocity": Vector2(tuning.roll_speed, 0.0), "span": tuning.roll_recover + 6},
+			"velocity": Vector2(tuning.roll_speed, 0.0)},
 		{"label": "DIVE KICK", "state": Fighter.State.DIVEKICK,
 			"velocity": Vector2(tuning.divekick_speed_x, tuning.divekick_speed_y),
 			"grounded": false, "offset": Vector2(0.0, -10.0)},
 		{"label": "THROW", "state": Fighter.State.IDLE, "thrown": Vector2(16.0, -12.0)},
 		{"label": "SNATCH", "state": Fighter.State.SNATCH, "frame": 3,
-			"incoming": Vector2(24.0, -14.0), "span": tuning.snatch_frames + 6},
+			"incoming": Vector2(24.0, -14.0)},
 		{"label": "MISSED SNATCH", "state": Fighter.State.SNATCH, "frame": 14,
-			"drop_blade": true, "span": tuning.snatch_frames + 6},
-		{"label": "CATCH", "state": Fighter.State.CATCH, "frame": 2,
-			"span": tuning.catch_settle + 10},
+			"drop_blade": true},
+		{"label": "CATCH", "state": Fighter.State.CATCH, "frame": 2},
 		{"label": "CATCH HIGH", "state": Fighter.State.CATCH, "frame": 4,
-			"stance": DuelTuning.Stance.HIGH, "span": tuning.catch_settle + 10},
-		{"label": "DISARMED", "state": Fighter.State.DISARMED, "frame": 4, "drop_blade": true,
-			"span": tuning.disarmed_frames + 10},
+			"stance": DuelTuning.Stance.HIGH},
+		{"label": "DISARMED", "state": Fighter.State.DISARMED, "frame": 4, "drop_blade": true},
 		{"label": "UNARMED", "state": Fighter.State.IDLE, "drop_blade": true},
 		{"label": "UNARMED DUCK", "state": Fighter.State.DUCKING, "ducked": true,
 			"drop_blade": true},
-		{"label": "SWEEP", "state": Fighter.State.SWEEP, "frame": 5, "drop_blade": true,
-			"span": tuning.sweep_frames + 8},
+		{"label": "SWEEP", "state": Fighter.State.SWEEP, "frame": 5, "drop_blade": true},
 		{"label": "POUND", "state": Fighter.State.POUND, "grounded": false,
 			"drop_blade": true, "offset": Vector2(0.0, -10.0)},
-		{"label": "DOWNED", "state": Fighter.State.DOWNED, "frame": 20,
-			"span": tuning.downed_frames},
-		{"label": "DEAD", "state": Fighter.State.DEAD, "frame": 40, "span": 90},
+		{"label": "DOWNED", "state": Fighter.State.DOWNED, "frame": 20},
+		{"label": "DEAD", "state": Fighter.State.DEAD, "frame": 40},
 	])
 	var covered := {}
 	for entry: Dictionary in out:
@@ -277,9 +233,6 @@ static func fighter() -> Array[Dictionary]:
 		if not covered.has(state):
 			out.append({"label": String(Fighter.State.keys()[state]).replace("_", " "),
 				"state": state, "frame": 6})
-	for entry: Dictionary in out:
-		if not entry.has("span"):
-			entry["span"] = FIGHTER_SPAN
 	return out
 
 
@@ -332,14 +285,8 @@ static func _pin_blade(fighter: Fighter, pose: Dictionary, feet: Vector2) -> voi
 		blade.hold()
 
 
-## A stance's name as the lab and the readout print it: the enum's own key, so
-## a stance added to DuelTuning is named without a list here.
-static func stance_name(stance: int) -> String:
-	if stance == DuelTuning.DUCKED:
-		return "DUCKED"
-	return _stance_name(stance)
-
-
+## The enum's own key, so a stance added to DuelTuning is named without a list
+## here.
 static func _stance_name(stance: int) -> String:
 	var keys := DuelTuning.Stance.keys()
 	for i: int in keys.size():

@@ -18,9 +18,8 @@ extends SceneTree
 ## is the one there is, and an id that names no figure is the stick:
 ## docs/heroine-poses.png, the robed prince and the heroine side by side, is a
 ## record (docs/character.md). The table is PoseCatalogue.prince_table()
-## (scripts/ui/pose_catalogue.gd), which the pose lab browses on the phone, and
-## the pinning is PoseCatalogue.pin_player(), so the sheet and the lab cannot
-## pose a moment two different ways.
+## (scripts/ui/pose_catalogue.gd), and the pinning is PoseCatalogue.pin_player(),
+## which tests/unit/test_pose_catalogue.gd holds to every state there is.
 
 const FEET := Vector2(160.0, 124.0)
 ## Long enough for the blend and the squash spring to settle on the pose.
@@ -118,8 +117,7 @@ func _capture(pose: Dictionary) -> void:
 	print("wrote %s" % path)
 
 
-## The table is the pose lab's too (scripts/ui/pose_catalogue.gd), so a row
-## added there is a frame here and a pose on the phone.
+## A row added to the table (scripts/ui/pose_catalogue.gd) is a frame here.
 func _pose_table() -> Array[Dictionary]:
 	return PoseCatalogue.prince_table()
 

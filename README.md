@@ -71,15 +71,8 @@ Once, on the phone:
 
 After that, an update is one tap: when a newer build is published, the title
 screen shows **UPDATE AVAILABLE · BUILD n** at the top. Tap it, open the
-download, tap **Update**. The settings page (SOUND) shows which build is
+download, tap **Update**. The settings page shows which build is
 running.
-
-A development build also lists **POSE LAB** on the title screen: every pose
-of the duel fighter and of the prince, in the default colours or your saved look,
-on a real strip at each strip's hour, at play scale with an enlarged inset --
-and a TRY page to fence a training dummy with the duel's touch controls and
-see which guard your thumb made and whether it parried. See
-[`docs/character.md`](docs/character.md#the-pose-lab).
 
 Only development builds check for updates; release builds never do. How the
 channel, the build numbers and the signing key work, and the one thing the
@@ -398,7 +391,7 @@ CI, so that each is looked at before it is published.
 | [`docs/architecture.md`](docs/architecture.md) | layers, fixed timestep, collision, the input seam |
 | [`docs/art-direction.md`](docs/art-direction.md) | the look-and-feel thesis: one low sun, cast shadows, hard edges |
 | [`docs/world.md`](docs/world.md) | cast shadows, shade twins, architecture dressed onto terrain |
-| [`docs/character.md`](docs/character.md) | pose vocabulary, the stick figure and its flips, the feel lab, the pose lab |
+| [`docs/character.md`](docs/character.md) | pose vocabulary, the stick figure and its flips, the feel lab |
 | [`docs/feel.md`](docs/feel.md) | camera beats, hitstop, the wipe, haptics |
 | [`docs/ui.md`](docs/ui.md) | the Alcazar typeface, safe areas, variable width |
 | [`docs/duel-spec.md`](docs/duel-spec.md) | the Nidhogg duel specification, with three engineering objections |

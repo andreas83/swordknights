@@ -5,7 +5,7 @@ extends Costume
 ## It is the rig with nothing on it. Every joint it strokes is one PlayerArt
 ## already placed -- hip, knee, foot, shoulder, elbow, hand -- so it shows a
 ## pose's argument itself, and a pose that reads badly reads badly here first.
-## That makes it as much a tool for the pose lab as a look.
+## That makes it as much a tool for judging poses as a look.
 ##
 ## ## What it keeps of the art direction
 ##
