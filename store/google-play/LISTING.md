@@ -1,0 +1,69 @@
+# Google Play listing
+
+What to paste into the Play Console, and what to answer. The pictures are in
+this directory.
+
+| | |
+| --- | --- |
+| Package | `at.movingbytes.swordknight` (permanent after the first upload) |
+| App name (30) | Swordknights |
+| Category | Game, Action |
+| Website | https://www.moving-bytes.at |
+| Privacy policy | https://andreas83.github.io/swordknights/privacy.html |
+| App icon | `icon-512.png` |
+| Feature graphic | `feature-graphic.png`, 1024 × 500 |
+| Phone screenshots | `screenshots/`, 1920 × 1080, in order |
+
+## Short description (80)
+
+One sword each. One hit kills. Duel across the rooftops of a city at night.
+
+## Full description
+
+One hit. That is all it takes, and it goes for both of you.
+
+Swordknights is a sword duel fought as a tug of war. Kill your opponent and the way forward is yours. Run for it, before they are back on their feet and in front of you. Hold your blade high, middle or low, parry, disarm, throw your sword, and fight on with your fists when it is gone.
+
+DUEL
+• Against the computer on three levels, or online against a friend
+• Five arenas, each with its own traps
+• Every way to die has its own death
+
+ADVENTURE
+• The Last Light: chapters of leaping, climbing and sword fights
+• Guards, beasts and a king who has swallowed the sun
+• Weighty, deliberate movement: look first, then leap
+
+ENDLESS
+• A new ruin every run, and always one that can be finished
+
+ALSO
+• No ads, no purchases, no account
+• Two places to play in: City Night and the Alcázar
+• Made for touch
+• Free software: the source is open
+
+This game shows violence and blood. How much is up to you: BRUTAL, STANDARD or OFF, depending on your age.
+
+A game by moving-bytes.at, made with Claude.
+
+## Questionnaires
+
+These are answers the code supports; whoever submits them signs for them.
+
+- **Ads:** no. **App access:** everything is open, no login.
+- **Data safety:** no data collected, none shared. The year of birth never
+  leaves the device; an online duel sends inputs straight to the opponent, or
+  to a relay the player names.
+- **Target audience:** 18 and over only. Ticking a younger group brings in
+  Google's Families rules, which this game would fail.
+- **Content rating (IARC):** violence against human-like characters, with
+  blood and dismemberment, realistic in amount but not in style; the player
+  can turn it off. No sex, drugs, gambling or bad language. Players can meet
+  online, but cannot chat or share anything.
+- **Government, finance, health, news:** no.
+
+## Making the pictures again
+
+    cd store/hero && npm install && npm run render     # the feature graphic
+    python3 tools/generate_icon.py                     # the icon

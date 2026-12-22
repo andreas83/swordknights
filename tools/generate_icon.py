@@ -12,6 +12,7 @@ Writes:
     assets/icon/adaptive_foreground_432.png    Android adaptive, front layer
     assets/icon/adaptive_monochrome_432.png    Android 13 themed icon
     site/public/img/apple-touch-icon.png       iOS ignores an SVG favicon
+    store/google-play/icon-512.png             the store's, which rounds it itself
 
 WHAT IT IS.
 The whole of docs/art-direction.md in one frame: a horseshoe arch, the low sun
@@ -374,7 +375,10 @@ def main() -> None:
     raster(mono_layer, ADAPTIVE_GRID, 4, ADAPTIVE_INSET, ADAPTIVE_SPAN).save(
         out / "adaptive_monochrome_432.png")
     raster(flat, 60, 3).save(ROOT / "site" / "public" / "img" / "apple-touch-icon.png")
-    print("wrote icon.svg, assets/icon/*.png, site/public/img/apple-touch-icon.png")
+    # 128 rather than the 48 of the others: this one is also looked at large.
+    raster(flat, 128, 4).convert("RGB").save(ROOT / "store" / "google-play" / "icon-512.png")
+    print("wrote icon.svg, assets/icon/*.png, site/public/img/apple-touch-icon.png, "
+          "store/google-play/icon-512.png")
 
 
 if __name__ == "__main__":
