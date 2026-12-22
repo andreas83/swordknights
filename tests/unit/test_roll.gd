@@ -154,7 +154,7 @@ func test_a_blade_from_in_front_or_behind_goes_over_the_tuck() -> void:
 	for side: float in [1.0, -1.0]:
 		p.state_time = Tuning.ROLL_TUCK * 0.5
 		var cut := FoeDanger.make(p.moves.hurt_rect(), p.position.x + side * 12.0)
-		_game._resolve_danger(cut, p.moves.hurt_rect())
+		_game._referee.resolve_danger(cut, p.moves.hurt_rect())
 		assert_eq(p.health, Tuning.MAX_HEALTH,
 			"tucked, a cut from %s goes over him" % ("in front" if side > 0.0 else "behind"))
 
@@ -166,7 +166,7 @@ func test_the_same_blade_lands_once_the_tuck_is_over() -> void:
 	p.state = Player.State.ROLL
 	p.state_time = Tuning.ROLL_TUCK + 0.01
 	var cut := FoeDanger.make(p.moves.hurt_rect(), p.position.x + 12.0)
-	_game._resolve_danger(cut, p.moves.hurt_rect())
+	_game._referee.resolve_danger(cut, p.moves.hurt_rect())
 	assert_eq(p.health, Tuning.MAX_HEALTH - 1, "rising, he is a body again, and is cut")
 
 
@@ -180,7 +180,7 @@ func test_a_shot_is_not_rolled_under_by_the_window() -> void:
 	add_child_autofree(shot)
 	shot.position = p.position + Vector2(0.0, -4.0)
 	shot.velocity = Vector2(-150.0, 0.0)
-	_game._resolve_danger(shot.danger(), p.moves.hurt_rect())
+	_game._referee.resolve_danger(shot.danger(), p.moves.hurt_rect())
 	assert_eq(p.health, Tuning.MAX_HEALTH - 1, "a shot at the shins finds a tucked body")
 
 

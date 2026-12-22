@@ -28,6 +28,7 @@ Rings are respawn timers, the track at the top is zone and initiative.*
 | `scripts/duel/match_hud.gd`, `match_gate.gd` | presentation |
 | `scripts/ui/duel_select.gd`, `duel_choice.gd` | the menu's second step: one keyboard, VS CPU or online, and the strip, remembered |
 | `scripts/duel/duel_brain.gd` (`DuelBrain`) | the computer opponent: one input byte a frame from a `DuelView` |
+| `scripts/duel/duel_read.gd` (`DuelRead`) | what the brain makes of the other fighter: where, how long helpless, which heights are open |
 | `scripts/duel/duel_view.gd`, `duel_eyes.gd`, `duel_cpu.gd` | what it may see, how late, and the order that keeps it honest |
 | `scripts/duel/duel_feet.gd` (`DuelFeet`) | where its jumps land: the moat, the pit, the benches, the beat, the tide and the stone |
 | `scripts/duel/match_cpu.gd`, `scenes/duel_match_cpu.tscn` | Duel vs CPU: the match with seat two's byte from the computer |

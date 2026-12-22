@@ -33,15 +33,18 @@ func before_all() -> void:
 
 func test_the_brain_holds_nothing_it_could_peek_through() -> void:
 	var brain := DuelBrain.new()
-	var held := 0
-	for property: Dictionary in brain.get_property_list():
-		if int(property["type"]) != TYPE_OBJECT:
-			continue
-		held += 1
-		var cls := String(property["class_name"])
-		assert_false(FORBIDDEN.has(cls) or ClassDB.is_parent_class(cls, "Node"),
-			"DuelBrain.%s is a %s" % [property["name"], cls])
-	assert_gt(held, 0, "the property list was read (the RNG at least is an object)")
+	# And what it holds in turn: a peephole one object down is a peephole.
+	for holder: Object in [brain, DuelRead.new()]:
+		var held := 0
+		var named := String((holder.get_script() as Script).get_global_name())
+		for property: Dictionary in holder.get_property_list():
+			held += 1
+			if int(property["type"]) != TYPE_OBJECT:
+				continue
+			var cls := String(property["class_name"])
+			assert_false(FORBIDDEN.has(cls) or ClassDB.is_parent_class(cls, "Node"),
+				"%s.%s is a %s" % [named, property["name"], cls])
+		assert_gt(held, 0, "%s's property list was read" % named)
 
 	var decide := _method(brain.get_script(), "decide")
 	assert_false(decide.is_empty(), "DuelBrain has decide()")

@@ -36,7 +36,8 @@ extends RefCounted
 ##   it, it stands between the runner and their gate and waits for them on the
 ##   open ground a respawn puts it on, thrusts low at a roller, chases and
 ##   throws at a runner who got past, and goes and gets one who stops coming.
-## - Every step goes through DuelFeet, which knows the moat and the spikes.
+## - Every step goes through DuelFeet, which knows the moat and the spikes,
+##   and every look at the other fighter through DuelRead.
 ##
 ## Fun rather than perfect: the levels differ in how late it sees, how much it
 ## telegraphs, how often it guards and reads, how often it blunders, and how
@@ -98,8 +99,6 @@ const THROW_NEAR := 36.0
 const THROW_FAR := 240.0
 ## How far ahead of a vault the decision to vault is taken, in px.
 const VAULT_LOOK := 80.0
-## Seconds before a respawn just ahead that the runner stops to let it happen.
-const RESPAWN_CAUTION := 0.6
 ## The flick's rhythm: into their height one frame in this many. Four is inside
 ## the five-frame disarm window, so a thrust from the edge always meets one.
 const FLICK_PERIOD := 4
@@ -142,13 +141,8 @@ var _vault := 0
 ## Whether the sword now in flight is being reacted to, decided once per throw.
 var _dodging := 0
 var _sword_seen := false
-## How often each of their heights has been seen: the least used is the open
-## line most likely to stay open.
-var _seen := PackedInt32Array([1, 1, 1])
-## How often they have been seen to thrust at each height. A fighter who holds
-## MID while walking and thrusts LOW every time is a LOW thrust coming, whatever
-## the blade shows: this is what the guard is cut to at the edge of reach.
-var _thrusts := PackedInt32Array([0, 0, 0])
+## What it makes of the other fighter (DuelRead), and all it remembers of them.
+var _read := DuelRead.new()
 ## Whether they were inside the edge of reach last frame: the guard is chosen
 ## again the frame they step into it.
 var _was_close := false
@@ -183,8 +177,7 @@ func reset(seed_value: int) -> void:
 	_vault = 0
 	_dodging = 0
 	_sword_seen = false
-	_seen = PackedInt32Array([1, 1, 1])
-	_thrusts = PackedInt32Array([0, 0, 0])
+	_read = DuelRead.new(float(_p["anticipate"]))
 	_was_close = false
 	_waited = 0
 	_their_best = -INF
@@ -289,94 +282,20 @@ func _mind_the_ground(view: DuelView, want: Want) -> bool:
 ## --- reading the other fighter ---------------------------------------------
 
 func _learn(view: DuelView) -> void:
-	var them := view.them
-	if them.alive and them.armed and them.is_free():
-		_seen[clampi(them.stance, 0, 2)] += 1
-		if _seen[them.stance] > 4000:
-			for i: int in 3:
-				_seen[i] = maxi(1, _seen[i] / 2)
-	if them.alive and them.state == Fighter.State.THRUSTING and them.state_frame == 1:
-		_thrusts[clampi(them.stance, 0, 2)] += 1
-		if _thrusts[them.stance] > 60:
-			for i: int in 3:
-				_thrusts[i] /= 2
-	if them.alive and view.me.alive and absf(_their_x(view) - view.me.position.x) < ENGAGE:
+	_read.learn(view)
+	if view.them.alive and view.me.alive \
+			and absf(_read.their_x(view) - view.me.position.x) < ENGAGE:
 		_standoff += 1
-	if not them.alive:
+	if not view.them.alive:
 		_standoff = 0
 
 
-## Where they probably are now: seen `age` frames ago, led by their speed as
-## far as this level anticipates.
-func _their_x(view: DuelView) -> float:
-	var lead := float(view.age - 1) * DT * float(_p["anticipate"])
-	return view.them.position.x + view.them.velocity.x * lead
-
-
-## How many frames they will be unable to do anything, now, or 0.
-func _helpless(view: DuelView) -> int:
-	var them := view.them
-	var tuning := view.tuning
-	var now := them.state_frame + view.age - 1
-	var left := 0
-	match them.state:
-		Fighter.State.THRUSTING:
-			if now > tuning.thrust_active:
-				left = tuning.thrust_frames - now
-		Fighter.State.SNATCH:
-			if now > tuning.catch_window:
-				left = tuning.snatch_frames - now
-		Fighter.State.DISARMED:
-			left = tuning.disarmed_frames - now
-		Fighter.State.SWEEP:
-			left = tuning.sweep_frames - now
-		Fighter.State.DOWNED:
-			left = tuning.downed_frames - now
-		Fighter.State.CATCH:
-			left = tuning.catch_settle - now
-		Fighter.State.RISING:
-			left = tuning.roll_recover - now
-		_:
-			left = 0
-	return maxi(0, left)
-
-
-## The heights a thrust can kill through right now: anything they are not
-## holding, and never over a ducking head.
-func _open_lines(view: DuelView) -> Array[int]:
-	var them := view.them
-	var lines: Array[int] = []
-	var helpless := _helpless(view) > 0 or not them.armed
-	for line: int in [HIGH, MID, LOW]:
-		if them.posture == DuelTuning.DUCKED and line == HIGH:
-			continue
-		if line == them.posture and not helpless:
-			continue
-		lines.append(line)
-	if lines.is_empty():
-		lines.append(MID)
-	return lines
-
-
-## Of the open lines, the one they go to least: the likeliest to stay open
-## through a tell. A blunder picks any height at all, open or not.
+## An open line, by the read's odds. A blunder picks any height at all, open
+## or not.
 func _choose_line(view: DuelView) -> int:
 	if _chance(float(_p["blunder"])):
 		return _rng.randi_range(HIGH, LOW)
-	var lines := _open_lines(view)
-	var weights := PackedFloat32Array()
-	var total := 0.0
-	var sum := float(_seen[0] + _seen[1] + _seen[2])
-	for line: int in lines:
-		var weight := 1.0 - float(_seen[line]) / sum + 0.15
-		weights.append(weight)
-		total += weight
-	var roll := _rng.randf() * total
-	for i: int in lines.size():
-		roll -= weights[i]
-		if roll <= 0.0:
-			return lines[i]
-	return lines[lines.size() - 1]
+	return _read.pick_line(view, _rng.randf())
 
 
 ## --- fencing -----------------------------------------------------------------
@@ -390,7 +309,7 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 	var tuning := view.tuning
 	var reach := tuning.body_width + tuning.blade_reach
 	var edge := reach + tuning.blade_rest
-	var dx := _their_x(view) - me.position.x
+	var dx := _read.their_x(view) - me.position.x
 	var d := absf(dx)
 	var toward := _sign(dx, me.facing)
 	if not them.alive:
@@ -400,7 +319,7 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 
 	want.stance = _guard_stance(view, d, reach, edge)
 	if _attack < 0 and _cool == 0:
-		var helpless := _helpless(view)
+		var helpless := _read.helpless(view)
 		if helpless > 0 and d < edge + 2.0 * float(helpless):
 			_begin_attack(view, 0)
 		elif not them.armed and d < ENGAGE:
@@ -419,7 +338,7 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 		# Not for ever: two fighters each waiting for the other to cross -- the
 		# Aqueduct worn through between them after a double kill put both back
 		# on their marks -- would wait out the match. After WAIT, it crosses.
-		var near_gap := d < ENGAGE and DuelFeet.gap_between(view.strip, me, _their_x(view)) \
+		var near_gap := d < ENGAGE and DuelFeet.gap_between(view.strip, me, _read.their_x(view)) \
 			and _standoff < WAIT
 		if hold or near_gap:
 			_face(want, me, toward)
@@ -449,7 +368,7 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 ## thrust's disarm window cannot fall between.
 func _guard_stance(view: DuelView, d: float, reach: float, edge: float) -> int:
 	var them := view.them
-	var theirs := _expected_thrust(view)
+	var theirs := _read.expected_thrust(view)
 	# Stepping into the edge of reach is when a guard matters: choose it again
 	# then, rather than up to two dozen frames later.
 	var close := d <= edge + 4.0
@@ -473,18 +392,6 @@ func _guard_stance(view: DuelView, d: float, reach: float, edge: float) -> int:
 		else:
 			return _flick_base
 	return _guard
-
-
-## The height a thrust from them is likeliest to come at: the one they hold --
-## a ducking fighter holds LOW, and a thrust out of a duck comes up at LOW --
-## unless one height has been most of their thrusts, three times or more.
-func _expected_thrust(view: DuelView) -> int:
-	var total := _thrusts[0] + _thrusts[1] + _thrusts[2]
-	if total >= 3:
-		for line: int in [HIGH, MID, LOW]:
-			if _thrusts[line] * 2 > total:
-				return line
-	return view.them.stance
 
 
 func _begin_attack(view: DuelView, tell: int) -> void:
@@ -521,8 +428,8 @@ func _attacking(view: DuelView, want: Want, d: float, toward: int, reach: float)
 		want.dir = toward
 		return
 	var line := _line
-	if view.them.posture == line and _helpless(view) == 0 and _chance(float(_p["feint"])):
-		var lines := _open_lines(view)
+	if view.them.posture == line and _read.helpless(view) == 0 and _chance(float(_p["feint"])):
+		var lines := _read.open_lines(view)
 		line = lines[_rng.randi_range(0, lines.size() - 1)]
 	want.stance = line
 	want.attack = true
@@ -586,20 +493,11 @@ func _dodge(view: DuelView, want: Want) -> bool:
 		return true
 	if low_edge > tuning.duck_height + 1.0:
 		want.duck = true
-	elif low_edge > tuning.roll_height + 1.0 and eta <= 6.0 and _roll_room(view):
+	elif low_edge > tuning.roll_height + 1.0 and eta <= 6.0 and _read.roll_room(view):
 		want.roll = true
 	elif eta <= 5.0:
 		want.jump = DuelFeet.HOLD
 	return true
-
-
-## A roll goes a long way along the floor in the way the fighter faces, and
-## a roll into the spike pit is a roll into the spike pit.
-func _roll_room(view: DuelView) -> bool:
-	var me := view.me
-	var travel := view.tuning.roll_travel()
-	var end := me.position.x + float(me.facing) * (travel + view.tuning.body_width)
-	return me.grounded and not DuelFeet.gap_between(view.strip, me, end)
 
 
 ## --- empty-handed ------------------------------------------------------------
@@ -608,7 +506,7 @@ func _fetch(view: DuelView, want: Want) -> void:
 	var me := view.me
 	var them := view.them
 	var tuning := view.tuning
-	var dx := _their_x(view) - me.position.x
+	var dx := _read.their_x(view) - me.position.x
 	var d := absf(dx)
 	var toward := _sign(dx, me.facing)
 	want.stance = MID
@@ -616,7 +514,7 @@ func _fetch(view: DuelView, want: Want) -> void:
 	if them.alive and them.state == Fighter.State.DOWNED and d < 48.0:
 		_stamp(view, want, dx)
 		return
-	var sword := _nearest_sword(view)
+	var sword := _read.nearest_sword(view)
 	if sword != null:
 		var sx := sword.position.x - me.position.x
 		if absf(sx) < 8.0:
@@ -659,25 +557,6 @@ func _stamp(view: DuelView, want: Want, dx: float) -> void:
 		want.attack = true
 
 
-## The nearest sword lying where feet can get to it. One that fell into the
-## water or the spikes is not worth dying for.
-func _nearest_sword(view: DuelView) -> DuelView.Sword:
-	var best: DuelView.Sword = null
-	var best_d := INF
-	for sword: DuelView.Sword in view.swords:
-		if sword.flying:
-			continue
-		var column := floori(sword.position.x / ZoneStrip.TILE)
-		var ground := view.strip.ground_row(column)
-		if ground < 0 or sword.position.y > float(ground * ZoneStrip.TILE) + 4.0:
-			continue
-		var d := absf(sword.position.x - view.me.position.x)
-		if d < best_d:
-			best = sword
-			best_d = d
-	return best
-
-
 ## --- with the initiative -----------------------------------------------------
 
 func _run_home(view: DuelView, want: Want) -> void:
@@ -688,13 +567,13 @@ func _run_home(view: DuelView, want: Want) -> void:
 	want.stance = _guard
 	if not them.alive:
 		_vault = 0
-		if _respawning_ahead(view, dir):
+		if _read.respawning_ahead(view, dir, VAULT_LOOK + 10.0):
 			# They come back in front of the gate, and soon. Running onto the
 			# spot they appear on is running onto their blade: stop short, and
 			# vault them once they are there to be seen.
 			want.dir = 0
 		return
-	var dx := _their_x(view) - me.position.x
+	var dx := _read.their_x(view) - me.position.x
 	var ahead := signf(dx) == float(dir)
 	var d := absf(dx)
 	if not ahead:
@@ -705,7 +584,7 @@ func _run_home(view: DuelView, want: Want) -> void:
 		# included (DuelTuning.roll_travel), until it is not.
 		var reach := view.tuning.body_width + view.tuning.blade_reach
 		var chasing := them.armed and d < reach + 10.0
-		if chasing and _roll_room(view) and me.facing == dir:
+		if chasing and _read.roll_room(view) and me.facing == dir:
 			want.roll = true
 		return
 	if d < VAULT_LOOK:
@@ -722,25 +601,6 @@ func _run_home(view: DuelView, want: Want) -> void:
 			return
 		want.stance = them.stance if them.posture != DuelTuning.DUCKED else MID
 		_vault_over(view, want, dir, d)
-
-
-## Whether the other fighter is about to reappear just ahead. The rule is
-## public -- at the window's leading edge, never nearer than RESPAWN_NEAREST
-## except in front of the gate (DuelMatch.respawn_plan) -- and the column of
-## light counting their respawn down is on the screen, so a player near the
-## gate knows where and when as well. Asked of the match's own placement:
-## this used to work the spot out again, a second copy of the rule.
-func _respawning_ahead(view: DuelView, dir: int) -> bool:
-	var left := view.their_respawn - float(view.age - 1) * DT
-	if left <= 0.0 or left > RESPAWN_CAUTION:
-		return false
-	var me := view.me
-	var spot := MatchPlacement.ahead_of(
-		view.strip, me.position.x, dir, DuelMatch.RESPAWN_LEAD, DuelMatch.RESPAWN_NEAREST)
-	if not bool(spot["ok"]):
-		return false
-	var ahead := ((spot["position"] as Vector2).x - me.position.x) * float(dir)
-	return ahead > 0.0 and ahead < VAULT_LOOK + 10.0
 
 
 ## Over a low blade; under a high or middle one, mostly, and over it the rest of
@@ -762,13 +622,13 @@ func _vault_over(view: DuelView, want: Want, dir: int, d: float) -> void:
 	var roll_from := tuning.roll_speed * DT * float(tuning.roll_frames) \
 		- (reach + tuning.blade_rest)
 	var jump_from := reach + tuning.blade_rest + 2.0
-	if _vault == 2 and d <= roll_from and _roll_room(view):
+	if _vault == 2 and d <= roll_from and _read.roll_room(view):
 		want.roll = true
 		want.dir = dir
 	elif _vault == 1 and d <= jump_from:
 		want.jump = DuelFeet.HOLD
 		want.dir = dir
-	elif _vault == 2 and d <= reach and not _roll_room(view):
+	elif _vault == 2 and d <= reach and not _read.roll_room(view):
 		want.jump = DuelFeet.HOLD
 
 
@@ -779,7 +639,7 @@ func _intercept(view: DuelView, want: Want) -> void:
 	var them := view.them
 	var tuning := view.tuning
 	var their_way := ZoneStrip.goal_direction(1 - seat)
-	var tx := _their_x(view)
+	var tx := _read.their_x(view)
 	var dx := tx - me.position.x
 	var d := absf(dx)
 	var toward := _sign(dx, me.facing)

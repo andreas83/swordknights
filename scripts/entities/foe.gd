@@ -82,7 +82,7 @@ extends CharacterBody2D
 signal defeated()
 ## A sound this foe wants heard.
 signal cue(voice: StringName, options: Dictionary)
-## A beat of weight this foe causes: Game._impact(), from the same budget.
+## A beat of weight this foe causes: Game.impact(), from the same budget.
 signal impact(at: Vector2, frames: int, shake: float, weight: float)
 ## A projectile loosed: Game adopts it.
 signal launched(projectile: FoeProjectile)

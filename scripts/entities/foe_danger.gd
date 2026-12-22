@@ -4,7 +4,7 @@ extends RefCounted
 ## blow comes from, and what happens when he turns it aside.
 ##
 ## Game resolves every danger the same way, whatever made it -- a guard's cut,
-## a boss's sweep, an arrow in flight (Game._resolve_danger()):
+## a boss's sweep, an arrow in flight (GameReferee.resolve_danger()):
 ##
 ## 1. **Parried** -- the prince's parry is up and he faces `from_x`
 ##    (Player.deflect), and `parry` says the blow could be turned. Steel meets

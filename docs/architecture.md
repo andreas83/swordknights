@@ -11,6 +11,7 @@ scenes/boot.tscn
        └─ scenes/menu.tscn ....... mode select, driven by core/mode_registry.gd
             └─ scenes/game.tscn
                  ├─ core/game.gd ......... owns a level's actors and arbitrates them
+                 ├─ core/game_referee.gd . the rules for a sword, a stomp and a cut
                  ├─ world/level.gd ....... TileMapLayer + geometry queries
                  ├─ player/player.gd ..... state machine on a CharacterBody2D
                  ├─ entities/* ........... placed through entities/entity_registry.gd

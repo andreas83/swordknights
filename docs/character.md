@@ -103,7 +103,7 @@ came down. It now slashes there and then: `AIR_SLASH`, the ground swing's
 timing (`ATTACK_TIME`, the same live window) on a steeper arc whose band runs
 from the chest to 4 px below the feet (`AIR_SLASH_HEIGHT`), so a tapped hop
 cuts a guard standing in front of it. It wounds through exactly the code a
-ground swing does — `Player.attack_rect()` feeds `Game._resolve_foe()`, and
+ground swing does — `Player.attack_rect()` feeds `GameReferee.resolve_foe()`, and
 the `attacked` signal that clears the one-swing-one-heart memory fires once
 per slash. A slash that lands soft finishes on the feet as `ATTACK` at the
 same phase without re-firing `attacked`, so it is still one swing; a landing
@@ -156,7 +156,7 @@ The third move made of the stick and SWORD: **stick back + SWORD, on the
 ground**. A slide of `backstep_distance()` — 22.75 px, about 1.4 tiles — away
 from the way the prince faces, the blade raised across his body. For the
 first `BACKSTEP_ACTIVE` (15 frames) a guard's cut **from the front** does not
-land (`Player.evades()`, checked in `Game._resolve_danger()` after the parry).
+land (`Player.evades()`, checked in `GameReferee.resolve_danger()` after the parry).
 From behind — the blade he is stepping back into — or after the window, he is
 hit as normal. The parry *wins* the exchange; the backstep *survives* it.
 
