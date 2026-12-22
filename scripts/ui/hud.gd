@@ -223,7 +223,7 @@ func _draw() -> void:
 	elif _secret_text != "" and _secret_time <= SECRET_HOLD + SECRET_FADE:
 		_draw_secret(UiLayout.banner(view))
 	elif lesson_showing():
-		_draw_lesson(UiLayout.banner(view))
+		_draw_lesson(UiLayout.lesson(view))
 	elif title_showing():
 		if _is_chapter_card():
 			_draw_chapter_card(UiLayout.banner(view), title_alpha())
@@ -335,12 +335,12 @@ func _lesson_hold() -> float:
 	return LESSON_PRESS_HOLD if _lesson_press != "" else LESSON_HOLD
 
 
-## In the secret banner's place and its cuts, without its rule: nothing was
-## found, somebody is only telling you.
+## At the top and not in the reserved band: this is said while the fight goes
+## on, and across the middle it covered the eyes it was telling you to watch.
 func _draw_lesson(band: Rect2) -> void:
 	var alpha := clampf(1.0 - (_lesson_time - _lesson_hold()) / SECRET_FADE, 0.0, 1.0)
 	var cx := band.position.x + band.size.x * 0.5
-	var top := band.position.y + (band.size.y - UiFont.cap(UiFont.Cut.TEXT)) * 0.5 - 6.0
+	var top := band.position.y
 	UiFont.draw_text(self, _lesson, Vector2(cx, top), UiFont.Cut.TEXT,
 		Palette.with_alpha(Palette.paper, alpha), UiFont.Align.CENTER, alpha * 0.75)
 	if _lesson_press != "":

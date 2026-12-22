@@ -24,6 +24,9 @@ const GUTTER := 7.0
 ## Height of the overlay band, in canvas units. Tall enough for a display line,
 ## a rule and a line of micro, and not one unit taller.
 const BANNER_HEIGHT := 48.0
+## Where words go while play goes on: under the health marks, two lines tall.
+const LESSON_DROP := 13.0
+const LESSON_HEIGHT := 18.0
 ## The band sits a little above true centre; the eye reads it as centred and
 ## it leaves the floor of a level clear.
 const BANNER_BIAS := -6.0
@@ -96,6 +99,12 @@ static func banner(view: Vector2) -> Rect2:
 		area.size.x,
 		BANNER_HEIGHT
 	)
+
+
+## The strip under the corner marks, for a line said in the middle of a fight.
+static func lesson(view: Vector2) -> Rect2:
+	var area := content(view)
+	return Rect2(area.position + Vector2(0.0, LESSON_DROP), Vector2(area.size.x, LESSON_HEIGHT))
 
 
 ## The y of the title screen's terrace rail — the face a hint line is cut into.

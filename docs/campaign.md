@@ -1148,8 +1148,8 @@ foe's lesson from an earlier chapter, and the last blow is the move the
 prince has had since Chapter I — and the parry is also the story: the
 swordknight's blade was always a mirror.
 
-**What he tells you in words.** Each phase opens with a line in the reserved
-band about what to look at ("He throws the light. Throw it back."), and spells
+**What he tells you in words.** Each phase opens with a line at the top of
+the screen about what to look at ("He throws the light. Throw it back."), and spells
 out the buttons once they are needed: the phase was died in, or twenty seconds
 went by without a wound (`EclipseLessons`). Played on a phone, the second phase
 was won only by being told the answer, and the third's opening, forty frames

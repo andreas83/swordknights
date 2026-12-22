@@ -23,6 +23,9 @@ const L := PlayerInput.BIT_LEFT
 const U := PlayerInput.BIT_UP
 const D := PlayerInput.BIT_DOWN
 const A := PlayerInput.BIT_ATTACK
+## How far over the floor the disc's corona reaches while he holds it up in the
+## third phase, measured on a rendered frame.
+const DISC_TOP := 87.0
 
 
 class Held extends PlayerInput:
@@ -253,7 +256,10 @@ func test_each_phase_says_what_it_wants_and_spells_it_out_when_asked_twice() -> 
 func test_a_player_who_is_stuck_is_told() -> void:
 	await _arena(Eclipse.Phase.BURNING, 100.0)
 	var hud := _game.hud
-	assert_true(hud.lesson_showing(), "the phase's line is in the band")
+	assert_true(hud.lesson_showing(), "the phase's line is up")
+	var words := UiLayout.lesson(hud.size)
+	var disc := _king.get_global_transform_with_canvas().origin.y - DISC_TOP
+	assert_lt(words.end.y, disc, "and over his disc, not across his eyes")
 	var told := [""]
 	_king.said.connect(func(_line: String, press: String) -> void: told[0] = press)
 	for _frame: int in int(EclipseLessons.STUCK * 60.0) - 60:
@@ -268,8 +274,8 @@ func test_a_player_who_is_stuck_is_told() -> void:
 
 
 ## The narrowest phone still holds every line.
-func test_the_lines_fit_the_band() -> void:
-	var room := UiLayout.banner(Vector2(320.0, 180.0)).size.x
+func test_the_lines_fit_the_screen() -> void:
+	var room := UiLayout.lesson(Vector2(320.0, 180.0)).size.x
 	for words: Array in EclipseLessons.LINES:
 		for i: int in 2:
 			var cut := UiFont.Cut.TEXT if i == 0 else UiFont.Cut.MICRO

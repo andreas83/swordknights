@@ -174,6 +174,10 @@ so the floor can be a row of spikes. `PAUSE TO QUIT` used to be printed across
 them. Persistent duel hints now sit at the top centre, under the network line,
 for the same reason.
 
+`UiLayout.lesson(view)` is the one exception: a strip under the health marks,
+for what a boss's phase says while the fight goes on (`Hud.show_lesson`). Across
+the middle it covered the eyes it was telling the player to watch.
+
 The title card and the complete overlay share the band, so only one is ever
 drawn. The pause menu is not an overlay: it is a page (*The pause menu*,
 below). Four rows do not fit in 48 units, and while it is open nothing of the

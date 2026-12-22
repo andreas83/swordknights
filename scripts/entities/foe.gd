@@ -85,7 +85,7 @@ signal cue(voice: StringName, options: Dictionary)
 ## A beat of weight this foe causes: Game.impact(), from the same budget.
 signal impact(at: Vector2, frames: int, shake: float, weight: float)
 ## Words for the player: a line, and under it what to press, or "". Game puts
-## them in the reserved band (Hud.show_lesson).
+## them at the top of the screen (Hud.show_lesson).
 signal said(line: String, press: String)
 ## A projectile loosed: Game adopts it.
 signal launched(projectile: FoeProjectile)
