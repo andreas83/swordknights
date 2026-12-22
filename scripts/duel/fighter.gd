@@ -343,12 +343,13 @@ func simulate(dt: float) -> void:
 ## _advance_free), and docs/duel-combat.md argues why it is that way round.
 func _update_stance() -> void:
 	if blade.is_held() and is_free():
-		if input.up:
-			stance = DuelTuning.Stance.HIGH
-		elif input.down:
-			stance = DuelTuning.Stance.LOW
-		else:
-			stance = DuelTuning.Stance.MID
+		stance = _asked_stance()
+
+
+func _asked_stance() -> int:
+	if input.up:
+		return DuelTuning.Stance.HIGH
+	return DuelTuning.Stance.LOW if input.down else DuelTuning.Stance.MID
 
 
 ## The transition table, in priority order. DEAD never reaches here.
@@ -376,13 +377,14 @@ func _decide() -> void:
 	if not is_free():
 		return
 	if input.just_pressed_throw:
-		if not blade.is_held():
-			_snatch()
-			return
 		if prey and grounded and _can_stand():
 			_ducked = false
+			stance = _asked_stance() # an empty hand holds none until now
 			_enter(State.EXECUTE)
 			_sync_shape()
+			return
+		if not blade.is_held():
+			_snatch()
 			return
 		_throw()
 	if input.just_pressed_attack and _begin_attack():

@@ -77,8 +77,11 @@ extends RefCounted
 ## VERSION 10: executions (DuelExecution). THROW beside a fighter who is down
 ## threw the sword and now begins one, three states follow RISING, and bit 3 of a
 ## fighter's flags says the other is in reach. No block changed size.
+##
+## VERSION 11: an empty hand executes too, with the victim's own sword. Its THROW
+## there was a snatch at the air in version 10.
 
-const VERSION := 10
+const VERSION := 11
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.

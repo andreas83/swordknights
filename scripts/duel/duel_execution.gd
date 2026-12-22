@@ -13,6 +13,10 @@ extends RefCounted
 ## the other into SEIZED on that same frame, or tells him there is nobody there.
 ## So both count the same frames, and everything below asks the executioner's.
 ##
+## WHOSE SWORD. His own, or with an empty hand theirs: a fighter who is down still
+## holds it, and it is taken out of their hand on the first frame. Two empty hands
+## have nothing to do it with.
+##
 ## THE WAY OUT. A glint runs up the blade from the hilt. While it stands at the
 ## point -- DuelTuning.escape_window frames, five -- JUMP turns the move round.
 ## Pressed before that it is spent, and there is no second one. Each height has
@@ -41,7 +45,7 @@ static func is_at_it(fighter: Fighter) -> bool:
 
 ## Whether `att` could begin one on `def` now.
 static func can_begin(att: Fighter, def: Fighter) -> bool:
-	return att.is_armed() and att.is_free() and att.grounded \
+	return (att.is_armed() or def.is_armed()) and att.is_free() and att.grounded \
 		and def.state == Fighter.State.DOWNED and _within(att, def, att.tuning.execute_reach)
 
 
@@ -68,10 +72,13 @@ static func _step(att: Fighter, def: Fighter, events: Array[Dictionary]) -> void
 	var frame := att.state_frame
 	if frame == 1 and not turned:
 		# The offer is a frame old: they may have got up, or been killed, since.
-		if def.state != Fighter.State.DOWNED or not _within(att, def, tuning.execute_reach + 2.0):
+		if def.state != Fighter.State.DOWNED or not (att.is_armed() or def.is_armed()) \
+				or not _within(att, def, tuning.execute_reach + 2.0):
 			att.take_part(Fighter.State.IDLE, 0.0, att.stance)
 			return
 		att.facing = 1 if def.position.x >= att.position.x else -1
+		if not att.is_armed():
+			_swap_swords(att, def)
 		def.take_part(Fighter.State.SEIZED, att.position.x, att.stance)
 		events.append({"kind": "execution", "by": att.id, "victim": def.id, "at": def.position})
 		return
@@ -100,13 +107,17 @@ static func _step(att: Fighter, def: Fighter, events: Array[Dictionary]) -> void
 ## none takes his out of his hand, and one who has their own leaves him to drop it.
 static func _turn_round(att: Fighter, def: Fighter, events: Array[Dictionary]) -> void:
 	if not def.is_armed():
-		var lost := def.blade
-		def.blade = att.blade
-		att.blade = lost
+		_swap_swords(att, def)
 	att.take_part(Fighter.State.SEIZED, def.position.x, att.stance)
 	att.escape_spent = true
 	def.take_part(Fighter.State.REVERSAL, att.position.x, att.stance)
 	events.append({"kind": "reversal", "by": def.id, "from": att.id, "at": def.position})
+
+
+static func _swap_swords(a: Fighter, b: Fighter) -> void:
+	var held := a.blade
+	a.blade = b.blade
+	b.blade = held
 
 
 ## Up to the distance the three strokes are drawn for, over stone and not over

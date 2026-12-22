@@ -823,14 +823,16 @@ func _draw_open_hands() -> void:
 
 
 ## When to jump, for whoever is under the sword; and a wink at the point while
-## there is somebody in reach to be put there.
+## there is somebody in reach to be put there, or in the hand that would take
+## theirs.
 func _draw_glint() -> void:
 	if _fighter.state == Fighter.State.EXECUTE:
 		var hilt := _hand_front.lerp(blade_tip, 0.1)
 		ExecutionPoses.draw_glint(self, hilt, blade_tip, ExecutionPoses.glint_at(
 			_fighter.tuning, _fighter.stance, age() * 60.0))
-	elif _fighter.prey and _fighter.is_free() and _blade_shown():
-		draw_circle(blade_tip, 1.2 + 0.6 * sin(_time * 14.0), Palette.paper)
+	elif _fighter.prey and _fighter.is_free():
+		var at := blade_tip if _blade_shown() else _hand_front
+		draw_circle(at, 1.2 + 0.6 * sin(_time * 14.0), Palette.paper)
 
 
 ## A sword that is not in a hand: flying, or on the floor. Drawn along the

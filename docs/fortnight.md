@@ -240,8 +240,10 @@ through, and the test was mended.
 **Not verified.** Whether five frames can be hit by a thumb, and the two sounds.
 
 **Try on the phone.** Lose your sword, sweep the computer (SWORD, empty-handed),
-stand on a sword and pull down, then THROW.
+then THROW.
 
-**For the owner.** An execution takes a sweep and a sword within reach, so it will
-be rare. Should an empty hand be able to take the victim's own sword for it? The
-computer neither does it on purpose nor escapes on purpose until day 6.
+**The same day, the owner's yes:** an empty hand takes the victim's own sword and
+does it with that. Protocol 11.
+
+**For the owner.** The computer neither does it on purpose nor escapes on purpose
+until day 6.

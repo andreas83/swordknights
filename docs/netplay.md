@@ -283,7 +283,7 @@ file by (`scripts/net/protocol.gd`, `_get_look`):
   able to do with it. The reason is kept in `remote_look_error` and logged.
 - Once seated, later `HELLO`s cannot change the look.
 
-**Versions.** The protocol version is **10**; `scripts/net/protocol.gd` says what
+**Versions.** The protocol version is **11**; `scripts/net/protocol.gd` says what
 each one after 6 was for. Version 6 is the respawn in the
 window ([`duel-match.md`](duel-match.md#where-a-fighter-comes-back)): a
 fighter comes back 233 px ahead of the leader where a version-5 build puts

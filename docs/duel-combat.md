@@ -520,11 +520,13 @@ frames put back.
 
 ## The execution
 
-THROW, armed and standing beside a fighter who is down, does not throw. It
+THROW, standing beside a fighter who is down, does not throw or snatch. It
 begins an execution (`scripts/duel/duel_execution.gd`): forty frames, planted,
 with the other held on the floor, in one of three versions by the stance. The
-way there in play is the empty hand's: sweep, pick a sword up, THROW. The point
-of the blade winks while it is on offer.
+way there in play is the empty hand's: sweep, then THROW. An empty hand takes the
+sword out of the victim's and uses that; only when neither holds one is there
+nothing to do it with, until one is picked up. The point of the blade, or the
+empty hand, winks while it is on offer.
 
 | | Glint arrives, JUMP turns it round | It kills | What it is |
 |---|---|---|---|
@@ -551,7 +553,7 @@ the answer would depend on which seat steps first. The referee answers it at the
 end of every frame, into bit 3 of the flags (`Fighter.prey`), and the next
 frame's THROW reads that. Three states are appended after `RISING`; the block is
 still 100 bytes. An execution is always slowed (`MatchSlow.earned`). The protocol
-is version 10 for it (`tests/unit/test_net_execution_version.gd`), and
+is version 11 for it (`tests/unit/test_net_execution_version.gd`), and
 `tests/unit/test_duel_execution.gd` presses JUMP on every frame of all three.
 
 ## The jump

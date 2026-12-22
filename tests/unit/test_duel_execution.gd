@@ -98,6 +98,44 @@ func test_a_sweep_leaves_time_to_pick_up_a_sword_and_do_it() -> void:
 	assert_eq(_stage.a.state, Fighter.State.EXECUTE)
 
 
+func test_an_empty_hand_takes_the_victims_sword_for_it() -> void:
+	for press: int in [0, _stage.tuning.escape_opens(Support.MID)]:
+		_down()
+		_stage.a.disarm()
+		_stage.run(12, 0, 0)
+		var theirs := _stage.b.blade
+		assert_true(_stage.a.prey, "offered to an empty hand")
+		_execute(Support.MID, [press] as Array[int], 2)
+		assert_eq(_stage.a.blade, theirs, "out of their hand and into his")
+		assert_true(_stage.a.is_armed() and not _stage.b.is_armed())
+		for frame: int in range(3, 40):
+			_stage.step(0, Support.JUMP if frame == press else 0)
+		assert_eq(_stage.b.is_alive(), press > 0, "their way out is the same")
+		assert_eq(_stage.a.is_alive(), press == 0)
+		assert_ne(_stage.a.blade, _stage.b.blade, "still two swords")
+
+
+func test_an_empty_hand_has_all_three_of_them() -> void:
+	for stance: int in STANCES:
+		_down()
+		_stage.a.disarm()
+		_stage.run(12, 0, 0)
+		var blow := _stage.tuning.execute_blow(stance)
+		_execute(stance, [], blow - 1)
+		assert_true(_stage.b.is_alive())
+		_stage.step(0, 0)
+		assert_eq(int(_kills()[0]["stance"]) if not _kills().is_empty() else -1, stance)
+
+
+func test_two_empty_hands_have_nothing_to_do_it_with() -> void:
+	_down(20.0, false)
+	_stage.a.disarm()
+	_stage.run(12, 0, 0)
+	assert_false(_stage.a.prey)
+	_stage.step(Support.THROW, 0)
+	assert_eq(_stage.a.state, Fighter.State.SNATCH, "a snatch, as ever")
+
+
 func test_a_victims_own_sword_falls_where_they_lie() -> void:
 	_down()
 	_execute(Support.HIGH, [], _stage.tuning.execute_blow(Support.HIGH))
