@@ -128,7 +128,7 @@ const RESPAWN_REACH := ZoneStrip.SCREEN_WIDTH - 2.0 * WINDOW_WALL
 ## Frames a living fighter may be held against the trailing edge before it is
 ## put back ahead of the runner, as a respawn would put it: a second. Dragged
 ## along behind with nothing to do, the one passed lost the match to the first
-## kill eleven times in twelve at EASY. See _hold_inside_window().
+## kill eleven times in twelve at EASY. See MatchRope.hold_inside().
 const PASSED_HOLD := 60
 
 var strip: ZoneStrip
@@ -177,8 +177,9 @@ var fighter_scene: PackedScene = null
 var fighter_profiles: Array[Resource] = [null, null]
 
 var _view: ZoneView
-## The collision a physics-bodied fighter moves against. See MatchGround.
-var _ground: TileMapLayer
+## The collision a physics-bodied fighter moves against: the ground, and a body
+## per slab of crumbling stone.
+var _floor := MatchFloor.new()
 var _fighter_bytes := 0
 var _scratch := PackedByteArray()
 var _built := false
@@ -196,19 +197,8 @@ var _between: Array[Dictionary] = []
 var _claims: Array[int] = []
 ## What the fighters were last told about `replaying`.
 var _fighters_replaying := false
-## The crumbling stone's collision: one body per slab, on a layer of this
-## match's own (`_stone_layer`), enabled while the slab holds. See MatchGround.
-var _stone_bodies: Array[StaticBody2D] = []
-var _stone_layer := 0
 ## What a fighter is handed as its world on a strip with crumbling stone.
 var _world: MatchGround
-
-## Which of STONE_LAYERS the next match with stones takes. Two matches share a
-## physics space only in a test (a host and a client side by side), and eight
-## layers is more than any test builds at once.
-static var _next_stone_layer := 0
-const STONE_LAYERS := 8
-const FIRST_STONE_LAYER := 16
 
 
 ## --- construction ----------------------------------------------------------
@@ -220,10 +210,7 @@ func build(zones: ZoneStrip, view: ZoneView = null) -> bool:
 	_view = view
 	_free_seats()
 	_world = MatchGround.new(strip, self) if strip.hazards.stone_count() > 0 else null
-	_stone_layer = 0
-	if _world != null:
-		_stone_layer = 1 << (FIRST_STONE_LAYER + _next_stone_layer % STONE_LAYERS)
-		_next_stone_layer += 1
+	_floor.claim_layer(_world != null)
 
 	for slot: int in 2:
 		var fighter := _make_fighter()
@@ -242,7 +229,7 @@ func build(zones: ZoneStrip, view: ZoneView = null) -> bool:
 		if not seat.give_world(strip, _world):
 			push_error("seat %d's fighter refused the strip as its world" % slot)
 			return false
-		if not seat.collide_with(_stone_layer):
+		if not seat.collide_with(_floor.stone_layer):
 			push_error("seat %d's fighter would not stand on the crumbling stone" % slot)
 			return false
 		seat.setup(fighter_profiles[slot])
@@ -260,40 +247,11 @@ func build(zones: ZoneStrip, view: ZoneView = null) -> bool:
 		return false
 	_scratch.resize(2 * _fighter_bytes)
 	if seats[0].node is PhysicsBody2D:
-		_build_ground()
-		_build_stones()
+		_floor.build(self, strip)
 	_built = true
 
 	reset_match()
 	return true
-
-
-## The physics a fighter moves against: the strip's solid and one-way cells as
-## one hidden tilemap, and one body per slab of crumbling stone on this match's
-## own layer. MatchGround.ground_layer() and stone_bodies() argue both.
-func _build_ground() -> void:
-	if _ground != null:
-		_ground.queue_free()
-	_ground = MatchGround.ground_layer(strip, GROUND_TILES)
-	add_child(_ground)
-	_ground.update_internals()
-
-
-func _build_stones() -> void:
-	for body: StaticBody2D in _stone_bodies:
-		body.queue_free()
-	_stone_bodies = MatchGround.stone_bodies(strip, _stone_layer)
-	for body: StaticBody2D in _stone_bodies:
-		add_child(body)
-
-
-## Every slab's body to what `stones` says: there while whole or burning, gone
-## once fallen.
-func _apply_stones() -> void:
-	for i: int in mini(_stone_bodies.size(), stones.size()):
-		var layer := _stone_layer if StripHazards.holds(stones[i]) else 0
-		if _stone_bodies[i].collision_layer != layer:
-			_stone_bodies[i].collision_layer = layer
 
 
 ## One frame of the crumbling stone, after the fighters have moved: lights the
@@ -309,7 +267,7 @@ func _advance_stones() -> void:
 	var dropped := strip.hazards.step_stones(stones, feet)
 	if dropped.is_empty():
 		return
-	_apply_stones()
+	_floor.apply(stones)
 	var tile := float(ZoneStrip.TILE)
 	for i: int in dropped:
 		var cell: Vector2i = strip.hazards.stones[i]
@@ -359,7 +317,7 @@ func _start_round() -> void:
 	held = PackedInt32Array([0, 0])
 	winner = DuelRules.DRAW
 	stones = strip.hazards.fresh_stones()
-	_apply_stones()
+	_floor.apply(stones)
 
 	@warning_ignore("integer_division")
 	var middle := strip.zone_count() / 2
@@ -399,9 +357,9 @@ func step(bits_a: int, bits_b: int) -> void:
 	_advance_stones()
 
 	if phase != Phase.MATCH_OVER:
-		_advance_respawns()
-		_advance_window()
-		_hold_inside_window()
+		_report(MatchRope.advance_respawns(self))
+		_report(MatchRope.drag_window(self))
+		_report(MatchRope.hold_inside(self))
 
 	if live:
 		_check_endpoint()
@@ -424,6 +382,11 @@ func _happened(event: Dictionary) -> void:
 		events.append(event)
 	else:
 		_between.append(event)
+
+
+func _report(happened: Array[Dictionary]) -> void:
+	for event: Dictionary in happened:
+		_happened(event)
 
 
 func _replay_ended() -> void:
@@ -594,56 +557,15 @@ func _settle_initiative() -> void:
 
 ## --- respawn ---------------------------------------------------------------
 
-## Every plan is made before anyone is put back: two fighters due together, from
-## a double kill, are placed from the same picture whichever seat comes first.
-func _advance_respawns() -> void:
-	var due: Array[int] = []
-	for slot: int in seats.size():
-		if respawn[slot] <= 0.0:
-			continue
-		respawn[slot] -= DT
-		if respawn[slot] <= 0.0:
-			due.append(slot)
-	var plans: Array[Dictionary] = []
-	for slot: int in due:
-		plans.append(respawn_plan(slot))
-	for i: int in due.size():
-		var slot := due[i]
-		respawn[slot] = 0.0
-		held[slot] = 0
-		var at: Vector2 = plans[i]["position"]
-		var facing: int = int(plans[i]["facing"])
-		seats[slot].respawn_at(at, facing)
-		_happened({"kind": "respawned", "slot": slot, "at": at, "facing": facing})
-
-
 ## Where a fighter will come back, as a pure function of the current state:
-## ahead of the leader at the window's leading edge, facing them, on open
-## ground (MatchPlacement.ahead_of argues the algorithm, where it leaves the
-## specification's distance, and the pacifist line it keeps).
-##
-## NOBODY TO BE AHEAD OF. With no leader -- before the first kill -- a fighter
-## comes back on its mark. With a leader who is down too -- a double kill keeps
-## the initiative where it was (_settle_initiative) and puts both on the floor
-## -- there is nobody standing to be ahead of, and both come back in the window
-## as it is (MatchPlacement.in_window): the leader on the side away from its
-## gate, the other between it and the gate, as far apart as the marks. The
-## same rule for either seat, so neither comes back a zone from the fight.
-##
-## Callable at any time, including while the timer is still running, which is
-## what gives the streaming two seconds of warning about a zone it is about to
-## need. Returns { position, facing, column, pinned, ok }.
+## MatchRope.plan() has the rule. Callable at any time, including while the
+## timer is still running, which is what gives the streaming two seconds of
+## warning about a zone it is about to need. Returns { position, facing,
+## column, pinned, ok }.
 func respawn_plan(slot: int) -> Dictionary:
-	var leader := leader_slot()
-	if leader < 0 or not _built:
-		# Nobody is leading, so there is no direction to be ahead in, and the
-		# window has never moved: back to the mark.
+	if not _built:
 		return MatchPlacement.on_mark(strip, slot)
-	var direction := ZoneStrip.goal_direction(leader)
-	if leader == slot or not seats[leader].is_alive():
-		return MatchPlacement.in_window(strip, scroll, direction, slot == leader)
-	return MatchPlacement.ahead_of(
-		strip, seats[leader].position().x, direction, RESPAWN_LEAD, RESPAWN_NEAREST)
+	return MatchRope.plan(self, slot)
 
 
 ## --- the window ------------------------------------------------------------
@@ -654,84 +576,6 @@ func max_scroll() -> float:
 
 func window_rect() -> Rect2:
 	return Rect2(scroll, 0.0, strip.zone_width(), strip.world_size().y)
-
-
-## Drags the window after the leader, one way only. A leader's corpse -- after
-## a double kill -- drags nothing: thrown toward its gate, it hauled the window.
-func _advance_window() -> void:
-	var leader := leader_slot()
-	if leader < 0 or not seats[leader].is_alive():
-		return # neutral: the court is closed at both ends
-
-	var direction := ZoneStrip.goal_direction(leader)
-	if not can_scroll(direction):
-		return
-
-	var wanted := clampf(
-		seats[leader].position().x - strip.zone_width() * WINDOW_ANCHOR,
-		0.0, max_scroll()
-	)
-	# The ratchet. Everything about "running the wrong way does not scroll the
-	# world" is these two lines: the window may close on the leader's goal and
-	# may never back away from it.
-	scroll = minf(scroll, wanted) if direction < 0 else maxf(scroll, wanted)
-
-	var was := zone_index
-	zone_index = strip.zone_of_x(scroll + strip.zone_width() * 0.5)
-	if zone_index != was:
-		_happened({"kind": "zone", "index": zone_index})
-
-
-## Keeps the fight on the screen.
-##
-## The TRAILING edge is a wall: a fighter who falls behind is pushed along by it,
-## which is the rope pulling. The LEADING edge is not: the one who is not
-## leading may give ground toward the gate they defend, and a respawn the
-## window had no open ground for stands just beyond it until the leader
-## arrives. In neutral both edges hold, and the zone is a closed court.
-##
-## PASSED. A fighter the trailing edge has held for PASSED_HOLD frames running
-## has been got past, and is put back ahead of the runner as a respawn would
-## be: Nidhogg's comeback for the one left behind. Not a death -- nobody scores
-## -- and counted in `held`, snapshot state, so both peers re-place together.
-func _hold_inside_window() -> void:
-	var direction := leader_direction()
-	var left := scroll + WINDOW_WALL
-	var right := scroll + strip.zone_width() - WINDOW_WALL
-
-	for slot: int in seats.size():
-		if not seats[slot].is_alive():
-			held[slot] = 0
-			continue # a corpse may fall out of frame
-		var at := seats[slot].position()
-		var x := at.x
-		if direction <= 0:
-			x = minf(x, right)
-		if direction >= 0:
-			x = maxf(x, left)
-		var shoved := x != at.x
-		if shoved:
-			seats[slot].set_position(MatchPlacement.shoved_onto_ground(strip, Vector2(x, at.y)))
-		var passed := shoved and direction != 0 and phase == Phase.FIGHTING
-		held[slot] = held[slot] + 1 if passed else 0
-		if held[slot] >= PASSED_HOLD:
-			_put_back_ahead(slot)
-
-
-## The passed fighter, re-placed exactly as a respawn, and only ever ahead: by
-## the gate the spot is pinned, and one behind the runner is the edge again.
-func _put_back_ahead(slot: int) -> void:
-	held[slot] = 0
-	var leader := leader_slot()
-	var plan := respawn_plan(slot)
-	var at: Vector2 = plan["position"]
-	if leader < 0 or leader == slot or not seats[leader].is_alive() or not bool(plan["ok"]) \
-			or (at.x - seats[leader].position().x) * leader_direction() <= 0.0:
-		return
-	var facing: int = int(plan["facing"])
-	seats[slot].respawn_at(at, facing)
-	_happened({"kind": "respawned", "slot": slot, "at": at, "facing": facing,
-		"passed": true})
 
 
 ## --- the gate --------------------------------------------------------------
@@ -852,8 +696,6 @@ func set_match_length(length: int) -> bool:
 
 const HEADER_BYTES := 52
 
-const GROUND_TILES: TileSet = preload("res://assets/tiles.tres")
-
 
 ## The header, both fighters, then one byte per slab of crumbling stone -- after
 ## the fighters, so a strip without stones has exactly the snapshot it had.
@@ -934,7 +776,7 @@ func read_state(bytes: PackedByteArray) -> bool:
 	seats[1].read_state(bytes, HEADER_BYTES + _fighter_bytes)
 	var at := HEADER_BYTES + 2 * _fighter_bytes
 	stones = bytes.slice(at, at + stones.size())
-	_apply_stones()
+	_floor.apply(stones)
 	# Presentation bookkeeping, not state: from here on the history has not
 	# happened yet, and will be recorded again as it is stepped.
 	_ledger.rewind(frame)

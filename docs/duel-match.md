@@ -33,6 +33,8 @@ Rings are respawn timers, the track at the top is zone and initiative.*
 | `scripts/duel/match_cpu.gd`, `scenes/duel_match_cpu.tscn` | Duel vs CPU: the match with seat two's byte from the computer |
 | `scripts/duel/duel_strips.gd` (`DuelStrips`) | the strips by name: the catalogue, RANDOM, the page's captions |
 | `scripts/duel/strip_hazards.gd` (`StripHazards`) | blades, floods and crumbling stone: their rules, as functions of the frame and the stones |
+| `scripts/duel/match_rope.gd` (`MatchRope`) | what the rope does to two bodies: respawns and where they land, the dragging window, the edges |
+| `scripts/duel/match_floor.gd` (`MatchFloor`) | the strip as colliding stone, on a layer of the match's own, and the stones a round has dropped |
 | `scripts/duel/match_ground.gd` (`MatchGround`) | the strip with its unfallen stone, as a fighter's world |
 | `scripts/duel/hazard_view.gd` (`HazardView`) | the hazards drawn and heard; presentation |
 | `levels/duel_zones.txt`, `levels/zone_0*.txt` | the Tug of War: a manifest and five zones |

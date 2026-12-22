@@ -74,7 +74,7 @@ static func ground_layer(on: ZoneStrip, tiles: TileSet) -> TileMapLayer:
 ## snapshot from before it is read. Each match has a layer of its own and its
 ## fighters are given it as an extra mask bit, so the two matches of a
 ## networked test, built in one physics space, never stand on each other's
-## stone. Nothing about a body is state: DuelMatch._apply_stones() derives
+## stone. Nothing about a body is state: MatchFloor.apply() derives
 ## every one of them from the match's `stones`.
 static func stone_bodies(on: ZoneStrip, bits: int) -> Array[StaticBody2D]:
 	var bodies: Array[StaticBody2D] = []
