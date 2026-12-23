@@ -28,6 +28,11 @@ const REFERENCE := &"alcazar"
 ## boots the game is drawn in; this is only the first impression.
 const DEFAULT := &"city_night"
 
+## The worlds of the second journey are themes too, in a table of their own
+## (Worlds.CATALOGUE): put on by a chapter through the same use(), and never
+## offered as a player's choice, because a world is a place and not a paint. A
+## recipe with a `design` brings the code that draws it (WorldDesign).
+##
 ## `ramp`: the theme's ramp file, or "" for the ramp palette.gd declares.
 ## `atlas`: the tile atlas baked from that ramp.
 ## `skyline`: which silhouettes ParallaxSky builds.
@@ -67,17 +72,22 @@ static func ids() -> Array[StringName]:
 
 ## The recipe of the theme in use.
 static func recipe() -> Dictionary:
-	return CATALOGUE[current]
+	return recipe_of(current)
+
+
+## The recipe of theme or world `id`; empty when there is neither.
+static func recipe_of(id: StringName) -> Dictionary:
+	return CATALOGUE.get(id, Worlds.CATALOGUE.get(id, {}))
 
 
 ## Draws everything built from here on as theme `id`. All of it or none: a
 ## theme whose ramp or atlas will not load leaves the one in use untouched,
 ## because a new ramp over the old atlas is a look nobody designed.
 static func use(id: StringName) -> bool:
-	if not CATALOGUE.has(id):
+	var entry := recipe_of(id)
+	if entry.is_empty():
 		push_error("theme: there is no theme '%s'" % id)
 		return false
-	var entry: Dictionary = CATALOGUE[id]
 	var atlas := load(String(entry["atlas"])) as Texture2D
 	var source := Level.TILE_SET.get_source(0) as TileSetAtlasSource
 	if atlas == null or source == null:

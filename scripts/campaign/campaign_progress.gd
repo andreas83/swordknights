@@ -116,8 +116,10 @@ func save() -> Error:
 	return file.save(path)
 
 
-## How many entries are open, from the first.
+## How many entries are open, from the first. The second journey is open whole.
 func unlocked() -> int:
+	if not Campaign.is_last_light():
+		return maxi(1, Campaign.count())
 	return clampi(_unlocked, 1, maxi(1, Campaign.count()))
 
 

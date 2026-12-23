@@ -1,0 +1,127 @@
+extends PlayerInput
+## Somebody who plays a world of the second journey from its door to its mirror: runs
+## for the exit, jumps what is in the way, grabs what is too high, and answers a guard's
+## raise with a parry and a cut.
+##
+## Set as a prince's input, so it is asked once per physics frame, before he moves. It
+## knows what a player sees -- the floor ahead, and the state of whoever is in front of
+## him -- and nothing of the level's design, so a level it finishes is finished by
+## reading it, not by a recording that goes stale with the first tile moved. Static
+## drive() hands one to tools/screenshot.gd (--drive), for a picture from the middle of
+## a fight.
+
+const TILE := 16.0
+const NEAR := 46.0
+
+var game: Game
+## Leaves everybody alive who does not stand in the way.
+var peaceful := false
+
+var _before := 0
+var _hold := 0
+var _stuck := 0
+var _last := Vector2.ZERO
+
+
+static func drive(for_game: Game) -> PlayerInput:
+	var made: PlayerInput = (load("res://tests/world_runner.gd") as GDScript).new()
+	made.set(&"game", for_game)
+	return made
+
+
+func poll() -> void:
+	var bits := 0
+	if game != null and game.player.is_alive() and game.phase == Game.Phase.PLAYING:
+		bits = _think()
+	if _before & BIT_ATTACK:
+		bits &= ~BIT_ATTACK
+	_before = bits
+	apply_bits(bits)
+
+
+func _think() -> int:
+	var him := game.player
+	_stuck = _stuck + 1 if him.position.distance_to(_last) < 0.2 else 0
+	_last = him.position
+	if him.is_hanging():
+		return BIT_UP if _stuck % 8 < 4 else 0
+	if not him.is_grounded():
+		_hold -= 1
+		return BIT_RIGHT | (BIT_JUMP if _hold > 0 else 0)
+	var foe := _in_the_way()
+	if foe != null and not peaceful:
+		return _fight(foe)
+	var ahead := him.position + Vector2(7.0, 0.0)
+	# At the very lip: the widest gap takes all of the floor there is.
+	var over := _drop(him.position + Vector2(1.0, 0.0))
+	if _wall(ahead) or over or _stuck > 40:
+		if over and _soft_landing(ahead):
+			return BIT_RIGHT
+		if _before & BIT_JUMP == 0 and _stuck != 41:
+			_hold = 26
+			_stuck = 0
+			return BIT_RIGHT | BIT_JUMP
+	return BIT_RIGHT
+
+
+func _in_the_way() -> Foe:
+	var best: Foe = null
+	for node: Node in game.get_tree().get_nodes_in_group(Foe.GROUP):
+		var foe := node as Foe
+		if foe == null or foe.level != game.level or not foe.is_alive():
+			continue
+		var off := foe.global_position - game.player.position
+		if absf(off.x) < NEAR and absf(off.y) < 12.0 and (best == null
+				or absf(off.x) < absf(best.global_position.x - game.player.position.x)):
+			best = foe
+	return best
+
+
+func _fight(foe: Foe) -> int:
+	var him := game.player
+	var off := foe.global_position.x - him.position.x
+	var toward := BIT_RIGHT if off > 0.0 else BIT_LEFT
+	if int(signf(off)) != him.facing:
+		return toward | BIT_WALK
+	var gap := absf(off) - 9.5
+	var guard := foe as Patrol
+	if guard != null and guard.state == Patrol.State.WINDUP:
+		return BIT_UP | BIT_ATTACK if guard.windup_time() - guard.state_time < 0.06 else 0
+	if guard != null and guard.state == Patrol.State.STRIKE:
+		return 0
+	if gap < 12.0:
+		return BIT_ATTACK
+	return toward | (BIT_WALK if gap < 24.0 else 0)
+
+
+func _wall(at: Vector2) -> bool:
+	return game.level.is_solid_at(at + Vector2(0.0, -8.0)) and not _is_tipping(at)
+
+
+## Something that gives when it is leant on is not jumped at.
+func _is_tipping(at: Vector2) -> bool:
+	for node: Node in game.entities().get_children():
+		var panel := node as TippingPanel
+		if panel != null and panel.stand == TippingPanel.Stand.UP \
+				and absf(panel.cells[0].x * TILE - at.x) < TILE:
+			return true
+	return false
+
+
+func _drop(at: Vector2) -> bool:
+	return not _holds(at + Vector2(0.0, 4.0))
+
+
+func _holds(at: Vector2) -> bool:
+	return game.level.kind_at_world(at) in [Tiles.Kind.SOLID, Tiles.Kind.PLATFORM]
+
+
+## Floor a few tiles down and nothing sharp on it: a step off, not a jump.
+func _soft_landing(at: Vector2) -> bool:
+	for down: int in 6:
+		var kind := game.level.kind_at_world(at + Vector2(10.0, 4.0 + down * TILE))
+		if kind in [Tiles.Kind.SPIKES, Tiles.Kind.WATER]:
+			return false
+		if kind in [Tiles.Kind.SOLID, Tiles.Kind.PLATFORM]:
+			return true
+	return false

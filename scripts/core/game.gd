@@ -141,6 +141,8 @@ var _gerald: Gerald
 # What the doves think of him, and the guards' strike when there is one.
 var _doves: DoveQuarrel
 var picket: Picket
+## What draws the level as a world of the second journey; null in the city.
+var world: WorldDesign
 ## --- the pause menu --- the list (PauseMenu), and when it opens and what
 ## its rows do here (GamePause).
 var menu: PauseMenu
@@ -174,6 +176,7 @@ func _ready() -> void:
 	_doves = DoveQuarrel.install(self)
 	if on_strike:
 		picket = Picket.install(self, _entities)
+	world = WorldDesign.install(self, _entities)
 	_contact.exit_reached = func() -> void: _completing = true
 	_contact.checkpoint_offered = _offer_checkpoint
 	_contact.torch_reached = teeth.bank
@@ -219,6 +222,8 @@ func _ready() -> void:
 
 	hud.show_title(data.name)
 	_update_hud()
+	if world != null:
+		world.furnish()
 	# --- the pause menu --- last, so it is the last child and a tap on its
 	# rows is taken before the touch controls can start a stick with it.
 	menu = PauseMenu.install(self)

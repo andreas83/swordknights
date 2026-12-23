@@ -171,3 +171,20 @@ derivation and read the realm. So must everything that reads gravity itself:
 `BodyGravity`, the player and its moves, the referee, the camera, the foes, and
 `LevelReachability`, which takes the realm from the level it proves. `DeathWatch` gets a
 guard: a test that ends in a foreign realm fails, as it does for a theme.
+
+## What the Comic settled
+
+- **A world is a design, not a theme.** `WorldDesign` hides what the tile maps draw and draws
+  the same level again. The tiles go on colliding, so nothing in the simulation knows which
+  world it is in. A world's one rule that does change play is a mechanism, and the proof
+  knows it.
+- **A word is two tiles high, one-way, and never needed.** It may land anywhere, so the proof
+  ignores it and no way through a level may depend on it. Two relics hang where only a word
+  reaches. It outlives the prince and not the run.
+- **A tipping panel stays down** through a respawn. It falls away from whoever leans on it and
+  is stone nowhere while it falls.
+- **The Inker's warning grows with his reach.** Pen, hammer, longsword; drawing the next one
+  is his opening.
+- **The page is saved apart** from The Last Light and is open whole from the start.
+- **Every world is finished by the same machine player** (`tests/world_runner.gd`), which reads
+  the floor and the guards and nothing else.

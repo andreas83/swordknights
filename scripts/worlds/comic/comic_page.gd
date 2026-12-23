@@ -1,0 +1,265 @@
+class_name ComicPage
+extends Node2D
+## The page: its panels, the ground at the foot of each, and the white between.
+##
+## The level says where its panels are, one line each:
+##
+##     ;! panel x=0-17 y=5-16 look=dawn MEANWHILE, FAR FROM HOME
+##
+## `x` and `y` are the first and last column and row, the ground included; `look`
+## is a row of themes/comic/looks.json; the rest is the caption. A cell of stone
+## outside every panel takes the colours of the nearest. What is between two panels
+## is paper, and nothing holds anybody up on paper: that is the level's pit.
+##
+## One line round everything, `LINE` wide, and one flat shade, no third
+## (docs/art-direction.md, "The Comic, 2006").
+
+const LOOKS := "res://themes/comic/looks.json"
+const SHADER := preload("res://themes/comic/panel.gdshader")
+const TILE := 16.0
+const LINE := 2.4
+const BURST_TIME := 0.55
+## How far a frame's upper corners lean.
+const LEAN := 7.0
+
+class Frame:
+	var cells := Rect2i()
+	var look := "dawn"
+	var caption := ""
+	var outline := PackedVector2Array()
+	var sky: Node2D
+	var material: ShaderMaterial
+	var burst := 0.0
+
+var design: WorldDesign
+var panels: Array[Frame] = []
+var _looks: Dictionary = {}
+var _seconds := 0.0
+
+
+func setup(for_design: WorldDesign) -> void:
+	design = for_design
+	_looks = Worlds.tones(LOOKS)
+	for directive: Dictionary in design.level.data.directives:
+		if String(directive["name"]) == "panel":
+			_add(directive)
+	var paper := design.painter("Paper", WorldDesign.BACKDROP_Z - 1, _draw_paper)
+	paper.show_behind_parent = true
+	for panel: Frame in panels:
+		_make_sky(panel)
+	design.painter("Ground", WorldDesign.TERRAIN_Z, _draw_ground)
+	design.painter("Captions", WorldDesign.TERRAIN_Z + 1, _draw_captions)
+
+
+func _add(directive: Dictionary) -> void:
+	var params: Dictionary = directive["params"]
+	var x := String(params.get("x", "0-0")).split("-")
+	var y := String(params.get("y", "0-0")).split("-")
+	var panel := Frame.new()
+	panel.cells = Rect2i(int(x[0]), int(y[0]), int(x[-1]) - int(x[0]) + 1, int(y[-1]) - int(y[0]) + 1)
+	panel.look = String(params.get("look", "dawn"))
+	panel.caption = " ".join(directive["args"] as PackedStringArray)
+	var box := Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
+	var i := panels.size()
+	var lean := LEAN * (1.0 if i % 2 == 0 else -1.0)
+	panel.outline = PackedVector2Array([
+		box.position + Vector2(1.0 + maxf(lean, 0.0) * 0.4, 3.0 - lean * 0.5),
+		Vector2(box.end.x - 1.0 + minf(lean, 0.0) * 0.4, box.position.y + 3.0 + lean * 0.5),
+		box.end - Vector2(1.0, 1.0), Vector2(box.position.x + 1.0, box.end.y - 1.0),
+	])
+	panels.append(panel)
+
+
+func _make_sky(panel: Frame) -> void:
+	var tones := look_of(panel)
+	panel.material = ShaderMaterial.new()
+	panel.material.shader = SHADER
+	for key: Array in [["top", "top"], ["dot_tone", "dot"], ["far", "far"], ["near", "near"],
+			["pane", "pane"], ["disc", "disc"], ["line_tone", "line"]]:
+		panel.material.set_shader_parameter(String(key[0]), tones[key[1]])
+	var i := panels.find(panel)
+	panel.material.set_shader_parameter("corner", Vector2(panel.cells.position) * TILE)
+	panel.material.set_shader_parameter("span", Vector2(panel.cells.size.x,
+		_ground_row(panel) - panel.cells.position.y) * TILE)
+	panel.material.set_shader_parameter("seed", float(i + 1))
+	panel.material.set_shader_parameter("disc_at",
+		Vector3(0.2 + 0.23 * float(i % 3), 0.3, 22.0 + 6.0 * float(i % 2)))
+	panel.sky = design.painter("Panel%d" % i, WorldDesign.BACKDROP_Z,
+		func(on: Node2D) -> void:
+			on.draw_colored_polygon(panel.outline, Color.WHITE))
+	panel.sky.material = panel.material
+
+
+## The first row of a panel's ground, where most of it is.
+func _ground_row(panel: Frame) -> int:
+	var data := design.level.data
+	for y: int in range(panel.cells.position.y, panel.cells.end.y):
+		var stone := 0
+		for x: int in range(panel.cells.position.x, panel.cells.end.x):
+			stone += int(data.is_solid(x, y))
+		if stone * 2 >= panel.cells.size.x:
+			return y
+	return panel.cells.end.y
+
+
+func look_of(panel: Frame) -> Dictionary:
+	return _looks.get(panel.look, _looks["dawn"])
+
+
+## The panel `at` (world units) is in, or the nearest one along the page.
+func panel_at(at: Vector2) -> Frame:
+	var best: Frame = null
+	var nearest := INF
+	for panel: Frame in panels:
+		var box := Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
+		var off := maxf(0.0, maxf(box.position.x - at.x, at.x - box.end.x)) \
+			+ maxf(0.0, maxf(box.position.y - at.y, at.y - box.end.y))
+		if off < nearest:
+			nearest = off
+			best = panel
+	return best
+
+
+## A blow at `at`: its panel is lines for a moment.
+func shout(at: Vector2) -> void:
+	var panel := panel_at(at)
+	if panel == null:
+		return
+	panel.burst = 1.0
+	panel.material.set_shader_parameter("burst_at", at)
+
+
+func _process(delta: float) -> void:
+	_seconds += delta
+	var seen := design.shown()
+	for panel: Frame in panels:
+		panel.burst = maxf(0.0, panel.burst - delta / BURST_TIME)
+		var middle := (float(panel.cells.position.x) + panel.cells.size.x * 0.5) * TILE
+		panel.sky.visible = seen.intersects(
+			Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE))
+		panel.material.set_shader_parameter("burst", panel.burst)
+		panel.material.set_shader_parameter("seconds", _seconds)
+		panel.material.set_shader_parameter("cam", (seen.get_center().x - middle))
+
+
+## --- drawing ----------------------------------------------------------------
+
+## Paper, and on it what the draughtsman did not rub out: pale blue pencil across
+## the gutters, the cross at each corner, the number of the page.
+func _draw_paper(on: Node2D) -> void:
+	var size := design.level.world_size()
+	on.draw_rect(Rect2(-400.0, -400.0, size.x + 800.0, size.y + 1000.0), Palette.paper)
+	var pencil := Palette.with_alpha(Palette.water, 0.32)
+	for panel: Frame in panels:
+		var box := Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
+		for y: float in [box.position.y + 1.0, box.end.y + 5.0, box.end.y + 8.0]:
+			on.draw_line(Vector2(box.position.x - 30.0, y), Vector2(box.end.x + 30.0, y - 2.0),
+				pencil, 0.6)
+		for x: float in [box.position.x - 3.0, box.end.x + 3.0]:
+			on.draw_line(Vector2(x, box.position.y - 26.0), Vector2(x + 2.0, box.end.y + 60.0),
+				pencil, 0.6)
+			on.draw_arc(Vector2(x, box.end.y + 18.0), 4.0, 0.0, TAU, 16, pencil, 0.6)
+	Lettering.write(on, "PAGE 1 OF 1", Vector2(size.x - 100.0, size.y - 10.0),
+		Lettering.Cut.SPEECH, 7, Palette.steel_dark)
+
+
+func _draw_ground(on: Node2D) -> void:
+	for panel: Frame in panels:
+		var closed := panel.outline.duplicate()
+		closed.append(panel.outline[0])
+		on.draw_polyline(closed, Palette.ink, LINE)
+		for point: Vector2 in panel.outline:
+			on.draw_circle(point, LINE * 0.5, Palette.ink)
+	var data := design.level.data
+	for y: int in data.rows:
+		for x: int in data.cols:
+			match data.kind_at(x, y):
+				Tiles.Kind.SOLID:
+					_draw_stone(on, data, x, y)
+				Tiles.Kind.PLATFORM:
+					_draw_strip(on, data, x, y)
+				Tiles.Kind.SPIKES:
+					_draw_nibs(on, x, y)
+	for y: int in data.rows:
+		for x: int in data.cols:
+			if data.is_solid(x, y):
+				_draw_edges(on, data, x, y)
+
+
+## One flat colour, the shade under it, and the hatching a lazy inker gives a floor.
+func _draw_stone(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+	var at := Vector2(x, y) * TILE
+	var tones := look_of(panel_at(at + Vector2(8.0, 8.0)))
+	on.draw_rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["ground"])
+	var depth := 0
+	while depth < 3 and data.is_solid(x, y - depth - 1):
+		depth += 1
+	if depth == 1:
+		# The edge of the shade is torn, not ruled.
+		var teeth := PackedVector2Array([at + Vector2(0.0, TILE), at + Vector2(TILE, TILE)])
+		for i: int in range(4, -1, -1):
+			teeth.append(at + Vector2(TILE * 0.25 * i, 8.0 + 4.0 * float((i + x) % 2)))
+		on.draw_colored_polygon(teeth, tones["under"])
+	elif depth > 1:
+		on.draw_rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["under"])
+	if depth == 0 and (x * 7 + y) % 5 != 0:
+		var from := at + Vector2(5.0 + float((x * 5) % 6), 4.0)
+		on.draw_line(from, from + Vector2(-3.6, 6.4), Palette.ink, 0.9)
+
+
+func _draw_edges(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+	var at := Vector2(x, y) * TILE
+	var out := LINE * 0.5
+	if not data.is_solid(x, y - 1):
+		on.draw_line(at + Vector2(-out, 0.0), at + Vector2(TILE + out, 0.0), Palette.ink, LINE)
+	if not data.is_solid(x, y + 1):
+		on.draw_line(at + Vector2(-out, TILE), at + Vector2(TILE + out, TILE), Palette.ink, LINE)
+	if not data.is_solid(x - 1, y):
+		on.draw_line(at, at + Vector2(0.0, TILE), Palette.ink, LINE)
+	if not data.is_solid(x + 1, y):
+		on.draw_line(at + Vector2(TILE, 0.0), at + Vector2(TILE, TILE), Palette.ink, LINE)
+
+
+## A one-way floor is the strip a caption is set on.
+func _draw_strip(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+	var at := Vector2(x, y) * TILE
+	var from := data.kind_at(x - 1, y) != Tiles.Kind.PLATFORM
+	var to := data.kind_at(x + 1, y) != Tiles.Kind.PLATFORM
+	on.draw_rect(Rect2(at + Vector2(2.0, 3.0), Vector2(TILE, 6.0)), Palette.ink)
+	on.draw_rect(Rect2(at, Vector2(TILE + 0.1, 6.0)), Palette.light_soft)
+	on.draw_line(at + Vector2(-1.0, 0.0), at + Vector2(TILE + 1.0, 0.0), Palette.ink, LINE)
+	on.draw_line(at + Vector2(-1.0, 6.0), at + Vector2(TILE + 1.0, 6.0), Palette.ink, LINE * 0.7)
+	if from:
+		on.draw_line(at, at + Vector2(0.0, 6.0), Palette.ink, LINE)
+	if to:
+		on.draw_line(at + Vector2(TILE, 0.0), at + Vector2(TILE, 6.0), Palette.ink, LINE)
+	for i: int in 3:
+		on.draw_line(at + Vector2(2.5 + 5.0 * i, 3.0), at + Vector2(5.5 + 5.0 * i, 3.0),
+			Palette.ink, 0.8)
+
+
+## What is sharp here is what it was drawn with: pens, points up.
+func _draw_nibs(on: Node2D, x: int, y: int) -> void:
+	for i: int in 2:
+		var foot := Vector2(x, y) * TILE + Vector2(4.0 + 8.0 * i, TILE)
+		var points := PackedVector2Array([foot + Vector2(-2.6, 0.0), foot + Vector2(-3.0, -5.0),
+			foot + Vector2(0.0, -15.0), foot + Vector2(3.0, -5.0), foot + Vector2(2.6, 0.0)])
+		on.draw_colored_polygon(points, Palette.steel)
+		points.append(points[0])
+		on.draw_polyline(points, Palette.ink, 1.4)
+		on.draw_line(foot + Vector2(0.0, -13.0), foot + Vector2(0.0, -6.0), Palette.ink, 0.8)
+		on.draw_circle(foot + Vector2(0.0, -5.4), 0.9, Palette.ink)
+
+
+## Set into the ground, where nobody stands, nothing flies and no display lies over it.
+func _draw_captions(on: Node2D) -> void:
+	for panel: Frame in panels:
+		if panel.caption == "":
+			continue
+		var at := Vector2(panel.cells.position.x * TILE + 26.0, _ground_row(panel) * TILE + 24.0)
+		var wide := Lettering.width(panel.caption, Lettering.Cut.SPEECH, 8) + 10.0
+		on.draw_rect(Rect2(at + Vector2(2.0, 2.4), Vector2(wide, 13.0)), Palette.ink)
+		on.draw_rect(Rect2(at, Vector2(wide, 13.0)), Palette.light_soft)
+		on.draw_rect(Rect2(at, Vector2(wide, 13.0)), Palette.ink, false, 1.3)
+		Lettering.write(on, panel.caption, at + Vector2(4.0, 9.4), Lettering.Cut.SPEECH, 8,
+			Palette.ink)

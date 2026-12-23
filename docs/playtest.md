@@ -130,3 +130,14 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] Hush Money: did you notice that teeth were paid and not a heart?
 - [ ] Sweet Tooth: does it take the fun out of going back for them?
 - [ ] Five gifts in: do you still know what you hold? Does the pause menu help?
+
+## The Comic (second journey)
+
+Title screen, SECOND JOURNEY, then I.
+
+- Does a word help or get in the way in a fight? Stand on one and take the relic over the
+  night panel with it.
+- The wall at the end of that panel: did you lean on it by yourself, or look for a way over?
+- Can you tell the Inker's next weapon before it hits you?
+- The freeze on a kill and the lines behind it: good, or too much after ten of them?
+- Are the balloons read, or do they cover something?

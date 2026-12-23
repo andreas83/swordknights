@@ -1,0 +1,8 @@
+{
+  "dawn": {"top": "ffc42e", "dot": "ff8a2b", "far": "d8405f", "near": "5a1f63", "pane": "ffe45c", "disc": "fff2bd", "ground": "ffee5a", "under": "e0a51f", "line": "fffdf4"},
+  "noon": {"top": "06b4da", "dot": "0a86c0", "far": "57d0ea", "near": "0a6fa8", "pane": "fffdf4", "disc": "fffdf4", "ground": "fffdf4", "under": "bfe0ee", "line": "fffdf4"},
+  "night": {"top": "3b1269", "dot": "6b2aa0", "far": "7a3bb0", "near": "250e44", "pane": "1fe0e0", "disc": "fff39a", "ground": "13d6c6", "under": "0c8f94", "line": "ffee66"},
+  "candy": {"top": "ff5c93", "dot": "cc1a5e", "far": "ff9dbd", "near": "9a1452", "pane": "ffe45c", "disc": "ffe9b0", "ground": "ffc42e", "under": "d9791f", "line": "fffdf4"},
+  "lime": {"top": "c8e63c", "dot": "7fc22e", "far": "5fae3a", "near": "1f6b45", "pane": "fff39a", "disc": "fffdf4", "ground": "ff9a3c", "under": "c9591f", "line": "14121f"},
+  "alarm": {"top": "ff8a2b", "dot": "e0442a", "far": "b32a3f", "near": "3b1040", "pane": "ffee66", "disc": "ffe45c", "ground": "fffdf4", "under": "ffc42e", "line": "ffee66"}
+}

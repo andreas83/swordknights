@@ -36,6 +36,23 @@ extends RefCounted
 ##
 ## After the last entry comes the ending card, ENDING, and then the chapter
 ## select.
+##
+## ## Two journeys
+##
+## The second journey (docs/journey.md) is another list of the same kind, played
+## by the same CampaignGame from the same chapter select, with a save of its own.
+## `journey` says which of the two everything here answers for; the title screen
+## sets it with the mode it starts (ModeRegistry). An entry of the second has two
+## things more: `design`, the world it is drawn as (Worlds), and `year`, which
+## the select says where The Last Light says the hour. It is open from the start,
+## every chapter of it, and it has no dawn: its last door leads back.
+
+const LAST_LIGHT := &"last_light"
+const LONG_WAY := &"long_way"
+const TITLES := {LAST_LIGHT: "The Last Light", LONG_WAY: "The Long Way Home"}
+const SAVES := {
+	LAST_LIGHT: CampaignProgress.PATH, LONG_WAY: "user://long_way_home.cfg",
+}
 
 ## The card after the last entry.
 const ENDING := {"title": "Dawn", "epigraph": "The sun remembers"}
@@ -57,6 +74,8 @@ const TOWER := {
 	"eclipse": 0.0,
 }
 
+## Which journey all of this is about.
+static var journey := LAST_LIGHT
 ## Which entry CampaignGame plays: set by the chapter select before it
 ## changes scene, and moved on by CampaignGame as chapters chain.
 static var selected := 0
@@ -72,6 +91,8 @@ static var _for_tests: Array[Dictionary] = []
 static func entries() -> Array[Dictionary]:
 	if not _for_tests.is_empty():
 		return _for_tests.duplicate(true)
+	if journey == LONG_WAY:
+		return _worlds()
 	return [
 		_entry("sun_terrace", "I", "The Sun Terrace", "The last hour of light",
 			"afternoon", "res://levels/level_01.txt"),
@@ -86,6 +107,42 @@ static func entries() -> Array[Dictionary]:
 		_entry("eclipse", "", "The Eclipse", "", "night",
 			"res://levels/chapter_06_eclipse.txt", true),
 	]
+
+
+## The second journey, in the order of its story. An entry without a file is a
+## world still being built.
+static func _worlds() -> Array[Dictionary]:
+	return [
+		_world("comic", "I", "The Comic", "Mind the gutters", "2006",
+			"res://levels/world_comic.txt"),
+		_world("china", "II", "China", "", "2014"),
+		_world("egypt", "III", "Egypt", "", "1992"),
+		_world("lake", "IV", "The Lake", "", "2026"),
+		_world("city_night_2000", "V", "City Night", "", "2000"),
+		_world("moon", "VI", "The Moon", "", "3000"),
+	]
+
+
+static func _world(id: String, numeral: String, title: String, epigraph: String,
+		year: String, file: String = "") -> Dictionary:
+	var out := _entry(id, numeral, title, epigraph, "afternoon", file)
+	out["year"] = year
+	out["design"] = StringName(id) if file != "" else &""
+	return out
+
+
+static func is_last_light() -> bool:
+	return journey == LAST_LIGHT
+
+
+## The journey's name, which the chapter select is headed with.
+static func title() -> String:
+	return String(TITLES[journey])
+
+
+## Where the journey's progress is kept, before UserData.at().
+static func save_path() -> String:
+	return String(SAVES[journey])
 
 
 static func count() -> int:
@@ -140,6 +197,7 @@ static func use_for_test(list: Array[Dictionary]) -> void:
 
 static func reset() -> void:
 	_for_tests.clear()
+	journey = LAST_LIGHT
 	selected = 0
 	resume = false
 

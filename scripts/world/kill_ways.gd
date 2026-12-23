@@ -23,6 +23,9 @@ extends Node2D
 ##
 ## A death empties the row. So does an execution: it is spent, and starts from nothing.
 
+## `foe` died as `way` and left `teeth`: for a world with words of its own.
+signal told(foe: Foe, way: Way, teeth: int)
+
 enum Way { CUT, AIR, PLUNGE, STOMP, SHOT, THROW, RIPOSTE, KICK, HEAD, FALL, EXECUTION, HEEL }
 
 const WORDS := {
@@ -153,7 +156,7 @@ func judge(foe: Foe) -> void:
 	var way := _way_of(foe)
 	_openings.erase(foe.get_instance_id())
 	if not foe.kneels:
-		_game.teeth.spill(foe, foe.worth)
+		told.emit(foe, way, _game.teeth.spill(foe, foe.worth))
 		return
 	var again: bool = not _row.is_empty() and _row.back() == way
 	var fresh: bool = not _row.is_empty() and not _row.slice(-LOOKS_BACK).has(way)
@@ -165,6 +168,7 @@ func judge(foe: Foe) -> void:
 	elif again:
 		pays = maxf(1.0, floorf(pays * AGAIN_PAYS))
 	var thrown := _game.teeth.spill(foe, int(pays))
+	told.emit(foe, way, thrown)
 	_say(foe, way, thrown, fresh or way == Way.EXECUTION, again)
 	if way == Way.EXECUTION:
 		clear_row()

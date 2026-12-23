@@ -395,6 +395,14 @@ no epigraph â€” it is chapter V's last room, and what it is about is not said â€
 so its rule carries the one silhouette in the game that is a ring of light, a
 black disc ringed with fire, where the numeral would be.
 
+### A world's own display
+
+A world of the second journey may bring a `HudSkin`: it draws the corner, the opening card
+and the lessons, or leaves any of them to the game. The pause menu and the complete screen
+stay the game's own in every world so far. The Comic puts the hearts in a caption box and its
+lessons in two more; the captions of its panels are set into the ground, because at the top
+they lay under the hearts.
+
 ### Duel HUD
 
 The rope hangs from the top of the content rectangle: five zone pips, the

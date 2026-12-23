@@ -10,6 +10,9 @@ extends RefCounted
 ## `scene` is loaded when the mode is chosen, so a mode that generates a level
 ## or opens a network connection does no work until the player picks it.
 ##
+## `journey` is which campaign the chapter select shows (Campaign.journey); a
+## mode without one is The Last Light's.
+##
 ## `bench` marks a tool rather than a mode -- the feel lab, a tuning bench --
 ## which is listed only where the game is being worked on (shows_benches()).
 
@@ -70,6 +73,14 @@ static func _catalogue() -> Array[Dictionary]:
 			"title": "Adventure",
 			"subtitle": "The Last Light",
 			"scene": "res://scenes/chapter_select.tscn",
+			"available": true,
+		},
+		{
+			"id": "long_way",
+			"title": "Second Journey",
+			"subtitle": "The Long Way Home",
+			"scene": "res://scenes/chapter_select.tscn",
+			"journey": Campaign.LONG_WAY,
 			"available": true,
 		},
 		{

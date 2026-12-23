@@ -300,6 +300,8 @@ func _draw_weapon(pose: Dictionary) -> void:
 	var hilt := _hand_front + dir * 1.2
 	var tip := hilt + dir * length
 	blade_tip = tip
+	if costume.draw_blade(self, hilt, dir, length, blade_hot > 0.0, furious):
+		return
 
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,

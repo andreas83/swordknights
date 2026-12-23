@@ -151,6 +151,9 @@ const DROP_BOTTOMS: Array[int] = [
 ]
 
 var target: Player
+## How far over the resting place the frame sits, in world units: 0 in the city. A
+## world whose floor has nothing under it worth showing looks up by this much.
+var rise := 0.0
 
 var _look_ahead_current: float = 0.0
 var _anchor_y: float = 0.0
@@ -206,7 +209,7 @@ func setup(player: Player, world_size: Vector2) -> void:
 	_shake_magnitude = 0.0
 	_shake_offset = Vector2.ZERO
 	offset = Vector2.ZERO
-	global_position = Vector2(player.position.x + _look_ahead_current, player.position.y)
+	global_position = Vector2(player.position.x + _look_ahead_current, player.position.y - rise)
 	reset_smoothing()
 
 
@@ -384,7 +387,7 @@ func _physics_process(delta: float) -> void:
 		1.0 - exp(-LOOK_SMOOTHING * delta))
 
 	var desired := Vector2(target.position.x + _look_ahead_current,
-		_anchor_y + _fall_lead + _look_y)
+		_anchor_y - rise + _fall_lead + _look_y)
 	global_position.x = desired.x
 	global_position.y = lerpf(
 		global_position.y, desired.y, 1.0 - exp(-vertical_smoothing * delta)

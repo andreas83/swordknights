@@ -45,7 +45,7 @@ const DIRECTIVE_MARKER := ";!"
 ## a header is a problem and not silently nothing. Add a name when you add its
 ## reader.
 const DIRECTIVES: Array[String] = [
-	"mark", "time", "channel", "horizon", "checkpoints", "dress",
+	"mark", "time", "channel", "horizon", "checkpoints", "dress", "panel", "realm",
 ]
 ## The modes a channel can be given (ChannelBus).
 const CHANNEL_MODES: Array[String] = ["momentary", "latch", "hold", "beat"]

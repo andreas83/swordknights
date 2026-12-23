@@ -1,0 +1,54 @@
+; The Comic
+;
+; The second journey, 2006: a page, and he has to get across it. Panels are ground,
+; the white between them is not. docs/journey.md has the world and its rule,
+; docs/art-direction.md how it is drawn, scripts/worlds/comic/ what draws it.
+;
+; Beats, left to right (columns):
+;   1. An empty panel (0-19) and the first gutter, two wide.
+;   2. The first guard (22-39). Where he falls there is a word to stand on.
+;   3. The night panel (43-58): the relic hangs six tiles up. Kill him under it: a word
+;      is two tiles, and from there it is a ledge grab. The wall at the end is a panel
+;      on its edge, taller than anybody climbs: lean on it.
+;   4. The Inker (66-86), on open floor.
+;   5. Up a page (87-102) by a ledge grab; the second relic is a stair of captions.
+;   6. Pens (110-112), wider than a hop onto their far side, and a strip over them.
+;   7. Two at once (124-140), which is a combo, and a relic for whoever places a word.
+;   8. The Inker again (144-153), and the mirror on a step he does not climb.
+;
+;! mark T tipping
+;! mark P inker
+;! panel x=0-19 y=9-17 look=dawn MEANWHILE, FAR FROM HOME
+;! panel x=22-39 y=9-17 look=noon NOBODY HAD TOLD HIM ABOUT THE GUTTERS
+;! panel x=43-58 y=5-15 look=night LATER, ON A SMALLER BUDGET
+;! panel x=66-86 y=7-15 look=candy THE MAN WHO DRAWS THE OTHERS
+;! panel x=87-102 y=1-13 look=lime ISSUE TWO: UP
+;! panel x=106-121 y=3-12 look=dawn A PANEL WITH A POINT TO IT
+;! panel x=124-140 y=6-16 look=noon SUDDENLY, TWO OF THEM
+;! panel x=144-161 y=6-16 look=alarm AND THEN HE DREW A LONGER ONE
+.
+.
+.
+                                                                                               *
+                                                                                              ===
+.
+                                                   *      T                                ==
+                                                  ###     T                                                  =====                    *
+                                                          T                                     p                                    ###
+                                                          T                            ################    t          p
+                                                          T                            ################   ####^^^#########
+                                                          T                            ################   ################                                     D
+                                             t     p      T         t         P        ################   ################                                ########
+                                           ################       #####################################                           p     p        t     P  ########
+   @                             p         ################       #####################                                     #################   ##################
+####################  ##################   ################       #####################                                     #################   ##################
+####################  ##################                                                                                    #################   ##################
+####################  ##################
+.
+.
+.
+.
+.
+.
+.
+.

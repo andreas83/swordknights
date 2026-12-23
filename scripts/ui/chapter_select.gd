@@ -27,6 +27,9 @@ extends Control
 ## row plays it. With the thumb buttons up, the list keeps out of JUMP's
 ## corner and the caption out of SWORD's reach, as the wardrobe's list does,
 ## so no tap on a row is also a tap on a button and no line runs under one.
+##
+## The second journey is this page too (Campaign.journey): its own name over it,
+## and the year of a world where The Last Light has the hour of a chapter.
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const CAMPAIGN_SCENE := "res://scenes/campaign_game.tscn"
@@ -52,7 +55,7 @@ const REPEAT_FIRST := 0.42
 ## Test seams, set before _ready: where progress is kept, what playing an
 ## entry does (`play.call(index)`; the campaign scene by default), and what
 ## going back does (the title screen).
-var store_path := UserData.at(CampaignProgress.PATH)
+var store_path := UserData.at(Campaign.save_path())
 var play := Callable()
 var leave := Callable()
 
@@ -132,7 +135,7 @@ func row_value(row: int) -> String:
 func caption(row: int) -> Array[PackedStringArray]:
 	var at := entry_of(row)
 	var entry := Campaign.entry(at)
-	var hour := TimeOfDay.label(String(entry["time"])).to_upper()
+	var hour := String(entry.get("year", TimeOfDay.label(String(entry["time"])))).to_upper()
 	var epigraph := String(entry["epigraph"]).to_upper()
 	var first := PackedStringArray([hour])
 	if epigraph != "":
@@ -292,7 +295,7 @@ func _draw() -> void:
 	var column := list_column(view)
 	var cx := roundf(column.position.x + column.size.x * 0.5)
 	var title_top := column.position.y + 2.0
-	UiFont.draw_text(self, TITLE.to_upper(), Vector2(cx, title_top), UiFont.Cut.DISPLAY,
+	UiFont.draw_text(self, Campaign.title().to_upper(), Vector2(cx, title_top), UiFont.Cut.DISPLAY,
 		Palette.paper, UiFont.Align.CENTER, 0.85)
 	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
 		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))

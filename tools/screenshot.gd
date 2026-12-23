@@ -34,7 +34,8 @@ extends SceneTree
 ## hour. An entry still being built is stood in for by its draft's static
 ## stand-in in docs/campaign/drafts/, set at the entry's hour, so every card
 ## and every sky can be looked at before its level exists. --ending shows the
-## dawn after the last entry.
+## dawn after the last entry. --journey long_way, given before it, counts N in the
+## second journey instead, whose entries bring the world they are drawn as.
 ##
 ##     ... --script tools/screenshot.gd -- --chapter 3 --out /tmp/iv --shots 0.6,1.8
 ##
@@ -278,6 +279,9 @@ func _parse_args() -> void:
 				i += 2
 			"--chapter":
 				_chapter = int(value)
+				i += 2
+			"--journey":
+				Campaign.journey = StringName(value)
 				i += 2
 			"--ending":
 				_ending = true

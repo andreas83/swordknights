@@ -69,6 +69,9 @@ const BANKED_TIME := 2.0
 const TALLY_STRIDE := 5.0
 const TALLY_HEIGHT := 9.0
 
+## What draws the corner instead, in a world with a display of its own; null in
+## every other place. Lessons and the complete screen stay the game's.
+var skin: HudSkin
 var health: int = Tuning.MAX_HEALTH
 var max_health: int = Tuning.MAX_HEALTH
 var relics: int = 0
@@ -265,7 +268,10 @@ func _draw() -> void:
 	var view := size
 	if view.x <= 0.0:
 		return
-	_draw_vitals(UiLayout.content(view))
+	if skin != null:
+		skin.draw(self, UiLayout.content(view))
+	else:
+		_draw_vitals(UiLayout.content(view))
 
 	# The title card and the overlay share the reserved band, so only one of
 	# them is ever on it. The overlay wins: the game is stopped.
@@ -276,7 +282,9 @@ func _draw() -> void:
 	elif lesson_showing():
 		_draw_lesson(UiLayout.lesson(view))
 	elif title_showing():
-		if _is_chapter_card():
+		if skin != null and skin.draw_card(self, UiLayout.banner(view), title_alpha()):
+			pass
+		elif _is_chapter_card():
 			_draw_chapter_card(UiLayout.banner(view), title_alpha())
 		else:
 			_draw_title_card(UiLayout.banner(view), title_alpha())
@@ -428,6 +436,8 @@ func _lesson_hold() -> float:
 ## on, and across the middle it covered the eyes it was telling you to watch.
 func _draw_lesson(band: Rect2) -> void:
 	var alpha := clampf(1.0 - (_lesson_time - _lesson_hold()) / SECRET_FADE, 0.0, 1.0)
+	if skin != null and skin.draw_lesson(self, band, alpha, [_lesson, _lesson_press]):
+		return
 	var cx := band.position.x + band.size.x * 0.5
 	var top := band.position.y
 	UiFont.draw_text(self, _lesson, Vector2(cx, top), UiFont.Cut.TEXT,

@@ -184,6 +184,7 @@ func _build_rows() -> Array[Dictionary]:
 			"title": String(mode["title"]).to_upper(),
 			"subtitle": String(mode["subtitle"]).to_upper(),
 			"scene": String(mode["scene"]),
+			"journey": mode.get("journey", Campaign.LAST_LIGHT),
 			"enabled": bool(mode.get("available", true)),
 		})
 	out.append({
@@ -258,6 +259,7 @@ func confirm() -> void:
 	var scene := String(row["scene"])
 	if ResourceLoader.exists(scene):
 		GameAudio.cue("ui_confirm")
+		Campaign.journey = row.get("journey", Campaign.LAST_LIGHT)
 		get_tree().change_scene_to_file(scene)
 	else:
 		GameAudio.cue("ui_back")

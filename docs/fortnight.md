@@ -661,3 +661,23 @@ once. One of them had been green for the wrong reason: the player who stopped re
 cut off for his silence.
 
 **Not verified.** Anything over a real network, and the limit per address, which is S3's.
+
+## The Comic, playable (2026-12-23)
+
+**Built.** The first level of the second journey, behind a new row on the title screen. Eight
+panels, one that tips over, words that stand where somebody fell, the Inker twice,
+a combo star, balloons, and Gerald's head at a broken mirror. What it settled is in
+[`journey.md`](journey.md).
+
+![Four moments of the Comic](comic.png)
+
+**Found by looking.** Captions lay under the hearts, so they moved into the ground. The last
+Inker could be walked past; the mirror now stands on a step he does not climb.
+
+**Checked.** A machine player that only reads floor and guards finishes it in 50 seconds with
+one death and all eight killed. 20 new tests; nine things broken on purpose, all caught.
+
+**Not verified.** Whether it is fun. It has no music and no sounds of its own yet, and the
+opening scene with Gerald and the mirror is not built.
+
+**Try on the phone.** Second Journey, I.

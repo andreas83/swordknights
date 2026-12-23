@@ -31,6 +31,9 @@ extends Node2D
 ##   instead of from its start. Starting an entry any other way -- its own
 ##   row, the next chapter after a clear, RESTART CHAPTER -- is a new run and
 ##   forgets it, as a clear does.
+## - **An entry that names a design is drawn as that world** (GameTheme, Worlds):
+##   put on before its game is made, and taken off again before anything else is
+##   built, so the chapter select is the player's own theme as before.
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const CHAPTER_SELECT := "res://scenes/chapter_select.tscn"
@@ -38,7 +41,7 @@ const TOUCH_CONTROLS := preload("res://scenes/touch_controls.tscn")
 
 ## Test seams, set before _ready: where progress is kept, and what returning
 ## to the chapter select does (the scene change, by default).
-var progress_path := UserData.at(CampaignProgress.PATH)
+var progress_path := UserData.at(Campaign.save_path())
 var leave := Callable()
 
 ## The entry being played.
@@ -46,6 +49,8 @@ var index := 0
 var progress: CampaignProgress
 
 var _game: Game
+## The theme that was on when the campaign started, to go back to.
+var _home: StringName = GameTheme.current
 var _ending: EndingCard
 var _dawn: DawnFrame
 
@@ -79,6 +84,7 @@ func _build(resuming: bool = false) -> void:
 		push_error("CampaignGame: entry %d has no level to play (%s)" % [index, file])
 		_leave()
 		return
+	_wear(StringName(entry.get("design", &"")))
 	var packed := load(GAME_SCENE) as PackedScene
 	_game = packed.instantiate() as Game
 	# Before add_child, or Game._ready falls back to its level_path export.
@@ -92,7 +98,11 @@ func _build(resuming: bool = false) -> void:
 	_game.quit_label = "QUIT TO CHAPTERS"
 	if leave.is_valid():
 		_game.leave = leave
-	_game.on_strike = Strike.is_on(String(entry["id"]))
+	elif GameTheme.current != _home:
+		# Behind the wipe the world comes off, and only then is the next
+		# scene made: it would read its first colours in this one's.
+		_game.leave = func() -> void: Flow.wipe(self, _leave)
+	_game.on_strike = Campaign.is_last_light() and Strike.is_on(String(entry["id"]))
 	_game.guard_fell.connect(Strike.bloodied)
 	_game.level_completed.connect(_on_completed)
 	add_child(_game)
@@ -137,6 +147,8 @@ func _forget_torch() -> void:
 
 func _advance_label() -> String:
 	var next := index + 1
+	if next >= Campaign.count() and not Campaign.is_last_light():
+		return "CHAPTERS"
 	if next >= Campaign.count():
 		return String(Campaign.ENDING["title"]).to_upper()
 	return "CONTINUE" if Campaign.is_built(next) else "CHAPTERS"
@@ -160,7 +172,9 @@ func _save() -> void:
 func _advance() -> void:
 	var next := index + 1
 	_clear_game()
-	if next >= Campaign.count():
+	if next >= Campaign.count() and not Campaign.is_last_light():
+		_leave()
+	elif next >= Campaign.count():
 		_show_ending()
 	elif Campaign.is_built(next):
 		index = next
@@ -194,7 +208,20 @@ func _clear_game() -> void:
 	_game = null
 
 
+## Draws what is built from here on as world `design`, or as the player's own
+## theme when it names none.
+func _wear(design: StringName) -> void:
+	var wanted := design if design != &"" else _home
+	if GameTheme.current != wanted and not GameTheme.use(wanted):
+		push_error("CampaignGame: no design '%s'" % wanted)
+
+
+func _exit_tree() -> void:
+	_wear(&"")
+
+
 func _leave() -> void:
+	_wear(&"")
 	if leave.is_valid():
 		leave.call()
 	elif is_inside_tree():
