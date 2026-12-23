@@ -48,6 +48,7 @@ const ON_ENTER := {
 	Fighter.State.POUND: ["cloth", 0.0, 0.8],
 	Fighter.State.ROLLING: ["cloth", -2.0, 1.0],
 	Fighter.State.SNATCH: ["cloth", -3.0, 1.2],
+	Fighter.State.POMMEL: ["chain", -8.0, 1.6],
 	Fighter.State.EXECUTE: ["cloth", 0.0, 0.7],
 	Fighter.State.REVERSAL: ["sword", 0.0, 0.85],
 }

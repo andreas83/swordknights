@@ -225,6 +225,10 @@ static func fighter() -> Array[Dictionary]:
 			"drop_blade": true, "offset": Vector2(0.0, -10.0)},
 		{"label": "DOWNED", "state": Fighter.State.DOWNED, "frame": 20},
 		{"label": "DEAD", "state": Fighter.State.DEAD, "frame": 40},
+		{"label": "UNSCREWING", "state": Fighter.State.POMMEL, "frame": 7},
+		{"label": "POMMEL", "state": Fighter.State.POMMEL, "frame": tuning.pommel_release + 2},
+		{"label": "STAGGER", "state": Fighter.State.STAGGER, "frame": 8},
+		{"label": "SQUASHED", "state": Fighter.State.SQUASHED, "ducked": true, "frame": 3},
 	])
 	for stance: int in DuelTuning.Stance.values():
 		var named := _stance_name(stance)

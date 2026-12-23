@@ -34,7 +34,7 @@ The test for every idea: *would a player tell a friend about it?* If not, cut it
 
 ## Technical guardrails
 
-- **Duel moves are simulation**: deterministic, in `write_state()`, `read_state()` and `checksum()`, and known to the CPU. Append new `Fighter.State` values **after `RISING`** (ordinals travel in the snapshot). Reuse `state_frame` and `_commit`. Flag bits 3–7 and 28–31 of the fighter's flags word are free (3 has been taken by day 5).
+- **Duel moves are simulation**: deterministic, in `write_state()`, `read_state()` and `checksum()`, and known to the CPU. Append new `Fighter.State` values **after `RISING`** (ordinals travel in the snapshot). Reuse `state_frame` and `_commit`. Of the flags word, bits 29–31 are free (3 went to day 5, 4–7 to day 6, 28 to day 8).
 - **Each duel rule change bumps `NetProtocol.VERSION`**, with a pin test like `tests/unit/test_net_slow_version.gd` (relax the older `assert_eq` to `assert_gte`).
 - **All eight input bits are used.** New moves come from context, never from a new button.
 - **Gore is presentation**: a pure function of the death's frame, as in `scripts/duel/gore.gd`, so a rollback never re-spills. No `Engine.time_scale`, no hitstop in the duel.
@@ -371,3 +371,28 @@ of it. That wants a rule, not a repair, and a rule is the owner's to choose.
 
 **Try on the phone.** THE ROOFTOPS, HARD: jump on the spot three times and see
 whether it still stands and watches.
+
+## Day 8 — Moves nobody expects (2026-12-23)
+
+**Built.** Down + THROW, once a life: unscrew the pommel, throw it at their face.
+BONK, and they see stars for half a second. A duck or a HIGH blade stops it. And
+coming down on somebody's head bounces you off it and presses them into a crouch.
+Neither is in the controls. Protocol 13: both phones need the new build.
+
+![The pommel, and the head hop](duel-tricks.png)
+
+**Further than planned.** MEDIUM and HARD throw a pommel now and then and duck one.
+Who has had it in the face goes looking for how it is done.
+
+**Found.** HARD followed a runner 34 px behind them to the gate, sword in hand, and
+never threw it. Now it does: 57 of 60 against the masher, not 51.
+
+**Also.** The pictures in `docs/` are no longer in the app: 1.4 MB of data, not 2.9.
+
+**Checked.** 14 new tests, nine breaks on purpose, 150 computer rounds: one was not
+over in three minutes, on the Rooftops, as before. EASY stood still for 6.7 s once.
+
+**For the owner.** The first down + THROW of a life used to throw the sword low. If
+you miss that, the pommel could ask for the duck instead.
+
+**Try on the phone.** Three steps away from the CPU: down + THROW, then thrust.

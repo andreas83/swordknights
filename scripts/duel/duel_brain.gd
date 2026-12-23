@@ -97,8 +97,10 @@ const ATTACK_PATIENCE := 70
 const COOLDOWN := 10
 ## Beyond this, in px, it does not fence: it closes.
 const ENGAGE := 120.0
-## A runner who got past is thrown at between these distances, in px.
-const THROW_NEAR := 36.0
+## A runner who got past is thrown at between these distances, in px. From where a
+## thrust ends: all run alike, so one who was 34 px behind stayed there, with a sword
+## in the hand, all the way to the gate.
+const THROW_NEAR := 25.0
 const THROW_FAR := 240.0
 ## How far ahead of a vault the decision to vault is taken, in px.
 const VAULT_LOOK := 80.0
@@ -344,6 +346,14 @@ func _fence(view: DuelView, want: Want, hold: bool = false) -> void:
 
 	if _temper.kicks(view, want, d, toward):
 		_attack = -1
+		return
+	if _temper.ducks_it(view, d, reach):
+		_attack = -1
+		want.duck = true
+		return
+	if _attack < 0 and _cool == 0 and me.facing == toward and _temper.unscrews(view, d):
+		want.down = true
+		want.throw = true
 		return
 	if _read.on_another_level(view) and d < ENGAGE:
 		# A step up or down from here every thrust goes over a head or into stone,
@@ -802,6 +812,8 @@ func _throw(want: Want, view: DuelView, toward: int) -> void:
 		return
 	var roll := _rng.randf()
 	want.stance = LOW if roll < 0.55 else (MID if roll < 0.9 else HIGH)
+	if want.stance == LOW and view.me.pommel and view.me.grounded:
+		want.stance = MID # down would be the pommel, and it means the sword
 	want.throw = true
 	want.dir = 0
 	_cool = COOLDOWN

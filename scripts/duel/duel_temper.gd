@@ -32,18 +32,24 @@ extends RefCounted
 ##   hunt     chance, with no sword and them near, to sweep rather than fetch one
 ##   stop     chance, per approach, to thrust at one who runs in as they arrive
 ##   nerve    chance, per approach, to stand its ground
+##   pommel   chance per second, at the range for it, to throw the pommel. Rare: it
+##            is there so that somebody who has had it in the face goes looking
+##   ducks    chance, once for each they throw, to be under it
 const TEMPERS: Array[Dictionary] = [
 	{
 		"execute": 0.0, "keep_off": 0.8, "escape": 0.0, "panic": 0.26, "kick": 0.0,
 		"hunt": 0.0, "stop": 0.0, "nerve": 0.5,
+		"pommel": 0.0, "ducks": 0.1,
 	},
 	{
 		"execute": 0.6, "keep_off": 0.0, "escape": 0.2, "panic": 0.0, "kick": 0.25,
 		"hunt": 0.25, "stop": 0.35, "nerve": 1.0,
+		"pommel": 0.12, "ducks": 0.4,
 	},
 	{
 		"execute": 1.0, "keep_off": 0.0, "escape": 0.45, "panic": 0.0, "kick": 0.9,
 		"hunt": 0.85, "stop": 0.8, "nerve": 1.0,
+		"pommel": 0.25, "ducks": 0.75,
 	},
 ]
 
@@ -59,6 +65,10 @@ const NEAR := 64.0
 const KICK_FROM := 62.0
 const KICK_AT := 28.0
 const KICK_HOLD := 4
+## The pommel: from out of a thrust's reach to where the thrust after it still gets
+## there in time.
+const POMMEL_NEAR := 40.0
+const POMMEL_FAR := 62.0
 
 enum Mind { OPEN, DO_IT, KEEP_OFF, LEAVE }
 
@@ -82,6 +92,9 @@ var _hunts := false
 ## And for each time theirs is.
 var _scorned := false
 var _will_kick := false
+## And for each pommel seen coming off.
+var _unscrewing := false
+var _will_duck := false
 
 
 func _init(level: int, rng: RandomNumberGenerator) -> void:
@@ -187,6 +200,36 @@ func kicks(view: DuelView, want: DuelBrain.Want, d: float, toward: int) -> bool:
 		return true
 	want.dive = me.velocity.y > 0.0 and d < KICK_AT + 6.0
 	return true
+
+
+## --- the pommel (DuelTricks) ----------------------------------------------------------
+
+## Whether now is a moment for it.
+func unscrews(view: DuelView, d: float) -> bool:
+	var me := view.me
+	var them := view.them
+	if not me.pommel or not me.armed or not me.grounded or d < POMMEL_NEAR or d > POMMEL_FAR \
+			or not them.armed or not them.is_free() or them.posture == DuelTuning.DUCKED \
+			or absf(them.position.y - me.position.y) > DuelExecution.LEVEL:
+		return false
+	return _chance(float(_t["pommel"]) * DT)
+
+
+## They are unscrewing it, and it is not near enough to make them regret that: under
+## it until it has gone by.
+func ducks_it(view: DuelView, d: float, reach: float) -> bool:
+	var them := view.them
+	if not them.alive or them.state != Fighter.State.POMMEL:
+		_unscrewing = false
+		return false
+	if not _unscrewing:
+		_unscrewing = true
+		_will_duck = _chance(float(_t["ducks"]))
+	var tuning := view.tuning
+	var now := them.state_frame + view.age - 1
+	var last := tuning.pommel_release + ceili(tuning.pommel_range / (tuning.pommel_speed * DT))
+	var arrives := float(tuning.pommel_release - now) * tuning.run_speed * DT
+	return _will_duck and now <= last and d > reach + maxf(0.0, arrives)
 
 
 ## --- somebody comes running -----------------------------------------------------------

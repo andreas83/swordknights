@@ -229,6 +229,12 @@ func _posture() -> Dictionary:
 				f.tuning.reversal_blow, f.tuning.reversal_frames))
 		Fighter.State.SEIZED:
 			return _pose(ExecutionPoses.held(f.stance, t * 60.0, f.escape_spent))
+		Fighter.State.POMMEL:
+			return _pose(TrickPoses.unscrew(t * 60.0, f.tuning))
+		Fighter.State.STAGGER:
+			return _pose(TrickPoses.struck(t * 60.0, float(f.tuning.stagger_frames)))
+		Fighter.State.SQUASHED:
+			return TrickPoses.trodden(_ducked_pose(), t * 60.0, float(f.tuning.squash_frames))
 		Fighter.State.DEAD:
 			return _dead(t)
 	return _guard()
@@ -724,6 +730,7 @@ func _draw() -> void:
 	_draw_spark()
 	_draw_open_hands()
 	_draw_glint()
+	_draw_trick()
 	_draw_loose()
 	_draw_stuck()
 	if show_hitboxes:
@@ -833,6 +840,13 @@ func _draw_glint() -> void:
 	elif _fighter.prey and _fighter.is_free():
 		var at := blade_tip if _blade_shown() else _hand_front
 		draw_circle(at, 1.2 + 0.6 * sin(_time * 14.0), Palette.paper)
+
+
+func _draw_trick() -> void:
+	var frame := age() * 60.0
+	TrickPoses.draw_pommel(self, _fighter, frame)
+	if _fighter.state == Fighter.State.STAGGER:
+		TrickPoses.draw_stars(self, _head, frame, float(_fighter.tuning.stagger_frames))
 
 
 ## A sword that is not in a hand: flying, or on the floor. Drawn along the

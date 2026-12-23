@@ -64,6 +64,10 @@ const SUBJECT := {
 	"zone": "index",
 	"catch": "by",
 	"reversal": "by",
+	# The two tricks (DuelTricks).
+	"bonk": "by",
+	"tink": "by",
+	"hop": "by",
 	"consumed": "winner",
 	"over": "winner",
 	# The next round of the series, by its number.

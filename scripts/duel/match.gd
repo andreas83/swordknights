@@ -76,6 +76,8 @@ signal round_started(number: int)
 signal blade_caught(catcher: int, thrower: int, at: Vector2)
 ## An execution was turned round on whoever began it.
 signal execution_turned(by: int, at: Vector2)
+## A pommel in a face, one turned by a blade, or feet on a head (DuelTricks).
+signal trick_played(kind: StringName, at: Vector2)
 ## A slab of crumbling stone fell: the sound and the dust. Presentation; the
 ## fall itself is in `stones`, and what the floor looks like is read from
 ## there, so a predicted fall the host never had is put back by the state and
@@ -501,6 +503,8 @@ func _tell(event: Dictionary) -> void:
 			blade_caught.emit(int(event["by"]), int(event["from"]), event["at"] as Vector2)
 		"reversal":
 			execution_turned.emit(int(event["by"]), event["at"] as Vector2)
+		"bonk", "tink", "hop":
+			trick_played.emit(StringName(event["kind"]), event["at"] as Vector2)
 		"stone":
 			stone_fell.emit(int(event["index"]), event["at"] as Vector2)
 		"consumed":

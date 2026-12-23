@@ -51,10 +51,12 @@ signal caught(catcher_id: int, thrower_id: int)
 ## throw snatches instead of throwing). CATCH is the
 ## moment a snatched blade is taken into the hand.
 ## EXECUTE, SEIZED and REVERSAL are the two ends of an execution and the same
-## turned round (DuelExecution, which moves both fighters through them).
+## turned round (DuelExecution, which moves both fighters through them). POMMEL,
+## STAGGER and SQUASHED belong to the two tricks (DuelTricks): throwing it, having
+## had it in the face, and having been stood on.
 ## DEAD overrides every other state and is left only by respawn_at().
 ##
-## SNATCH, CATCH, RISING and those three come after DEAD rather than beside the states they
+## SNATCH, CATCH, RISING and those six come after DEAD rather than beside the states they
 ## belong with because the state travels in the snapshot as its ordinal:
 ## appending them left every older state's number, and so the layout
 ## docs/netplay.md describes, exactly as it was.
@@ -66,6 +68,7 @@ enum State {
 	SNATCH, CATCH,
 	RISING,
 	EXECUTE, SEIZED, REVERSAL,
+	POMMEL, STAGGER, SQUASHED,
 }
 
 ## What the fighter's feet or fists are doing this frame, for DuelCombat.
@@ -104,6 +107,7 @@ const FLAG_COYOTE_SHIFT := 16
 const FLAG_BUFFER_SHIFT := 20
 const FLAG_CUT_LOCK_SHIFT := 24
 const JUMP_COUNTER_MAX := 15
+const FLAG_POMMEL := 1 << 28
 
 ## Which seat this fighter is. Set by setup(); reported as victim and killer.
 var id: int = 0
@@ -147,6 +151,15 @@ var escape_spent: bool:
 		return _commit != 0
 	set(value):
 		_commit = int(value)
+
+## The frame of a POMMEL throw on which it met something, or 0. Kept there as well.
+var pommel_met: int:
+	get:
+		return _commit
+	set(value):
+		_commit = value
+## Whether this life's pommel is gone from the sword.
+var pommel_spent := false
 
 var _ducked := false
 ## Frames of mandatory stillness left after a dive kick or a ground pound
@@ -210,6 +223,7 @@ func respawn_at(at: Vector2, face: int) -> void:
 	_buffer = 0
 	_cut_lock = 0
 	steady = 0
+	pommel_spent = false
 	# A fighter always comes back with its own sword, wherever that sword was
 	# lying. Two records, two swords, never more: see DuelBlade.
 	blade.hold()
@@ -273,6 +287,8 @@ func _flags() -> int:
 		flags |= FLAG_STANCE_CHANGED
 	if prey:
 		flags |= FLAG_PREY
+	if pommel_spent:
+		flags |= FLAG_POMMEL
 	flags |= _counter(steady) << FLAG_STEADY_SHIFT
 	flags |= _counter(_coyote) << FLAG_COYOTE_SHIFT
 	flags |= _counter(_buffer) << FLAG_BUFFER_SHIFT
@@ -304,6 +320,7 @@ func read_state(from: PackedByteArray, at: int) -> void:
 	grounded = flags & FLAG_GROUNDED != 0
 	stance_changed = flags & FLAG_STANCE_CHANGED != 0
 	prey = flags & FLAG_PREY != 0
+	pommel_spent = flags & FLAG_POMMEL != 0
 	input.restore_previous_bits((flags >> FLAG_INPUT_SHIFT) & 0xff)
 	steady = (flags >> FLAG_STEADY_SHIFT) & JUMP_COUNTER_MAX
 	_coyote = (flags >> FLAG_COYOTE_SHIFT) & JUMP_COUNTER_MAX
@@ -363,7 +380,8 @@ func _asked_stance() -> int:
 ##
 ##   1. a commitment that has run out ends, and the fighter is free this frame
 ##   2. a commitment that has not is immune to input: nothing below is read
-##   3. throw          — beside a fighter who is down, an EXECUTE. Otherwise
+##   3. throw          — beside a fighter who is down, an EXECUTE. With down,
+##                       once a life, the POMMEL. Otherwise
 ##                       the sword leaves the hand; costs no frames. With an
 ##                       empty hand the same button is a SNATCH: the hands
 ##                       open for a thrown sword, and nothing below is read
@@ -392,6 +410,12 @@ func _decide() -> void:
 			return
 		if not blade.is_held():
 			_snatch()
+			return
+		if input.down and grounded and not pommel_spent and _can_stand():
+			pommel_spent = true
+			_commit = 0
+			_ducked = false
+			_enter(State.POMMEL)
 			return
 		_throw()
 	if input.just_pressed_attack and _begin_attack():
@@ -440,6 +464,16 @@ func _expire() -> void:
 		State.REVERSAL:
 			if state_frame > tuning.reversal_frames:
 				_leave_roll()
+		State.POMMEL:
+			if state_frame > tuning.pommel_frames:
+				_enter_free()
+		State.STAGGER:
+			if state_frame > tuning.stagger_frames:
+				_leave_roll()
+		State.SQUASHED:
+			if state_frame > tuning.squash_frames:
+				_leave_roll()
+				steady = tuning.steady_frames
 		_:
 			pass
 
@@ -465,7 +499,8 @@ func _advance(dt: float) -> void:
 			_dive(dt, Vector2(0.0, tuning.pound_speed_y))
 		State.EXECUTE, State.REVERSAL:
 			_apply_gravity(dt) # DuelExecution has the feet
-		State.SWEEP, State.DISARMED, State.DOWNED, State.SNATCH, State.CATCH, State.SEIZED:
+		State.SWEEP, State.DISARMED, State.DOWNED, State.SNATCH, State.CATCH, State.SEIZED, \
+		State.POMMEL, State.STAGGER, State.SQUASHED:
 			velocity.x = move_toward(velocity.x, 0.0, tuning.ground_friction * dt)
 			_apply_gravity(dt)
 		_:
@@ -669,10 +704,23 @@ func knock_down(from_x: float, frames: int = -1) -> void:
 ## (DuelExecution): SEIZED, held down for it at `at_stance`, which is the version
 ## of it, for the art and for a reversal; REVERSAL, up again with a sword in hand;
 ## or IDLE, let go of. An executioner who is SEIZED has lost his sword by it.
+##
+## Or in a trick (DuelTricks): JUMPING, off a head; SQUASHED, under those feet; or
+## STAGGER, rocked back, sword still in hand and nowhere near being used.
 func take_part(part: State, other_x: float, at_stance: int) -> void:
 	_commit = 0
 	if part == State.IDLE:
 		_leave_roll()
+		return
+	if part == State.JUMPING:
+		_jump()
+		return
+	if part == State.STAGGER or part == State.SQUASHED:
+		velocity.x = _away_from(other_x) * tuning.clash_knockback * 0.5 \
+			if part == State.STAGGER else 0.0
+		_ducked = part == State.SQUASHED or not _can_stand()
+		_enter(part)
+		_sync_shape()
 		return
 	if state == State.EXECUTE:
 		_drop_blade()
@@ -750,7 +798,7 @@ func strike_rect() -> Rect2:
 ## standing and presents its stance, but with no blade up to turn anything
 ## (blade_rect is empty), so every height cuts it.
 func posture() -> int:
-	if _ducked or _is_floored():
+	if _ducked or is_floored():
 		return DuelTuning.DUCKED
 	return stance
 
@@ -795,12 +843,12 @@ func _blade_up() -> bool:
 	return is_free() or is_attacking()
 
 
-func _is_floored() -> bool:
+func is_floored() -> bool:
 	return state == State.ROLLING or state == State.DOWNED or state == State.SEIZED
 
 
 func _height() -> float:
-	if _is_floored():
+	if is_floored():
 		return tuning.roll_height
 	return tuning.duck_height if _ducked else tuning.body_height
 

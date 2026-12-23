@@ -281,6 +281,7 @@ func _a_high_throw_is_caught_high() -> void:
 ## catcher's reason to jump instead.
 func _a_low_throw_cannot_be_caught() -> void:
 	var stage := _unarmed_b(THROW_GAP)
+	stage.a.pommel_spent = true # the first one of a life is the pommel (DuelTricks)
 	stage.run(1, Support.DOWN | Support.THROW, 0)
 	_s.equal(stage.a.blade.stance, DuelTuning.Stance.LOW, "A threw from LOW")
 	stage.run(1, 0, Support.THROW)

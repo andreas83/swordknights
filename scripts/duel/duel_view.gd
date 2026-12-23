@@ -47,6 +47,8 @@ class Body:
 	var armed := true
 	var alive := true
 	var grounded := true
+	## Whether the pommel is still on the sword (DuelTricks): it is drawn there.
+	var pommel := true
 
 	## A copy of what can be seen of `fighter`. Copied, not referenced: a view
 	## that kept the fighter would be a view that saw it move.
@@ -63,6 +65,7 @@ class Body:
 		body.armed = fighter.is_armed()
 		body.alive = fighter.is_alive()
 		body.grounded = fighter.grounded
+		body.pommel = not fighter.pommel_spent
 		return body
 
 	## Free to act: the four states that read input.

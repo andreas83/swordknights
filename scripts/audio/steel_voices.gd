@@ -69,6 +69,25 @@ static func clash(rate: int, seed_value: int) -> PackedFloat32Array:
 	return buf
 
 
+## A pommel in a face, and feet on a head: hollow, two notes of a wooden bowl and
+## no steel in it. It has to be the one thing in a duel that is not serious.
+static func bonk(rate: int, seed_value: int) -> PackedFloat32Array:
+	var buf := Synth.buffer(0.26, rate)
+	Synth.add_noise(buf, {
+		"rate": rate, "len": 0.012, "cutoff": 2600.0, "q": 1.2,
+		"decay": 0.01, "curve": 2.0, "amp": 0.4, "seed": seed_value,
+	})
+	var partials := [659.3, 1046.5, 2637.0, 3951.0]
+	var gains := [0.5, 0.4, 0.34, 0.2]
+	for i: int in partials.size():
+		Synth.add_tone(buf, {
+			"rate": rate, "len": 0.24, "freq": float(partials[i]) * 1.1,
+			"freq_end": float(partials[i]) * 0.94, "attack": 0.001,
+			"decay": 0.17 - 0.035 * float(i), "curve": 2.6, "amp": float(gains[i]),
+		})
+	return buf
+
+
 ## The sword struck out of a hand: a clash that slides up as the blade spins
 ## away, then the blade landing -- two light ticks on stone, which is what tells
 ## the ear the sword has gone and is on the floor.

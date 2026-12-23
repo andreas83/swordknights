@@ -166,6 +166,7 @@ func _ready() -> void:
 	fight.round_started.connect(_on_round_started)
 	fight.blade_caught.connect(_on_blade_caught)
 	fight.execution_turned.connect(_on_execution_turned)
+	fight.trick_played.connect(_on_trick_played)
 	fight.stone_fell.connect(_on_stone_fell)
 
 
@@ -619,6 +620,20 @@ func _on_execution_turned(_by: int, _at: Vector2) -> void:
 	camera.shake(2.4, 0.2)
 	GameAudio.cue(&"disarm")
 	hud.flash("TURNED")
+
+
+## A pommel in the face, a pommel off a blade, or feet on a head (DuelTricks). The
+## first has a word of its own. Nobody has told them the move exists.
+func _on_trick_played(kind: StringName, _at: Vector2) -> void:
+	match kind:
+		&"bonk":
+			camera.shake(1.4, 0.12)
+			GameAudio.cue(&"bonk")
+			hud.flash("BONK")
+		&"tink":
+			GameAudio.cue(&"disarm", {"pitch": 1.8, "volume_db": -8.0})
+		&"hop":
+			GameAudio.cue(&"bonk", {"pitch": 1.5, "volume_db": -5.0})
 
 
 ## A slab of the Aqueduct's deck gave way: a short shake and the stone's

@@ -122,6 +122,12 @@ func helpless(view: DuelView) -> int:
 			left = tuning.catch_settle - now
 		Fighter.State.RISING:
 			left = tuning.roll_recover - now
+		Fighter.State.POMMEL:
+			left = tuning.pommel_frames - now
+		Fighter.State.STAGGER:
+			left = tuning.stagger_frames - now
+		Fighter.State.SQUASHED:
+			left = tuning.squash_frames - now
 		_:
 			left = 0
 	return maxi(0, left)

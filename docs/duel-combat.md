@@ -573,6 +573,34 @@ still 100 bytes. An execution is always slowed (`MatchSlow.earned`). The protoco
 was version 11 for it (`tests/unit/test_net_execution_version.gd`), and
 `tests/unit/test_duel_execution.gd` presses JUMP on every frame of all three.
 
+## Two things nobody is told
+
+`DuelTricks`. Neither is in the controls, a hint or the store's text: a hand finds
+them, or has them done to it. MEDIUM and HARD throw a pommel now and then, so that
+somebody goes looking for it.
+
+**The pommel.** Down + THROW, once a life, standing: three turns, and it flies at
+their face. Nobody is hurt. They stand there for 30 frames, and it costs 32.
+
+- It leaves the hand on frame 14 and goes 10 px a frame for five tiles. Within about
+  60 px the thrust after it arrives in time; further off it only buys time.
+- A duck is under it, a HIGH blade facing it turns it, and whoever is in reach while
+  it is unscrewed kills the thrower: no blade is up.
+- It is not a projectile. The thrower is planted, so where it is follows from his
+  frame, and the snapshot holds only the frame it met something (in the commitment
+  counter) and that it is gone (bit 28 of the flags).
+- After it, down + THROW is the low throw again. The first of a life is the price:
+  whoever wants the sword to go low at once has to be in the air.
+
+**The head hop.** Feet that come down through the top of a head jump off it, and
+whoever is under them is in a crouch for 18 frames. JUMP held is a full jump and let
+go a hop, as from the ground. For 14 frames after it they cannot be pressed down
+again (`Fighter.steady`), so it cannot be done to anybody for ever. A miss by more
+than 6.5 px is what it always was: two who pass through each other.
+
+`tests/unit/test_duel_tricks.gd` holds each of these and steps both from a snapshot
+taken on every frame of them.
+
 ## The jump
 
 The owner, on a phone: jumping felt better in the adventure than in the duel.

@@ -13,8 +13,10 @@ extends GutTest
 const Cpu := preload("res://tests/cpu_support.gd")
 const Support := preload("res://tests/duel_support.gd")
 
-## Seeded matches per level against the closing bot.
-const BOT_MATCHES := 10
+## Seeded matches per level against the closing bot. Thirty, because ten could not
+## tell a change from its luck: HARD won 52 of 60 before a change and 51 after it,
+## and of the ten that were played here first 9 and then 7.
+const BOT_MATCHES := 30
 ## Three minutes of play at 60 Hz. A match the computer is in has to end well
 ## inside that: the longest HARD against HARD measured while tuning was about
 ## two and a half.
@@ -73,13 +75,13 @@ func test_each_level_beats_a_dumb_opponent_in_proportion() -> void:
 	assert_gte(wins[2] * 10, BOT_MATCHES * 8, "HARD wins at least eight in ten")
 	assert_lt(wins[0], BOT_MATCHES, "EASY loses some")
 	assert_gt(wins[0], 0, "and wins some: easy is not a punchbag")
-	# Within one match at the top: against this bot MEDIUM and HARD both sit at
-	# the ceiling, and since the jump's forgiveness (protocol 5) made the bot's
-	# random JUMP presses full hops, HARD drops one round of thirty seeds to a
-	# first exchange that MEDIUM's seeds do not -- 29 and 30, measured. The
-	# order of two ceilings is one exchange; a MEDIUM two clear of HARD is not.
+	# Within one match in ten at the top: against this bot MEDIUM and HARD both sit at
+	# the ceiling, 58 and 57 of 60, measured. The three HARD loses here are one story:
+	# the bot's noise takes its sword on the way past, and nobody catches a runner
+	# with empty hands. Further apart than that, look at the rounds: it was once a
+	# HARD that ran behind the bot to the gate with its sword in its hand.
 	assert_gte(wins[1], wins[0], "MEDIUM wins at least what EASY does")
-	assert_lte(wins[1], wins[2] + 1, "and no more than one more than HARD")
+	assert_lte(wins[1], wins[2] + BOT_MATCHES / 10, "and hardly more than HARD")
 	assert_lte(float(drowned), float(deaths) * HAZARD_SHARE, "hazard deaths are rare")
 
 

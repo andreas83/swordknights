@@ -1012,6 +1012,7 @@ minutes.
 | it has lost its own | fetches it | fetches it, or sweeps | sweeps |
 | it is being executed | one blind press: out 5 % | sees the glint start, just: 20 % | follows it: 46 % |
 | somebody runs at it | often gives ground | stands, sometimes strikes | strikes as they arrive |
+| a pommel is coming off | gets it in the face | ducks four times in ten | ducks three in four |
 
 The glint is seen through `DuelEyes` like everything else. It starts up the blade
 twelve frames before the way out opens, so HARD (8 frames late) and MEDIUM (13)
@@ -1035,6 +1036,11 @@ can follow it and EASY (20) cannot, which is why EASY only guesses.
   had been was taken for a slab about to go. And each computer now has a patience
   of its own (`_patience`), so two who wait for each other do not set off on one
   frame. `tests/unit/test_duel_playback.gd` holds all three.
+- ~~**A chaser never threw.**~~ Everybody runs alike, and a throw at a back began at
+  36 px where a thrust ends at 25: whoever was 34 behind stayed 34 behind, sword in
+  hand, to the gate. It begins where the thrust ends now. HARD beats the closing bot
+  57 times in 60, and it was 51.
+- **Nobody catches a runner with empty hands.** What HARD still loses, it loses so.
 - **On the Rooftops equals take long.** 3 of 18 HARD rounds went past three
   minutes, fighting all the way.
 - ~~**The duck on a phone is a lean.**~~ Tried on a phone: the duck works

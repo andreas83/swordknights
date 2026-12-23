@@ -110,6 +110,7 @@ static func resolve(a: Fighter, b: Fighter) -> Array[Dictionary]:
 
 	# --- a fighter who is down, and one standing over them -----------------
 	DuelExecution.resolve(a, b, events)
+	DuelTricks.resolve(a, b, events)
 
 	# --- swords in flight, and swords on the floor -------------------------
 	_resolve_flight(a, b, events)

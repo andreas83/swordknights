@@ -84,8 +84,12 @@ extends RefCounted
 ## VERSION 12: getting up. For DuelTuning.steady_frames after it nobody is knocked
 ## down again, and a kick keeps a fighter without a sword down as long as a sweep.
 ## The counter rides in the flags word; no message changed shape.
+##
+## VERSION 13: the two tricks (DuelTricks). Down + THROW, which threw the sword low,
+## throws the pommel the first time in a life, and feet that come down on a head jump
+## off it. Three states follow REVERSAL and bit 28 of the flags says the pommel is gone.
 
-const VERSION := 12
+const VERSION := 13
 ## The longest strip name WELCOME carries. A name is an id -- lower-case ASCII,
 ## digits and underscores, as a look's ids are -- so a hostile host cannot
 ## hand the guest a string to log.

@@ -278,6 +278,20 @@ const DUCKED := 3
 ## Frames the glint takes from the hilt to the point.
 @export var glint_run: int = 12
 
+# --- the two tricks (DuelTricks) ------------------------------------------------
+
+## Unscrewing it, the frame it leaves the hand, and the whole of it. It covers its
+## range in eight frames. From within three tiles or so the thrower is in reach with
+## a thrust before they have shaken it off; from further away it only buys time.
+@export var pommel_release: int = 14
+@export var pommel_frames: int = 32
+@export var pommel_speed: float = 600.0
+@export var pommel_range: float = 80.0
+## Frames somebody stands there with it having hit them in the face.
+@export var stagger_frames: int = 30
+## Frames under somebody's feet: less than their jump takes to come down again.
+@export var squash_frames: int = 18
+
 
 ## The default profile. A match may load a .tres over it; nothing in the
 ## fighter reads anything but the resource it is handed.
