@@ -64,7 +64,7 @@ release_url="https://github.com/${repository}/releases/tag/dev"
 apk_url="https://github.com/${repository}/releases/download/dev/swordknights-dev.apk"
 
 commit="${COMMIT:-$(git rev-parse HEAD)}"
-build_date="${BUILD_DATE:-$(date -u '+%-d %B %Y')}"
+build_date="${BUILD_DATE:-$(LC_ALL=C date -u '+%-d %B %Y')}"
 
 # Decimal megabytes, as a phone's download manager reports them: one decimal
 # below ten, whole numbers above.

@@ -1,4 +1,60 @@
 /*
+ * Two things: the switch between the page's two cities, and click-to-play.
+ *
+ * The switch is hidden in the markup and shown here, because without this
+ * script it would be a pair of buttons that do nothing. What it was set to is
+ * not kept: the page stores nothing on a visitor's device.
+ */
+(function () {
+	"use strict";
+
+	var root = document.documentElement;
+	var group = document.querySelector("[data-cities]");
+	if (!group) {
+		return;
+	}
+	var buttons = group.querySelectorAll("button");
+	var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+	function light(city) {
+		root.dataset.city = city;
+		buttons.forEach(function (button) {
+			button.setAttribute("aria-pressed", String(button.dataset.city === city));
+		});
+		document.querySelector('meta[name="theme-color"]').content =
+			getComputedStyle(root).getPropertyValue("--under").trim();
+	}
+
+	// The other city's pictures are lazy, so the first switch would wipe in
+	// empty frames. Fetch those near the view before anything moves, but do not
+	// keep a slow connection waiting for them.
+	function ready() {
+		var city = group.querySelector('[aria-pressed="false"]').dataset.city;
+		var hero = document.querySelector(".scene ." + city);
+		hero.loading = "eager";
+		return Promise.race([
+			hero.decode().catch(function () {}),
+			new Promise(function (done) { setTimeout(done, 600); })
+		]);
+	}
+
+	group.hidden = false;
+	group.addEventListener("click", function (event) {
+		var button = event.target.closest("button");
+		if (!button || button.dataset.city === root.dataset.city) {
+			return;
+		}
+		ready().then(function () {
+			if (document.startViewTransition && !still.matches) {
+				document.startViewTransition(function () { light(button.dataset.city); });
+			} else {
+				light(button.dataset.city);
+			}
+		});
+	});
+}());
+
+/*
  * Click-to-play for the web build, as a progressive enhancement.
  *
  * Without this script "Start the game" is a plain link to play/, which is the
@@ -12,7 +68,7 @@
  * Godot generates can be published untouched, and this page stays plain HTML.
  *
  * Why only on a click: the engine is tens of megabytes. Nobody who came to read
- * about the game or fetch the APK should download it.
+ * about the game or install it should download it.
  *
  * Why not on a phone: the game wants the whole screen in landscape, and an
  * iframe inside a scrolling page competes with the page for every touch. There

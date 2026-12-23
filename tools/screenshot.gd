@@ -44,6 +44,12 @@ extends SceneTree
 ##     ... --script tools/screenshot.gd -- --theme city_night \
 ##       --level res://levels/roofs_01.txt --out /tmp/city --shots 1.5,3.5 --hold move_right
 ##
+## --as-exported shows the title screen as a build anyone plays has it, without
+## the benches the editor's binary lists (ModeRegistry.shows_benches()).
+##
+## --bare leaves out every CanvasLayer in front of the world -- the HUD, its
+## announcements, the wipe -- for a picture of the place rather than of a match.
+##
 ## --ramp sets another theme's ramp (a JSON file, tone name to "rrggbb";
 ## Palette.ramp_from_json()) before anything is built, which is the only time
 ## Palette allows it. --atlas puts that theme's atlas, baked from the same file
@@ -70,6 +76,8 @@ var _driving := false
 var _ramp_path := ""
 var _theme_id := ""
 var _atlas_path := ""
+var _as_exported := false
+var _bare := false
 
 var _elapsed := 0.0
 var _taken := 0
@@ -98,8 +106,12 @@ func _initialize() -> void:
 		(instance as Game).level_source = _level(instance as Game)
 	if instance is CampaignGame:
 		(instance as CampaignGame).progress_path = "user://screenshot_campaign.cfg"
+	if _as_exported and instance is MenuScene:
+		(instance as MenuScene).benches = false
 	root.add_child(instance)
 	root.set_meta("screenshot_target", instance)
+	if _bare:
+		_hide_layers(instance)
 	if _ending:
 		(instance as CampaignGame).call_deferred("_advance")
 
@@ -276,6 +288,12 @@ func _parse_args() -> void:
 			"--theme":
 				_theme_id = value
 				i += 2
+			"--bare":
+				_bare = true
+				i += 1
+			"--as-exported":
+				_as_exported = true
+				i += 1
 			"--ramp":
 				_ramp_path = value
 				i += 2
@@ -284,3 +302,11 @@ func _parse_args() -> void:
 				i += 2
 			_:
 				i += 1
+
+
+## Only the layers above the world: the sky is a CanvasLayer too, behind it.
+func _hide_layers(scene: Node) -> void:
+	for node: Node in scene.find_children("*", "CanvasLayer", true, false):
+		var layer := node as CanvasLayer
+		if layer.layer > 0:
+			layer.visible = false

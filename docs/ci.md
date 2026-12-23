@@ -322,10 +322,10 @@ engine never imports them and they stay out of the game's pack:
 
 | | |
 | --- | --- |
-| `site/public/` | the page — `index.html`, `style.css`, `site.js`, `img/` — copied as is, apart from the `{{PLACEHOLDERS}}` |
+| `site/public/` | the page — `index.html`, `style.css`, `site.js`, `font/`, `img/` — copied as is, apart from the `{{PLACEHOLDERS}}` |
 | `site/assemble.sh` | the one place the page and the export meet, and where the APK link is written; runs locally too |
-| `site/render_images.sh` | re-renders every image on the page from the game, with `tools/screenshot.gd` |
-| `site/wordmark.py` | sets the title in the game's own bitmap typeface, as an SVG |
+| `site/render_images.sh` | re-renders every image on the page from the game, in both themes, with `tools/screenshot.gd` and `tools/duel_stills.gd` |
+| `site/webfont.py` | traces the game's own bitmap typeface into the two web fonts the page is set in |
 
 The screenshots are committed, not rendered in CI: each one should be looked at
 before it goes on the page. Re-run `site/render_images.sh` after a visual

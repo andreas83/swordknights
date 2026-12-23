@@ -1,23 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-city="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swordknights</title>
-<meta name="description" content="A mobile-first platform adventure in the spirit of Prince of Persia, plus a two-player sword duel in the spirit of Nidhogg. Play it in the browser or install it on Android.">
-<meta name="theme-color" content="#2b0a14">
+<meta name="description" content="One sword each, and one hit kills. A sword duel and a platform adventure for phones and browsers. For adults.">
+<meta name="theme-color" content="#0a0f1e">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Swordknights">
-<meta property="og:description" content="A platform adventure in a sun-bleached duotone city, and a two-player sword duel. Play it in the browser.">
+<meta property="og:description" content="One sword each, and one hit kills. Play it in the browser or on Android. For adults.">
 <meta property="og:url" content="{{SITE_URL}}">
 <meta property="og:image" content="{{SITE_URL}}img/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
-<meta property="og:image:alt" content="A swordsman on a gold-lit stone terrace above a row of horseshoe arches, with domes on the skyline behind.">
+<meta property="og:image:alt" content="Two stick-figure fighters, one crimson and one teal, face each other with swords drawn on a rooftop at night.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="font/alcazar-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
@@ -25,230 +26,209 @@
 <a class="skip" href="#play">Skip to the game</a>
 
 <header class="hero">
-	<div class="hero-text">
-		<h1 class="wordmark"><img src="img/wordmark.svg" width="139" height="15" alt="Swordknights"></h1>
-		<p class="lede">A mobile-first platform adventure in the spirit of <cite>Prince of Persia</cite>:
-		deliberate, weighty movement, ledge grabs, and a sun-bleached duotone city &mdash; plus a
-		two-player sword duel in the spirit of <cite>Nidhogg</cite>.</p>
-		<nav class="actions" aria-label="Get the game">
-			<a class="button" href="#play">Play in the browser</a>
-			<a class="button button-quiet" href="#android">Download for Android</a>
-		</nav>
+	<!-- Every picture is here twice, once in each city; style.css shows one, and
+	     a lazy picture that is not shown is not downloaded. -->
+	<div class="scene">
+		<img class="night" src="img/hero-city_night-2560.webp"
+			srcset="img/hero-city_night-2560.webp 2560w, img/hero-city_night-5120.webp 5120w"
+			sizes="max(100vw, 1100px)" width="2560" height="918" fetchpriority="high"
+			alt="A rooftop at night. A crimson and a teal stick figure face each other with swords drawn, one blade low and one high, under a full moon and a skyline of lit windows.">
+		<img class="day" src="img/hero-alcazar-2560.webp" loading="lazy"
+			srcset="img/hero-alcazar-2560.webp 2560w, img/hero-alcazar-5120.webp 5120w"
+			sizes="max(100vw, 1100px)" width="2560" height="918"
+			alt="A stone terrace in the last sun. A crimson and a teal stick figure face each other with swords drawn, one blade low and one high, in front of orange domes and arcades.">
+		<div class="cities" role="group" aria-label="Which city this page shows" data-cities hidden>
+			<button type="button" data-city="night" aria-pressed="true">City Night</button>
+			<button type="button" data-city="day" aria-pressed="false">Alcazar</button>
+		</div>
 	</div>
-	<figure class="hero-shot">
-		<img src="img/terrace-960.webp"
-			srcset="img/terrace-960.webp 960w, img/terrace-1920.webp 1920w"
-			sizes="(min-width: 1200px) 1120px, 100vw"
-			width="960" height="540"
-			alt="Level one, the Sun Terrace: a crimson stick-figure swordsman stands on a stone terrace lit gold by a low sun, beside a tall horseshoe arch and above a row of arches in crimson shadow. A brazier burns beside him, a balustrade runs along the edge, and domes fill the skyline behind.">
-	</figure>
+	<div class="ground">
+		<div class="wrap">
+			<h1 class="title">Swordknights</h1>
+			<div class="pitch">
+				<p class="lede">One sword each, and one hit kills. Duel the computer or a friend, or
+				cross a city alone before the light goes.</p>
+				<nav class="actions" aria-label="Get the game">
+					<a class="button" href="#play">Play in the browser</a>
+					<a class="button button-quiet" href="https://play.google.com/store/apps/details?id=at.movingbytes.swordknight">Get it on Google Play</a>
+				</nav>
+				<p class="adults">For adults: people bleed in it, a lot, and come apart. You can turn
+				that down, or off.</p>
+			</div>
+		</div>
+	</div>
 </header>
 
 <main>
 
-<section id="play" class="band" aria-labelledby="play-title">
-	<h2 id="play-title">Play</h2>
+<section aria-labelledby="duel-title">
+	<h2 id="duel-title">Three heights, one hit</h2>
+	<p class="intro">Hold your sword high, middle or low. Whoever strikes picks a height too, and
+	that decides everything.</p>
+	<div class="moments">
+		<figure>
+			<img class="night" src="img/clash-city_night.webp" width="864" height="648" loading="lazy" alt="Both fighters lunge at middle height and their blades meet in a spray of sparks.">
+			<img class="day" src="img/clash-alcazar.webp" width="864" height="648" loading="lazy" alt="Both fighters lunge at middle height and their blades meet in a spray of sparks.">
+			<figcaption><h3>The same height</h3> The blades clash and throw you both back.</figcaption>
+		</figure>
+		<figure>
+			<img class="night" src="img/kill-city_night.webp" width="864" height="648" loading="lazy" alt="The crimson fighter thrusts high, over the teal fighter's low blade, and reaches the head.">
+			<img class="day" src="img/kill-alcazar.webp" width="864" height="648" loading="lazy" alt="The crimson fighter thrusts high, over the teal fighter's low blade, and reaches the head.">
+			<figcaption><h3>The wrong height</h3> Somebody dies, and each way to die has its own death.</figcaption>
+		</figure>
+		<figure>
+			<img class="night" src="img/disarm-city_night.webp" width="864" height="648" loading="lazy" alt="The teal fighter has raised the sword into the thrust; the crimson fighter's sword is in the air and both hands are empty.">
+			<img class="day" src="img/disarm-alcazar.webp" width="864" height="648" loading="lazy" alt="The teal fighter has raised the sword into the thrust; the crimson fighter's sword is in the air and both hands are empty.">
+			<figcaption><h3>Into it, just in time</h3> The attacker loses the sword, and has to go on without one.</figcaption>
+		</figure>
+	</div>
+	<p class="after">A kill opens the way to your gate. Run for it, because they come back, in front
+	of you. There are five places to fight in: one has scythes, one floods, one falls apart under
+	your feet and one is a row of roofs.</p>
+</section>
 
+<section id="play" aria-labelledby="play-title">
+	<h2 id="play-title">Play it here</h2>
 	<div class="stage" data-stage>
-		<img class="stage-poster" src="img/menu-960.webp"
-			srcset="img/menu-960.webp 960w, img/menu-1920.webp 1920w"
-			sizes="(min-width: 1200px) 1120px, 100vw"
-			width="960" height="540"
-			alt="The title screen: SWORDKNIGHTS over a skyline of domes and towers, with the modes Adventure, Endless, Duel, Feel Lab, Pose Lab, Wardrobe and Settings, and the Adventure's name, The Last Light.">
-		<a class="button stage-start" href="play/" data-start>Start the game</a>
+		<img class="night" src="img/menu-city_night-960.webp" loading="lazy"
+			srcset="img/menu-city_night-960.webp 960w, img/menu-city_night-1920.webp 1920w"
+			sizes="(min-width: 1200px) 1120px, 100vw" width="960" height="540"
+			alt="The title screen, over a city at night: Duel, Adventure, Endless, Wardrobe, Settings and Credits.">
+		<img class="day" src="img/menu-alcazar-960.webp" loading="lazy"
+			srcset="img/menu-alcazar-960.webp 960w, img/menu-alcazar-1920.webp 1920w"
+			sizes="(min-width: 1200px) 1120px, 100vw" width="960" height="540"
+			alt="The title screen, over domes at sunset: Duel, Adventure, Endless, Wardrobe, Settings and Credits.">
+		<a class="button" href="play/" data-start>Start the game</a>
 	</div>
-	<p class="stage-note">
-		The first start downloads the engine: about {{PLAY_SIZE}} before compression.
-		<a href="play/">Open the game on its own page</a> to give it the whole window
-		&mdash; on a phone, that is the way to play it; turn the phone sideways.
-		<button type="button" class="link-button" data-fullscreen hidden>Full screen</button>
-	</p>
-
-	<h3>What works where</h3>
-	<ul class="where">
-		<li><strong>Adventure, Endless and Feel Lab</strong> play with a keyboard, a gamepad or
-		touch. On a touchscreen the left half is a floating stick, and <b>JUMP</b> and
-		<b>SWORD</b> sit on the right.</li>
-		<li><strong>Duel</strong>, the tug of war, is two players sharing one keyboard.</li>
-		<li><strong>Duel Online</strong> is the same tug of war on two devices &mdash; the way
-		to duel on phones, where two players do not fit on one screen. With the Android app
-		on two phones in the same Wi-Fi: one picks <b>Host on this Wi-Fi</b> and shows a short
-		code, the other picks <b>Join on this Wi-Fi</b> and types it. On a touchscreen the
-		stick runs and, pushed up or down, sets the sword's height; <b>JUMP</b>,
-		<b>SWORD</b> and <b>THROW</b> sit on the right. A browser cannot host, and a page
-		served over HTTPS cannot reach a phone on the local network, so from this page the
-		online duel only works through a relay room (see
-		<a href="https://github.com/andreas83/swordknights/blob/main/docs/netplay.md">the netplay notes</a>);
-		none stands behind this page.</li>
-		<li>Sound starts with your first key press or tap: browsers keep a page silent until
-		then.</li>
-	</ul>
+	<p class="note">The first start downloads about {{PLAY_SIZE}}, less when compressed. Sound begins
+	with your first key or tap. On a phone, turn it sideways.
+	<a href="play/">Open the game on its own page</a>
+	<button type="button" class="link-button" data-fullscreen hidden>Full screen</button></p>
 </section>
 
-<section id="android" class="band" aria-labelledby="android-title">
-	<h2 id="android-title">Android</h2>
-	<div class="download">
-		<a class="button" href="{{APK_URL}}">Download the APK</a>
-		<p class="download-meta">the newest development build &middot;
-		<a href="{{RELEASE_URL}}">build number, commit and checksum</a></p>
+<section class="beside" aria-labelledby="adventure-title">
+	<div class="picture">
+		<img class="night" src="img/terrace-city_night-960.webp" loading="lazy"
+			srcset="img/terrace-city_night-960.webp 960w, img/terrace-city_night-1920.webp 1920w"
+			sizes="(min-width: 900px) 660px, 100vw" width="960" height="540"
+			alt="The first chapter as a rooftop at night: the swordsman stands on an amber ledge above rows of sash windows, some of them lit, with a brazier burning beside him.">
+		<img class="day" src="img/terrace-alcazar-960.webp" loading="lazy"
+			srcset="img/terrace-alcazar-960.webp 960w, img/terrace-alcazar-1920.webp 1920w"
+			sizes="(min-width: 900px) 660px, 100vw" width="960" height="540"
+			alt="The first chapter as a stone terrace in low sun: the swordsman stands on a gold ledge above a row of horseshoe arches, with a brazier burning beside him.">
 	</div>
-	<p>This is a <strong>development build</strong>, rebuilt from the latest commit on
-	<code>main</code> every time it changes and signed with a debug key. It is for trying the
-	game on a phone, not a release: it is not in any store. It does know when it is out of
-	date: when a newer build is published, its title screen says
-	<b>UPDATE AVAILABLE</b>, and tapping that downloads the new one. It runs on ARM phones and
-	tablets, 32- and 64-bit.</p>
-
-	<h3>Installing it</h3>
-	<ol class="steps">
-		<li>Open this page on the phone and tap <b>Download the APK</b>.</li>
-		<li>Open the downloaded file. Android asks whether to allow installing apps from your
-		browser, or from your file manager; allow it for that one app.</li>
-		<li>Tap <b>Install</b>. Android may warn that the app is from an unknown source; that is
-		what any APK from outside a store looks like.</li>
-	</ol>
-	<p>After that, updates install over the game in place: tap <b>UPDATE AVAILABLE</b> on the
-	title screen, then <b>Update</b> when Android asks. Every development build is signed with
-	the same key, which is what lets one install over the last.</p>
-	<p>If Android says the app is <strong>not installed</strong> or <strong>conflicts with an
-	existing package</strong>, the copy on the phone was signed with a different key &mdash; an
-	older download from this page, or a release build. Uninstall it once, then install again.
-	Uninstalling clears the game's saved settings.</p>
-</section>
-
-<section id="game" class="band" aria-labelledby="game-title">
-	<h2 id="game-title">The game</h2>
-	<div class="columns">
-		<div>
-			<h3>The adventure</h3>
-			<p>A platformer with the cadence of <cite>Prince of Persia</cite>: movement with
-			weight to it, jumps you commit to, and ledge grabs that happen by themselves when
-			you fall past a corner while moving into it. Press up to mantle, down to let go.</p>
-			<p><b>Adventure</b> is <cite>The Last Light</cite>: one evening in a city built to
-			keep the sun, in five hand-built chapters from the late-afternoon Sun Terrace to the
-			Sun Well at night, and a King to face in the Vault at the bottom. Each chapter
-			brings one new foe and one new machine &mdash; a shield-bearer, a hunting cat, a
-			man with a burning glass, an owl; counterweighted gates, crumbling stone, mirrors
-			that aim the low sun, blades on the music's beat &mdash; and the light goes down as
-			you go. <b>Endless</b> chains generated levels, and each one is proven reachable before
-			you are given it. <b>Feel Lab</b> lines up every kind of obstacle side by side,
-			to try the movement on.</p>
-		</div>
-		<div>
-			<h3>The duel</h3>
-			<p>A tug of war in the spirit of <cite>Nidhogg</cite>: one hit kills, and every
-			kill sends the world scrolling toward the killer's gate. Hold the sword high,
-			middle or low; meet a thrust at its height and the blades clash, move into its
-			height just as it starts and you disarm the attacker. A sword can be thrown, and
-			an empty-handed fighter still has a sweep and a stamp.</p>
-			<p>It is being rebuilt on that model now, so expect it to change.</p>
-		</div>
-		<div>
-			<h3>The look</h3>
-			<p>It is late afternoon in a stone city and the sun is nearly on the horizon.
-			Every surface is either lit gold or lost in crimson shadow, and the line between
-			them is hard.</p>
-			<p>There are no hand-drawn assets. Terrain, skyline, characters, lettering,
-			effects and sound are all generated by code from one small palette and one tuning
-			table &mdash; including the images on this page, which are rendered from the
-			game itself.</p>
-			<p>Because it is all drawn from one palette, the whole game can be somewhere
-			else. <b>City Night</b> is the first other place: New York after dark, towers
-			with their windows lit, water tanks and fire escapes, under a moon. Every level
-			and every duel plays there. Choose it under <b>Settings</b>, <b>Theme</b>.</p>
-		</div>
-	</div>
-
-	<div class="gallery">
-		<figure>
-			<img src="img/duel-960.webp" loading="lazy"
-				srcset="img/duel-960.webp 960w, img/duel-1920.webp 1920w"
-				sizes="(min-width: 1200px) 548px, (min-width: 760px) 50vw, 100vw"
-				width="960" height="540"
-				alt="The duel: two stick-figure fighters, one crimson and one teal, face each other with swords drawn in front of an arcaded wall, between two tall columns. Five rings across the top mark the zones of the tug of war, the middle one lit, labelled Neutral.">
-			<figcaption>The tug of war, in the neutral middle zone.</figcaption>
-		</figure>
-		<figure>
-			<img src="img/fighter-poses.webp" loading="lazy"
-				width="1536" height="720"
-				alt="Twenty-four duel poses in a six-by-four grid, alternating crimson and teal fighters: high, mid and low stance, duck, low parry, run, low run, jump, fall, thrust, low thrust, recover, roll, rising, dive kick, disarmed, sweep, pound, downed, dead, snatch, missed, caught and a high catch.">
-			<figcaption>Every pose a duellist has.</figcaption>
-		</figure>
-		<figure>
-			<img src="img/city-duel-960.webp" loading="lazy"
-				srcset="img/city-duel-960.webp 960w, img/city-duel-1920.webp 1920w"
-				sizes="(min-width: 1200px) 548px, (min-width: 760px) 50vw, 100vw"
-				width="960" height="540"
-				alt="The same duel in the City Night theme: the crimson and teal fighters face each other on a rooftop lit sodium amber, in front of dark skyscrapers with scattered lit windows, spires, and a moon behind one of them.">
-			<figcaption>The same duel in City Night.</figcaption>
-		</figure>
-		<figure>
-			<img src="img/city-roofs-960.webp" loading="lazy"
-				srcset="img/city-roofs-960.webp 960w, img/city-roofs-1920.webp 1920w"
-				sizes="(min-width: 1200px) 548px, (min-width: 760px) 50vw, 100vw"
-				width="960" height="540"
-				alt="The adventure in the City Night theme: the swordsman hangs from a rooftop ledge between brick walls with dark sash windows, the lit towers of a night skyline behind him.">
-			<figcaption>The rooftops level of the adventure, in City Night.</figcaption>
-		</figure>
+	<div>
+		<h2 id="adventure-title">The last light</h2>
+		<p>A king has turned the city's mirrors away to keep the sun for himself. You have one
+		evening, five chapters and a sword to talk him out of it.</p>
+		<p>You jump, climb and catch ledges with some weight to you, so look first. Each chapter
+		brings a new foe and the move that beats him. After that there is Endless, a new ruin on
+		every run, and always one with a way out.</p>
+		<p>There are also things in here that nobody will tell you about, this page included.</p>
 	</div>
 </section>
 
-<section id="controls" class="band" aria-labelledby="controls-title">
+<section id="android" class="beside" aria-labelledby="android-title">
+	<div>
+		<h2 id="android-title">On your phone</h2>
+		<p>It was made for touch: a stick under your left thumb, jump and sword under your right.
+		There are no ads, no purchases and no account.</p>
+		<p><a class="button" href="https://play.google.com/store/apps/details?id=at.movingbytes.swordknight">Get it on Google Play</a></p>
+	</div>
+	<div class="folds">
+		<details>
+			<summary>Duel a friend, phone to phone</summary>
+			<p>Get both phones on the same Wi-Fi and open <b>Duel</b>, then <b>Online</b>. One picks
+			<b>Host on this Wi-Fi</b> and reads out the short code; the other picks <b>Join on this
+			Wi-Fi</b> and types it.</p>
+			<p>This works in the Android app. A browser cannot host, and this page cannot reach a
+			phone on your network, so here you duel the computer, or somebody at the same
+			keyboard. <a href="https://github.com/andreas83/swordknights/blob/main/docs/netplay.md">How
+			the online duel works</a></p>
+		</details>
+		<details>
+			<summary>Try the development build</summary>
+			<p>This is the newest state of the game, rebuilt whenever it changes. It installs beside
+			the one from Google Play, and tells you on its title screen when there is a newer one.
+			It runs on ARM phones and tablets.</p>
+			<p><a href="{{APK_URL}}">Download the APK</a><br>
+			<a href="{{RELEASE_URL}}">Build number, commit and checksum</a></p>
+			<ol>
+				<li>Open the downloaded file on the phone.</li>
+				<li>Android asks whether your browser may install apps. Allow it.</li>
+				<li>Tap <b>Install</b>.</li>
+			</ol>
+			<p>If Android says the app is not installed, or conflicts with an existing package, an
+			older copy signed with another key is in the way. Uninstall that one and try again.
+			This clears its saved progress.</p>
+		</details>
+	</div>
+</section>
+
+<section id="controls" aria-labelledby="controls-title">
 	<h2 id="controls-title">Controls</h2>
-	<div class="table-wrap">
-		<table>
-			<caption>Adventure, Endless and Feel Lab</caption>
-			<thead>
-				<tr><th scope="col">Action</th><th scope="col">Keyboard</th><th scope="col">Gamepad</th><th scope="col">Touch</th></tr>
-			</thead>
-			<tbody>
-				<tr><th scope="row">Move</th><td data-label="Keyboard"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> / <kbd>A</kbd> <kbd>D</kbd></td><td data-label="Gamepad">Stick / D-pad</td><td data-label="Touch">Left half &mdash; floating stick</td></tr>
-				<tr><th scope="row">Up / down</th><td data-label="Keyboard"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> / <kbd>W</kbd> <kbd>S</kbd></td><td data-label="Gamepad">Stick / D-pad</td><td data-label="Touch">Push the stick up or down</td></tr>
-				<tr><th scope="row">Jump</th><td data-label="Keyboard"><kbd>Space</kbd> / <kbd>K</kbd></td><td data-label="Gamepad">A</td><td data-label="Touch"><b>JUMP</b></td></tr>
-				<tr><th scope="row">Sword</th><td data-label="Keyboard"><kbd>J</kbd> / <kbd>E</kbd> / <kbd>Enter</kbd></td><td data-label="Gamepad">X / B</td><td data-label="Touch"><b>SWORD</b></td></tr>
-				<tr><th scope="row">Walk (slow)</th><td data-label="Keyboard"><kbd>Shift</kbd></td><td data-label="Gamepad">L1</td><td data-label="Touch">Small stick deflection</td></tr>
-				<tr><th scope="row">Pause</th><td data-label="Keyboard"><kbd>Esc</kbd> / <kbd>P</kbd></td><td data-label="Gamepad">Start</td><td data-label="Touch"><b>II</b></td></tr>
-				<tr><th scope="row">Mute</th><td data-label="Keyboard"><kbd>M</kbd></td><td data-label="Gamepad">&mdash;</td><td data-label="Touch">&mdash;</td></tr>
-			</tbody>
-		</table>
+	<div class="tables">
+	<table>
+		<caption>Alone, against the computer or online</caption>
+		<thead>
+			<tr><th scope="col">Move</th><th scope="col">Keyboard</th><th scope="col">Gamepad</th><th scope="col">Touch</th></tr>
+		</thead>
+		<tbody>
+			<tr><th scope="row">Run</th><td><span class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span> or <span class="keys"><kbd>A</kbd> <kbd>D</kbd></span></td><td>Stick</td><td>Stick, left half</td></tr>
+			<tr><th scope="row">Up, down</th><td><span class="keys"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></span> or <span class="keys"><kbd>W</kbd> <kbd>S</kbd></span></td><td>Stick</td><td>Stick</td></tr>
+			<tr><th scope="row">Jump</th><td><kbd>Space</kbd> or <kbd>K</kbd></td><td>A</td><td>Jump</td></tr>
+			<tr><th scope="row">Sword</th><td><kbd>J</kbd>, <kbd>E</kbd> or <kbd>Enter</kbd></td><td>X or B</td><td>Sword</td></tr>
+			<tr><th scope="row">Throw it</th><td><kbd>Q</kbd> or <kbd>L</kbd></td><td>R1</td><td>Throw</td></tr>
+			<tr><th scope="row">Walk</th><td><kbd>Shift</kbd></td><td>L1</td><td>Stick, a little</td></tr>
+			<tr><th scope="row">Pause</th><td><kbd>Esc</kbd> or <kbd>P</kbd></td><td>Start</td><td>II</td></tr>
+		</tbody>
+	</table>
+	<table>
+		<caption>Two at one keyboard</caption>
+		<thead>
+			<tr><th scope="col">Move</th><th scope="col" class="one">Crimson</th><th scope="col" class="two">Teal</th></tr>
+		</thead>
+		<tbody>
+			<tr><th scope="row">Run</th><td><span class="keys"><kbd>A</kbd> <kbd>D</kbd></span></td><td><span class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span></td></tr>
+			<tr><th scope="row">Sword high, low</th><td><span class="keys"><kbd>W</kbd> <kbd>S</kbd></span></td><td><span class="keys"><kbd>&uarr;</kbd> <kbd>&darr;</kbd></span></td></tr>
+			<tr><th scope="row">Duck</th><td><span class="keys"><kbd>S</kbd> + <kbd>Shift</kbd></span></td><td><span class="keys"><kbd>&darr;</kbd> + <kbd>;</kbd></span></td></tr>
+			<tr><th scope="row">Jump</th><td><kbd>Space</kbd> or <kbd>V</kbd></td><td><kbd>K</kbd></td></tr>
+			<tr><th scope="row">Thrust</th><td><kbd>F</kbd></td><td><kbd>J</kbd></td></tr>
+			<tr><th scope="row">Throw it</th><td><kbd>G</kbd></td><td><kbd>L</kbd></td></tr>
+		</tbody>
+	</table>
 	</div>
-	<p>Ledge grabs happen automatically when you fall past a grabbable corner while moving
-	into it; press up (or jump) to mantle, down to let go. Hold down and press jump to drop
-	through a one-way platform.</p>
-
-	<div class="table-wrap">
-		<table>
-			<caption>Duel &mdash; two players, one keyboard</caption>
-			<thead>
-				<tr><th scope="col">Action</th><th scope="col">Player one</th><th scope="col">Player two</th></tr>
-			</thead>
-			<tbody>
-				<tr><th scope="row">Run</th><td data-label="Player one"><kbd>A</kbd> <kbd>D</kbd></td><td data-label="Player two"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> / numpad <kbd>4</kbd> <kbd>6</kbd></td></tr>
-				<tr><th scope="row">Sword high / low</th><td data-label="Player one">hold <kbd>W</kbd> / <kbd>S</kbd></td><td data-label="Player two">hold <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> / numpad <kbd>8</kbd> <kbd>5</kbd></td></tr>
-				<tr><th scope="row">Duck</th><td data-label="Player one">hold <kbd>S</kbd>, standing still</td><td data-label="Player two">hold <kbd>&darr;</kbd>, standing still</td></tr>
-				<tr><th scope="row">Jump</th><td data-label="Player one"><kbd>Space</kbd> / <kbd>V</kbd></td><td data-label="Player two"><kbd>K</kbd> / numpad <kbd>0</kbd></td></tr>
-				<tr><th scope="row">Thrust</th><td data-label="Player one"><kbd>F</kbd></td><td data-label="Player two"><kbd>J</kbd> / numpad <kbd>1</kbd></td></tr>
-				<tr><th scope="row">Throw the sword</th><td data-label="Player one"><kbd>G</kbd></td><td data-label="Player two"><kbd>L</kbd> / numpad <kbd>2</kbd></td></tr>
-				<tr><th scope="row">Roll / dive kick</th><td colspan="2" data-label="Both players">down + jump, on the ground / in the air</td></tr>
-			</tbody>
-		</table>
+	<div class="folds">
+		<details>
+			<summary>Moves made of two keys</summary>
+			<dl>
+				<div><dt>Roll</dt><dd>Down and jump, on stone</dd></div>
+				<div><dt>Dive kick</dt><dd>Down and jump, in the air</dd></div>
+				<div><dt>Drop through a platform</dt><dd>Down and jump, on the platform</dd></div>
+				<div><dt>Climb up from a ledge</dt><dd>Up or jump; down lets go</dd></div>
+				<div><dt>Parry, in the adventure</dt><dd>Up and sword</dd></div>
+				<div><dt>Backstep, in the adventure</dt><dd>Away and sword</dd></div>
+				<div><dt>Plunge, in the adventure</dt><dd>Down and sword, in the air</dd></div>
+				<div><dt>Pick up a sword</dt><dd>Down, standing over it</dd></div>
+				<div><dt>Finish somebody who is down</dt><dd>Throw, standing beside them in a duel</dd></div>
+			</dl>
+		</details>
 	</div>
-	<p>Holding neither up nor down is the middle stance. Up + throw angles the throw upward.
-	An empty-handed fighter sweeps on the ground and stamps from the air, and picks a sword up
-	by holding down over it. The bindings are keyboard-only by design: a Godot action cannot
-	tell two gamepads apart.</p>
 </section>
 
 </main>
 
-<footer class="site-footer">
-	<p>Built with Godot 4.8. Source, documentation and issues:
-	<a href="https://github.com/andreas83/swordknights">github.com/andreas83/swordknights</a>.</p>
-	<p>A game by <a href="https://www.moving-bytes.at">moving-bytes.at</a>, made with Claude by
-	Anthropic. <a href="privacy.html">Privacy</a>.</p>
-	<p>Original prototype by Andreas, with support from Harald P. and Michael W.
-	Licensed GPL-3.0-or-later.</p>
-	<p class="build">This page and the web build: commit <code>{{COMMIT_SHORT}}</code>, {{BUILD_DATE}}.</p>
+<footer>
+	<div class="wrap">
+		<p>A game by <a href="https://www.moving-bytes.at">moving-bytes.at</a>, made with Claude by
+		Anthropic. The first prototype was by Andreas, with support from Harald P. and Michael W.</p>
+		<p>Nothing here was drawn by hand. The cities, the fighters, the lettering and the sound are
+		all made by code, and the pictures on this page are the game itself. It is
+		free software under GPL-3.0-or-later, built with Godot 4.8:
+		<a href="https://github.com/andreas83/swordknights">read the source</a>.</p>
+		<p><a href="privacy.html">Privacy</a></p>
+		<p class="build">Built from commit {{COMMIT_SHORT}} on {{BUILD_DATE}}.</p>
+	</div>
 </footer>
 </body>
 </html>

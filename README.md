@@ -13,7 +13,8 @@ Built with **Godot 4.8**. There are no hand-drawn assets — terrain, skyline,
 characters and effects are all generated or drawn from one small palette.
 
 **[Play it in the browser, or get the Android build](https://andreas83.github.io/swordknights/)**
-— the project's page, rebuilt from `main` on every push.
+— the project's page, rebuilt from `main` on every push. On Android it is also
+**[on Google Play](https://play.google.com/store/apps/details?id=at.movingbytes.swordknight)**.
 
 ![A duel, decided](docs/screenshot.png)
 
