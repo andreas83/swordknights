@@ -67,6 +67,8 @@ var harmed := Callable()
 var secret_revealed := Callable()
 ## `(to: Vector2, doorstep: Vector2) -> bool`: true when he is on his way.
 var gone_through := Callable()
+## `(dx: float) -> void`: the air he stands in moved, and he with it (Player.drift()).
+var blown := Callable()
 
 
 ## The blade is out and live this frame.

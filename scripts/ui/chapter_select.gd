@@ -55,7 +55,7 @@ const REPEAT_FIRST := 0.42
 ## Test seams, set before _ready: where progress is kept, what playing an
 ## entry does (`play.call(index)`; the campaign scene by default), and what
 ## going back does (the title screen).
-var store_path := UserData.at(Campaign.save_path())
+var store_path := Campaign.save_path()
 var play := Callable()
 var leave := Callable()
 

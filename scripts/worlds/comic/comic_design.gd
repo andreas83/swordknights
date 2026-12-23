@@ -133,7 +133,7 @@ func on_kill(foe: Foe, way: KillWays.Way, _teeth: int) -> void:
 	_since_kill = 0.0
 	star_left = STAR_TIME if combo > 1 else 0.0
 	page.shout(foe.bounds().get_center())
-	Flow.hitstop(game, FREEZE * Flow.FRAME)
+	game.hold(FREEZE)
 	var word := ComicWord.write(self, String(WORDS[way]), foe.global_position)
 	if word != null:
 		words.append(word)

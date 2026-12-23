@@ -1,0 +1,137 @@
+class_name ChinaDesign
+extends WorldDesign
+## China, 2014: brush, ink and very little of either.
+##
+## There is no display. How many hearts he has lost is on him, a red mark for each, and red
+## is on nothing else in the world (docs/art-direction.md). The camera stands far off, so
+## that he is small under the mountains, and comes to him when there is somebody to fight.
+
+const FAR := 1.05
+const NEAR := 1.6
+## How near a fight has to be, and for how long the camera stays after it.
+const FIGHT := 74.0
+const LINGER := 1.1
+const CAMERA_PACE := 2.2
+const RISE := 24.0
+const CARD_FADE := 0.8
+
+var scroll: ChinaScroll
+var gusts: Array[Gust] = []
+
+var _costume: WorldCostume
+var _linger := 0.0
+
+
+func blood_style() -> WorldBlood.Style:
+	return WorldBlood.Style.INK
+
+
+func set_the_stage() -> void:
+	scroll = ChinaScroll.new()
+	scroll.name = "Scroll"
+	add_child(scroll)
+	scroll.setup(self)
+
+
+func furnish() -> void:
+	var robe := _hand()
+	robe.body = Palette.shadow_deep
+	robe.body_shade = Palette.shadow_deep
+	robe.robe = true
+	_costume = WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, robe)
+	game.camera.zoom = Vector2.ONE * FAR
+	game.camera.rise = RISE
+	game.camera.setup(game.player, level.world_size())
+	game.hud.skin = ChinaHud.new()
+
+
+## Everybody here is a few strokes: no line round them, sleeves, a thin blade.
+static func _hand() -> FigureStyle:
+	var style := FigureStyle.new()
+	style.ink = Palette.ink
+	style.casing = 0.0
+	style.limb = 2.3
+	style.trunk = 4.4
+	style.head = 2.9
+	style.skin = Palette.ink
+	style.skin_shade = Palette.ink
+	style.steel = Palette.steel_ink
+	style.steel_shade = Palette.steel_ink
+	style.sleeves = true
+	style.blade = 1.4
+	return style
+
+
+func foe_art(foe: Foe) -> FoeArt:
+	if foe != null and not foe is Patrol:
+		return null
+	var style := _hand()
+	style.body = Palette.water_shade
+	style.body_shade = Palette.water_shade
+	style.hat = FigureStyle.Hat.STRAW
+	style.hat_tone = Palette.ink
+	style.hat_shade = Palette.ink
+	var art := WorldFoeArt.new()
+	if foe is Monk:
+		style.hat = FigureStyle.Hat.NONE
+		style.body = Palette.light_warm
+		style.body_shade = Palette.light_warm
+		style.robe = true
+		art = MonkArt.new()
+	art.style = style
+	return art
+
+
+func dress_prop(node: Node) -> void:
+	if node is CrumblingStone:
+		RopeBridge.over(node as CrumblingStone)
+	elif node is Gust:
+		gusts.append(node as Gust)
+	elif node is Torch or node is Relic:
+		(node as CanvasItem).self_modulate.a = 0.0
+		var mark := ChinaMark.new()
+		mark.of = node
+		node.add_child(mark)
+
+
+func on_kill(foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
+	scroll.startle(foe.global_position)
+
+
+func geralds_lines() -> Array[String]:
+	return ["IT IS VERY QUIET HERE.", "I TRIED BOWING.", "YOU GO. I WILL ROLL."]
+
+
+func _process(delta: float) -> void:
+	if _costume == null:
+		return
+	_costume.wounds = maxi(0, game.player.max_health - game.player.health)
+	var here := game.player.position
+	var lean := 0.0
+	for gust: Gust in gusts:
+		if is_instance_valid(gust) and gust.area().grow(80.0).has_point(here):
+			lean = gust.strength() * gust.way
+	scroll.lean = lerpf(scroll.lean, lean, 1.0 - exp(-7.0 * delta))
+	_linger = LINGER if _is_fighting() else maxf(0.0, _linger - delta)
+	var goal := NEAR if _linger > 0.0 else FAR
+	var now := lerpf(game.camera.zoom.x, goal, 1.0 - exp(-CAMERA_PACE * delta))
+	if absf(now - goal) < 0.002:
+		now = goal
+	game.camera.zoom = Vector2.ONE * now
+
+
+func _is_fighting() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
+		var foe := node as Foe
+		if foe == null or foe.level != level or not foe.is_alive():
+			continue
+		var off := foe.global_position - game.player.position
+		if absf(off.x) < FIGHT and absf(off.y) < 40.0:
+			return true
+	return false
+
+
+## No balloon and no box: the words are on the paper.
+func speak(on: CanvasItem, at: Vector2, words: String) -> void:
+	Lettering.write(on, words, at - Vector2(Lettering.width(words, Lettering.Cut.THIN, 8) * 0.5,
+		6.0), Lettering.Cut.THIN, 8, Palette.ink, 2.0, Palette.paper)

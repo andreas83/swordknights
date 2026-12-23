@@ -59,6 +59,19 @@ const TABLE := {
 		"live": "BITE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["tell_time"],
 	},
+	"inker": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
+	# He has no live window: what he sets against the prince is a hand on the chest.
+	"monk": {
+		"blows": {"SWORD": false, "PLUNGE": true, "STOMP": true, "THROWN": false,
+			"KICK": false, "SWEEP": false},
+		"live": "LOOK", "parry": false, "backstep": false, "roll": true,
+		"lesson": "PLUNGE", "tells": [],
+	},
 	"eclipse": {
 		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
 			"KICK": false, "SWEEP": false},
@@ -114,8 +127,11 @@ func _danger(kind: String) -> FoeDanger:
 
 
 func _state(foe: Foe, name: String) -> int:
-	var states: Dictionary = (foe.get_script() as GDScript).get_script_constant_map()["State"]
-	return int(states[name])
+	# A foe that is a guard in other clothes has the guard's states.
+	var script := foe.get_script() as GDScript
+	while not script.get_script_constant_map().has("State"):
+		script = script.get_base_script() as GDScript
+	return int((script.get_script_constant_map()["State"] as Dictionary)[name])
 
 
 func test_every_foe_in_the_registry_has_a_row() -> void:
@@ -138,7 +154,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 42, "seven foes, six blows")
+	assert_eq(cells, 54, "nine foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a

@@ -188,3 +188,17 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
 - **The page is saved apart** from The Last Light and is open whole from the start.
 - **Every world is finished by the same machine player** (`tests/world_runner.gd`), which reads
   the floor and the guards and nothing else.
+
+## What China settled
+
+- **The wind has three beats**: still, a warning, and a blow. The grass lies down a second
+  before anybody is pushed. It carries the prince and never touches his speed, so his jump
+  stays the jump it is; down holds.
+- **The proof may ignore the wind** because it is always still for longer than the longest
+  bridge under it takes to run. A test measures the level against that.
+- **A bridge is laid in threes.** A run of planks falls as one for the proof, so none is
+  longer than a jump.
+- **The monk never costs a heart.** He turns every blade from the front and throws whoever held
+  it. A kick opens him for one wound; so do a plunge and his back.
+- **No display.** Hearts lost are red marks on the prince. The camera stands far off and comes
+  closer when somebody is near enough to fight.

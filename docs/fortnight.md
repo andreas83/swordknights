@@ -681,3 +681,25 @@ one death and all eight killed. 20 new tests; nine things broken on purpose, all
 opening scene with Gerald and the mirror is not built.
 
 **Try on the phone.** Second Journey, I.
+
+## China, playable (2026-12-24)
+
+**Built.** Two rope bridges that fall behind him, wind in three beats, a monk who never
+strikes, swordsmen in straw hats, blood in brush strokes that stay on the paper. No display.
+What it settled is in [`journey.md`](journey.md).
+
+![Four moments of China](china.png)
+
+**Found by looking.** The birds flew above the picture.
+
+**Found by the gate.** The Comic was red at first: the Inker had no line in the obituaries and
+no row in the bestiary's table, its save went round the sandbox, and it stopped the clock by
+itself. All four guards were right.
+
+**Checked.** The machine player finishes it in 37 seconds without dying. 10 new tests; ten
+breaks on purpose. One was not caught, because the line it broke did nothing; it is gone.
+
+**Not verified.** Whether waiting for the wind is quiet or only slow. No music yet, which here
+is one instrument and matters most.
+
+**Try on the phone.** Second Journey, II.

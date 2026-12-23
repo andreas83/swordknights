@@ -141,3 +141,10 @@ Title screen, SECOND JOURNEY, then I.
 - Can you tell the Inker's next weapon before it hits you?
 - The freeze on a kill and the lines behind it: good, or too much after ten of them?
 - Are the balloons read, or do they cover something?
+
+## China (second journey)
+
+- Is he too small on the phone while nobody is near? The camera comes closer for a fight.
+- Did you see the wind coming before it pushed you? Did you find out that down holds?
+- How many tries until the monk: did you find the kick, the plunge or his back?
+- Without hearts on the screen: did you know how many you had left?

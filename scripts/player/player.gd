@@ -801,6 +801,15 @@ func damage(amount: int = 1, from_x: float = NAN) -> bool:
 	return true
 
 
+## Carried `dx` units sideways by moving air (Contact.blown). A displacement and not a
+## velocity: nothing of it is left on the next frame, no jump starts faster for it, and
+## stone stops it as it stops him. Down holds, and so do hands on a ledge or a rung.
+func drift(dx: float) -> void:
+	if not is_alive() or _crouched or is_hanging() or state == State.LADDER:
+		return
+	move_and_collide(Vector2(dx, 0.0))
+
+
 ## Thrown back at `push` -- x away from `from_x` -- and staggered for
 ## `seconds`: a shield's shove, a wall that pushes back. Not damage: no heart,
 ## no grace after it, no `hurt`, so nothing on the HUD and nothing that lets

@@ -188,6 +188,7 @@ func _ready() -> void:
 	_contact.secret_revealed = func(cell: Vector2i, at: Vector2) -> bool:
 		return secrets.open_at(cell, at)
 	_contact.gone_through = _go_through
+	_contact.blown = player.drift
 	_bus = ChannelBus.for_level(data)
 	_spawn_entities(data)
 
@@ -564,6 +565,12 @@ func harm(hearts: int, from_x: float) -> bool:
 	rules.hurt(before)
 	Flow.hitstop(self, Flow.HURT_FRAMES * Flow.FRAME)
 	return true
+
+
+## A held frame that a world asks for on top of a blow's own beat (WorldDesign). Here for
+## the reason impact() is: everything that stops the clock is in this file.
+func hold(frames: int) -> void:
+	Flow.hitstop(self, frames * Flow.FRAME)
 
 
 func _restart() -> void:

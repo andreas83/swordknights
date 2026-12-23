@@ -47,6 +47,8 @@ func _think() -> int:
 		return BIT_UP if _stuck % 8 < 4 else 0
 	if not him.is_grounded():
 		_hold -= 1
+		if _over_a_monk():
+			return BIT_DOWN | BIT_ATTACK
 		return BIT_RIGHT | (BIT_JUMP if _hold > 0 else 0)
 	var foe := _in_the_way()
 	if foe != null and not peaceful:
@@ -84,6 +86,13 @@ func _fight(foe: Foe) -> int:
 	if int(signf(off)) != him.facing:
 		return toward | BIT_WALK
 	var gap := absf(off) - 9.5
+	if foe is Monk:
+		# Nothing from the front works on him, and he waits: over him, and down.
+		if gap > 26.0:
+			return toward
+		if _before & BIT_JUMP == 0:
+			_hold = 26
+		return toward | BIT_JUMP
 	var guard := foe as Patrol
 	if guard != null and guard.state == Patrol.State.WINDUP:
 		return BIT_UP | BIT_ATTACK if guard.windup_time() - guard.state_time < 0.06 else 0
@@ -92,6 +101,16 @@ func _fight(foe: Foe) -> int:
 	if gap < 12.0:
 		return BIT_ATTACK
 	return toward | (BIT_WALK if gap < 24.0 else 0)
+
+
+func _over_a_monk() -> bool:
+	for node: Node in game.get_tree().get_nodes_in_group(Foe.GROUP):
+		var monk := node as Monk
+		if monk != null and monk.level == game.level and monk.is_alive():
+			var off := monk.global_position - game.player.position
+			if absf(off.x) < 7.0 and off.y > 14.0 and off.y < 70.0:
+				return true
+	return false
 
 
 func _wall(at: Vector2) -> bool:

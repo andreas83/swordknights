@@ -20,6 +20,11 @@ const CATALOGUE := {
 		"atlas": "res://assets/tiles.png", "skyline": &"domes", "sky": [], "moon": false,
 		"foe_rim": &"", "design": "res://scripts/worlds/comic/comic_design.gd",
 	},
+	&"china": {
+		"name": "CHINA", "ramp": "res://themes/china/ramp.json",
+		"atlas": "res://assets/tiles.png", "skyline": &"domes", "sky": [], "moon": false,
+		"foe_rim": &"", "design": "res://scripts/worlds/china/china_design.gd",
+	},
 }
 
 

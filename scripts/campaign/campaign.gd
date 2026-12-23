@@ -50,9 +50,7 @@ extends RefCounted
 const LAST_LIGHT := &"last_light"
 const LONG_WAY := &"long_way"
 const TITLES := {LAST_LIGHT: "The Last Light", LONG_WAY: "The Long Way Home"}
-const SAVES := {
-	LAST_LIGHT: CampaignProgress.PATH, LONG_WAY: "user://long_way_home.cfg",
-}
+const LONG_WAY_PATH := "user://long_way_home.cfg"
 
 ## The card after the last entry.
 const ENDING := {"title": "Dawn", "epigraph": "The sun remembers"}
@@ -115,7 +113,8 @@ static func _worlds() -> Array[Dictionary]:
 	return [
 		_world("comic", "I", "The Comic", "Mind the gutters", "2006",
 			"res://levels/world_comic.txt"),
-		_world("china", "II", "China", "", "2014"),
+		_world("china", "II", "China", "Wait for the wind", "2014",
+			"res://levels/world_china.txt"),
 		_world("egypt", "III", "Egypt", "", "1992"),
 		_world("lake", "IV", "The Lake", "", "2026"),
 		_world("city_night_2000", "V", "City Night", "", "2000"),
@@ -140,9 +139,9 @@ static func title() -> String:
 	return String(TITLES[journey])
 
 
-## Where the journey's progress is kept, before UserData.at().
+## Where the journey's progress is kept.
 static func save_path() -> String:
-	return String(SAVES[journey])
+	return UserData.at(CampaignProgress.PATH) if is_last_light() else UserData.at(LONG_WAY_PATH)
 
 
 static func count() -> int:

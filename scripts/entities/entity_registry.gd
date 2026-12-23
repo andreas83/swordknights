@@ -83,6 +83,8 @@ static func kinds() -> Dictionary:
 		"plain_door": PlainDoor,
 		"tipping": TippingPanel,
 		"inker": Inker,
+		"monk": Monk,
+		"gust": Gust,
 	}
 	out.merge(_for_tests)
 	return out
