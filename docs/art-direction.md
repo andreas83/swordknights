@@ -188,3 +188,98 @@ alpha, or a colour has crept in from outside `Palette`.
 python3 tools/generate_icon.py
 godot --headless --path . --import
 ```
+
+## The seven worlds of the second journey
+
+Proposals, one picture each, for the owner to say yes, no or change. Nothing here is built.
+What happens in each world is in [`journey.md`](journey.md). The pictures are computed by
+`tools/world_studies/render_all.sh` and are stills, not the game: they settle line, light,
+colour, figures and display. A world may break the Alcázar's rules above, not its own.
+
+Held for all seven: the prince is the one in red, blood is the reddest thing in the frame,
+and both blades can be found at once. In grey and at phone size no two can be mistaken for
+each other.
+
+### The Comic, 2006
+
+![The Comic](worlds/1_comic.png)
+
+- **Line:** ink of one thickness round everything, thicker than a finger is wide.
+- **Light:** one flat colour and one flat shade, no third. Skies are printed dots.
+- **Ground:** the lower border of a panel. The white between two panels is the pit; a panel
+  that has tipped over is the bridge; the word for the kill is a block to stand on.
+- **Display:** a combo counter in a star, captions, balloons.
+- **Never:** a soft edge, a small sound, a word without a side to stand on.
+
+### China, 2014
+
+![China](worlds/2_china.png)
+
+- **Line:** a brush, dark where it was pressed and dry where it ran out.
+- **Light:** none. Near is dark, far is pale, and mist does the rest. Two thirds of the paper
+  stay empty.
+- **Colour:** grey, and blood. The prince is not red here, the one exception to the rule
+  above; his robe is the darkest thing on the bridge.
+- **Display:** nothing at all.
+- **Never:** a second colour, a close-up, a line drawn with a ruler.
+- **To solve:** fighters this small are hard to play on a phone. The camera has to come
+  closer for a fight and go back after it.
+
+### Egypt, 1992
+
+![Egypt](worlds/3_egypt.png)
+
+- **Grid:** 320 by 180 and sixteen colours, enlarged with hard corners.
+- **Light:** none, and nothing throws a shadow.
+- **People:** in profile. The painted ones tell the last kill; the guard is flat for as long
+  as he is still in the wall.
+- **Display:** score, record, room and lives in a black bar; a boxed GET READY.
+- **Never:** a half pixel, a seventeenth colour, a smooth scroll.
+
+### The Lake, 2026
+
+![The Lake](worlds/4_lake.png)
+
+- **Made of:** solids and materials with the light worked out, through a lens, on film.
+- **Light:** a low sun behind mist, cold from the sky and warm from the side.
+- **People:** volume in wool, leather and steel, under a hood or a helmet; no face.
+- **Display:** none.
+- **Never:** a hard black shadow, a clean surface, a colour out of a tube.
+- **To solve:** the far mountain is still the weakest part, and this is one still that took more than
+  a minute to compute. What a phone can move is the speed test's question.
+
+### City Night, 2000
+
+![City Night](worlds/5_city_night.png)
+
+- **Made of:** few triangles, 32-pixel textures that slide, corners that snap, five bits a
+  colour with a dither over it.
+- **Light:** at the corners only; fog eats whatever is far. The wet floor is the scene once
+  more, upside down.
+- **Display:** a bevelled panel with a face and a bar of blocks, the train's clock, a tip.
+- **Never:** a smooth curve, a real reflection, a hand with fingers.
+- **To solve:** the camera at a slant is the look of the year, and distances for a fight are
+  read from the side. It may only swing where nobody fights.
+
+### Underwater, 2010
+
+![Underwater](worlds/6_underwater.png)
+
+- **Light:** everything that lives glows, and everything that glows blooms. Shafts from
+  above, dust in all of them.
+- **Depth:** the city in layers, each nearer one darker.
+- **Blood:** a cloud that stays, and the edge of the screen in place of hearts.
+- **Display:** thin capitals, OBJECTIVE UPDATED.
+- **Never:** an empty patch of water, a hard shadow, daylight.
+
+### The Moon, 3000
+
+![The Moon](worlds/7_moon.png)
+
+- **Colour:** white and black. No grey: dust is white with black grains.
+- **Light:** a thing is lit or it is not there. A fighter keeps a line round him all the
+  same, or half of him would be nowhere.
+- **Ground:** things build themselves as you come near, out of cubes that are still arriving.
+- **Blood:** round drops that do not fall, and not red.
+- **Display:** none. The game speaks, politely, and is wrong.
+- **Never:** a grey, a menu, a curve that is not a ball.

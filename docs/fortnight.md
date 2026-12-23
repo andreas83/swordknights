@@ -111,7 +111,7 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 
 ### Next: something to earn (sessions U1 to U8)
 
-*The owner's request and decisions, 2026-12-23.* A loop of action, reward and upgrade: teeth, gifts, a dentist, kits that count in the duel as well. The plan and its table of sessions are a page of their own: [`loop.md`](loop.md). It comes after day 14 and **before day 15**, so that every world is built with it. One session per day, by the same routine, logged as U1 to U8.
+*The owner's request and decisions, 2026-12-23.* A loop of action, reward and upgrade: teeth, gifts, a dentist, kits that count in the duel as well. The plan and its table of sessions are a page of their own: [`loop.md`](loop.md). It comes after day 14 and was to come whole before day 15. On 2026-12-23, after U4, the owner put the seven pictures (day 15) and then the server ([`server.md`](server.md)) first; U5 follows. One session per day, by the same routine, logged as U1 to U8.
 
 ### Then: a second journey through seven worlds (days 15 to 48)
 
@@ -119,7 +119,7 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 
 | Days | Work |
 | --- | --- |
-| 15 | **Seven pictures**, one per world and unmistakably of its year, display included, and a page each in `docs/art-direction.md`. The owner says yes, no or change. No answer: go on with the Comic |
+| 15, *drawn* | **Seven pictures**, one per world and unmistakably of its year, display included, and a page each in `docs/art-direction.md`. The owner says yes, no or change. No answer: go on with the Comic |
 | 16 | **Speed test**: one realistic clearing by the water, with trees, reflection and one lit fighter, in the build for the owner's phone. Below 60 frames, simplify before day 30 |
 | 17 | A second campaign and a design per level, with a plain grey test chapter |
 | 18–21 | The Comic, and the opening with Gerald and the mirror |
@@ -624,3 +624,21 @@ on purpose; two got through at first and are tested now.
 come in U8.
 
 **Try on the phone.** Take the first curse you are offered.
+
+## Day 15 — Seven pictures (2026-12-23)
+
+**Built.** One still for each world of the second journey, display included, and a page for
+each in [`art-direction.md`](art-direction.md). `tools/world_studies/` computes them: pixels
+for 1992, a small renderer with that year's mistakes for 2000, a ray marcher for the Lake
+and the Moon.
+
+**Found by looking.** On the Moon half of each fighter vanished into the sky, so they keep a
+line round them. China's fighters are too small to play on a phone from that far off.
+
+**Checked.** All seven side by side at phone size, in colour and in grey.
+
+**Not verified.** The test from the bible: whether somebody puts them in the order of their
+years without being told. And they are stills; none of them has been moved yet.
+
+**For the owner.** Yes, no or change, for each. Without an answer the Comic comes first, after
+the server.

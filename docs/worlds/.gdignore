@@ -1,0 +1,1 @@
+# The seven studies are documentation, not build inputs: Godot must not import them.
