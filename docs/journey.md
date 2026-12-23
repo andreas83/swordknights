@@ -1,0 +1,172 @@
+# The second journey
+
+The bible for seven worlds that each look and feel like a different game. Nothing
+here is built. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
+what a kill earns in all of them is in [`loop.md`](loop.md).
+
+Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
+
+## What the owner decided, 2026-12-23
+
+| Question | Decision |
+| --- | --- |
+| Line-up | the Comic, China, Egypt, a photorealistic world, City Night, Underwater, the Moon |
+| Physics | fighters float on the Moon and underwater; everywhere else they move as today |
+| Where | the Adventure first, the duel afterwards |
+| Shape | a second journey beside The Last Light, one chapter per world; The Last Light stays as it is |
+| Story | Gerald's head goes through a broken mirror; you chase it from world to world and he complains |
+| Look and feel | each world like a game from a different year: the 90s, 2000, 2014, 2026, 3000 |
+| The realistic world | not a hall but forest, mountain and lake ("maybe") |
+| Order | Comic, China, Egypt, the Lake, then the rest; the realistic one is tried early for speed on the phone |
+
+**Everything else on this page is a proposal**: the foes, the rules, which world gets
+which year, Gerald's two endings and the title.
+
+## The worlds
+
+Story order is build order, so a finished world is simply the next chapter, and the
+journey can be played after each. It is open from the start.
+
+| # | World | Drawing | What only happens there | New foe |
+| --- | --- | --- | --- | --- |
+| 1 | **The Comic** | ink outlines, dots, flat colour, white gutters | the page is the level: gutters are pits, a panel tips over and becomes a bridge, the word for a kill stands there as a block you can climb | the Inker, who draws himself a new weapon |
+| 2 | **China**, a mountain pass | brush and ink on pale paper, mist, much emptiness | rope bridges lose planks; wind you can see coming; blood is the only strong colour | a monk who only parries |
+| 3 | **Egypt**, a tomb | flat wall painting: figures in profile, rows of signs, no cast shadow | the wall paintings act out your last kill; a chamber fills with sand and lifts you | a painted guard who steps out of the wall |
+| 4 | **The Lake**: forest, mountain and lake at dawn in late autumn | computed like a film still: bark, wet rock, mist, breath, everything mirrored in the water | the first thin ice: it cracks under a hard landing or a falling body, and whoever stands there goes in | a hunter you hear before you see: branches crack, birds go up |
+| 5 | **City Night** | black shapes, neon, wet reflections | a train on a timetable; lit windows go dark when somebody screams | a rooftop thrower |
+| 6 | **Underwater**, a sunken city | near darkness, lit by jellyfish and glowing plants | **you float**; currents carry you and thrown swords; blood hangs in clouds and draws the shark | the shark, which eats anyone |
+| 7 | **The Moon** | pure black and white, no air, Earth in the sky | **you float**; near silence but for your breath; heads go very far | an astronaut who has been alone too long |
+
+**Gerald** waits at each exit, says at most four short lines about the world, and rolls
+on through the next mirror. On the Moon you choose: kick him home to Earth, or let him
+orbit. Both endings are kept in `Deeds`. At blood OFF and STANDARD, where heads stay on,
+he is already a head when the journey starts, and nothing bleeds.
+
+## What each world must own
+
+A world that shares one of these with another is not finished.
+
+1. **Layout:** ground composed for the place, not the old one in new paint.
+2. **Architecture:** what it is built of, and what stands in it.
+3. **Drawing:** line, shade and light; how a thing is drawn and not only its colour.
+4. **One rule** that changes how a fight there goes, and one thing to do nowhere else.
+5. **People:** what the fighters wear there, who watches, and which foes.
+6. **Display:** lettering, plates, transitions and the word for a kill.
+7. **Sound:** ambience, footsteps, music.
+8. **Its year**, below.
+
+## Every world is a game from another year
+
+*The owner, 2026-12-23: this is important. Each level should look **and feel** completely
+different, like a game from the 90s, from 2000, 2014, 2026 and the year 3000.* 2006 and
+2010 are added so that all seven have one.
+
+| World | Year | Looks like | Feels and sounds like |
+| --- | --- | --- | --- |
+| Egypt | **1992** | few colours, big pixels, flat tiles, figures drawn in few steps | the screen flips from room to room; score and lives on top; chip music; a "GET READY" |
+| City Night | **2000** | early 3D: few polygons, coarse textures, fog hiding the distance | a camera that swings round corners; a chunky health bar; drum loops; a loading screen with a tip |
+| The Comic | **2006** | thick outlines, flat shading, loud colour | a combo counter, big words, freeze frames, everything exaggerated |
+| Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
+| China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off |
+| The Lake | **2026** | a film | a camera on the shoulder, breath, weight, sound from every side |
+| The Moon | **3000** | nobody knows, so nothing from the list above: pure black and white, shapes that build themselves as you come near | no menu and no display; the world answers what you do; the game speaks to you, politely, and is wrong about humans |
+
+The Alcázar stays what it is: the game's own look.
+
+**What a year changes:** picture size and number of colours, how many steps an animation
+is drawn in, camera, display, lettering, menus and pause page, transitions, hit effects,
+how death and "try again" are shown, music and sound quality. A player notices it most on
+the pause page and the death screen.
+
+**What it never changes**
+- The simulation runs at 60 steps a second and answers a button at once. An old look is
+  drawn over it: a figure may *move* in 12 steps a second, but a warning always shows on
+  its true frame.
+- Running and jumping, except where a world floats.
+- The fight can be read, and the settings hold: BLOOD, LONGER WARNINGS and sound work in
+  every year. A camera that swings or flips never hides a landing or a foe about to strike.
+- Nothing is copied from a real game: the year is imitated, never a title, a logo, a
+  figure or a tune.
+
+**The joke:** Gerald notices. In 1992 he has only one facial expression; in 2010 he asks
+why everything glows; in 2026 he sees his own neck for the first time.
+
+**The test:** show somebody a still and ten seconds of play from each. They put the worlds
+in the order of their years without being told, and believe they are different games.
+
+## Rules for all of it
+
+- `Tuning` and `DuelTuning` hold in every world but the two that float. Layouts and rules
+  are proved again each time; a rule in the duel is simulation (snapshot, checksum,
+  protocol, known to the CPU).
+- In grey, at phone size, with the figures taken out, nobody confuses two worlds.
+- At least ten details each, three of which move and two of which answer to a fight.
+  Those are presentation only.
+- The fight is read first. Blood, blade, glint and both seats' colours keep their distance
+  from every ground, and decoration never looks like a ledge.
+- Each world has a page in `docs/art-direction.md` before it is built. It may break the
+  Alcázar's rules, not its own.
+- Nothing is copied: no character, name, logo or lettering of anybody's comic, film, game
+  or city.
+- Frame cost is measured for each against the Alcázar's.
+- Each brings one sword or habit, two gifts, three bounties and teeth of its own.
+
+## The Lake
+
+The one that needs a way of drawing the game does not have. It replaces the Winter Hall,
+its cellars and its chandelier, and keeps its method.
+
+- **Drawing:** not painted and not photographed but *computed*. A tool in `tools/`
+  describes the place as solids and materials, traces the light once and writes out what
+  the level loads: colour, surface direction and depth. So "no hand-drawn assets" still
+  holds. In the game one shader adds the light that moves.
+- **Route:** down through the forest, along the rock face, out over the lake, to a
+  boathouse with the mirror in it.
+- **Leaves are the hard part**, harder than stone. So: late autumn, mostly firs and bare
+  trunks, fog behind the third row of trees, and the far mountain as one finished picture.
+- **The water** mirrors the baked picture and the fighters, upside down and rippled. It is
+  the cheapest realism there is and must work on the phone.
+- **The ice** is a mechanism like chapter III's crumbling stone, which `CrumbleAudit`
+  proves. The way across must stay provable after it breaks.
+- **People:** the same skeleton, poses and hit boxes, drawn as bodies with volume in wool,
+  leather and mail. Helmets and hoods: no face that could be anybody's.
+- **Display:** almost none, thin plain lettering, a cut to black for the wipe.
+- **Sound:** wind, water, footsteps on needles, stone and ice, breath. No music until
+  somebody has died.
+- **Not China again:** China is ink on empty paper seen from far off; this is close, wet
+  and solid. They are looked at side by side on day 15.
+- **Speed** is measured on the owner's phone on day 16, with one clearing. Under 60 frames,
+  the light on the fighters goes first, then the size of the pictures. If it still does
+  not hold, the world is for computers only and the menu says so.
+- **Limits:** at most 20 MB more in the app. Blood obeys the same setting and rules as
+  everywhere; it is not made more anatomical because the stone is better.
+
+*Done when* what holds for the others holds, and a still of it passes for a film's at
+arm's length while the blades can be found in it within a second.
+
+## How it is built
+
+**A second campaign.** `scripts/campaign/campaign.gd` holds one static list. It gets a
+journey id, and `entries()`, `ENDING` and `TOWER` belong to a journey; without one it is
+The Last Light, so today's callers and tests do not change. The new journey has a save of
+its own through `UserData.at()`. `CampaignGame`, `CampaignProgress` and the chapter select
+are reused, and `ModeRegistry` gets one line.
+
+**A level brings its own design.** `GameTheme` is extended, not joined by a second system.
+Its recipe gains the world's shader (now the constant `Level.SUN_SHADER`), the dresser's
+rules, the backdrop, how figures are drawn, the display, the sounds, and what the year
+needs: picture size, animation steps, camera, pause page, death screen. An entry names its
+design; it is set before the game is made and put back after. Each world has a directory
+of code under `scripts/` and one of data under `themes/`. The Last Light always plays as
+the Alcázar. The THEME setting stays until the duel has designs of its own.
+
+**Old looks** draw the world into a small picture and enlarge it. City Night's early 3D is
+a new way of drawing; its look is tried on day 15 and may cost a fourth day.
+
+**Floating** comes only when Underwater is due. A *realm* ([`roadmap.md`](roadmap.md))
+holds gravity, fall speed, air control and fatal height, with today's `Tuning` as the
+default, and a level names it in its header. `Tuning`'s derived functions stay the only
+derivation and read the realm. So must everything that reads gravity itself:
+`BodyGravity`, the player and its moves, the referee, the camera, the foes, and
+`LevelReachability`, which takes the realm from the level it proves. `DeathWatch` gets a
+guard: a test that ends in a foreign realm fails, as it does for a theme.

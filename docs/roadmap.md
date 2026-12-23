@@ -105,8 +105,11 @@ atlas's copy had three tones the real one had never heard of. They read
 
 ## Phase 1 — themes
 
-*Next: a whole design of its own for every level, not only a theme: days 15 to 36
-of [`fortnight.md`](fortnight.md). Where the two differ, that plan holds.*
+*Next: a second journey through seven worlds, each with a whole design of its own and
+like a game from another year ([`journey.md`](journey.md)): days 15 to 48 of
+[`fortnight.md`](fortnight.md). Where this page differs, that plan holds: a level
+names its design, and there is no Forest theme; forest, mountain and lake are the
+realistic world.*
 
 A theme is a directory of data, not code: a ramp, the atlas baked from it,
 and a recipe for the four things below. (Not a class called `Theme`: Godot's
@@ -232,6 +235,10 @@ the owner's and is below.
 
 ## Phase 4 — the Moon
 
+*Decided 2026-12-23: the other way round. The Adventure's Moon and a sunken city come
+first, as the last two worlds of [`journey.md`](journey.md), with levels written for
+them; the duel follows from day 48. What is said below about what each costs holds.*
+
 **In the Duel first.** A second `DuelTuning` resource — lower gravity, longer
 float — is nearly free: fighters already carry their tuning and the CPU
 already predicts from it. What is not free is the proof. The duel's strips are
@@ -282,6 +289,10 @@ interface, so a Steam player needs none of 1–3 to play another Steam player.
 
 ## Phase 6 — special items
 
+*Decided 2026-12-23: they are kits, one sword and two habits, bought with teeth and
+worn for a whole match rather than picked up in it ([`loop.md`](loop.md), sessions U1
+to U8). They come next, before the worlds and before strangers can meet online.*
+
 Anything a duellist can pick up is simulation state: deterministic, in the
 snapshot, known to the CPU. That makes each item a small version of a
 finisher's cost, and it means items wait until phase 2 has settled the
@@ -321,9 +332,9 @@ phase 1  themes, City Night first    ─┐ can run side by side
 phase 2  blood, slow motion, finish  ─┘
 phase 8.1 desktop presets            early, it is cheap and it unblocks play-testing
 phase 3  sound                       a listening pass now; then alongside each theme
-phase 4  the Moon                    duel after phase 2 (it reuses the step gate), adventure last
+phase 4  the Moon                    adventure first (journey.md, days 38 to 46), then the duel
 phase 5  relay, quick match, lobby   after the snapshot stops changing (2, 4)
-phase 6  items                       after finishers
+phase 6  items                       next: the kits of loop.md, before the worlds
 phase 8  Steam proper                after 5.1 and per-device input
 phase 7  Easter eggs                 whenever a theme is finished
 ```
@@ -348,9 +359,11 @@ players on old builds.
    other two (`scripts/core/gore.gd`). The stores will rate it accordingly.
 3. *Answered 2026-12-22:* **the loser can act during a finishing move**, once:
    one escape, hard to hit, that turns it round (`docs/fortnight.md`, day 5).
-4. **The Forest and green** (phase 1).
+4. *Answered 2026-12-23:* **the Forest** is no theme but the realistic world, the Lake,
+   which has its own ground for green ([`journey.md`](journey.md)).
 5. **Ranked play, ever?** It is the only thing that would justify an
    authoritative server.
-6. **"Realm"** as the code's word for a theme with its own physics.
+6. *Answered 2026-12-23:* **"realm"** is the code's word for a theme with its own
+   physics. Two are wanted: Underwater and the Moon.
 7. Still open from before: parry, backstep, air slash and plunge; the roll's
    height; a kick-specific hit burst.

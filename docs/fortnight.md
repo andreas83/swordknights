@@ -109,82 +109,39 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 - Until then a day touches the README only where it would otherwise be wrong, and leaves the page alone.
 - *Done when:* every claim has been checked against the build, the page has been looked at at phone and desktop width, its links work, and the live page is seen to have changed after the push.
 
-### Follow-up: every level a design of its own (days 15 to 36)
+### Next: something to earn (sessions U1 to U8)
 
-*The owner's request, 2026-12-22: a comic-like level, a city night unlike the rest, the Aladdin level we have, and so on, with many new details; and, the same day: "not only a different theme but a whole different design".* It starts when day 14 is done, by the same routine, one day per session. Day 14 still finishes the game as it is then.
+*The owner's request and decisions, 2026-12-23.* A loop of action, reward and upgrade: teeth, gifts, a dentist, kits that count in the duel as well. The plan and its table of sessions are a page of their own: [`loop.md`](loop.md). It comes after day 14 and **before day 15**, so that every world is built with it. One session per day, by the same routine, logged as U1 to U8.
 
-**What is missing.** A theme (`GameTheme`) repaints one design: ramp, tiles and skyline, chosen once for the whole game. The layouts, the masonry, the way things are drawn, the display and the music are the Alcázar's everywhere (`docs/roadmap.md`, *Phase 1*).
+### Then: a second journey through seven worlds (days 15 to 48)
 
-**What a design is.** Each level has all seven of its own, and a level that shares one with another is not finished:
-1. **Layout:** ground composed for the place, not the old strip in new paint.
-2. **Architecture:** what it is built of, and what stands in it.
-3. **Drawing:** line, shade and light; how a thing is drawn and not only its colour.
-4. **One rule** that changes how a fight there goes, and one thing to do nowhere else.
-5. **People:** what the fighters wear there, who watches, and which foes in the Adventure.
-6. **Display:** lettering, round plate, transitions and the word for a kill.
-7. **Sound:** ambience, footsteps, music.
+*The owner's requests, 2026-12-22 and 2026-12-23: "not only a different theme but a whole different design"; every level like a game from another year.* The bible is [`journey.md`](journey.md): the worlds, the eight things each must own, the rules, the Lake, and how it is built. It replaces the seven duel strips planned here before; The Works, The Drowned Garden, The High Pass and The Winter Hall are dropped, and the realistic one's method moved to the Lake.
 
-| Level | Design | Drawing | Layout and rule |
-|---|---|---|---|
-| Tug of War | **The Alcázar**, the Arabian Nights | hard gold light, long cast shadows | courtyards and a bazaar; awnings that throw you up |
-| Rooftops | **City Night** | black shapes, light only from neon and windows, wet reflections | roofs at many heights, fire escapes; a train through the middle, on a timetable |
-| *new strip* | **The Comic** | ink of varying weight, dots, flat colour, white gutters | a page of panels; the gutters are the pits, and a panel can be knocked over |
-| Clockwork Well | The Works *(proposal)* | cut-away engineering drawing, lit from the furnace below | climbs through turning wheels; the floor is the machine |
-| Floodgates | The Drowned Garden *(proposal)* | brush and wash, soft edges, rain | islands and lily pads that sink under who stands too long |
-| Aqueduct | The High Pass *(proposal)* | pale paper, few lines, much emptiness | a rope bridge over a drop; planks go, and the wind can be seen coming |
-| *new strip* | **The Winter Hall**, hyper-realistic | looks filmed: real stone, cloth, steel and breath, lit by fire and the snow outside | a ruined hall and its cellars; one chandelier hangs over the middle, and its chain can be cut |
+| Days | Work |
+| --- | --- |
+| 15 | **Seven pictures**, one per world and unmistakably of its year, display included, and a page each in `docs/art-direction.md`. The owner says yes, no or change. No answer: go on with the Comic |
+| 16 | **Speed test**: one realistic clearing by the water, with trees, reflection and one lit fighter, in the build for the owner's phone. Below 60 frames, simplify before day 30 |
+| 17 | A second campaign and a design per level, with a plain grey test chapter |
+| 18–21 | The Comic, and the opening with Gerald and the mirror |
+| 22–25 | China |
+| 26–29 | Egypt |
+| 30–34 | The Lake |
+| 35–37 | City Night (ramp, atlas and skyline exist) |
+| 38 | Floating, and its proofs |
+| 39–42 | Underwater |
+| 43–46 | The Moon and both endings |
+| 47 | All side by side, in colour and in grey; mend the two weakest; the README's pictures, and the public page's if it has been redone by then |
+| 48 on | **The duel** takes the finished designs, a world at a time. Layouts and rules are proved again there, with snapshot, protocol and CPU. Floating uses a second `DuelTuning` |
 
-The first three designs and a hyper-realistic one (asked for on 2026-12-23) are the owner's wish. The other three, the place chosen for the realistic one, and every rule in the last column, are proposals.
+Within a world: on day one layout and rule in plain blocks, proved; then architecture and drawing; then people, foe and display; then details and sound.
 
-**Rules for all of it**
-- **The fighters move the same everywhere.** `Tuning` and `DuelTuning` do not change, so what a player's thumbs know holds in every level. Layouts and rules do change: each is proved again by the strip, CPU and reachability suites, and new rules are simulation (snapshot, checksum, protocol, known to the CPU).
-- **Test for a design:** in grey, at phone size, with the fighters taken out, nobody confuses two levels.
-- **At least ten details each**, three of which move and two of which answer to a fight: a window goes dark at a scream, a frog leaves, snow comes off a ledge. Those are presentation only.
-- **The fight is read first.** Blood, blade, glint and both seats' colours keep their distance from every new ground, and decoration never looks like a ledge.
-- `docs/art-direction.md` describes the Alcázar. Each design gets a page of its own there before it is built, and may break the Alcázar's rules, not its own.
-- Nothing is copied: no character, name, logo or lettering of anybody's comic, film or city.
-- Frame cost is measured for each design against the Alcázar's.
-
-**Day 15 — Seven pictures first.** One rendered frame per design, as it is meant to look, with its page in `docs/art-direction.md`. No game code. *For the owner:* yes, no or change, per picture. Without an answer, start with the three that were asked for.
-
-**Day 16 — A level brings its own design.** Each strip and chapter names its design, set before its scene is built and put back after: tiles, architecture, drawing, display, sound. SETTINGS, THEME goes. Endless draws one from the seed.
-*Done when:* the Alcázar goes through it pixel-identical, going between levels leaves nothing behind, and a design with one of the seven missing fails a test.
-
-**Then level by level.** On its first day the layout and the rule, proved, in plain blocks; then architecture and drawing; then people, display and details.
-- **Days 17 to 19 — City Night.**
-- **Days 20 to 22 — The Comic.** The lettering never covers a blade.
-- **Days 23 and 24 — The Alcázar**, richer: it is the oldest and must not end up the plainest.
-- **Days 25 and 26 — The Works.**
-- **Days 27 and 28 — The Drowned Garden.**
-- **Days 29 and 30 — The High Pass.**
-
-*Each done when:* all seven are its own, the suites are green on its layout, and its frames have been looked at beside the finished ones. The Adventure's chapters keep their proven layouts at first and get the design; new rooms for them are the next plan's.
-
-**Days 31 to 34 — The Winter Hall**, the hyper-realistic one, last because it needs a way of drawing the game does not have:
-
-1. **Layout.** One great hall with the roof half fallen in, stairs on both sides, a gallery, and cellars under the end zones. Few rooms, large ones: realism needs distance.
-2. **Architecture.** Rough limestone, oak beams, lead windows, snow on whatever lies under the hole in the roof.
-3. **Drawing.** Not painted and not photographed: *computed*. A tool in `tools/` describes the hall as solids and materials, traces the light once, and writes out what the level loads: colour, surface direction and depth. So "no hand-drawn assets" still holds. In the game one shader adds what moves: the fire's light on stone, on blades and on the fighters.
-4. **The rule.** A thrown sword cuts the chandelier's chain. It falls on whoever is under it, and the middle is lit only by the snow until the round ends. Simulation, so: snapshot, checksum, protocol, CPU.
-5. **People.** The same skeleton, poses and hit boxes, drawn as bodies with volume in wool, leather and mail. No faces that could be anybody's: helmets and hoods.
-6. **Display.** Almost none: thin plain lettering, no plates, a cut to black for the wipe.
-7. **Sound.** Wind, fire, footsteps on stone and on snow, breath. No music until somebody has died.
-
-- **Day 31:** one room, traced, one fighter lit in it, **measured on the owner's phone**. Under 60 frames there, the light on the fighters goes first, then the size of the pictures. If it still does not hold, the level is for computers only and the menu says so.
-- **Day 32:** layout and chandelier, proved, in plain blocks.
-- **Day 33:** the whole hall traced; the fighters in it.
-- **Day 34:** the ten details (breath, falling snow, a rat, wax, a crow in the roof, footprints that stay), and the fight read against it.
-- **Limits.** At most 20 MB more in the app. Blood obeys the same setting and the same rules as everywhere; it is not made more anatomical because the stone is better. That is a decision of taste and of the store's age rating, and the owner's to change.
-
-*Done when:* what holds for the others, and a still of it passes for a film's at arm's length while both blades can be found in it within a second.
-
-**Day 35 — What each sounds like.** Through `GameAudio.cue()`.
-
-**Day 36 — Side by side.** All seven on one contact sheet, in colour and in grey; fix the two weakest. Bot matches on all seven. Then the public page's and the README's pictures once more, because day 14's no longer show the game.
+- **Day 17 is done when** The Last Light renders pixel-identical, all its frozen clear runs pass unchanged, an old save still opens, going between levels leaves nothing behind, and a design with a part missing fails a test.
+- **Day 38 is done when** every proof and clear run is identical without a realm, and the new guard has been broken on purpose and seen to fail.
+- **A world is done when** its way through is proved, a scripted run goes from the first step to the exit, its tests were seen to fail, its frames were looked at beside the finished worlds, and its frame cost is measured. Each adds its entry to `docs/playtest.md`.
 
 ### Follow-up: duels against strangers (five sessions, S1 to S5)
 
-*The owner's request, 2026-12-23: a server other players can connect to for a duel, one against one.* The plan is a page of its own: [`server.md`](server.md). It depends on nothing in days 15 to 36, so it can come before them, and S1 can be done without any decision of the owner's.
+*The owner's request, 2026-12-23: a server other players can connect to for a duel, one against one.* The plan is a page of its own: [`server.md`](server.md). It depends on nothing in days 15 to 48, so it can come before them, and S1 can be done without any decision of the owner's.
 
 ### If a day finishes early
 Take one, never more: a boss execution for the Eclipse · blood footprints · sword stuck in a wall that must be pulled out · trousers fall down on a LOW parry · a duel strip that is one long banquet table · a guard asleep standing up.
@@ -203,7 +160,7 @@ Take one, never more: a boss execution for the Eclipse · blood footprints · sw
 
 # Log
 
-Newest last. The next day to do is the first one without an entry.
+Newest last. The next to do is the first without an entry, in this order: days 1 to 14, sessions U1 to U8, days 15 to 48.
 
 ## Day 1 — Ground (2026-12-22)
 
@@ -572,3 +529,10 @@ execution round, how it all sounds, and whether anybody laughs.
 4. A server for duels between strangers. 5. An evening with two people and a notebook.
 
 **Try on the phone.** One duel on each strip, and write down where you were bored.
+
+## The next plan (2026-12-23)
+
+Documents only. The owner's plan for what comes after day 14 is now in this file and in
+two of its own: [`loop.md`](loop.md), to be built first, and [`journey.md`](journey.md).
+It replaces days 15 to 36 as they stood. What the owner decided and what is only proposed
+is marked in both. Next: U1, the teeth.

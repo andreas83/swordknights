@@ -1,0 +1,93 @@
+# Action, reward, upgrade
+
+The plan for giving a kill a consequence. Nothing here is built. It is sessions U1 to U8
+of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
+[`journey.md`](journey.md), so that every world is built with it.
+
+**Why.** Today a kill earns nothing, a relic is one heart and a number, and Endless goes
+deeper with an unchanged prince.
+
+**Decided by the owner, 2026-12-23:** some upgrades last one run and others are
+permanent; the currency is teeth; upgrades count **everywhere, the duel against people
+included**; it is built before the worlds. Names, prices and lists below are proposals.
+
+| Loop | Action | Reward | Upgrade |
+| --- | --- | --- | --- |
+| seconds | kill in different ways | teeth; a new way pays more, the same way again pays less | three different kills in a row: the next blow is an execution (FURY) |
+| minutes | clear a ruin or a chapter | pick 1 of 3 gifts (Endless) | the prince changes for this run |
+| days | bounties, relics, trophies | teeth | swords and habits from the dentist, kept for good |
+
+## Teeth
+
+- They fly out of a killed foe, lie where they fall, and are picked up by walking over
+  them. At blood OFF they are coins.
+- Carried teeth are safe at a torch or a door. Dying loses the ones since then: go on, or
+  turn back and bank them?
+- A foe that comes back after your death pays nothing again. A cleared chapter pays half.
+- Sparing people pays too: guards on strike leave an envelope at the exit.
+- Relics keep their heart, and also pay a handful of teeth at the door.
+
+## Gifts
+
+In Endless, lost on death; about twelve, three of them cursed. They are drawn from the
+descent's seed, so a seed still replays. For example: the thrown sword bounces once; heads
+explode; a parried bolt comes back twice as hard; a body knocks over whoever it lands on;
+the first death in each ruin is forgiven. Cursed: double teeth, but one heart.
+
+## The dentist
+
+Permanent. He buys teeth and asks no questions. His page opens from the title screen, the
+chapter select and between ruins.
+
+- **Swords**, one worn: the plain one; a rapier (longer reach, slower recovery); a cleaver
+  (breaks shields, short); a chain sword (comes back when thrown, flies less far); an
+  umbrella (longer parry, short reach).
+- **Habits**, two worn, about six: up again faster but a shorter roll; a second pommel; and
+  so on.
+- **Bounties**, three at a time, replaced when done. "Two guards with one head." "A chapter
+  without a scratch."
+- The first purchase after about ten minutes, everything after six to eight hours.
+
+## Rules
+
+- **No upgrade changes running, jumping, falling or grabbing.** Every level and every strip
+  is proved for those numbers.
+- An upgrade changes how you play and gives something up. No plain "+10 % damage".
+- No daily login, no waiting, no real money, no random boxes.
+- Nothing bought is needed to finish any level.
+
+## In the duel
+
+- Each fighter already owns a `DuelTuning`. A **kit** (one sword, two habits) turns the
+  default into that fighter's own. It is fixed for the match and shown to both players
+  before it starts.
+- Two people on one phone or keyboard choose from the same shelf. The computer wears as
+  many upgrades as its opponent.
+- Online the kit travels in HELLO and WELCOME, is checked against known ids and is part of
+  the checksum; `NetProtocol.VERSION` goes up. Unlike a look, an unknown kit refuses the
+  match.
+- What a kit adds beyond numbers is simulation: snapshot, checksum, known to the CPU.
+- The three slots limit how far ahead a long-time player can be. Target: over many computer
+  bouts no kit wins more than 60 % against the plain one.
+- **Known limit:** a changed app can claim a kit it never bought. Accepted, because there
+  is no ranking. [`server.md`](server.md) has to say the same if a ranking is ever wanted.
+
+## How it is built
+
+In files of its own, because `scripts/duel/fighter.gd`, `scripts/duel/duel_brain.gd` and
+`scripts/player/player.gd` are near the limit of 1,000 lines: the purse (a save, through
+`UserData.at()`), the kit, the teeth, the count of different kills, the gifts, and a page
+each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
+`Game.checkpoint_taken`, `Game.level_completed` and `GeneratedGame._descend()`.
+[`ui.md`](ui.md) says the game keeps no score; U1 changes that passage.
+
+| Session | Work | Done when |
+| --- | --- | --- |
+| U1 | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
+| U2 | kill variety and FURY | a player can see why one kill paid more |
+| U3 | choosing a gift between ruins, the first six | the same seed offers the same gifts |
+| U4 | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
+| U5 | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
+| U6 | habits and bounties | each bounty can be done, and a test proves it |
+| U7 | kits in the duel, local and online | snapshot round trip exact, protocol raised, a foreign kit refused |
+| U8 | the computer uses and answers them; balance | no kit over 60 %; prices checked against real runs |
