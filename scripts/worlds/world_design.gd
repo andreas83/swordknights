@@ -36,6 +36,7 @@ static func install(for_game: Game, entities: Node) -> WorldDesign:
 	design.level = for_game.level
 	for_game.add_child(design)
 	for_game.move_child(design, for_game.level.get_index() + 1)
+	GameAudio.set_score(GameTheme.current, design)
 	design._clear_the_stage()
 	design.blood = WorldBlood.install(design, design.blood_style())
 	design.set_the_stage()

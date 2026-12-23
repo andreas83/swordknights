@@ -31,6 +31,11 @@ extends Node
 ## has no drum. The claim lasts while the node that made it is in the tree,
 ## so a scene change cannot leave the menu in a duel's mood.
 ##
+## **Score.** A world of the second journey may claim a score of its own
+## (`set_score()`, WorldScore) under the same rule. It is baked when it is first
+## asked for, since most sittings never need one; until it is there the city's
+## goes on, and a build without threads keeps the city's.
+##
 ## Baking happens off the main thread. Synthesising every voice plus the two
 ## music stems is around two seconds of GDScript on a desktop — a freeze, if it
 ## ran at load — so the worker fills the table in the background and `play()`
@@ -50,6 +55,9 @@ const POOL_SIZE := 12
 
 ## Seconds for the intensity cross-fade to travel the full 0..1 range.
 const INTENSITY_RAMP := 2.5
+## One score giving way to another, in dB per second, and how low the old one goes first.
+const SCORE_RAMP := 40.0
+const SCORE_GONE := -40.0
 
 ## A one-shot asked for before the audio context was unlocked is replayed if
 ## the gesture arrives within this long. Browsers refuse to start an audio
@@ -96,6 +104,16 @@ var _pending: Dictionary = {}
 var _pending_age := 0.0
 var _warmup_drops := 0
 
+var _score: StringName = &""
+var _score_owner: WeakRef = null
+## What the three loops are playing now, and how far they are faded out for a change.
+var _playing_score: StringName = &""
+var _score_fade_db := 0.0
+## [bed, drive, air] by score.
+var _scores: Dictionary = {}
+var _score_thread: Thread
+var _baking_score: StringName = &""
+
 var _thread: Thread
 var _mutex := Mutex.new()
 var _bake_queue: PackedStringArray = PackedStringArray()
@@ -140,6 +158,10 @@ func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
 		_thread = null
+	if _score_thread != null and _score_thread.is_started():
+		_score_thread.wait_to_finish()
+		_score_thread = null
+	_scores.clear()
 
 
 ## --- buses -----------------------------------------------------------------
@@ -374,6 +396,17 @@ func mood() -> StringName:
 	return _mood
 
 
+## Plays `which` (a WorldScore) for as long as `claimant` is in the tree.
+func set_score(which: StringName, claimant: Node) -> void:
+	_score = which if WorldScore.has(which) else &""
+	_score_owner = weakref(claimant)
+
+
+## The score that is heard now: "" is the city's.
+func score() -> StringName:
+	return _playing_score
+
+
 func play_music(intensity: float = -1.0) -> void:
 	_music_wanted = true
 	if intensity >= 0.0:
@@ -440,6 +473,7 @@ func _process(delta: float) -> void:
 		_apply_music_volume()
 
 	_follow_mood(delta)
+	_follow_score(delta)
 
 	var wanted := minf(_intensity_target, Mix.mood_intensity_cap(_mood))
 	if not is_equal_approx(_intensity, wanted):
@@ -468,6 +502,49 @@ func _follow_mood(delta: float) -> void:
 		_apply_music_volume()
 
 
+## The old loops fade out, and the new ones start from their top. A score that is
+## not baked yet is asked for, and nothing changes until it is there.
+func _follow_score(delta: float) -> void:
+	if _score_owner != null:
+		var claimant := _score_owner.get_ref() as Node
+		if claimant == null or not claimant.is_inside_tree():
+			_score = &""
+			_score_owner = null
+	_collect_score()
+	if _score == _playing_score:
+		if _score_fade_db < 0.0:
+			_score_fade_db = minf(0.0, _score_fade_db + SCORE_RAMP * delta)
+			_apply_intensity()
+		return
+	if _score != &"" and not _scores.has(_score):
+		_bake_score(_score)
+		return
+	_score_fade_db -= SCORE_RAMP * delta
+	_apply_intensity()
+	if _score_fade_db > SCORE_GONE:
+		return
+	_playing_score = _score
+	_score_fade_db = 0.0
+	for player: AudioStreamPlayer in [_bed, _drive, _ambience]:
+		player.stop()
+
+
+func _bake_score(which: StringName) -> void:
+	if _score_thread != null or not bake_on_ready or not OS.has_feature("threads"):
+		return
+	_score_thread = Thread.new()
+	_baking_score = which
+	if _score_thread.start(WorldScore.build.bind(which)) != OK:
+		_score_thread = null
+
+
+func _collect_score() -> void:
+	if _score_thread == null or _score_thread.is_alive():
+		return
+	_scores[_baking_score] = _score_thread.wait_to_finish()
+	_score_thread = null
+
+
 func _bake_next_on_main_thread() -> void:
 	if _bake_queue.is_empty():
 		_bake_done = true
@@ -483,11 +560,12 @@ func _sync_music() -> void:
 		return
 
 	if _ambience_wanted and not _ambience.playing:
-		var wind := _stream_for("wind")
-		if wind != null:
-			_ambience.stream = wind
-			_ambience.volume_db = float((_specs.get("wind", {}) as Dictionary)
-				.get("db", -13.0))
+		var air := _stream_for("wind")
+		if _playing_score != &"":
+			air = _scores[_playing_score][2]
+		if air != null:
+			_ambience.stream = air
+			_apply_intensity()
 			_ambience.play()
 
 	# A music fader at zero is music off: the stems stop rather than play at
@@ -500,6 +578,8 @@ func _sync_music() -> void:
 	_mutex.lock()
 	var stems := _music_streams
 	_mutex.unlock()
+	if _playing_score != &"":
+		stems = _scores[_playing_score]
 	if stems.size() < 2:
 		return
 
@@ -514,8 +594,12 @@ func _sync_music() -> void:
 
 
 func _apply_intensity() -> void:
-	_bed.volume_db = 0.0
-	_drive.volume_db = Mix.drive_db(_intensity)
+	_bed.volume_db = _score_fade_db
+	_drive.volume_db = Mix.drive_db(_intensity) + _score_fade_db
+	var air_db := float((_specs.get("wind", {}) as Dictionary).get("db", -13.0))
+	if _playing_score != &"":
+		air_db = WorldScore.air_db(_playing_score)
+	_ambience.volume_db = air_db + _score_fade_db
 
 
 func _take_player() -> AudioStreamPlayer:

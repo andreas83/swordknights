@@ -156,3 +156,9 @@ Title screen, SECOND JOURNEY, then I.
 - The astronaut's leap: did you see it start, and did you find an answer?
 - Read what the voice says while fighting. Do you notice when it tells you your hearts?
 - At the end: did you understand that Gerald is waiting for you to decide?
+
+## The sound of the three worlds
+
+- Nobody has heard these. Is any of them annoying after two rounds of the loop?
+- The breath on the Moon: company, or in the way?
+- Does the change from the city's music to the world's sound like a cut?

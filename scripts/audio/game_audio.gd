@@ -49,6 +49,13 @@ static func set_mood(mood: StringName, claimant: Node = null) -> void:
 		director.set_mood(mood, claimant)
 
 
+## Play a world's own score (WorldScore) while `claimant` is in the tree.
+static func set_score(score: StringName, claimant: Node) -> void:
+	var director := _resolve()
+	if director != null and director.has_method(&"set_score"):
+		director.set_score(score, claimant)
+
+
 ## Flip the persisted mute. The director saves its own settings.
 static func toggle_mute() -> void:
 	var director := _resolve()

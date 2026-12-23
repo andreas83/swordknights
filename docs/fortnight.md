@@ -719,6 +719,21 @@ only drawn when it is told something. The Comic's star had the same fault.
 purpose; one got through at first. On Earth every number is what it was.
 
 **Not verified.** Whether floating is fun, and the frame cost of the last pass on a phone.
-No sound of its own: it should be nearly silent, with breath.
 
 **Try on the phone.** Second Journey, VI.
+
+## A sound for each world (2026-12-24)
+
+**Built.** The Comic, China and the Moon each have music, a second layer for fights, and an
+air in place of the city's wind ([`audio.md`](audio.md#a-worlds-own-score)).
+
+**Found by measuring.** The first Moon was the loudest of the three, and a wounded guard
+could hardly be heard over the Comic. Both are quieter now.
+
+**Checked.** Seven tests, seven breaks on purpose. The test for clicks hears a badly cut
+noise loop only when its two ends differ.
+
+**Not verified.** How any of it sounds. This machine has no speakers. The footsteps are
+still those of the city.
+
+**Try on the phone.** Second Journey, with sound.
