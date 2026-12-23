@@ -42,6 +42,7 @@ const EXECUTION_PAYS := 2.0
 const OPENING := 1.6
 
 const FURY_LINE := "FURY. NO TWO DIED ALIKE."
+const STRAW_LINE := "THE LAST STRAW."
 
 ## The top of the screen is the corner's, and under it a lesson's while there is one.
 const UNDER_CORNER := 22.0
@@ -111,7 +112,7 @@ func opened(foe: Foe, way: Way) -> void:
 ## one FURY was for. A blow that is turned or only rocks him spends nothing.
 func land(foe: Foe, blow: Foe.Blow, from_x: float) -> Foe.Outcome:
 	if not _furious or not foe.kneels:
-		return foe.strike(blow, from_x)
+		return _to_the_end(foe, foe.strike(blow, from_x), from_x)
 	var loses := foe.loses
 	if loses == Severed.Part.NONE:
 		foe.loses = Severed.Part.HEAD
@@ -132,8 +133,16 @@ func land(foe: Foe, blow: Foe.Blow, from_x: float) -> Foe.Outcome:
 ## A blade's wound that a gift gives (GiftRules), counted as `way` if it kills.
 func strike_as(way: Way, foe: Foe, from_x: float) -> Foe.Outcome:
 	_named = way
-	var outcome := foe.strike(Foe.Blow.SWORD, from_x)
+	var outcome := _to_the_end(foe, foe.strike(Foe.Blow.SWORD, from_x), from_x)
 	_named = -1
+	return outcome
+
+
+## A wound that a curse makes the last one: the same way to die, only sooner.
+func _to_the_end(foe: Foe, outcome: Foe.Outcome, from_x: float) -> Foe.Outcome:
+	if outcome == Foe.Outcome.WOUNDED and foe.kneels and _game.rules.every_hit_kills() \
+			and foe.finish(from_x):
+		return Foe.Outcome.KILLED
 	return outcome
 
 
@@ -199,13 +208,23 @@ func _add(way: Way) -> void:
 	_show()
 
 
+## FURY without a row: a gift's (GiftRules).
+func enrage() -> void:
+	if _furious:
+		return
+	_furious = true
+	GameAudio.cue(&"relic", {"pitch": 0.5})
+	_game.hud.show_lesson(STRAW_LINE, "THE NEXT BLOW FINISHES ANYBODY")
+	_show()
+
+
 ## Spent, or dead, or starting over.
 func clear_row() -> void:
 	_row.clear()
 	_openings.clear()
 	_furious = false
 	_explain_in = -1.0
-	if _game.hud.lesson_line() == FURY_LINE:
+	if _game.hud.lesson_line() in [FURY_LINE, STRAW_LINE]:
 		_game.hud.show_lesson("", "")
 	_show()
 

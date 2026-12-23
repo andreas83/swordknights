@@ -76,7 +76,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 		Palette.light if here else Palette.light_soft)
 	UiFont.draw_text(self, _rows[row]["title"], rect.position + Vector2(24.0, 4.0),
 		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6)
-	UiFont.draw_text(self, Gifts.WORDS[gift], rect.position + Vector2(24.0, 15.0),
+	UiFont.draw_text(self, Gifts.words(gift), rect.position + Vector2(24.0, 15.0),
 		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 1.0 if here else 0.7),
 		UiFont.Align.LEFT, 0.6)
 

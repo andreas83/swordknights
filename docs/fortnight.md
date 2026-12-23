@@ -605,3 +605,22 @@ better tests now. The same seed offers the same three.
 **Not verified.** Whether the choice is hard, and whether losing everything is fair.
 
 **Try on the phone.** Endless, three ruins deep, without RESTART RUIN.
+
+## U4 — The other gifts and three curses (2026-12-23)
+
+**Built.** Six more gifts, three of them cursed: one heart for double teeth, one hit for
+everybody, or a purse that no torch fills. The list is in [`loop.md`](loop.md). The pause
+menu says what he holds. The title screen now shows the version.
+
+![Two offers with curses, and the pause menu](curses.png)
+
+**Found by looking.** The lesson about the last straw stayed up after the blow was spent.
+
+**Checked.** A bot played all 58 pairs that can be held together: 122 kills, 18 deaths, and
+no pair broke the other. 13 new tests and 30 breaks
+on purpose; two got through at first and are tested now.
+
+**Not verified.** Whether anybody takes a curse, and whether double is enough for it. Prices
+come in U8.
+
+**Try on the phone.** Take the first curse you are offered.

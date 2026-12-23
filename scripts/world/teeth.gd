@@ -33,6 +33,9 @@ const TRAVEL := 0.75
 const REACH := 3.0
 ## On the floor at once; past it the oldest goes.
 const MOST := 96
+## With a gift that calls them: from how far they come, and how fast.
+const DRAWN_FROM := 120.0
+const DRAWN_AT := 170.0
 ## At the door: for each relic, and from guards who were let sit (Picket).
 const A_RELIC := 3
 const AN_ENVELOPE := 10
@@ -92,7 +95,7 @@ func spill(foe: Foe, teeth: int) -> int:
 	var away := signf(from.x - _game.player.global_position.x)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(foe.post)
-	var thrown := at_rate(teeth)
+	var thrown := at_rate(teeth * _game.rules.pays())
 	for i: int in thrown:
 		if _lying.size() >= MOST:
 			_lying.pop_front()
@@ -129,7 +132,7 @@ func on_the_floor() -> int:
 
 ## A torch was reached.
 func bank() -> void:
-	if carried <= 0:
+	if carried <= 0 or not _game.rules.torch_banks():
 		return
 	_put_away(carried)
 	carried = 0
@@ -150,6 +153,12 @@ func leave() -> void:
 		_put_away(due)
 	Purse.forget(run)
 	_tell(Hud.News.SILENT)
+
+
+## `teeth` of what is carried, gone for something (GiftRules).
+func pay(teeth: int) -> void:
+	carried = maxi(0, carried - teeth)
+	_tell(Hud.News.LOST)
 
 
 func lose() -> void:
@@ -211,10 +220,13 @@ func _physics_process(delta: float) -> void:
 		return
 	var can_reach := _game.phase == Game.Phase.PLAYING and _game.player.is_alive()
 	var reach := _game.player.body_rect().grow(REACH)
+	var drawn := can_reach and _game.rules.draws_teeth()
 	for i: int in range(_lying.size() - 1, -1, -1):
 		var tooth := _lying[i]
 		tooth["age"] += delta
-		if not tooth["lies"]:
+		if drawn and tooth["age"] > FRESH and _come(tooth, reach.get_center(), delta):
+			queue_redraw()
+		elif not tooth["lies"]:
 			_fly(tooth, delta)
 			queue_redraw()
 		if tooth["at"].y > _game.level.world_size().y + 48.0:
@@ -223,6 +235,17 @@ func _physics_process(delta: float) -> void:
 			_lying.remove_at(i)
 			_pick_up()
 			queue_redraw()
+
+
+## Through stone and out of pits, straight to `to`. False from too far off.
+func _come(tooth: Dictionary, to: Vector2, delta: float) -> bool:
+	var at: Vector2 = tooth["at"]
+	if at.distance_to(to) > DRAWN_FROM:
+		return false
+	tooth["at"] = at.move_toward(to, DRAWN_AT * delta)
+	tooth["velocity"] = Vector2.ZERO
+	tooth["lies"] = false # and if he is gone before it arrives, it falls
+	return true
 
 
 func _fly(tooth: Dictionary, delta: float) -> void:

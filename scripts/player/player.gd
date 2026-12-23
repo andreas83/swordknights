@@ -48,6 +48,8 @@ var state: State = State.IDLE
 var state_time: float = 0.0
 var facing: int = 1
 var health: int = Tuning.MAX_HEALTH
+## As many as he can have. Less only under a curse (GiftRules).
+var max_health: int = Tuning.MAX_HEALTH
 var invulnerable: float = 0.0
 var last_impact: float = 0.0
 
@@ -104,7 +106,7 @@ func respawn(at: Vector2) -> void:
 	velocity = Vector2.ZERO
 	state = State.IDLE
 	state_time = 0.0
-	health = Tuning.MAX_HEALTH
+	health = max_health
 	invulnerable = 0.0
 	_coyote = 0.0
 	_jump_buffer = 0.0
@@ -773,8 +775,12 @@ func _update_hurt(delta: float) -> void:
 		_enter(State.IDLE if is_grounded() else State.FALL)
 
 
+func can_be_hurt() -> bool:
+	return invulnerable <= 0.0 and state != State.DEAD
+
+
 func damage(amount: int = 1, from_x: float = NAN) -> bool:
-	if invulnerable > 0.0 or state == State.DEAD:
+	if not can_be_hurt():
 		return false
 
 	health = maxi(0, health - amount)
@@ -812,14 +818,14 @@ func shove(push: Vector2, from_x: float, seconds: float) -> bool:
 	return true
 
 
-## Gives back up to `amount` hearts, never past MAX_HEALTH. Returns whether
+## Gives back up to `amount` hearts, never past max_health. Returns whether
 ## anything was restored, so a caller can tell a heal from a pickup at full
 ## health. A body that is down stays down: healing is not a revival, and the
 ## respawn is the only way back from DEAD.
 func heal(amount: int = 1) -> bool:
-	if state == State.DEAD or health >= Tuning.MAX_HEALTH or amount <= 0:
+	if state == State.DEAD or health >= max_health or amount <= 0:
 		return false
-	health = mini(Tuning.MAX_HEALTH, health + amount)
+	health = mini(max_health, health + amount)
 	healed.emit(health)
 	return true
 

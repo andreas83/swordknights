@@ -47,6 +47,8 @@ signal chosen(id: StringName)
 const ROW_HEIGHT := 14.0
 const LIST_WIDTH := 176.0
 const REPEAT_FIRST := 0.42
+## How long each of the gifts is told.
+const GIFT_TIME := 1.8
 ## The touch buttons with their hit padding (scripts/ui/touch_controls.gd),
 ## measured as the chapter select measures them.
 const JUMP_CORNER := 66.0
@@ -58,6 +60,9 @@ const LAYER := 40
 var title := "PAUSED"
 ## One line under the list: where you are and how long you have been there.
 var caption := ""
+## What he holds in Endless, told one at a time under the caption: a mark in the corner
+## of the ruin says that he has it, and not what it does.
+var gifts: Array[StringName] = []
 ## How dark the world goes behind the list. An online duel, which cannot
 ## stop, keeps more of the fight in view.
 var scrim := 0.74
@@ -287,7 +292,18 @@ func _draw() -> void:
 				Vector2(roundf((column.position.x + caption_right) * 0.5), caption_y),
 				UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85),
 				UiFont.Align.CENTER, 0.6)
+	if not gifts.is_empty():
+		_draw_gift(gifts[int(_time / GIFT_TIME) % gifts.size()],
+			Vector2(column.position.x + 4.0, caption_y + 12.0))
 	_draw_hint(view, cx)
+
+
+func _draw_gift(gift: StringName, at: Vector2) -> void:
+	Gifts.draw_mark(self, gift, at + Vector2(0.0, 2.0), Palette.light_soft)
+	UiFont.draw_text(self, Gifts.NAMES[gift], at + Vector2(16.0, 0.0), UiFont.Cut.MICRO,
+		Palette.paper, UiFont.Align.LEFT, 0.6)
+	UiFont.draw_text(self, Gifts.words(gift), at + Vector2(16.0, 9.0), UiFont.Cut.MICRO,
+		Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.LEFT, 0.6)
 
 
 func _draw_row(row: int, rect: Rect2) -> void:

@@ -103,6 +103,7 @@ func toggle() -> void:
 	var menu := _game.menu
 	if _game.phase == Game.Phase.PLAYING:
 		_game._set_phase(Game.Phase.PAUSED)
+		menu.gifts = _game.gifts.held()
 		menu.open(rows())
 		GameAudio.cue("pause_in")
 	elif _game.phase == Game.Phase.PAUSED and menu.is_open():

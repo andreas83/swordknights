@@ -1,7 +1,7 @@
 # Action, reward, upgrade
 
 The plan for giving a kill a consequence. Built so far: **U1, the teeth**, **U2, the
-ways to kill**, and **U3, the first six gifts**, each with what it settled below. It is sessions U1 to U8
+ways to kill**, and **U3 and U4, the twelve gifts**, each with what it settled below. It is sessions U1 to U8
 of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 [`journey.md`](journey.md), so that every world is built with it.
 
@@ -98,6 +98,29 @@ the page between two ruins. Three are offered, one is taken, or none.
 - A death takes them all, in the middle of a ruin too. Restarting a ruin does not.
 - A shield turns a gift's wound like any other, and a gift's kill never spends FURY.
 
+### What U4 settled
+
+| Gift | What it does |
+| --- | --- |
+| Sweet Tooth | teeth within 120 pixels fly to him, through stone and out of pits |
+| Hush Money | a hit takes five of the teeth he carries and no heart; with fewer than five it hurts as usual |
+| Last Straw | the hit that leaves him one heart gives him FURY |
+| **Cursed Crown** | every kill pays double; he has one heart |
+| **Cursed Edge** | every wound kills, a parry's and a kick's too if he has those gifts; he has one heart |
+| **Cursed Purse** | every kill pays double; a torch keeps nothing, only the door does |
+
+- One curse at a time, so nothing pays more than double.
+- A gift that would do nothing beside what he holds is not offered: no healing and no Last
+  Straw with one heart, nothing about FURY when every hit kills (`Gifts.quarrels()`).
+- A curse goes with the other gifts, at the death that takes them.
+- With the Edge a kill still counts as what it was, a plunge or a riposte. It is not an
+  execution.
+- Hush Money pays for a hit, not for a fall or for spikes.
+- More gifts in the list means that a seed offers other things than it did before. A seed
+  replays within one version of the game.
+- A bot plays each of the 58 pairs that can be held at once (`test_gift_pairs.gd`). It
+  shows that no two break each other, not that they are fair.
+
 ## The dentist
 
 Permanent. He buys teeth and asks no questions. His page opens from the title screen, the
@@ -150,7 +173,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 | U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
 | U2, *built* | kill variety and FURY | a player can see why one kill paid more |
 | U3, *built* | choosing a gift between ruins, the first six | the same seed offers the same gifts |
-| U4 | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
+| U4, *built* | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
 | U5 | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
 | U6 | habits and bounties | each bounty can be done, and a test proves it |
 | U7 | kits in the duel, local and online | snapshot round trip exact, protocol raised, a foreign kit refused |

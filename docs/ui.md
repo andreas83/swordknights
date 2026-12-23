@@ -347,7 +347,9 @@ TAKE ONE (`GiftPage`): the pause menu's list with other rows, so it is moved, ta
 chosen from in the same way. Each row has a nine-pixel mark, a name and up to 21 letters of
 what it does, which is what fits beside JUMP on a 240-unit screen. JUMP takes, SWORD goes
 on without one, and so do PAUSE and Android's Back. What he holds stands down the left edge
-here, and over the ruin's number while he plays.
+here, and over the ruin's number while he plays. A cursed one is cut out of a lit plate and
+has CURSED in its name. A mark does not say what it does, so the pause menu tells the gifts he
+holds under its caption, one after the other.
 
 ### Chapter cards
 

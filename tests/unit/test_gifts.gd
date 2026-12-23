@@ -1,72 +1,12 @@
 extends GutTest
 ## The gifts of an Endless descent (Gifts, GiftRules, GiftPage, docs/loop.md).
 ##
-## Held here: the offer follows from the seed and what is already held; each of the six
-## does what its words say and nothing without being held; a death takes them all, and
-## one of them forgives one a ruin; the page is moved, tapped, taken from and declined,
+## Held here: the offer follows from the seed and what is already held, and never has
+## anything in it he could not use; the page is moved, tapped, taken from and declined,
 ## and what is taken is there in the next ruin; and every word fits the narrowest screen
-## with the thumb buttons up.
+## with the thumb buttons up. What each gift does is test_gift_rules.gd's.
 
-const DeathWatch := preload("res://tests/death_watch.gd")
-const GAME_SCENE := "res://scenes/game.tscn"
 const ENDLESS := "res://scenes/generated_game.tscn"
-const ROOM := """; Gifts
-
-
-
-
-
-  @    p     p      p      p    D
-#################################
-"""
-
-
-class ScriptedInput extends PlayerInput:
-	var bits := 0
-
-	func poll() -> void:
-		apply_bits(bits)
-
-
-var _game: Game
-
-
-func _play(held: Array = []) -> void:
-	if is_instance_valid(_game):
-		# A test that plays twice: the first one's guards are in the same tree.
-		_game.queue_free()
-		await _frames(2)
-	var data := AsciiLevel.new()
-	data.parse(ROOM)
-	_game = (load(GAME_SCENE) as PackedScene).instantiate() as Game
-	_game.level_source = data
-	for gift: StringName in held:
-		_game.gifts.take(gift)
-	add_child_autofree(_game)
-	_game.player.input = ScriptedInput.new()
-	await _frames(6)
-	for foe: Foe in _foes():
-		foe.set_physics_process(false)
-	_game.player.set_physics_process(false)
-
-
-func _frames(count: int) -> void:
-	for _i: int in count:
-		await get_tree().physics_frame
-
-
-func _foes() -> Array[Foe]:
-	return Weight.foes(_game.entities())
-
-
-## The prince at `off` from `foe`, facing right, in `state`, for one refereed frame.
-func _meet(foe: Foe, off: Vector2, state: Player.State) -> void:
-	_game.player.put_at(foe.position + off)
-	_game.player.facing = 1
-	_game.player.state = state
-	_game.player.state_time = 0.01
-	await _frames(2)
-	_game.player.state = Player.State.IDLE
 
 
 ## --- the offer ----------------------------------------------------------------
@@ -85,14 +25,37 @@ func test_the_same_seed_offers_the_same_and_others_differ() -> void:
 
 
 func test_what_he_has_is_not_offered_and_the_end_is_an_empty_hand() -> void:
-	var gifts := Gifts.new()
-	for depth: int in range(2, 2 + Gifts.ALL.size()):
-		var offered := gifts.offer(11, depth)
-		assert_eq(offered.size(), mini(Gifts.OFFERED, Gifts.ALL.size() - gifts.held().size()))
-		for gift: StringName in offered:
-			assert_false(gifts.has(gift))
-		gifts.take(offered[0])
-	assert_eq(gifts.offer(11, 20).size(), 0)
+	for first: int in 30:
+		var gifts := Gifts.new()
+		var depth := 2
+		var offered := gifts.offer(first, depth)
+		while not offered.is_empty():
+			for gift: StringName in offered:
+				assert_true(gifts.suits(gift), "%s beside %s" % [gift, gifts.held()])
+			gifts.take(offered[0])
+			depth += 1
+			offered = gifts.offer(first, depth)
+		assert_gte(gifts.held().size(), 7, "a deep descent finds most of them")
+		for gift: StringName in Gifts.ALL:
+			assert_false(gifts.suits(gift), "and nothing he could use was kept back")
+
+
+func test_no_two_curses_and_nothing_useless() -> void:
+	for one: StringName in Gifts.ALL:
+		for other: StringName in Gifts.ALL:
+			assert_eq(Gifts.quarrels(one, other), Gifts.quarrels(other, one))
+	assert_true(Gifts.quarrels(Gifts.CROWN, Gifts.PURSE))
+	assert_true(Gifts.quarrels(Gifts.CROWN, Gifts.FEAST), "nothing to heal")
+	assert_true(Gifts.quarrels(Gifts.EDGE, Gifts.TEMPER), "nothing to finish")
+	assert_false(Gifts.quarrels(Gifts.CROWN, Gifts.TEMPER))
+	assert_false(Gifts.quarrels(Gifts.EDGE, Gifts.BITE), "a parry that kills")
+
+
+func test_with_the_blood_off_they_are_coins() -> void:
+	assert_eq(Gifts.words(Gifts.SWEET), "TEETH COME TO YOU")
+	Gore.choose(Gore.Amount.OFF)
+	assert_eq(Gifts.words(Gifts.SWEET), "COINS COME TO YOU")
+	Gore.choose(Gore.DEFAULT)
 
 
 func test_every_gift_has_a_name_words_and_a_mark() -> void:
@@ -102,157 +65,6 @@ func test_every_gift_has_a_name_words_and_a_mark() -> void:
 		assert_eq(rows.size(), 9, gift)
 		for row: String in rows:
 			assert_eq(row.length(), 9, gift)
-
-
-## --- what they do -------------------------------------------------------------
-
-func test_a_parry_wounds_only_with_the_gift() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.BITE] if held else [])
-		var foe := _foes()[0]
-		foe.set("facing", -1)
-		foe.set("state", Patrol.State.STRIKE)
-		await _meet(foe, Vector2(-12.0, 0.0), Player.State.PARRY)
-		assert_eq(foe.get("state"), Patrol.State.STAGGER)
-		assert_eq(foe.get("health"), Patrol.MAX_HEALTH - (1 if held else 0))
-
-
-func test_a_shot_sent_back_is_twice_as_hard() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.BITE] if held else [])
-		var foe := _foes()[0]
-		var shot := FoeProjectile.new()
-		shot.level = _game.level
-		shot.reflected = true
-		shot.position = foe.position - Vector2(0.0, 10.0)
-		_game.entities().add_child(shot)
-		await _frames(2)
-		assert_eq(foe.is_alive(), not held)
-
-
-func test_a_dive_kick_wounds_only_with_the_gift() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.HEEL] if held else [])
-		var foe := _foes()[0]
-		await _meet(foe, Vector2(-6.0, -8.0), Player.State.DIVE_KICK)
-		assert_eq(foe.get("health"), Patrol.MAX_HEALTH - (1 if held else 0))
-	_foes()[0].set("health", 1)
-	_game.player.state = Player.State.DIVE_KICK
-	_game.rules.kicked(_foes()[0])
-	assert_eq(_game.ways.words().back()["word"], "KICKED")
-	_foes()[0].finish(0.0)
-	assert_eq(_game.ways.words().back()["word"], "CUT", "and the next is a cut again")
-
-
-func test_two_ways_are_fury_only_with_the_gift() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.TEMPER] if held else [])
-		var foes := _foes()
-		for i: int in 2:
-			foes[i].struck_by = Foe.Blow.PLUNGE if i == 1 else Foe.Blow.SWORD
-			foes[i].finish(foes[i].position.x - 5.0)
-		assert_eq(_game.ways.is_furious(), held)
-
-
-func test_an_execution_heals_only_with_the_gift() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.FEAST] if held else [])
-		_game.player.health = 1
-		_game.ways.set("_furious", true)
-		var foe := _foes()[0]
-		_game.ways.land(foe, Foe.Blow.SWORD, foe.position.x - 5.0)
-		assert_eq(_game.player.health, 2 if held else 1)
-
-
-func test_a_thrown_sword_comes_back_off_the_first_and_finds_the_second() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.SKIP] if held else [])
-		var foes := _foes()
-		var middle := foes[1].position
-		foes[0].position = middle - Vector2(50.0, 0.0)
-		foes[1].position = middle + Vector2(20.0, 0.0)
-		_game.player.put_at(middle + Vector2(120.0, 0.0)) # out of its way
-		_game.player.set_physics_process(true)
-		_game.player.moves.blade.launch(middle - Vector2(0.0, 12.0), 1)
-		await _frames(50)
-		assert_eq(foes[1].get("health"), Patrol.MAX_HEALTH - 1, "once, though it was inside him")
-		assert_eq(foes[0].get("health"), Patrol.MAX_HEALTH - (1 if held else 0))
-
-
-func test_thrown_from_inside_him_it_still_hits_him_once() -> void:
-	await _play([Gifts.SKIP])
-	var foe := _foes()[1]
-	_game.player.put_at(foe.position)
-	_game.player.set_physics_process(true)
-	_game.player.moves.blade.launch(foe.position - Vector2(0.0, 12.0), 1)
-	await _frames(40)
-	assert_eq(foe.get("health"), Patrol.MAX_HEALTH - 1)
-
-
-func test_he_catches_it_on_its_way_back_where_he_stands() -> void:
-	for held: bool in [false, true]:
-		await _play([Gifts.SKIP] if held else [])
-		var foe := _foes()[1]
-		_game.player.put_at(foe.position - Vector2(40.0, 0.0))
-		_game.player.facing = 1
-		_game.player.set_physics_process(true)
-		_game.player.moves.blade.launch(_game.player.moves.hand(), 1)
-		await _frames(4)
-		assert_false(_game.player.moves.armed(), "not on the way out")
-		await _frames(36)
-		assert_eq(foe.get("health"), Patrol.MAX_HEALTH - 1)
-		assert_eq(_game.player.moves.armed(), held)
-
-
-func test_it_skips_off_stone_once_and_only_once() -> void:
-	var data := AsciiLevel.new()
-	data.parse("; Walls\n\n\n#   @  D  #\n###########\n")
-	var level := (load("res://scenes/game.tscn") as PackedScene).instantiate() as Game
-	level.level_source = data
-	add_child_autofree(level)
-	await _frames(3)
-	var blade := PrinceBlade.new()
-	blade.skips = 1
-	blade.launch(Vector2(88.0, 40.0), 1)
-	var turned := 0
-	var way := blade.direction
-	for _i: int in 90:
-		blade.step(1.0 / 60.0, level.level, Vector2(88.0, 400.0))
-		if blade.direction != way:
-			way = blade.direction
-			turned += 1
-	assert_eq(turned, 1)
-	assert_true(blade.is_loose(), "and then it falls")
-
-
-## --- losing them --------------------------------------------------------------
-
-func test_a_death_takes_them_all() -> void:
-	DeathWatch.expect_deaths(1)
-	await _play([Gifts.SKIP, Gifts.HEEL])
-	assert_eq(_game.player.moves.blade.skips, 1)
-	_game.teeth.carried = 4
-	_game.player.kill()
-	assert_eq(_game.gifts.held().size(), 0)
-	assert_eq(_game.teeth.carried, 0)
-	assert_eq(_game.player.moves.blade.skips, 0)
-	assert_eq(_game.hud.lesson_line(), "YOUR GIFTS ARE GONE")
-
-
-func test_one_death_a_ruin_is_forgiven() -> void:
-	DeathWatch.expect_deaths(3)
-	await _play([Gifts.MERCY, Gifts.HEEL])
-	_game.teeth.carried = 4
-	_game.player.kill()
-	assert_true(_game.gifts.has(Gifts.HEEL))
-	assert_eq(_game.teeth.carried, 4, "and what he carried with them")
-	_game._respawn()
-	_game.gifts.enter_ruin()
-	_game.player.kill()
-	assert_true(_game.gifts.has(Gifts.HEEL), "another ruin, another opinion")
-	_game._respawn()
-	_game.player.kill()
-	assert_eq(_game.gifts.held().size(), 0)
 
 
 ## --- between two ruins --------------------------------------------------------
@@ -352,4 +164,4 @@ func test_the_words_fit_beside_the_thumb_on_the_narrowest_phone() -> void:
 	var wide := 240.0 - PauseMenu.JUMP_CORNER - room.position.x - 24.0
 	for gift: StringName in Gifts.ALL:
 		assert_lt(UiFont.width(Gifts.NAMES[gift], UiFont.Cut.TEXT), wide, gift)
-		assert_lt(UiFont.width(Gifts.WORDS[gift], UiFont.Cut.MICRO), wide, gift)
+		assert_lt(UiFont.width(Gifts.words(gift), UiFont.Cut.MICRO), wide, gift)

@@ -122,3 +122,11 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] You die and they are all gone: do you start again, or put the phone away?
 - [ ] Skipping Blade: do you catch it, and does it feel like your doing?
 - [ ] Is RESTART RUIN used to get out of dying? (It keeps the gifts.)
+
+## The other gifts and the curses (session U4)
+
+- [ ] Would you ever take a curse? Which one, and how deep in the descent?
+- [ ] Cursed Edge: is one heart each tense, or just short?
+- [ ] Hush Money: did you notice that teeth were paid and not a heart?
+- [ ] Sweet Tooth: does it take the fun out of going back for them?
+- [ ] Five gifts in: do you still know what you hold? Does the pause menu help?

@@ -550,12 +550,15 @@ func _complete() -> void:
 
 
 ## A foe or a mechanism hurt the prince. The frame is held only when it landed:
-## damage() answers false while he cannot be hurt.
+## false while he cannot be hurt.
 func harm(hearts: int, from_x: float) -> bool:
-	var dealt := player.damage(hearts, from_x)
-	if dealt:
-		Flow.hitstop(self, Flow.HURT_FRAMES * Flow.FRAME)
-	return dealt
+	if not player.can_be_hurt():
+		return false
+	var before := player.health
+	player.damage(rules.cost_of(hearts), from_x)
+	rules.hurt(before)
+	Flow.hitstop(self, Flow.HURT_FRAMES * Flow.FRAME)
+	return true
 
 
 func _restart() -> void:
@@ -672,7 +675,7 @@ func _on_died() -> void:
 ## `refill` marks the level starting over -- a restart or a respawn -- which
 ## the HUD takes silently rather than as a gain or a loss.
 func _update_hud(refill: bool = false) -> void:
-	hud.update_model(player.health, Tuning.MAX_HEALTH, relics, relics_total, refill)
+	hud.update_model(player.health, player.max_health, relics, relics_total, refill)
 
 
 ## --- checkpoints ------------------------------------------------------------
