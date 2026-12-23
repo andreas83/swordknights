@@ -1,6 +1,6 @@
 # A server to meet on
 
-**A plan. Nothing here is built or running.** Asked for by the owner on
+**S1 is built; nothing is running.** Asked for by the owner on
 2026-12-23: a server other players can connect to, and duel somebody, one against
 one. How a duel travels between two machines is [`netplay.md`](netplay.md); this
 page is about the third machine.
@@ -28,7 +28,7 @@ server**, one that runs the fights.
 
 A duel sends about 8.5 kB/s one way and 0.7 kB/s the other. A hundred duels at once
 are then about 0.9 MB/s in and as much out. The relay's own use of processor and
-memory has not been measured; S1 does that.
+memory is measured below.
 
 ```
 player A ──wss──┐
@@ -39,26 +39,37 @@ player B ──wss──┘
 The web server in front holds the certificate, which a browser insists on, and is
 the only thing the internet can reach.
 
-## What the relay lacks today
+## What protects it
 
-| Missing | Why it matters | Where it goes |
+Built in S1: `scripts/net/relay_guard.gd` holds the numbers, `scripts/net/rendezvous.gd`
+acts on them, and whoever goes over one is cut off without a word.
+
+| Against | Limit | Where |
 |---|---|---|
-| listens on every interface | it would be reachable past the web server | relay: `--bind`, local by default |
-| no limit on messages per connection | one player can flood another | relay: a budget a second, then disconnected |
-| no limit on connections in all | memory | relay: a fixed number |
-| no limit per address | behind a web server the relay sees only that server | the web server |
-| codes can be guessed: 29⁴, about 700,000 | walking into a friend's room | relay: few wrong codes, then disconnected |
-| connections that never open or join a room | they stay for ever | relay: a deadline |
-| no way to see whether it is well | nobody notices when it is down | relay: one line of counts a minute |
-| prints one line for every arrival | the log grows with an attacker | relay: counts only |
+| being reached past the web server | listens to this computer only, unless `--bind` says otherwise | relay |
+| a flood | 150 messages and 32 kB a second, over double what a duel sends; bursts of 15 seconds' worth, because a bad line delivers in lumps | relay |
+| one message too large | 4 kB; a snapshot is under 300 bytes | relay |
+| too many at once | 240 connections, 120 duels | relay |
+| guessing codes (29⁴, about 700,000) and rubbish | the fifth ends it | relay |
+| arriving and doing nothing | 15 seconds to take a room | relay |
+| falling silent in a duel | 15 seconds | relay |
+| not reading | 32 kB unread | relay |
+| a log an attacker can fill | one line of counts a minute, none when nothing happened | relay |
+| many connections from one address | behind a web server the relay sees only that server | **the web server, S3** |
+
+**Measured** with `tools/relay_load.gd`, relay and players on one computer. A hundred
+duels beside floods, guessers and rubbish: nothing lost, nothing out of turn, half of all
+messages through in 15 ms and 99 of 100 in 19, most of which is the measuring programs'
+own frames. Two hundred: still nothing lost, but a whole processor core and 46 ms. So the
+limit is 120. About 200 MB of memory.
 
 **No password in the app.** Anything shipped in the app can be read out of it, so
 it would stop nobody. The limits above are the protection.
 
 ## The sessions
 
-**S1 — A relay that can stand in the open.** The table above, each limit with a
-test seen to fail; a load tool that plays 200 duels at a relay on the same
+**S1 — A relay that can stand in the open.** *Built 2026-12-23.* The table above, each limit with a
+test seen to fail; a load tool that plays many duels at a relay on the same
 computer, and the measured use. *Done when:* a peer that floods, stalls, guesses
 or sends rubbish is gone within seconds and a duel beside it loses no frame.
 
@@ -84,8 +95,8 @@ is what makes strangers in different countries worth pairing. The largest of the
 five; S1 to S4 are complete without it.
 
 Updating: **a new protocol version cuts old apps off from new ones.** They are
-told so and never paired. The relay itself passes any version on, so it need
-not change with the game.
+told so and never paired. The relay reads room messages of any version, answers in the
+same one and passes everything else on, so it need not change with the game.
 
 ## Privacy, before S3 goes live
 

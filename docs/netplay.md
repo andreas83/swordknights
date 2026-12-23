@@ -428,9 +428,12 @@ Start the relay anywhere both players can reach — a cheap VPS, or your own
 machine with one forwarded port:
 
 ```bash
-godot --headless --path . res://scenes/rendezvous.tscn -- --port 45678
-# rendezvous listening on port 45678 — room codes are 4 characters
+godot --headless --path . res://scenes/rendezvous.tscn -- --port 45678 --bind '*'
+# rendezvous listening on * port 45678 — room codes are 4 characters
 ```
+
+Without `--bind '*'` it listens to its own computer only, which is right behind a web
+server and useless without one.
 
 Then, in the game: **Relay:** → type the relay's address (`ws://your.host:45678`,
 or `wss://…` behind a TLS terminator — a page served over HTTPS may only open a
@@ -447,7 +450,8 @@ duelling — it reads only the `ROOM_*` messages and forwards everything else
 untouched, including messages from protocol versions it has never heard of.
 
 Rooms are capped, expire after ten minutes unused, and close when the host
-leaves (the authoritative simulation was there).
+leaves (the authoritative simulation was there). Whoever floods, guesses at codes, falls
+silent or stops reading is cut off; the limits are in [`server.md`](server.md).
 
 ---
 

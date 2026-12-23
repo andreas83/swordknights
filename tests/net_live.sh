@@ -38,9 +38,9 @@ OLD_PORT="${OLD_PORT:-45680}"
 STRIP_PORT="${STRIP_PORT:-45681}"
 FRAMES="${FRAMES:-300}"
 # Two looks that are nobody's default, so a fallback cannot pass for arrival.
-HOST_LOOK="figure=heroine,outfit=saffron,accent=pale,hair=gold,skin=copper"
-GUEST_LOOK="figure=prince,outfit=wine,accent=ink,hair=chestnut,skin=umber"
-DEFAULT_LOOK="figure=prince,outfit=crimson,accent=gold,hair=raven,skin=amber"
+HOST_LOOK="figure=stick,outfit=saffron,skin=copper,hat=none"
+GUEST_LOOK="figure=stick,outfit=wine,skin=umber,hat=none"
+DEFAULT_LOOK="figure=stick,outfit=crimson,skin=crimson,hat=none"
 fail=0
 
 cleanup() {
@@ -188,7 +188,7 @@ same strip_guest strip "well" "the guest was moved onto the host's strip"
 
 echo
 echo "  relay said:"
-sed -n 's/^/       /p' "$WORK/relay.log" | grep -E "room|peer" | head -8
+sed -n 's/^/       /p' "$WORK/relay.log" | grep "rendezvous" | head -8
 
 echo
 if [ "$fail" -eq 0 ]; then

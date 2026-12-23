@@ -640,5 +640,24 @@ line round them. China's fighters are too small to play on a phone from that far
 **Not verified.** The test from the bible: whether somebody puts them in the order of their
 years without being told. And they are stills; none of them has been moved yet.
 
-**For the owner.** Yes, no or change, for each. Without an answer the Comic comes first, after
-the server.
+**The owner's answer, the same evening.** Yes to the Comic, China, Egypt, City Night and the
+Moon. No to Underwater. The Lake has to change: figures and scene "must be highest,
+ultrarealistic movie theater like".
+
+## S1 — A relay that can stand in the open (2026-12-23)
+
+**Built.** Limits on everything a stranger can do to the relay, a log of counts only, and
+a load tool. The table and the numbers are in [`server.md`](server.md).
+
+**Found by building.** The plan said the relay carries any version of the game. It did not:
+a room asked for in another version was dropped in silence, so the next protocol bump would
+have locked everybody out who had not updated, or everybody who had.
+
+**Found by measuring.** Two hundred duels fill a core. The plan's number was a guess; the
+limit is now 120, which is what stays quick.
+
+**Checked.** 23 tests, over real sockets where it matters, each limit broken on purpose
+once. One of them had been green for the wrong reason: the player who stopped reading was
+cut off for his silence.
+
+**Not verified.** Anything over a real network, and the limit per address, which is S3's.
