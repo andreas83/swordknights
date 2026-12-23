@@ -149,6 +149,10 @@ var menu: PauseMenu
 var pause := GamePause.new(self)
 
 
+func _exit_tree() -> void:
+	Realm.leave()
+
+
 func _ready() -> void:
 	var data := level_source if level_source != null else AsciiLevel.from_file(level_path)
 	if data == null:
@@ -160,6 +164,7 @@ func _ready() -> void:
 	for problem: String in data.problems + EntityRegistry.problems_in(data):
 		push_warning("%s: %s" % [data.name, problem])
 
+	Realm.enter(Realm.of(data))
 	level.build(data)
 	_checkpoint_cells = checkpoint_cells(data)
 	var order: PackedStringArray = data.directive("checkpoints").get("args", PackedStringArray())

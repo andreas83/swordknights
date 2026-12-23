@@ -230,7 +230,7 @@ func _stomp_hit(foe: Foe, outcome: Foe.Outcome) -> void:
 		GameAudio.cue(foe.wound_voice(), {"pitch": 0.9})
 		# --- feel/flow (additive) ---
 		_game.impact(foe.global_position, Flow.STOMP_FRAMES, 2.6, 0.8)
-	_game.player.velocity.y = -Tuning.JUMP_SPEED * Tuning.STOMP_BOUNCE
+	_game.player.velocity.y = -Realm.jump_speed * Tuning.STOMP_BOUNCE
 
 
 ## A plunge found a foe: the whole fall is behind this one, so it is the

@@ -58,8 +58,8 @@ const RIG_POINTS: Array[StringName] = [
 ## How far through a running jump's flip the body is, 0 to 1, from its
 ## vertical speed (+ is down).
 static func flip_progress(fall_speed: float) -> float:
-	var span := 2.0 * Tuning.JUMP_SPEED * FLIP_DONE
-	return clampf((fall_speed + Tuning.JUMP_SPEED) / span, 0.0, 1.0)
+	var span := 2.0 * Realm.jump_speed * FLIP_DONE
+	return clampf((fall_speed + Realm.jump_speed) / span, 0.0, 1.0)
 
 
 ## The turn about the waist for a state, in radians (+ is a front flip).

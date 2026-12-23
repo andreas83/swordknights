@@ -7,6 +7,14 @@ const BOX := Vector2(46.0, 15.0)
 
 var design: ComicDesign
 
+var _had_star := false
+
+
+func is_moving() -> bool:
+	var had := _had_star
+	_had_star = design.star_left > 0.0
+	return had or _had_star
+
 
 func draw(hud: Hud, content: Rect2) -> void:
 	var at := content.position

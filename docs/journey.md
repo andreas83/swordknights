@@ -202,3 +202,17 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
   it. A kick opens him for one wound; so do a plunge and his back.
 - **No display.** Hearts lost are red marks on the prince. The camera stands far off and comes
   closer when somebody is near enough to fight.
+
+## What the Moon settled
+
+- **A realm is one line in the level** (`;! realm moon`) and four numbers: pull, jump, top
+  speed down, and whether a fall kills. Running, reach and warnings are the same everywhere.
+  `Tuning` still derives the grammar, and the proof takes the realm of the level it is given.
+- **A third of the weight, not a sixth.** A sixth would be true and three seconds in the air.
+  A hop is three tiles, a ledge grab five, a running jump eight.
+- **White is solid, an outline is not.** That is how a platform differs from an arch.
+- **What builds itself is stone the whole time** and whole before he can reach it.
+- **The voice says how many hearts are left**, in words, and nothing talks over that.
+- **The astronaut leaps** at whoever is far off, warns for longer than a guard, never jumps
+  into a hole, and kneels afterwards.
+- **Gerald's two last endings** are a blow and no blow. Both stand in the cabinet.

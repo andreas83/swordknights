@@ -47,6 +47,8 @@ const CAUSES: Dictionary = {
 		"THE PEN IS RUNNING DRY."]},
 	"monk": {"name": "MONKS", "says": ["THE MONK DID NOTHING.", "THE MONK DID NOTHING AGAIN.",
 		"HE IS ONLY STANDING THERE."]},
+	"astronaut": {"name": "ASTRONAUTS", "says": ["SOMEBODY WAS GLAD TO SEE HIM.",
+		"VERY GLAD TO SEE HIM.", "HE COULD HAVE WAVED FIRST."]},
 	"eclipse": {"name": "THE KING", "says": ["DIED WELL. STILL DIED.", "THE KING WAS POLITE ABOUT IT.",
 		"THEY ARE ON FIRST NAMES."]},
 	CPU: {"name": "ARITHMETIC", "says": ["LOST TO A SUM.", "THE SUM CHECKS OUT.",

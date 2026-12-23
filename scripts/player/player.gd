@@ -245,7 +245,7 @@ func evades(from_x: float) -> bool:
 ## is the stomp with the sword in it. It comes out as a jump the player can
 ## steer, so a second plunge is a decision and not a bounce.
 func rebound() -> void:
-	velocity.y = -Tuning.JUMP_SPEED * Tuning.STOMP_BOUNCE
+	velocity.y = -Realm.jump_speed * Tuning.STOMP_BOUNCE
 	_enter(State.JUMP)
 
 
@@ -360,7 +360,7 @@ func _update_free(delta: float) -> void:
 	if can_jump and _jump_buffer > 0.0:
 		_jump_buffer = 0.0
 		_coyote = 0.0
-		velocity.y = -Tuning.JUMP_SPEED
+		velocity.y = -Realm.jump_speed
 		_enter(State.JUMP)
 		jumped.emit()
 
@@ -647,7 +647,9 @@ func _apply_gravity(delta: float) -> void:
 	# Reduced gravity near the apex keeps mid-air steering readable.
 	var near_apex := absf(velocity.y) < Tuning.APEX_THRESHOLD and not is_grounded()
 	var scale := Tuning.APEX_GRAVITY_SCALE if near_apex else 1.0
-	velocity.y = minf(velocity.y + BodyGravity.of(self) * scale * delta, Tuning.MAX_FALL_SPEED)
+	# A plunge or a kick is already faster down than a fall may get here, and stays so.
+	var limit := maxf(velocity.y, Realm.max_fall)
+	velocity.y = minf(velocity.y + BodyGravity.of(self) * scale * delta, limit)
 
 
 func _on_touch_ground(impact: float) -> void:

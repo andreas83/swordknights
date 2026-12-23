@@ -148,3 +148,11 @@ Title screen, SECOND JOURNEY, then I.
 - Did you see the wind coming before it pushed you? Did you find out that down holds?
 - How many tries until the monk: did you find the kick, the plunge or his back?
 - Without hearts on the screen: did you know how many you had left?
+
+## The Moon (second journey)
+
+- The jump: free, or like waiting? It is a third of the weight.
+- Did you trust the platforms while they were still coming together?
+- The astronaut's leap: did you see it start, and did you find an answer?
+- Read what the voice says while fighting. Do you notice when it tells you your hearts?
+- At the end: did you understand that Gerald is waiting for you to decide?

@@ -49,9 +49,12 @@ func _think() -> int:
 		_hold -= 1
 		if _over_a_monk():
 			return BIT_DOWN | BIT_ATTACK
+		if _hold <= 0 and _is_over_the_last_of_it(him.position):
+			return BIT_LEFT if him.velocity.x > 4.0 else 0
 		return BIT_RIGHT | (BIT_JUMP if _hold > 0 else 0)
 	var foe := _in_the_way()
 	if foe != null and not peaceful:
+		_stuck = 0
 		return _fight(foe)
 	var ahead := him.position + Vector2(7.0, 0.0)
 	# At the very lip: the widest gap takes all of the floor there is.
@@ -60,10 +63,19 @@ func _think() -> int:
 		if over and _soft_landing(ahead):
 			return BIT_RIGHT
 		if _before & BIT_JUMP == 0 and _stuck != 41:
-			_hold = 26
+			_hold = _long()
 			_stuck = 0
 			return BIT_RIGHT | BIT_JUMP
 	return BIT_RIGHT
+
+
+## In the air over something to land on, which ends before he would.
+func _is_over_the_last_of_it(at: Vector2) -> bool:
+	for down: int in range(0, 14):
+		var row := at + Vector2(0.0, 4.0 + down * TILE)
+		if _holds(row):
+			return not _holds(row + Vector2(22.0, 0.0)) and not _holds(row + Vector2(22.0, -TILE))
+	return false
 
 
 func _in_the_way() -> Foe:
@@ -73,7 +85,9 @@ func _in_the_way() -> Foe:
 		if foe == null or foe.level != game.level or not foe.is_alive():
 			continue
 		var off := foe.global_position - game.player.position
-		if absf(off.x) < NEAR and absf(off.y) < 12.0 and (best == null
+		# Somebody wounded is thrown up, and where little pulls he stays up a while.
+		var level_with := 12.0 if foe.is_on_floor() else 50.0
+		if absf(off.x) < NEAR and absf(off.y) < level_with and (best == null
 				or absf(off.x) < absf(best.global_position.x - game.player.position.x)):
 			best = foe
 	return best
@@ -91,12 +105,14 @@ func _fight(foe: Foe) -> int:
 		if gap > 26.0:
 			return toward
 		if _before & BIT_JUMP == 0:
-			_hold = 26
+			_hold = _long()
 		return toward | BIT_JUMP
 	var guard := foe as Patrol
 	if guard != null and guard.state == Patrol.State.WINDUP:
 		return BIT_UP | BIT_ATTACK if guard.windup_time() - guard.state_time < 0.06 else 0
 	if guard != null and guard.state == Patrol.State.STRIKE:
+		return 0
+	if foe.global_position.y < him.position.y - 14.0:
 		return 0
 	if gap < 12.0:
 		return BIT_ATTACK
@@ -111,6 +127,11 @@ func _over_a_monk() -> bool:
 			if absf(off.x) < 7.0 and off.y > 14.0 and off.y < 70.0:
 				return true
 	return false
+
+
+## Held until past the top, wherever that is: a jump let go of early is a short one.
+func _long() -> int:
+	return ceili(Tuning.jump_airtime() * 0.55 * 60.0)
 
 
 func _wall(at: Vector2) -> bool:

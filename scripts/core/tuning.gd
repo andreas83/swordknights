@@ -315,8 +315,8 @@ const TILE := 16.0
 
 static func max_jump_rise() -> float:
 	## Apex height of a standing jump, including the reduced apex gravity.
-	var full := (JUMP_SPEED * JUMP_SPEED) / (2.0 * GRAVITY)
-	var apex_bonus := (APEX_THRESHOLD * APEX_THRESHOLD) / (2.0 * GRAVITY) \
+	var full := (Realm.jump_speed * Realm.jump_speed) / (2.0 * Realm.gravity)
+	var apex_bonus := (APEX_THRESHOLD * APEX_THRESHOLD) / (2.0 * Realm.gravity) \
 		* (1.0 / APEX_GRAVITY_SCALE - 1.0)
 	return full + apex_bonus
 
@@ -355,14 +355,14 @@ static func platform_step_tiles() -> int:
 ## is the same class of mistake as rounding a grab reach the wrong way.
 static func jump_airtime() -> float:
 	var dt := 1.0 / 60.0
-	var velocity := -JUMP_SPEED
+	var velocity := -Realm.jump_speed
 	var height := 0.0
 	var frames := 0
 	while frames < 600:
 		frames += 1
 		var near_apex := absf(velocity) < APEX_THRESHOLD
 		var scale := APEX_GRAVITY_SCALE if near_apex else 1.0
-		velocity = minf(velocity + GRAVITY * scale * dt, MAX_FALL_SPEED)
+		velocity = minf(velocity + Realm.gravity * scale * dt, Realm.max_fall)
 		height += velocity * dt
 		if height >= 0.0:
 			break
@@ -402,13 +402,13 @@ static func gap_tiles() -> int:
 ## on the way up as it gives back on the way down — so this is exactly
 ## JUMP_SPEED, independent of APEX_THRESHOLD and APEX_GRAVITY_SCALE.
 static func flat_jump_land_speed() -> float:
-	return minf(JUMP_SPEED, MAX_FALL_SPEED)
+	return minf(Realm.jump_speed, Realm.max_fall)
 
 
 ## Landing speed for a jump that comes down `tiles` lower than it started.
 static func land_speed_after_drop(tiles: float) -> float:
-	var v2 := JUMP_SPEED * JUMP_SPEED + 2.0 * GRAVITY * tiles * TILE
-	return minf(sqrt(v2), MAX_FALL_SPEED)
+	var v2 := Realm.jump_speed * Realm.jump_speed + 2.0 * Realm.gravity * tiles * TILE
+	return minf(sqrt(v2), Realm.max_fall)
 
 
 ## --- the fatal fall ----------------------------------------------------------
@@ -426,7 +426,7 @@ static func fatal_fall_height() -> float:
 ## comparison: the player dies by it and the proof prunes by it, so they
 ## cannot disagree about where the line is.
 static func is_fatal_fall(height: float) -> bool:
-	return height >= fatal_fall_height() - FALL_SLACK
+	return Realm.falls_kill and height >= fatal_fall_height() - FALL_SLACK
 
 
 ## How far a body falls from rest before it reaches MAX_FALL_SPEED, in pixels.
@@ -439,9 +439,9 @@ static func terminal_fall_height() -> float:
 	var dt := 1.0 / 60.0
 	var velocity := 0.0
 	var height := 0.0
-	while velocity < MAX_FALL_SPEED:
+	while velocity < Realm.max_fall:
 		var scale := APEX_GRAVITY_SCALE if absf(velocity) < APEX_THRESHOLD else 1.0
-		velocity = minf(velocity + GRAVITY * scale * dt, MAX_FALL_SPEED)
+		velocity = minf(velocity + Realm.gravity * scale * dt, Realm.max_fall)
 		height += velocity * dt
 	return height
 
@@ -497,5 +497,5 @@ static func roll_distance() -> float:
 ## 0 for a weightless touchdown, 1 for the hardest landing the game can
 ## produce. The art and the dust both scale off this so they agree.
 static func impact_weight(impact_speed: float) -> float:
-	var span := maxf(1.0, MAX_FALL_SPEED - flat_jump_land_speed() * 0.5)
+	var span := maxf(1.0, Realm.max_fall - flat_jump_land_speed() * 0.5)
 	return clampf((impact_speed - flat_jump_land_speed() * 0.5) / span, 0.0, 1.0)

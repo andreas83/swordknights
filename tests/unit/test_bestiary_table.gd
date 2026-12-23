@@ -65,6 +65,12 @@ const TABLE := {
 		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["windup_time"],
 	},
+	"astronaut": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
 	# He has no live window: what he sets against the prince is a hand on the chest.
 	"monk": {
 		"blows": {"SWORD": false, "PLUNGE": true, "STOMP": true, "THROWN": false,
@@ -154,7 +160,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 54, "nine foes, six blows")
+	assert_eq(cells, 60, "ten foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a

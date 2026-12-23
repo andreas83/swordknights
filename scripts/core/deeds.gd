@@ -21,6 +21,9 @@ const SECTION := "deeds"
 ## Gerald got back to his body, and Gerald went down the well (Gerald).
 const GERALD_HOME := "gerald_home"
 const GERALD_WELL := "gerald_well"
+## On the Moon he was sent home, and on the Moon he was left (MoonGerald).
+const GERALD_EARTH := "gerald_earth"
+const GERALD_ORBIT := "gerald_orbit"
 ## The goose was beaten (Goose).
 const GOOSE := "goose"
 ## The doves held a funeral, and the doves were given a relic (DoveQuarrel).
@@ -37,7 +40,7 @@ const TEA := "tea"
 ## All of them, in the order they stand on the cabinet's shelf (CabinetShelf).
 const ALL: Array[String] = [
 	CABINET, GERALD_HOME, GERALD_WELL, GOOSE, STRIKE,
-	DOVES_FUNERAL, DOVES_FORGIVEN, HONK, FRIDAY, TEA,
+	DOVES_FUNERAL, DOVES_FORGIVEN, HONK, FRIDAY, TEA, GERALD_EARTH, GERALD_ORBIT,
 ]
 
 

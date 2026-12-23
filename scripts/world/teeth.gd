@@ -250,7 +250,7 @@ func _come(tooth: Dictionary, to: Vector2, delta: float) -> bool:
 
 func _fly(tooth: Dictionary, delta: float) -> void:
 	var velocity: Vector2 = tooth["velocity"]
-	velocity.y += GRAVITY * delta
+	velocity.y += GRAVITY * Realm.share() * delta
 	var at: Vector2 = tooth["at"]
 	var next := at + velocity * delta
 	if _game.level.is_solid_at(Vector2(next.x, at.y)):

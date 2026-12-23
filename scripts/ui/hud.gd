@@ -241,6 +241,8 @@ func set_overlay(title: String, subtitle: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if skin != null and skin.is_moving():
+		queue_redraw()
 	if title_showing():
 		_title_time += delta
 		var held_on := _title_time >= CARD_READ and _holding_to_play()

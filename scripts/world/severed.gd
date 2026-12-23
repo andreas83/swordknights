@@ -100,7 +100,7 @@ func fly(kind_at: Callable, from: Vector2, velocity: Vector2, spin: float) -> vo
 					return
 				speed.x = 0.0
 		else:
-			speed.y = minf(speed.y + GRAVITY * DT, MAX_FALL)
+			speed.y = minf(speed.y + GRAVITY * Realm.share() * DT, MAX_FALL)
 		var next := at + speed * DT
 		var side := signf(speed.x) * radius
 		if speed.x != 0.0 and kind_at.call(Vector2(next.x + side, at.y)) == Tiles.Kind.SOLID:

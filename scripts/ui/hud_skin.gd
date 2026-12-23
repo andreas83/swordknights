@@ -12,6 +12,12 @@ func draw(_hud: Hud, _content: Rect2) -> void:
 	pass
 
 
+## Whether what draw() shows is changing by itself. The Hud is otherwise drawn when it is
+## told something, and a line that types itself would stop in the middle.
+func is_moving() -> bool:
+	return false
+
+
 ## The card a level opens on, in `band` (Hud.card() has its words). False leaves it to
 ## the game's own.
 func draw_card(_hud: Hud, _band: Rect2, _alpha: float) -> bool:

@@ -9,6 +9,8 @@ extends RefCounted
 ## as "not worked out yet" and answered with `Tuning.GRAVITY`, which is what
 ## `default_gravity` is generated from (tools/configure_project.gd).
 ##
+## The engine is told of one gravity, the Earth's; another place (Realm) is that, scaled.
+##
 ## A gravity Area2D is not felt here: the prince and the foes are on no
 ## collision layer, and the engine only pulls a body an area can see
 ## (docs/architecture.md, "Fixed timestep").
@@ -19,4 +21,4 @@ extends RefCounted
 
 static func of(body: CharacterBody2D) -> float:
 	var pull := body.get_gravity().y
-	return Tuning.GRAVITY if is_zero_approx(pull) else pull
+	return Realm.gravity if is_zero_approx(pull) else pull * Realm.share()

@@ -442,6 +442,11 @@ class Solver extends RefCounted:
 	var _half: float
 	var _body: float
 	var _tile: float
+	## What pulls him down in this level (Realm), whatever is on while it is proved.
+	var _pull: float
+	var _jump: float
+	var _max_fall: float
+	var _falls_kill: bool
 	# --- mechanisms --- null for a level without any. The flags as authored,
 	# and the flags under each channel mask the search has met.
 	var _model: ReachModel = null
@@ -461,6 +466,11 @@ class Solver extends RefCounted:
 		_half = Tuning.BODY_WIDTH * 0.5
 		_body = Tuning.BODY_HEIGHT
 		_tile = Tuning.TILE
+		var realm: Dictionary = Realm.ALL[Realm.of(level)]
+		_pull = realm["gravity"]
+		_jump = realm["jump"]
+		_max_fall = realm["fall"]
+		_falls_kill = realm["kills"]
 
 		flags.resize(cols * rows)
 		for y: int in rows:
@@ -825,7 +835,7 @@ class Solver extends RefCounted:
 		var cx := float(sx) * _tile + _tile * 0.5 + offset
 		var feet := float(sy + 1) * _tile
 		var vx := v0 * float(dir)
-		var vy := -Tuning.JUMP_SPEED if jump else 0.0
+		var vy := -_jump if jump else 0.0
 		var grounded := not jump
 		var floor_limit := float(rows) * _tile + 64.0
 		# The top of the fall, for the fatal-fall rule: the arc only ever
@@ -851,7 +861,7 @@ class Solver extends RefCounted:
 			if not grounded:
 				var near_apex := absf(vy) < Tuning.APEX_THRESHOLD
 				var scale := Tuning.APEX_GRAVITY_SCALE if near_apex else 1.0
-				vy = minf(vy + Tuning.GRAVITY * scale * DT, Tuning.MAX_FALL_SPEED)
+				vy = minf(vy + _pull * scale * DT, _max_fall)
 
 			# 3. horizontal move, sliding along walls like move_and_slide
 			if not is_zero_approx(vx):
@@ -922,7 +932,7 @@ class Solver extends RefCounted:
 				_probe_ledge(cx, feet, dir if dir != 0 else facing, out)
 
 			if landed:
-				if Tuning.is_fatal_fall(feet - top):
+				if _falls_kill and feet - top >= Tuning.fatal_fall_height() - Tuning.FALL_SLACK:
 					return # ten tiles from the apex: the landing kills the player
 				_offer_stand(floori(cx / _tile), floori(feet / _tile) - 1, out)
 				return

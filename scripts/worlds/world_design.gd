@@ -94,6 +94,11 @@ func on_restart() -> void:
 	blood.clear()
 
 
+## Gerald at the way out of this world.
+func wait_at_the_mirror() -> WorldGerald:
+	return WorldGerald.new()
+
+
 ## What Gerald has to say of the place: at most four short lines.
 func geralds_lines() -> Array[String]:
 	return []
@@ -118,7 +123,7 @@ func _on_entity(node: Node) -> void:
 		mirror.design = self
 		door.add_child(mirror)
 		if not geralds_lines().is_empty():
-			gerald = WorldGerald.new()
+			gerald = wait_at_the_mirror()
 			gerald.name = "GeraldsHead"
 			gerald.design = self
 			gerald.position = Vector2(-WorldGerald.WAITS_AT, 0.0)

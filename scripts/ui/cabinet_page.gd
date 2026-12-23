@@ -13,7 +13,7 @@ extends Control
 
 signal closed()
 
-const COLUMNS := 5
+const COLUMNS := 6
 const COLUMN_WIDTH := 230.0
 const SHELF_TOP := 60.0
 const SHELF_PITCH := 34.0

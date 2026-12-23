@@ -26,6 +26,10 @@ const CARDS: Dictionary = {
 		"hint": "TITLE: LEFT RIGHT LEFT LEFT RIGHT."},
 	Deeds.FRIDAY: {"name": "THE LETTER S", "says": "THE CAT IS NOT SORRY.",
 		"hint": "COME BACK ON AN UNLUCKY DAY."},
+	Deeds.GERALD_EARTH: {"name": "A POSTCARD", "says": "HE SAYS THAT IT RAINED.",
+		"hint": "THE LAST MIRROR, AND A GOOD SWING."},
+	Deeds.GERALD_ORBIT: {"name": "A SMALL MOON", "says": "IT WAVES. NOBODY KNOWS HOW.",
+		"hint": "THE LAST MIRROR. LEAVE HIM BE."},
 	Deeds.TEA: {"name": "A CUP", "says": "IT WENT COLD.",
 		"hint": "TWO CAN ALSO DO NOTHING."},
 }
@@ -76,6 +80,16 @@ static func draw(into: CanvasItem, deed: String, at: Vector2, found: bool) -> vo
 					UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.CENTER, 0.8)
 			else:
 				into.draw_rect(Rect2(at + Vector2(-5.0, -14.0), Vector2(10.0, 14.0)), dark)
+		Deeds.GERALD_EARTH:
+			into.draw_rect(Rect2(at + Vector2(-9.0, -13.0), Vector2(18.0, 12.0)), c.call(Palette.paper))
+			into.draw_rect(Rect2(at + Vector2(4.0, -11.0), Vector2(3.0, 4.0)), c.call(Palette.cloth))
+			for i: int in 3:
+				into.draw_rect(Rect2(at + Vector2(-7.0, -10.0 + 3.0 * i), Vector2(8.0, 1.0)),
+					c.call(Palette.mid))
+		Deeds.GERALD_ORBIT:
+			_oval(into, at + Vector2(0.0, -9.0), Vector2(6.0, 6.0), c.call(Palette.light_soft))
+			_oval(into, at + Vector2(-2.0, -11.0), Vector2(1.5, 1.5), c.call(Palette.mid))
+			into.draw_arc(at + Vector2(0.0, -9.0), 9.5, -0.5, PI * 0.9, 14, c.call(Palette.paper), 1.0)
 		Deeds.TEA:
 			_poly(into, at, [-4, 0, -6, -8, 6, -8, 4, 0], c.call(Palette.paper))
 			into.draw_arc(at + Vector2(6.0, -5.0), 2.5, -PI * 0.5, PI * 0.5, 8,

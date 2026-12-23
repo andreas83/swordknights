@@ -6,6 +6,8 @@ extends Costume
 var style: FigureStyle
 ## Hearts lost, for a world that has no display: a red mark each, on him.
 var wounds := 0
+## The marks are cracks in this tone, where a world's blood would not show on him.
+var crack := Color.TRANSPARENT
 
 
 static func dress(art: PlayerArt, with: FigureStyle) -> WorldCostume:
@@ -48,7 +50,17 @@ func draw_body(art: PlayerArt, pose: Dictionary) -> void:
 		style.stroke(art, points, style.trunk, style.body, style.body_shade, _white(art))
 	drawn = drawn.expand(art._hip).expand(art._shoulder)
 	for i: int in wounds:
+		if crack.a > 0.0:
+			_draw_crack(art, art._chest + Vector2(0.6 - 1.2 * i, 0.4 + 2.8 * i))
+			continue
 		Severed.stump(art, art._chest + Vector2(0.4 - 1.4 * i, 1.0 + 2.6 * i))
+
+
+func _draw_crack(art: PlayerArt, at: Vector2) -> void:
+	art.draw_circle(at, 1.1, crack)
+	for i: int in 5:
+		var out := Vector2.from_angle(TAU * float(i) / 5.0 + 0.4)
+		art.draw_line(at, at + out * (2.6 if i % 2 == 0 else 1.9), crack, 0.7)
 
 
 func draw_head(art: PlayerArt, pose: Dictionary) -> void:

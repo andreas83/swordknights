@@ -330,7 +330,7 @@ func rebound() -> void:
 	var p := _player
 	if p.state != Player.State.DIVE_KICK:
 		return
-	p.velocity = Vector2(-p.facing * Tuning.KICK_RECOIL, -Tuning.JUMP_SPEED * Tuning.STOMP_BOUNCE)
+	p.velocity = Vector2(-p.facing * Tuning.KICK_RECOIL, -Realm.jump_speed * Tuning.STOMP_BOUNCE)
 	p._enter(Player.State.JUMP)
 
 

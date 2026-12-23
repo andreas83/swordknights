@@ -131,6 +131,13 @@ func close_test() -> void:
 		if FileAccess.file_exists(UserData.at(grudge)):
 			DirAccess.remove_absolute(UserData.at(grudge))
 	GameAudio.honks = false
+	if Realm.current != Realm.EARTH:
+		Realm.leave()
+		_report.call(
+			"the test ended in a foreign realm. Gravity is static, so every test after this "
+			+ "one would have jumped in it: free the game it was played in, or call "
+			+ "Realm.leave()."
+		)
 	if not GameTheme.is_reference():
 		GameTheme.reset()
 		_report.call(

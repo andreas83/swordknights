@@ -150,7 +150,7 @@ func leap_off_ladder() -> void:
 	_p._ladder_lockout = Tuning.LADDER_REGRAB_TIME
 	var stride := Tuning.WALK_SPEED if input.walk else Tuning.RUN_SPEED
 	_p.velocity = Vector2(input.axis_x * stride,
-		-Tuning.JUMP_SPEED * Tuning.LADDER_JUMP_SCALE)
+		-Realm.jump_speed * Tuning.LADDER_JUMP_SCALE)
 	if input.axis_x != 0:
 		_p.facing = input.axis_x
 	_p._enter(Player.State.JUMP)

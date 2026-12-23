@@ -703,3 +703,22 @@ breaks on purpose. One was not caught, because the line it broke did nothing; it
 is one instrument and matters most.
 
 **Try on the phone.** Second Journey, II.
+
+## The Moon, playable (2026-12-24)
+
+**Built.** White, black and a third of the weight: jumps of eight tiles, floors that build
+themselves, an astronaut who leaps, blood in round drops that hang, a voice in place of a
+display, and Gerald's last two endings. What it settled is in [`journey.md`](journey.md).
+
+![Four moments of the Moon](moon.png)
+
+**Found by looking.** The voice stopped in the middle of a sentence, because the display is
+only drawn when it is told something. The Comic's star had the same fault.
+
+**Checked.** Finished by the machine player in 45 seconds. 17 new tests, eleven breaks on
+purpose; one got through at first. On Earth every number is what it was.
+
+**Not verified.** Whether floating is fun, and the frame cost of the last pass on a phone.
+No sound of its own: it should be nearly silent, with breath.
+
+**Try on the phone.** Second Journey, VI.

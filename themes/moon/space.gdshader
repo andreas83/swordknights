@@ -1,0 +1,54 @@
+shader_type canvas_item;
+render_mode unshaded;
+// Black, stars, and the Earth: half of it lit, its seas ruled in lines, a thin ring round
+// the half that is not (scripts/worlds/moon/moon_ground.gd). White or black, never between.
+
+uniform vec2 cam = vec2(0.0);
+uniform vec2 view = vec2(320.0, 180.0);
+uniform float seconds = 0.0;
+
+varying vec2 at;
+
+float hash(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - cam;
+}
+
+void fragment() {
+	float white = 0.0;
+	vec2 p = at + cam * 0.04;
+	vec2 cell = floor(p / 13.0);
+	float die = hash(cell);
+	vec2 star = (cell + 0.2 + 0.6 * vec2(hash(cell + 3.0), hash(cell + 9.0))) * 13.0;
+	// There is no air, so they do not twinkle. One in thirty goes out, once in a while.
+	float lit = step(0.72, die) * step(hash(cell + floor(seconds * 0.25 + die * 9.0)), 0.97);
+	white = max(white, lit * step(length(p - star), 0.22 + 0.5 * step(0.95, die)));
+
+	float r = 26.0;
+	vec2 e = (at - vec2(view.x * 0.27, -view.y * 0.24) + cam * vec2(0.006, 0.0)) / r;
+	float d = length(e);
+	if (d < 1.0) {
+		float z = sqrt(1.0 - d * d);
+		float turn = atan(e.x, z) + seconds * 0.02;
+		float land = step(0.53, noise(vec2(turn * 2.2 + 4.0, e.y * 2.6 + 7.0)) * 0.65
+			+ noise(vec2(turn * 6.0, e.y * 7.0)) * 0.35);
+		float day = step(0.0, dot(vec3(e, z), normalize(vec3(-0.75, -0.25, 0.35))));
+		float sea = step(0.5, fract(e.y * r / 1.7));
+		white = day * max(land, sea);
+	}
+	white = max(white, step(abs(d - 1.0) * r, 0.26));
+	COLOR = vec4(vec3(white), 1.0);
+}
