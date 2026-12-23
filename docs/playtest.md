@@ -162,3 +162,19 @@ Title screen, SECOND JOURNEY, then I.
 - Nobody has heard these. Is any of them annoying after two rounds of the loop?
 - The breath on the Moon: company, or in the way?
 - Does the change from the city's music to the world's sound like a cut?
+
+## Find a duel (session S2)
+
+There is no public relay, so this takes a computer with one running, and two windows:
+
+```bash
+godot --headless --path . res://scenes/rendezvous.tscn &
+godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:45678
+```
+
+- [ ] Wait alone for a minute. Do you know what the page is doing, and how to get out?
+- [ ] Fight the computer meanwhile, then start the second window. Do you hear the bell,
+      and do you understand at once that this is now somebody else?
+- [ ] Is it a pity when the computer's duel is cut off in the middle, or a relief?
+- [ ] Close one window at the worst moment you can think of. What does the other one say?
+- [ ] Ten minutes with nobody: it gives up and says so. Too soon, too late?

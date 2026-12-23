@@ -1,7 +1,7 @@
 class_name Rendezvous
 extends Node
-## A tiny WebSocket relay: pairs two players by a four-character room code and
-## forwards bytes between them.
+## A tiny WebSocket relay: pairs two players, by a four-character room code or because
+## both are looking for a duel, and forwards bytes between them.
 ##
 ##     godot --headless --path . res://scenes/rendezvous.tscn -- --port 45678 --bind '*'
 ##
@@ -16,8 +16,8 @@ extends Node
 ##
 ## WHAT IT IS NOT
 ## It is not a game server and it knows nothing about duelling. It reads only
-## the ROOM_* messages in NetProtocol and forwards everything else untouched,
-## so the host-authoritative simulation still runs on one of the two players'
+## the ROOM_* messages, WAIT and PAIRED in NetProtocol and forwards everything else
+## untouched, so the host-authoritative simulation still runs on one of the two players'
 ## machines. The cost is a second hop: round trip becomes player -> relay ->
 ## player, so put the relay somewhere between the two of you.
 ##
@@ -27,6 +27,12 @@ extends Node
 ## stops reading -- is cut off and told nothing, and the other seat hears that the
 ## player left. The log is one line of counts a minute and only when something
 ## happened: no codes, no addresses, and nothing an attacker could make long.
+##
+## TWO WHO DO NOT KNOW EACH OTHER
+## Who says WAIT stands in the WaitingLine, which decides who is paired and who hosts.
+## A duel found there is a room like any other but for its end: nobody can come back to
+## it by its code, which nobody was told, so when one seat leaves the room is closed and
+## the other is told, whichever of them hosted.
 ##
 ## IT OUTLIVES THE GAME'S VERSIONS
 ## Room messages are read whatever version they carry and answered in the same one,
@@ -55,10 +61,11 @@ var port := DEFAULT_PORT
 var bind := LOCAL_ONLY
 
 var _peer: WebSocketMultiplayerPeer
-var _rooms := {} # code -> {host: int, guest: int, opened: float}
+var _rooms := {} # code -> {host: int, guest: int, opened: float, found: bool}
 var _room_of := {} # peer id -> code
 var _version_of := {} # peer id -> the protocol version it speaks
 var _guard := RelayGuard.new()
+var _line := WaitingLine.new()
 var _rng := RandomNumberGenerator.new()
 var _sweep := 0.0
 var _report := 0.0
@@ -113,6 +120,7 @@ func _process(delta: float) -> void:
 		for id: int in _guard.overdue(now()):
 			_cut(id)
 		_collect_idle_rooms()
+		_tend_the_line()
 	_report += delta
 	if _report >= REPORT_SECONDS:
 		_report = 0.0
@@ -128,8 +136,9 @@ func report() -> String:
 	var duels := 0
 	for room: Dictionary in _rooms.values():
 		duels += int(int(room["guest"]) != 0)
-	var line := "rendezvous: %d connected, %d rooms, %d duels, %d messages, %d cut off" % [
-		_guard.connected(), _rooms.size(), duels, _passed_on, _cut_off,
+	var line := ("rendezvous: %d connected, %d waiting, %d rooms, %d duels, "
+		+ "%d messages, %d cut off") % [
+		_guard.connected(), _line.size(), _rooms.size(), duels, _passed_on, _cut_off,
 	]
 	_passed_on = 0
 	_cut_off = 0
@@ -142,7 +151,7 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 	# The second byte is the type in every version. Only the room messages are the
 	# relay's to read; the rest is carried unread, from a room to its other seat.
 	var type := bytes[1] if bytes.size() > 1 else 0
-	if type < NetProtocol.Type.ROOM_OPEN or type > NetProtocol.Type.ROOM_PEER:
+	if type < NetProtocol.Type.ROOM_OPEN or type > NetProtocol.Type.PAIRED:
 		_forward(from, bytes)
 		return
 
@@ -155,34 +164,39 @@ func _handle(from: int, bytes: PackedByteArray) -> void:
 		_open_room(from)
 	elif type == NetProtocol.Type.ROOM_JOIN:
 		_join_room(from, String(message["code"]))
+	elif type == NetProtocol.Type.WAIT:
+		_hear_wait(from, int(message["mark"]))
 	# The other room messages are the relay's to say, and it does not relay them.
 
 
 func _open_room(from: int) -> void:
-	if _room_of.has(from):
-		_leave(from)
+	_leave(from)
 	if _rooms.size() >= MAX_ROOMS:
 		_say(from, NetProtocol.room_error(
 			NetProtocol.RoomError.TOO_MANY_ROOMS, "the relay is full, try later"
 		))
 		return
 
-	var code := ""
-	for i: int in CODE_ATTEMPTS:
-		var candidate := NetProtocol.make_room_code(_rng)
-		if not _rooms.has(candidate):
-			code = candidate
-			break
+	var code := _free_code()
 	if code == "":
 		_say(from, NetProtocol.room_error(
 			NetProtocol.RoomError.TOO_MANY_ROOMS, "could not find a free code"
 		))
 		return
 
-	_rooms[code] = {"host": from, "guest": 0, "opened": now()}
+	_rooms[code] = {"host": from, "guest": 0, "opened": now(), "found": false}
 	_room_of[from] = code
 	_guard.put(from, RelayGuard.Place.WAITING, now())
 	_say(from, NetProtocol.room_ok(code, true))
+
+
+## A code no room has, or "" when none turned up.
+func _free_code() -> String:
+	for i: int in CODE_ATTEMPTS:
+		var candidate := NetProtocol.make_room_code(_rng)
+		if not _rooms.has(candidate):
+			return candidate
+	return ""
 
 
 func _join_room(from: int, raw: String) -> void:
@@ -208,8 +222,7 @@ func _join_room(from: int, raw: String) -> void:
 		_strike(from)
 		return
 
-	if _room_of.has(from):
-		_leave(from)
+	_leave(from)
 	room["guest"] = from
 	_room_of[from] = code
 	_guard.put(from, RelayGuard.Place.DUEL, now())
@@ -218,6 +231,66 @@ func _join_room(from: int, raw: String) -> void:
 	# Both sides are told the room is complete, so neither has to poll for it.
 	_say(from, NetProtocol.room_peer(true))
 	_say(int(room["host"]), NetProtocol.room_peer(true))
+
+
+## --- the line for a duel ------------------------------------------------------
+
+func _hear_wait(from: int, mark: int) -> void:
+	if mark != 0:
+		if _line.has(from):
+			_hear_answer(from, mark)
+		# Else it crossed with the news that somebody was found, and is nothing.
+		return
+	if not _guard.ask_to_wait(from):
+		_cut(from)
+		return
+	_leave(from)
+	_line.join(from, int(_version_of[from]), now())
+	_guard.put(from, RelayGuard.Place.LINE, now())
+	_ask(from)
+
+
+func _hear_answer(from: int, mark: int) -> void:
+	if not _line.answer(from, mark, now()):
+		_strike(from)
+		return
+	_guard.put(from, RelayGuard.Place.LINE, now())
+	if not _line.is_measured(from):
+		_ask(from) # at once: a newcomer is known in a few round trips, not seconds
+		return
+	# Only an answer can make anybody ready, so this is the one place to look.
+	var pair := _line.next_pair(now())
+	if not pair.is_empty():
+		_seat(pair[0], pair[1])
+
+
+## Sends a waiting player a mark to send back. Nobody can guess it, so a round trip can
+## be made to look longer than it is but never shorter.
+func _ask(id: int) -> void:
+	var mark := _rng.randi_range(1, 0x7fffffff)
+	_line.asked(id, mark, now())
+	_say(id, NetProtocol.wait(mark, _guard.connected() - 1))
+
+
+func _tend_the_line() -> void:
+	for id: int in _line.outstayed(now()):
+		_leave(id)
+		_say(id, NetProtocol.room_error(NetProtocol.RoomError.NOBODY_CAME, "nobody came"))
+	for id: int in _line.unasked():
+		_ask(id)
+
+
+func _seat(host: int, guest: int) -> void:
+	var code := _free_code()
+	if code == "":
+		return # both go on waiting, and the next answer tries again
+	_line.leave(host)
+	_line.leave(guest)
+	_rooms[code] = {"host": host, "guest": guest, "opened": now(), "found": true}
+	for id: int in [host, guest]:
+		_room_of[id] = code
+		_guard.put(id, RelayGuard.Place.DUEL, now())
+		_say(id, NetProtocol.paired(id == host))
 
 
 func _forward(from: int, bytes: PackedByteArray) -> void:
@@ -264,9 +337,12 @@ func _forget(id: int) -> void:
 	_version_of.erase(id)
 
 
-## Takes a peer out of its room and tells whoever is left. A room whose host
-## leaves is closed: the authoritative simulation was running there.
+## Takes a peer out of its room, or out of the line, and tells whoever is left. A room
+## whose host leaves is closed: the authoritative simulation was running there.
 func _leave(id: int) -> void:
+	if _line.has(id):
+		_line.leave(id)
+		_guard.put(id, RelayGuard.Place.NOWHERE, now())
 	if not _room_of.has(id):
 		return
 	var code: String = _room_of[id]
@@ -279,7 +355,13 @@ func _leave(id: int) -> void:
 	var host := int(room["host"])
 	var guest := int(room["guest"])
 
-	if id == host:
+	if bool(room["found"]):
+		var other := guest if id == host else host
+		_rooms.erase(code)
+		_room_of.erase(other)
+		_guard.put(other, RelayGuard.Place.NOWHERE, now())
+		_say(other, NetProtocol.room_peer(false))
+	elif id == host:
 		if guest != 0:
 			_say(guest, NetProtocol.room_error(
 				NetProtocol.RoomError.NO_SUCH_ROOM, "the host left room %s" % code

@@ -2,13 +2,15 @@ class_name DuelLobby
 extends Control
 ## Getting two people into the same duel.
 ##
-## Five ways in, because no single one of them works everywhere:
+## Six ways in, because no single one of them works everywhere:
 ##
 ##   HOST A ROOM      opens a room on a relay and shows a four-letter code.
 ##                    The only option that works from a web build, which cannot
 ##                    listen for a connection, and the only one that works from
 ##                    behind a router without forwarding a port.
 ##   JOIN A ROOM      the other half of that.
+##   FIND A DUEL      waits on the same relay for anybody else who is waiting,
+##                    with the computer to fight until then.
 ##   HOST ON THIS WI-FI   listens on a port and shows a one-number code
 ##                    (scripts/net/lan_code.gd). No relay, lowest latency; needs
 ##                    a shared network or a forwarded port. Not on the web.
@@ -33,12 +35,15 @@ extends Control
 
 signal host_room_requested(relay_url: String)
 signal join_room_requested(relay_url: String, code: String)
+signal find_requested(relay_url: String)
+## FIGHT THE COMPUTER, on the page that waits for a duel.
+signal meanwhile_requested()
 signal host_direct_requested(port: int)
 signal join_direct_requested(url: String)
 signal local_requested()
 signal back_requested()
 
-enum Page { MENU, ENTER_CODE, ENTER_ADDRESS, ENTER_RELAY, BUSY }
+enum Page { MENU, ENTER_CODE, ENTER_ADDRESS, ENTER_RELAY, BUSY, FINDING }
 
 ## No public relay is run for this game: start your own with
 ##   godot --headless --path . res://scenes/rendezvous.tscn
@@ -50,6 +55,8 @@ const TITLE := "ONLINE"
 const TITLE_DROP := 6.0
 const LIST_DROP := 34.0
 const FIELD_DROP := 58.0
+## The one row of the page that waits for a duel, under its lozenges.
+const FINDING_DROP := 108.0
 const FIELD_HEIGHT := 16.0
 const FIELD_WIDTH := 168.0
 
@@ -104,6 +111,7 @@ func show_menu() -> void:
 	var rows: Array[Array] = [
 		["HOST ON THIS WI-FI", _on_host_direct, "SHOWS A CODE FOR THE OTHER PHONE"],
 		["JOIN ON THIS WI-FI", _on_join_direct, "TYPE THE CODE ON THE HOST'S SCREEN"],
+		["FIND A DUEL", _on_find, "ANYBODY ELSE WHO IS WAITING ON THE RELAY"],
 		["HOST A ROOM", _on_host_room, "FOR PLAYERS APART, THROUGH THE RELAY"],
 		["JOIN A ROOM", _on_join_room, "TYPE THE HOST'S FOUR LETTERS"],
 		["LOCAL TWO-PLAYER", _on_local, "TWO PLAYERS, ONE KEYBOARD"],
@@ -162,6 +170,14 @@ func show_busy(headline: String, subline: String = "") -> void:
 	_field_row.visible = false
 
 
+## Waiting for a stranger. A BUSY page with one thing to do on it, and the same way out.
+func show_finding() -> void:
+	show_busy("LOOKING FOR A DUEL")
+	page = Page.FINDING
+	_hint = "JUMP TO SELECT   ·   SWORD TO GIVE UP WAITING"
+	_set_rows([["FIGHT THE COMPUTER", meanwhile_requested.emit, ""]])
+
+
 ## A relay's room, once it has one: the code is the headline for the host, who
 ## has to read it out, and for the guest, who typed it.
 func show_room(code: String, as_host: bool) -> void:
@@ -170,7 +186,7 @@ func show_room(code: String, as_host: bool) -> void:
 
 ## What the waiting page says in large letters, "" off it.
 func headline() -> String:
-	return _headline if page == Page.BUSY else ""
+	return _headline if page == Page.BUSY or page == Page.FINDING else ""
 
 
 func is_typing() -> bool:
@@ -191,7 +207,7 @@ func is_typing() -> bool:
 ## Steps the focus with the stick and presses the focused row with JUMP. The
 ## scene calls it once a frame while the lobby is up and nothing is typed.
 func drive() -> void:
-	if page != Page.MENU:
+	if page != Page.MENU and page != Page.FINDING:
 		return
 	if pressed_alone(&"move_down", &"ui_down"):
 		_step_focus(1)
@@ -206,7 +222,7 @@ func drive() -> void:
 ## What the two thumb buttons do on the page now (TouchControls.set_labels()).
 func thumb_labels() -> PackedStringArray:
 	match page:
-		Page.MENU:
+		Page.MENU, Page.FINDING:
 			return PackedStringArray(["SELECT", "BACK"])
 		Page.BUSY:
 			# Sword gives up waiting, back to the list.
@@ -244,6 +260,11 @@ func _step_focus(by: int) -> void:
 func _on_host_room() -> void:
 	show_busy("OPENING A ROOM...")
 	host_room_requested.emit(relay_url)
+
+
+func _on_find() -> void:
+	show_finding()
+	find_requested.emit(relay_url)
 
 
 func _on_join_room() -> void:
@@ -320,7 +341,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.is_pressed() and not event.is_echo()):
 		return
 	var key := event as InputEventKey
-	if key.keycode == KEY_ESCAPE and page != Page.MENU:
+	# Escape is PAUSE too, and the scene, which has a connection to end, answers that.
+	if key.keycode == KEY_ESCAPE and page != Page.MENU and page != Page.FINDING:
 		show_menu()
 		accept_event()
 
@@ -410,7 +432,8 @@ func _column(view: Vector2) -> Rect2:
 
 func _lay_out() -> void:
 	var column := _column(size)
-	_rows.position = Vector2(column.position.x, column.position.y + LIST_DROP)
+	var drop := FINDING_DROP if page == Page.FINDING else LIST_DROP
+	_rows.position = Vector2(column.position.x, column.position.y + drop)
 	_rows.size = Vector2(column.size.x, 0.0)
 	var wide := minf(FIELD_WIDTH, column.size.x)
 	_field_row.position = Vector2(
@@ -446,7 +469,7 @@ func _draw() -> void:
 	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
 		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
 
-	if page == Page.BUSY:
+	if headline() != "":
 		_draw_wait(view, cx)
 	elif _field_row.visible:
 		UiFont.draw_text(self, String(_field.get_meta("label", "")),
@@ -517,7 +540,7 @@ func _shorten(url: String) -> String:
 ## eye. Its words are its own rather than Button.text, which the engine would
 ## draw a second time in a face that is not the game's.
 class Row extends Button:
-	const HEIGHT := 13.0
+	const HEIGHT := 12.0
 
 	var title := ""
 	## What the row is set to, at its right end; "" for one that only acts.

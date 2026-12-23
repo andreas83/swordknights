@@ -1,6 +1,6 @@
 # A server to meet on
 
-**S1 is built; nothing is running.** Asked for by the owner on
+**S1 and S2 are built; nothing is running.** Asked for by the owner on
 2026-12-23: a server other players can connect to, and duel somebody, one against
 one. How a duel travels between two machines is [`netplay.md`](netplay.md); this
 page is about the third machine.
@@ -9,9 +9,9 @@ page is about the third machine.
 
 DUEL, ONLINE, and then one of two things:
 
-- **FIND A DUEL.** Wait, with a count of who else is waiting. Somebody comes, the
-  fight starts. If nobody has come after 20 seconds, fight the computer meanwhile;
-  the bell rings when somebody does.
+- **FIND A DUEL.** Wait, and be told how many others are on the relay. Somebody comes, a
+  bell rings, the fight starts. Until then there is the computer to fight, from the
+  first second for whoever wants it.
 - **PLAY A FRIEND.** A four-letter code, as today, but without typing an address.
 
 No account, no name, no chat. Without free text there is nobody to insult and
@@ -51,7 +51,10 @@ acts on them, and whoever goes over one is cut off without a word.
 | one message too large | 4 kB; a snapshot is under 300 bytes | relay |
 | too many at once | 240 connections, 120 duels | relay |
 | guessing codes (29⁴, about 700,000) and rubbish | the fifth ends it | relay |
-| arriving and doing nothing | 15 seconds to take a room | relay |
+| arriving and doing nothing | 15 seconds to take a room, or a place in the line for a duel | relay |
+| waiting for a duel and not being there | has to answer about once a second; 4 seconds without an answer is not paired, 15 is cut off | relay |
+| waiting for ever | 10 minutes, as long as an empty room | relay |
+| being paired and leaving, again and again | three places in the line to a connection; how often one address may connect is the web server's | relay, **S3** |
 | falling silent in a duel | 15 seconds | relay |
 | not reading | 32 kB unread | relay |
 | a log an attacker can fill | one line of counts a minute, none when nothing happened | relay |
@@ -73,11 +76,14 @@ test seen to fail; a load tool that plays many duels at a relay on the same
 computer, and the measured use. *Done when:* a peer that floods, stalls, guesses
 or sends rubbish is gone within seconds and a duel beside it loses no frame.
 
-**S2 — Find a duel.** Two new messages, WAIT and PAIRED. Only equal
+**S2 — Find a duel.** *Built 2026-12-23.* Two new messages, WAIT and PAIRED. Only equal
 `NetProtocol.VERSION` are paired, and the one with the steadier connection hosts.
 The screen, its way back out, the computer to pass the time. *Done when:* two
 instances that know nothing of each other fight on a local relay, and leaving at
-any moment strands nobody.
+any moment strands nobody. How it works is in [`netplay.md`](netplay.md#finding-a-duel).
+Two things came out other than planned. The number shown is everybody on the relay and
+not who is waiting, because two who wait are paired at once: that number would always
+have been nought. And the computer is offered at once, not after 20 seconds.
 
 **S3 — Put it up.** *Only after the owner has said yes to the questions below.* A
 service with a user of its own, no rights, a ceiling on memory and processor, and
@@ -95,7 +101,7 @@ is what makes strangers in different countries worth pairing. The largest of the
 five; S1 to S4 are complete without it.
 
 Updating: **a new protocol version cuts old apps off from new ones.** They are
-told so and never paired. The relay reads room messages of any version, answers in the
+told so in a room, and never paired by FIND A DUEL. The relay reads its own messages in any version, answers in the
 same one and passes everything else on, so it need not change with the game.
 
 ## Privacy, before S3 goes live

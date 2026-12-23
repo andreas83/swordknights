@@ -819,6 +819,7 @@ a level and in a duel alike.
 | Duel page | PLAY | BACK |
 | Wardrobe | NEXT | BACK |
 | Duel lobby | SELECT | BACK, and BACK while waiting |
+| Looking for a duel | SELECT (fight the computer) | BACK |
 | The dawn | RETURN, once it can be left | BACK |
 | A ruin that would not generate | BACK | BACK |
 
@@ -869,6 +870,7 @@ button to come up, so the press is not also the prince's first jump or swing
 | Endless | RESUME · RESTART FROM TORCH · RESTART RUIN · QUIT TO TITLE | the same ruin, never a new one: a roll is reported by its seed |
 | One keyboard, VS CPU | RESUME · RESTART MATCH · LEAVE MATCH · QUIT TO TITLE | no torch and nothing to keep; the match stops |
 | Online | KEEP FIGHTING · LEAVE MATCH · QUIT TO TITLE | the match cannot stop |
+| The computer, while a duel is looked for | RESUME · RESTART MATCH · BACK TO WAITING · QUIT TO TITLE | leaving is one step, and the search goes on under all of it |
 
 RESUME is first and under the cursor, so a stray pause costs one press.
 RESTART FROM TORCH is what a death does, without the death — the clock runs,
@@ -929,6 +931,7 @@ answers as the button it already has for going back:
 | An online match | opens and closes the menu that does not stop the match |
 | A page: chapter select, duel page, wardrobe, settings | SWORD: one page back |
 | The lobby | a text page to the list, the list to the duel page |
+| Looking for a duel, and one found but not begun | gives up, to the list |
 | The dawn, a ruin that would not generate | its buttons: back |
 | The credits | SWORD: closes the page |
 | The title screen, and the first start's notes over it | closes the app |

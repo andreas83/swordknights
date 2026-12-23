@@ -97,6 +97,13 @@ func _messages_round_trip() -> void:
 		"ROOM_ERROR carries the message")
 	_s.equal(_decoded(NetProtocol.room_peer(true)).get("present"), true,
 		"ROOM_PEER carries presence")
+	var wait := _decoded(NetProtocol.wait(0x7ffffffe, 300))
+	_s.equal(wait.get("mark"), 0x7ffffffe, "WAIT carries the mark")
+	_s.equal(wait.get("others"), 300, "WAIT carries how many others there are")
+	_s.equal(_decoded(NetProtocol.wait()).get("mark"), 0, "WAIT asks with mark 0")
+	for as_host: bool in [true, false]:
+		_s.equal(_decoded(NetProtocol.paired(as_host)).get("as_host"), as_host,
+			"PAIRED carries the seat")
 
 
 ## Every message, cut off at every possible length, must decode as an error and
@@ -118,6 +125,8 @@ func _truncation_is_always_an_error() -> void:
 		NetProtocol.room_ok("AB2X", true),
 		NetProtocol.room_error(NetProtocol.RoomError.BAD_CODE, "no"),
 		NetProtocol.room_peer(false),
+		NetProtocol.wait(7, 1),
+		NetProtocol.paired(true),
 	]
 
 	var leaked := 0

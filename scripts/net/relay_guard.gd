@@ -31,10 +31,15 @@ const ROOMLESS_SECONDS := 15.0
 ## In a duel something is said sixty times a second. This long without a word is a
 ## player who is gone, whatever their connection says.
 const SILENCE_SECONDS := 15.0
+## Places in the line for a duel that one connection may ask for. The game asks once and
+## dials again for the next; who asks again and again is paired and leaves, and each time
+## a stranger's duel ends before it began.
+const WAITS := 3
 
 enum Place {
 	NOWHERE, ## no room: has ROOMLESS_SECONDS to find one
 	WAITING, ## alone in a room, which has an expiry of its own
+	LINE, ## waiting for a stranger: has to keep answering (WaitingLine)
 	DUEL, ## in a full room: has to keep talking
 }
 
@@ -48,6 +53,7 @@ class Record:
 	var bytes := BYTES_AT_ONCE
 	var filled := 0.0
 	var strikes := 0
+	var waits := 0
 
 
 ## False when there is no room for one more; it is then not remembered either.
@@ -96,6 +102,15 @@ func strike(id: int) -> bool:
 	return record.strikes < STRIKES
 
 
+## One more place in the line. False when that connection has had all of its own.
+func ask_to_wait(id: int) -> bool:
+	var record: Record = _known.get(id)
+	if record == null:
+		return false
+	record.waits += 1
+	return record.waits <= WAITS
+
+
 func put(id: int, place: Place, now: float) -> void:
 	var record: Record = _known.get(id)
 	if record != null:
@@ -111,7 +126,7 @@ func overdue(now: float) -> Array[int]:
 		var limit := INF
 		if record.place == Place.NOWHERE:
 			limit = ROOMLESS_SECONDS
-		elif record.place == Place.DUEL:
+		elif record.place == Place.DUEL or record.place == Place.LINE:
 			limit = SILENCE_SECONDS
 		if now - record.since > limit:
 			out.append(id)

@@ -79,6 +79,23 @@ func test_silence_in_a_duel_is_overdue_and_speaking_is_not() -> void:
 	assert_eq(guard.overdue(late), [ID] as Array[int])
 
 
+func test_who_waits_for_a_duel_has_to_go_on_answering() -> void:
+	guard.put(ID, RelayGuard.Place.LINE, 10.0)
+	guard.spend(ID, 24, 20.0)
+	assert_eq(guard.overdue(10.0 + RelayGuard.SILENCE_SECONDS), [] as Array[int])
+	assert_eq(guard.overdue(10.1 + RelayGuard.SILENCE_SECONDS), [ID] as Array[int],
+		"talking is not answering")
+	guard.put(ID, RelayGuard.Place.LINE, 25.0)
+	assert_eq(guard.overdue(39.0), [] as Array[int])
+
+
+func test_places_in_the_line_run_out() -> void:
+	for i: int in RelayGuard.WAITS:
+		assert_true(guard.ask_to_wait(ID), "place %d" % (i + 1))
+	assert_false(guard.ask_to_wait(ID))
+	assert_false(guard.ask_to_wait(99), "nor for somebody who is not there")
+
+
 func test_talking_without_a_room_does_not_buy_time() -> void:
 	guard.spend(ID, 24, 10.0)
 	assert_eq(guard.overdue(RelayGuard.ROOMLESS_SECONDS + 0.1), [ID] as Array[int])

@@ -37,6 +37,7 @@ var _url := ""
 var _port := 0
 var _want_code := ""
 var _room_requested := false
+var _finding := false
 
 
 ## --- opening ----------------------------------------------------------------
@@ -81,10 +82,19 @@ func join_room(url: String, code: String) -> Error:
 	if wanted != "" and not NetProtocol.is_room_code(wanted):
 		_set_link(Link.FAILED, "'%s' is not a room code" % wanted)
 		return ERR_INVALID_PARAMETER
+	return _dial_relay(url, wanted)
+
+
+func find_duel(url: String) -> Error:
+	return _dial_relay(url, "", true)
+
+
+func _dial_relay(url: String, wanted: String, finding: bool = false) -> Error:
 	_reset()
 	mode = Mode.RELAY
 	_url = normalise_url(url)
 	_want_code = wanted
+	_finding = finding
 	_peer = WebSocketMultiplayerPeer.new()
 	_wire_signals()
 	var err := _peer.create_client(_url)
@@ -116,6 +126,9 @@ func poll() -> void:
 	if _peer == null:
 		return
 	_peer.poll()
+	# Whoever listens may close this at any news, here and in the loop below.
+	if _peer == null:
+		return
 
 	var status := _peer.get_connection_status()
 	if status == MultiplayerPeer.CONNECTION_DISCONNECTED:
@@ -129,18 +142,21 @@ func poll() -> void:
 	if mode == Mode.RELAY and status == MultiplayerPeer.CONNECTION_CONNECTED \
 			and not _room_requested:
 		_room_requested = true
-		_send_raw(
-			NetProtocol.room_open() if _want_code == ""
-			else NetProtocol.room_join(_want_code)
-		)
-		_set_link(Link.CONNECTING, "asking the relay for a room")
+		if _finding:
+			_send_raw(NetProtocol.wait())
+		else:
+			_send_raw(
+				NetProtocol.room_open() if _want_code == ""
+				else NetProtocol.room_join(_want_code)
+			)
+			_set_link(Link.CONNECTING, "asking the relay for a room")
 
 	if mode == Mode.DIRECT_GUEST and status == MultiplayerPeer.CONNECTION_CONNECTED \
 			and link == Link.CONNECTING:
 		_set_link(Link.LIVE, "connected to %s" % _url)
 		peer_joined.emit()
 
-	while _peer.get_available_packet_count() > 0:
+	while _peer != null and _peer.get_available_packet_count() > 0:
 		# get_packet_peer() has to be read BEFORE get_packet(); afterwards the
 		# queue has already moved on and it errors.
 		var _from := _peer.get_packet_peer()
@@ -187,6 +203,8 @@ func describe() -> String:
 			return "hosting on port %d" % _port
 		Mode.DIRECT_GUEST:
 			return "joined %s" % _url
+		Mode.RELAY when _finding:
+			return "found duel via %s (%s)" % [_url, "host" if is_host_seat else "guest"]
 		Mode.RELAY:
 			return "room %s via %s (%s)" % [
 				room_code, _url, "host" if is_host_seat else "guest",
@@ -269,12 +287,28 @@ func _handle_room_message(bytes: PackedByteArray) -> bool:
 				_set_link(Link.LIVE, "room %s — both seats filled" % room_code)
 				peer_joined.emit()
 			else:
-				_set_link(Link.WAITING, "room %s — the other player left" % room_code)
+				_set_link(Link.WAITING, "the other player left" if _finding
+					else "room %s — the other player left" % room_code)
 				peer_left.emit()
 			return true
 
 		NetProtocol.Type.ROOM_ERROR:
 			_set_link(Link.FAILED, String(message["message"]))
+			return true
+
+		NetProtocol.Type.WAIT:
+			# Straight back: the relay is timing it.
+			_send_raw(NetProtocol.wait(int(message["mark"])))
+			var others := int(message["others"])
+			_set_link(Link.WAITING, "nobody else is here yet" if others == 0
+				else "%d other%s on this relay" % [others, "" if others == 1 else "s"])
+			return true
+
+		NetProtocol.Type.PAIRED:
+			is_host_seat = bool(message["as_host"])
+			room_assigned.emit("", is_host_seat)
+			_set_link(Link.LIVE, "found a duel")
+			peer_joined.emit()
 			return true
 
 	return false

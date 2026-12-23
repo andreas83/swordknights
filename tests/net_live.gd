@@ -11,7 +11,7 @@ extends SceneTree
 ##       --mode room-host --url ws://127.0.0.1:45678 --frames 300 \
 ##       --report /tmp/host.txt --code-out /tmp/code.txt
 ##
-## Modes: direct-host, direct-guest, room-host, room-guest. Both peers play the
+## Modes: direct-host, direct-guest, room-host, room-guest, find. Both peers play the
 ## tug-of-war match on the real fighter, which is what Duel Online runs.
 ##
 ## `--look figure=heroine,outfit=wine,...` is the look this peer sends in the
@@ -127,6 +127,8 @@ func _open() -> void:
 			err = _transport.join_room(url, "")
 		"room-guest":
 			err = _transport.join_room(url, code)
+		"find":
+			err = _transport.find_duel(url)
 		_:
 			push_error("unknown mode %s" % mode)
 			_finish("bad mode")
@@ -180,6 +182,7 @@ func _finish(note: String) -> bool:
 	var lines := PackedStringArray([
 		"mode=%s" % mode,
 		"note=%s" % note,
+		"hosted=%s" % (_transport != null and _transport.is_host_seat),
 		"stage=%d" % (_session.stage if _session != null else -1),
 		"running=%s" % (_session != null and _session.is_running()),
 		"frames=%d" % (_duel.frame if _duel != null else -1),

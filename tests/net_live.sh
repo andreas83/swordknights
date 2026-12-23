@@ -9,7 +9,7 @@
 # relay, the room codes and the handshake actually work, as opposed to being
 # individually correct.
 #
-# Three rounds of it:
+# Five rounds of it:
 #   1. DIRECT    one peer listens on a port, the other dials it
 #   2. RELAY     both peers dial the relay; one opens a room, the other joins
 #                by the four-letter code the first one printed
@@ -18,6 +18,8 @@
 #   4. STRIP     direct again, the host on the Clockwork Well and the guest
 #                starting on the Tug of War: the guest must end up on the
 #                host's strip, and the duel then run on it without a desync
+#   5. STRANGERS both look for a duel on the relay, knowing nothing of each
+#                other: exactly one must be told to host
 #
 # In the first two, each peer sends a different chosen look in the handshake,
 # and each must report the other's arriving intact: over a socket, and through
@@ -187,16 +189,33 @@ same strip_host strip "well" "the host fought on its own strip"
 same strip_guest strip "well" "the guest was moved onto the host's strip"
 
 echo
+echo "=== 5. two strangers looking for a duel via 127.0.0.1:$RELAY_PORT ==="
+peer find_one --mode find --url "ws://127.0.0.1:$RELAY_PORT" --look "$HOST_LOOK" &
+HOST_PID=$!
+sleep 3
+peer find_two --mode find --url "ws://127.0.0.1:$RELAY_PORT" --look "$GUEST_LOOK" &
+GUEST_PID=$!
+wait "$HOST_PID" "$GUEST_PID"
+if [ "$(field find_one hosted)" = "true" ]; then
+  FOUND_HOST=find_one; FOUND_GUEST=find_two
+else
+  FOUND_HOST=find_two; FOUND_GUEST=find_one
+fi
+same "$FOUND_HOST" hosted "true" "one of them hosted"
+same "$FOUND_GUEST" hosted "false" "and the other did not"
+judge "$FOUND_HOST" "$FOUND_GUEST"
+
+echo
 echo "  relay said:"
 sed -n 's/^/       /p' "$WORK/relay.log" | grep "rendezvous" | head -8
 
 echo
 if [ "$fail" -eq 0 ]; then
-  echo "PASS  net_live  (two processes: direct, relayed, a lookless guest, a strip)"
+  echo "PASS  net_live  (two processes: direct, relayed, a lookless guest, a strip, strangers)"
 else
   echo "FAIL  net_live"
   for n in direct_host direct_guest room_host room_guest old_host old_guest \
-      strip_host strip_guest; do
+      strip_host strip_guest find_one find_two; do
     [ -f "$WORK/$n.log" ] && { echo "--- $n ---"; tail -15 "$WORK/$n.log"; }
   done
 fi

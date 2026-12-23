@@ -737,3 +737,20 @@ noise loop only when its two ends differ.
 still those of the city.
 
 **Try on the phone.** Second Journey, with sound.
+
+## S2: find a duel (2026-12-24)
+
+**Built.** FIND A DUEL in the online lobby: wait on the relay, be paired with anybody else
+who waits, and fight the computer until then. The steadier connection hosts. How it works
+is in [`netplay.md`](netplay.md#finding-a-duel). Still no public relay.
+
+**Not as planned.** The page says how many are on the relay, not how many wait: two who
+wait are paired at once. The computer is offered at once, not after 20 seconds.
+
+**Found by measuring.** The Clockwork Well desyncs on a busy computer, in more than half of
+all runs, and did before this. Not fixed.
+
+**Checked.** Two real processes, one killed and one asleep. 37 breaks on purpose; four got
+through at first and have better tests now.
+
+**Not verified.** A real network, a phone, a browser, and the bell by ear.

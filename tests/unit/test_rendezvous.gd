@@ -24,6 +24,12 @@ class Caller:
 	var heard: Array[PackedByteArray] = []
 	var reads := true
 	var greeted := false
+	## Whether the relay's marks are sent back, and how late every other one is.
+	var answers := true
+	var lumps := 0
+	var owed := PackedByteArray()
+	var due := 0
+	var marks := 0
 
 	func poll() -> void:
 		if not reads:
@@ -33,7 +39,14 @@ class Caller:
 			var bytes := socket.get_packet()
 			if greeted:
 				heard.append(bytes)
+				if bytes[1] == NetProtocol.Type.WAIT:
+					marks += 1
+					owed = bytes
+					due = Time.get_ticks_msec() + (lumps if marks % 2 == 0 else 0)
 			greeted = true # the engine's own first word: which number this caller has
+		if answers and not owed.is_empty() and Time.get_ticks_msec() >= due:
+			socket.send(owed)
+			owed = PackedByteArray()
 
 	func open() -> bool:
 		return socket.get_ready_state() == WebSocketPeer.STATE_OPEN
@@ -267,10 +280,153 @@ func test_an_idle_room_expires_and_then_its_host() -> void:
 	assert_true(await _until(host.gone))
 
 
+## --- looking for a duel ---------------------------------------------------------
+
+func _waiting(version: int = NetProtocol.VERSION, answers: bool = true, lumps: int = 0) -> Caller:
+	var caller := await _call_in()
+	caller.answers = answers
+	caller.lumps = lumps
+	_ask_for_a_duel(caller, version)
+	await _until(func() -> bool: return caller.marks > 0)
+	assert_gt(caller.marks, 0, "in the line")
+	return caller
+
+
+func _ask_for_a_duel(caller: Caller, version: int = NetProtocol.VERSION) -> void:
+	var ask := NetProtocol.wait()
+	ask[0] = version
+	caller.socket.send(ask)
+
+
+func _is_paired(caller: Caller) -> bool:
+	return not caller.last(NetProtocol.Type.PAIRED).is_empty()
+
+
+## The relay's clock put forward in steps, everybody answering in between.
+func _let_pass(seconds: float) -> void:
+	var end := relay.ahead + seconds
+	while relay.ahead < end:
+		relay.ahead += minf(5.0, end - relay.ahead)
+		relay._sweep = Rendezvous.SWEEP_SECONDS
+		await _frames(8)
+
+
+func test_two_who_wait_are_paired_and_one_of_them_hosts() -> void:
+	var first := await _waiting()
+	var second := await _waiting()
+	assert_true(await _until(func() -> bool: return _is_paired(first) and _is_paired(second)))
+	assert_ne(first.last(NetProtocol.Type.PAIRED)["as_host"],
+		second.last(NetProtocol.Type.PAIRED)["as_host"])
+	for pair: Array in [[first, second], [second, first]]:
+		var said := NetProtocol.ping(5, 1)
+		pair[0].socket.send(said)
+		assert_true(await _until(func() -> bool: return pair[1].heard.has(said)),
+			"and what one says the other hears")
+	for i: int in 6:
+		for caller: Caller in [first, second]:
+			caller.socket.send(PackedByteArray([1, 4]))
+		await _let_pass(RelayGuard.SILENCE_SECONDS * 0.5)
+	assert_true(first.open() and second.open(), "for as long as they talk")
+
+
+func test_the_steadier_one_hosts_whoever_came_first() -> void:
+	for lumpy_first: bool in [true, false]:
+		var first := await _waiting(NetProtocol.VERSION, true, 150 if lumpy_first else 0)
+		var second := await _waiting(NetProtocol.VERSION, true, 0 if lumpy_first else 150)
+		assert_true(await _until(func() -> bool: return _is_paired(first) and _is_paired(second)))
+		assert_eq(second.last(NetProtocol.Type.PAIRED)["as_host"], lumpy_first)
+
+
+func test_two_versions_are_never_paired() -> void:
+	var old := await _waiting(NetProtocol.VERSION - 1)
+	var new := await _waiting()
+	await _let_pass(30.0)
+	assert_false(_is_paired(old) or _is_paired(new))
+	var other_old := await _waiting(NetProtocol.VERSION - 1)
+	assert_true(await _until(func() -> bool: return _is_paired(old) and _is_paired(other_old)))
+	assert_false(_is_paired(new))
+	assert_true(old.heard.all(func(bytes: PackedByteArray) -> bool:
+		return bytes[0] == NetProtocol.VERSION - 1), "told in the version it speaks")
+
+
+func test_waiting_alone_is_neither_roomless_nor_silent_but_ends() -> void:
+	var caller := await _waiting()
+	await _let_pass(WaitingLine.LONGEST_SECONDS - 60.0)
+	assert_true(caller.open(), "nine minutes")
+	assert_true(caller.last(NetProtocol.Type.ROOM_ERROR).is_empty())
+	await _let_pass(70.0)
+	assert_eq(caller.last(NetProtocol.Type.ROOM_ERROR).get("code"),
+		NetProtocol.RoomError.NOBODY_CAME)
+	await _let_pass(RelayGuard.ROOMLESS_SECONDS + 5.0)
+	assert_true(await _until(caller.gone), "and then it is a connection with no room")
+
+
+func test_who_stops_answering_is_not_paired_and_then_cut_off() -> void:
+	var asleep := await _waiting()
+	await _until(func() -> bool: return asleep.marks > WaitingLine.TRIPS)
+	asleep.answers = false
+	await _let_pass(WaitingLine.FRESH_SECONDS + 1.0)
+	var awake := await _waiting()
+	await _until(func() -> bool: return awake.marks > WaitingLine.TRIPS)
+	await _let_pass(2.0)
+	assert_false(_is_paired(awake), "nobody is sent to a phone in a pocket")
+	await _let_pass(RelayGuard.SILENCE_SECONDS)
+	assert_true(await _until(asleep.gone))
+	assert_true(awake.open())
+
+
+func test_a_wrong_mark_is_rubbish() -> void:
+	var caller := await _waiting(NetProtocol.VERSION, false)
+	for i: int in RelayGuard.STRIKES:
+		caller.socket.send(NetProtocol.wait(1))
+	assert_true(await _until(caller.gone))
+
+
+func test_asking_again_and_again_ends() -> void:
+	var caller := await _waiting(NetProtocol.VERSION, false)
+	for i: int in RelayGuard.WAITS:
+		assert_true(caller.open())
+		_ask_for_a_duel(caller)
+	assert_true(await _until(caller.gone))
+
+
+func test_when_one_of_a_found_pair_goes_the_other_can_wait_again() -> void:
+	for host_goes: bool in [true, false]:
+		var pair: Array[Caller] = [await _waiting(), await _waiting()]
+		assert_true(await _until(func() -> bool:
+			return _is_paired(pair[0]) and _is_paired(pair[1])))
+		var host := 0 if pair[0].last(NetProtocol.Type.PAIRED)["as_host"] else 1
+		var goes := pair[host if host_goes else 1 - host]
+		var stays := pair[1 - host if host_goes else host]
+		goes.socket.close()
+		assert_true(await _until(func() -> bool:
+			return stays.last(NetProtocol.Type.ROOM_PEER).get("present", true) == false))
+		assert_eq(relay._rooms.size(), 0, "the room is closed whoever hosted")
+		stays.heard.clear()
+		_ask_for_a_duel(stays)
+		var third := await _waiting()
+		assert_true(await _until(func() -> bool: return _is_paired(stays) and _is_paired(third)))
+		for caller: Caller in [stays, third]:
+			caller.socket.close()
+		await _until(func() -> bool: return relay._rooms.is_empty())
+
+
+func test_leaving_the_line_for_a_room_is_leaving_it() -> void:
+	var caller := await _waiting()
+	caller.socket.send(NetProtocol.room_open())
+	assert_true(await _until(func() -> bool:
+		return not caller.last(NetProtocol.Type.ROOM_OK).is_empty()))
+	var other := await _waiting()
+	await _until(func() -> bool: return other.marks > WaitingLine.TRIPS)
+	await _let_pass(3.0)
+	assert_false(_is_paired(other) or _is_paired(caller))
+	assert_true(caller.open())
+
+
 func test_the_report_is_counts_and_says_nothing_of_nothing() -> void:
 	assert_eq(relay.report(), "")
 	var pair := await _pair()
 	pair[0].socket.send(PackedByteArray([1, 4]))
 	await _until(func() -> bool: return pair[1].heard.has(PackedByteArray([1, 4])))
 	assert_eq(relay.report(),
-		"rendezvous: 2 connected, 1 rooms, 1 duels, 1 messages, 0 cut off")
+		"rendezvous: 2 connected, 0 waiting, 1 rooms, 1 duels, 1 messages, 0 cut off")

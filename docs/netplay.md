@@ -15,6 +15,7 @@ works on the Godot foundation.
 | Duel on one keyboard              | Menu → **Duel** → **One keyboard**. No network, nothing to configure. |
 | Duel on two phones, one Wi-Fi     | Menu → **Duel** → **Online** → *Host on this Wi-Fi* shows a code like `23`; the other phone picks *Join on this Wi-Fi* and types it. |
 | Duel over the internet            | Run a relay (below), both players pick *Host a room* / *Join a room*. |
+| Duel anybody at all               | The same relay, and *Find a duel*. |
 | Play when none of that works      | *Local two-player*, which is on the same screen for exactly that reason. |
 
 Controls are at the bottom of this file.
@@ -37,7 +38,7 @@ retransmitted, and everything behind it waits — so loss arrives as a latency
 spike rather than as a gap. The prediction and reconciliation below is what
 absorbs that.
 
-`scripts/net/transport.gd` is an eight-method interface, and
+`scripts/net/transport.gd` is a nine-method interface, and
 `scripts/net/ws_transport.gd` is one implementation of it. An ENet transport for
 native builds is a drop-in: nothing above that interface knows what a socket is.
 `scripts/net/loopback_transport.gd` is the other implementation, used by the
@@ -159,6 +160,8 @@ scripts/net/
   loopback_transport.gd  a pair in one process, with lag, jitter and loss
   session.gd         handshake, prediction, reconciliation, desync detection
   rendezvous.gd      the relay
+  relay_guard.gd     what one connection to the relay may do
+  waiting_line.gd    who waits for a duel, who is paired, who hosts
   lobby.gd           the lobby screen
 levels/duel_zones.txt  the strip (and the zone files it names)
 ```
@@ -446,12 +449,61 @@ Codes avoid the characters people mishear: no `O`/`0`, no `I`/`1`/`L`, no
 The relay only pairs and forwards. The authoritative simulation still runs on the
 player who opened the room, so the round trip becomes player → relay → player:
 put the relay somewhere between the two of you. It is deliberately dumb about
-duelling — it reads only the `ROOM_*` messages and forwards everything else
+duelling — it reads only the `ROOM_*` messages, `WAIT` and `PAIRED`, and forwards everything else
 untouched, including messages from protocol versions it has never heard of.
 
 Rooms are capped, expire after ten minutes unused, and close when the host
 leaves (the authoritative simulation was there). Whoever floods, guesses at codes, falls
 silent or stops reading is cut off; the limits are in [`server.md`](server.md).
+
+---
+
+### Finding a duel
+
+**Find a duel** waits on the relay for anybody else who is waiting.
+
+```
+player                        relay
+  |  WAIT (0)                  |      I am looking for a duel
+  |--------------------------->|
+  |        WAIT (mark, others) |      five times at once, then about once a second
+  |<---------------------------|
+  |  WAIT (mark)               |      straight back
+  |--------------------------->|
+  |        PAIRED (as_host)    |      somebody came; from here it is a full room
+  |<---------------------------|
+```
+
+**Who is paired** (`scripts/net/waiting_line.gd`): the two who have waited longest of
+those who speak the same protocol version, have answered five marks, and answered the
+last one within four seconds. So nobody is sent to a phone in a pocket.
+
+**Who hosts:** the one whose last five round trips differ least, measured by the relay. A
+mark is a random number, so an answer can be late but never early. Steadier and not
+quicker, because every message crosses both lines whoever hosts, while a host whose line
+comes and goes sends the whole state in lumps. Between two as steady, the longer wait. On
+two good lines the difference is a frame or so of each game's own, and it is near chance.
+
+**Leaving.** A found duel has a room like any other but no code anybody was told, so when
+one seat leaves, whichever it is, the room closes and the other hears `ROOM_PEER`. If the
+two were not seated yet, the one who is left goes back into the line without being asked;
+after that it is *the other player left* and the lobby, as always. A game waits on a fresh
+connection each time. A match starts from nothing, whatever was fought on the screen before.
+
+**Meanwhile** the page offers the computer (`match_online.gd`, `_cpu`): the same scene, with
+a `DuelCpu` in the second seat at the duel page's level, and the transport polled beside
+it. When somebody comes it ends there and then. For the first second after that SWORD does
+not leave the duel that was found, because the player may still be swinging at the computer.
+
+The two messages did not need a new protocol version: they are between a player and the
+relay, and an older game never sends or gets one. A relay from before them cuts off or
+ignores who asks.
+
+Two windows on one computer, with a relay running:
+
+```bash
+godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:45678
+```
 
 ---
 
@@ -614,7 +666,12 @@ handshake work as a system rather than individually. Each peer sends a
 different look and must report the other's arriving intact, a third round
 seats a guest that sends no look at all, and a fourth puts the host on the
 Clockwork Well and the guest on the Tug of War: the guest must report the
-host's strip and the duel on it run without a divergence.
+host's strip and the duel on it run without a divergence. In a fifth, two who know
+nothing of each other look for a duel, and exactly one of them must be told to host.
+
+`tests/unit/test_waiting_line.gd` holds who is paired and who hosts,
+`tests/unit/test_rendezvous.gd` the same over sockets, and
+`tests/unit/test_find_a_duel.gd` the lobby and the scene, left at every point.
 
 The looks' own tests are GUT tests, because nothing in them steps a match:
 `tests/unit/test_net_look_wire.gd` and `tests/unit/test_net_look_session.gd`.

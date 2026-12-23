@@ -40,6 +40,8 @@ func test_every_word_on_every_page_is_in_the_games_face() -> void:
 		assert_eq(row.text, "", "the engine draws no second copy of '%s'" % row.title)
 		said.append_array([row.title, row.value, row.caption])
 	said.append_array([_lobby._hint, _lobby._hint_short])
+	_lobby.show_finding()
+	said.append_array([_lobby._headline, _lobby._hint, _lobby._buttons[0].title])
 	for open: Callable in [_lobby._on_join_direct, _lobby._on_join_room, _lobby._on_edit_relay]:
 		open.call()
 		said.append_array([_lobby._hint, _lobby._hint_short,
@@ -66,9 +68,18 @@ func test_the_rows_are_clear_of_the_thumbs() -> void:
 		var column := _lobby._column(view)
 		assert_lte(column.end.x, view.x - DuelSelect.JUMP_CORNER,
 			"%s: the list ends short of JUMP" % view)
-		for row: DuelLobby.Row in _lobby._buttons:
+		var rows := _lobby._buttons.duplicate()
+		_lobby.show_finding()
+		rows.append_array(_lobby._buttons)
+		_lobby.show_menu()
+		for row: DuelLobby.Row in rows:
 			var wide := 18.0 + UiFont.width(row.title, UiFont.Cut.TEXT) \
 				+ UiFont.width(row.value, UiFont.Cut.MICRO)
 			assert_lte(wide, column.size.x, "%s: '%s' fits its row" % [view, row.title])
-	var foot := DuelLobby.LIST_DROP + DuelLobby.Row.HEIGHT * _lobby._buttons.size()
-	assert_lte(foot, 180.0 - 40.0, "and the list ends above the line that explains it")
+	assert_eq(_lobby._buttons.size(), 8, "the longest list there is, a desktop's")
+	for open: Callable in [_lobby.show_menu, _lobby.show_finding]:
+		open.call()
+		await wait_process_frames(2)
+		var last := _lobby._buttons[-1]
+		assert_lte(last.get_global_rect().end.y, UiLayout.rail(_lobby.size) - 2.0 - 11.0,
+			"and '%s' ends above the line that explains it" % last.title)

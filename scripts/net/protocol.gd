@@ -112,6 +112,8 @@ enum Type {
 	ROOM_OK = 18, ## you are in; here is the code and whether you host
 	ROOM_ERROR = 19,
 	ROOM_PEER = 20, ## the other seat arrived or left
+	WAIT = 21, ## put me in the line for a duel; and, both ways, "are you still there"
+	PAIRED = 22, ## somebody came; here is whether you host
 }
 
 enum Bye {
@@ -126,6 +128,7 @@ enum RoomError {
 	ROOM_FULL = 1,
 	BAD_CODE = 2,
 	TOO_MANY_ROOMS = 3,
+	NOBODY_CAME = 4, ## the wait for a duel is over, without one
 }
 
 ## Room codes avoid the characters people mishear or mistype: no O/0, no I/1/L,
@@ -345,6 +348,23 @@ static func room_peer(present: bool) -> PackedByteArray:
 	return buf.data_array
 
 
+## From a player: with mark 0, "I am looking for a duel"; with any other, the answer to
+## the relay's own WAIT carrying it. From the relay: a mark to send straight back, by
+## which it knows the line's round trip and that somebody is there, and how many others
+## are connected to it.
+static func wait(mark: int = 0, others: int = 0) -> PackedByteArray:
+	var buf := _open(Type.WAIT)
+	buf.put_u32(mark)
+	buf.put_u16(others)
+	return buf.data_array
+
+
+static func paired(as_host: bool) -> PackedByteArray:
+	var buf := _open(Type.PAIRED)
+	buf.put_u8(1 if as_host else 0)
+	return buf.data_array
+
+
 ## --- decoding ---------------------------------------------------------------
 
 ## Returns a dictionary with "type" and the payload's fields, or one carrying
@@ -467,6 +487,17 @@ static func decode(bytes: PackedByteArray) -> Dictionary:
 			if left < 1:
 				return _short(type)
 			out["present"] = buf.get_u8() != 0
+
+		Type.WAIT:
+			if left < 6:
+				return _short(type)
+			out["mark"] = buf.get_u32()
+			out["others"] = buf.get_u16()
+
+		Type.PAIRED:
+			if left < 1:
+				return _short(type)
+			out["as_host"] = buf.get_u8() != 0
 
 		_:
 			return {"error": "unknown message type %d" % int(type)}

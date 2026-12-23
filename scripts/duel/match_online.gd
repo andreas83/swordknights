@@ -21,8 +21,20 @@ extends "res://scripts/duel/match_scene.gd"
 ##                  as arguments. tests/match_net_test.gd plays exactly this.
 ##   local          the parent, from two keyboard seats, if the lobby's local
 ##                  option is chosen or a connection fails
+##   meanwhile      the parent, from this player and a DuelCpu, while the relay
+##                  looks for a duel. Somebody comes, and it is over at once
+##
+## A DUEL WITH A STRANGER
+## FIND A DUEL waits on the relay. Until the two are seated either may leave, and the one
+## who is left has done nothing but wait, and goes on waiting; after that a duel found is
+## as any other. Going back is always one step: the computer's duel to the page that
+## waits, that page to the list.
 
 @onready var lobby: DuelLobby = $LobbyLayer/Lobby
+
+## How long after a duel is found SWORD does not leave it: the player may be in the
+## middle of a fight with the computer, and swinging.
+const SWORD_GRACE := 1.0
 
 var transport: WsTransport
 var session: NetSession
@@ -34,6 +46,14 @@ var _my_slot := -1
 ## The other player's look as received in the handshake and checked against
 ## this build's options; null before seating, after leaving, and in the lobby.
 var _their_look: CharacterLook = null
+## The relay a duel is being looked for on, or was found on; "" for every other way in.
+var _finding := ""
+## The computer to fight meanwhile; null when nobody does.
+var _cpu: DuelCpu = null
+## The other player went, as opposed to the line failing or the two not suiting.
+var _other_left := false
+## Seconds since a duel was found.
+var _found_for := 0.0
 
 
 func _ready() -> void:
@@ -43,6 +63,8 @@ func _ready() -> void:
 	hud.announce_round(0)
 	lobby.host_room_requested.connect(_host_room)
 	lobby.join_room_requested.connect(_join_room)
+	lobby.find_requested.connect(_find_duel)
+	lobby.meanwhile_requested.connect(_fight_meanwhile)
 	lobby.host_direct_requested.connect(_host_direct)
 	lobby.join_direct_requested.connect(_join_direct)
 	lobby.local_requested.connect(_play_locally)
@@ -54,13 +76,16 @@ func _ready() -> void:
 	_pair_from_arguments()
 
 
-## `--host` or `--join=CODE` in the user arguments skip the lobby's taps: for
-## two desktop windows, and for checking the whole path -- lobby, code,
+## `--host`, `--join=CODE` or `--find=RELAY` in the user arguments skip the lobby's
+## taps: for two desktop windows, and for checking the whole path -- lobby, code,
 ## connection, seating -- between two processes without touching a screen.
 func _pair_from_arguments() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--host":
 			lobby._on_host_direct()
+		elif arg.begins_with("--find="):
+			lobby.relay_url = arg.trim_prefix("--find=")
+			lobby._on_find()
 		elif arg.begins_with("--join="):
 			var target := LanCode.resolve(arg.trim_prefix("--join="), LanCode.my_address())
 			lobby.show_busy("CONNECTING TO %s..." % target)
@@ -75,7 +100,9 @@ func _physics_process(delta: float) -> void:
 			return
 		_follow_the_match()
 		if session.stage == NetSession.Stage.ENDED:
-			_offer_fallback(session.status_detail)
+			_part(session.status_detail)
+		elif _finding != "" and _my_slot < 0:
+			_wait_to_be_seated(delta)
 		else:
 			_drive_online_menu(delta)
 		return
@@ -87,7 +114,13 @@ func _physics_process(delta: float) -> void:
 	# Still in the lobby. A relay room needs its transport pumped before there
 	# is any session to do it, or ROOM_OK never arrives.
 	if transport != null:
-		transport.poll()
+		var net := transport # any news may put it away, and it is still talking
+		net.poll()
+		if _online:
+			return # it just did, and the next frame is the session's
+	if _cpu != null:
+		super._physics_process(delta)
+		return
 	var thumbs := lobby.thumb_labels()
 	TouchControls.label(self, thumbs[0], thumbs[1])
 	# Nothing to stop in the lobby. Back is read even while a field is being
@@ -119,6 +152,8 @@ func _physics_process(delta: float) -> void:
 func _lobby_back() -> void:
 	if lobby.page == DuelLobby.Page.MENU:
 		_to_menu()
+	elif lobby.page == DuelLobby.Page.FINDING:
+		_offer_fallback("gave up waiting")
 	else:
 		lobby.show_menu()
 
@@ -137,6 +172,10 @@ func _lobby_back() -> void:
 ## to agree to it -- so SWORD or PAUSE leaves.
 
 func menu_rows() -> Array[Dictionary]:
+	if _cpu != null:
+		var rows := super()
+		rows[2]["title"] = "BACK TO WAITING"
+		return rows
 	return [
 		{"id": &"resume", "title": "KEEP FIGHTING", "enabled": true},
 		{"id": &"leave", "title": "LEAVE MATCH", "enabled": true},
@@ -145,7 +184,7 @@ func menu_rows() -> Array[Dictionary]:
 
 
 func over_jump_label() -> String:
-	return ""
+	return super() if _cpu != null else ""
 
 
 func _drive_online_menu(delta: float) -> void:
@@ -187,6 +226,106 @@ func _local_bits() -> int:
 	return PlayerInput.bits_from_actions("")
 
 
+## --- finding a duel ----------------------------------------------------------
+
+func _find_duel(relay_url: String) -> void:
+	_begin(func(net: WsTransport) -> Error: return net.find_duel(relay_url))
+	if transport != null:
+		_finding = relay_url
+
+
+func _fight_meanwhile() -> void:
+	var level := DuelChoice.open(choice_path).level
+	_cpu = DuelCpu.new(1, level, Time.get_ticks_usec())
+	_held_over = true
+	dress_fighters()
+	hud.your_slot = 0
+	hud.seat_tags.assign([
+		PackedStringArray(["YOU"]), PackedStringArray(["CPU", DuelBrain.level_name(level)]),
+	])
+	lobby.visible = false
+	_rematch()
+
+
+## Puts the match back on its marks with nobody in it, as the lobby found it.
+func _end_meanwhile() -> void:
+	if _cpu == null:
+		return
+	_cpu = null
+	menu.close()
+	hud.your_slot = -1
+	hud.seat_tags.clear()
+	super._rematch()
+	hud.announce_round(0)
+	hud.footer = "WAITING FOR A SECOND PLAYER"
+	dress_fighters()
+	lobby.visible = true
+
+
+func _found(as_host: bool) -> void:
+	_end_meanwhile()
+	# A match fought before this one may have been left where it stood.
+	super._rematch()
+	hud.announce_round(0)
+	lobby.show_busy("A DUEL IS FOUND")
+	GameAudio.cue("secret")
+	_found_for = 0.0
+	_held_over = true
+	_start_session(as_host)
+
+
+## Found and not seated: a moment, or as long as the other side takes to be given up on.
+func _wait_to_be_seated(delta: float) -> void:
+	_found_for += delta
+	_went_away()
+	var thumbs := lobby.thumb_labels()
+	TouchControls.label(self, thumbs[0], thumbs[1])
+	if _pause_pressed() or (
+			_found_for > SWORD_GRACE and Input.is_action_just_pressed("attack")):
+		_offer_fallback("gave up waiting")
+
+
+## The session is over. Who never got as far as a duel with a stranger goes on looking for
+## one; anybody else is told why, over the list.
+func _part(reason: String) -> void:
+	if _finding != "" and _my_slot < 0 and _other_left:
+		var relay_url := _finding
+		lobby.show_finding()
+		_find_duel(relay_url)
+	else:
+		_offer_fallback(reason)
+
+
+## What a session says of itself, a moment after it said it: by then it may be another's.
+func _part_from(reason: String, from: int) -> void:
+	if session != null and session.get_instance_id() == from:
+		_part(reason)
+
+
+func seat_name(slot: int) -> String:
+	if _cpu != null:
+		return "YOU" if slot == 0 else "CPU"
+	return super(slot)
+
+
+## Against the computer, as match_cpu.gd does it; else the two keyboard seats.
+func _step() -> void:
+	if _cpu == null:
+		super()
+		return
+	var theirs := _cpu.next_bits()
+	fight.step(PlayerInput.bits_from_actions(""), theirs)
+	_cpu.watch(fight)
+
+
+func _rematch() -> void:
+	super()
+	if _cpu != null:
+		_cpu.reset(Time.get_ticks_usec())
+		_cpu.watch(fight)
+		hud.footer = "STILL LOOKING FOR A DUEL  ·  " + PLAY_FOOTER
+
+
 ## --- opening a connection ---------------------------------------------------
 
 func _host_room(relay_url: String) -> void:
@@ -221,6 +360,9 @@ func _begin(open: Callable, as_host: Variant = null) -> void:
 
 
 func _on_room_assigned(code: String, as_host: bool) -> void:
+	if _finding != "":
+		_found(as_host)
+		return
 	lobby.show_room(code, as_host)
 	if session == null:
 		_start_session(as_host)
@@ -239,9 +381,11 @@ func _start_session(as_host: bool) -> void:
 	# Deferred: these fire from inside session.poll(), and tearing the session
 	# and its socket down there left poll() running on a closed transport --
 	# a crash every time the other player closed the app.
-	session.link_failed.connect(_offer_fallback, CONNECT_DEFERRED)
+	var id := session.get_instance_id()
+	session.link_failed.connect(_part_from.bind(id), CONNECT_DEFERRED)
+	session.peer_departed.connect(func() -> void: _other_left = true)
 	session.peer_departed.connect(
-		func() -> void: _offer_fallback("the other player left"), CONNECT_DEFERRED)
+		_part_from.bind("the other player left", id), CONNECT_DEFERRED)
 	session.start(transport, fight, as_host)
 	hud.session = session
 	_online = true
@@ -279,7 +423,7 @@ func _on_seated(slot: int) -> void:
 ## the other team's colour. Until seated, both seats are the defaults; played
 ## locally from the lobby, it is the one-keyboard duel's two looks.
 func look_for(slot: int) -> CharacterLook:
-	if _local:
+	if _local or _cpu != null:
 		return super.look_for(slot)
 	if _online and _my_slot >= 0:
 		if slot == _my_slot:
@@ -300,6 +444,7 @@ func _my_look() -> CharacterLook:
 ## say what happened and put the lobby back.
 func _offer_fallback(reason: String) -> void:
 	_teardown()
+	_end_meanwhile()
 	menu.close()
 	lobby.visible = true
 	lobby.show_menu()
@@ -328,11 +473,19 @@ func _teardown() -> void:
 		transport.close()
 		transport = null
 	_online = false
+	_finding = ""
+	_other_left = false
 
 
 ## Leaves cleanly: the session's shutdown says BYE before the socket closes,
 ## and only then does the scene go.
+## From the computer's duel that is the page that waits, not the way out.
 func _to_menu() -> void:
+	if _cpu != null:
+		_end_meanwhile()
+		lobby.show_finding()
+		lobby.set_status(transport.detail)
+		return
 	_teardown()
 	super._to_menu()
 

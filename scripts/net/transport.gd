@@ -5,7 +5,7 @@ extends RefCounted
 ## A duel has exactly two seats, so this is deliberately not a general peer
 ## interface: there is one remote peer or there is none. `send` goes to it,
 ## `received` comes from it. Everything above this line — NetSession, the
-## lobby, the duel — is written against these eight methods and never touches a
+## lobby, the duel — is written against these nine methods and never touches a
 ## socket.
 ##
 ## Three implementations:
@@ -32,8 +32,8 @@ signal peer_joined()
 ## The other seat emptied — a disconnect, a closed room, a dropped connection.
 signal peer_left()
 signal link_changed(link: Link, detail: String)
-## Relay only: the room is open. `as_host` decides which seat runs the
-## authoritative simulation.
+## Relay only: the room is open, or, with an empty `code`, a duel was found.
+## `as_host` decides which seat runs the authoritative simulation.
 signal room_assigned(code: String, as_host: bool)
 
 enum Link {
@@ -65,6 +65,12 @@ func join(_url: String) -> Error:
 ## takes the host seat; a code joins an existing room as the guest. Either way
 ## the answer arrives as `room_assigned`.
 func join_room(_url: String, _code: String) -> Error:
+	return ERR_UNAVAILABLE
+
+
+## Wait at a relay for anybody else who is waiting. The answer arrives as
+## `room_assigned` without a code, and the other seat is filled with it.
+func find_duel(_url: String) -> Error:
 	return ERR_UNAVAILABLE
 
 
