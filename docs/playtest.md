@@ -106,3 +106,11 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] Do they land out of reach too often, over pits and on ledges?
 - [ ] There is nothing to buy yet. How many do you have after an evening? (The prices
       of the dentist will follow from that number.)
+
+## Different ways to kill (session U2)
+
+- [ ] After ten minutes, without being told: do you know why one guard paid 5 and the next 2?
+- [ ] Do you change how you fight because of it, or do you not care?
+- [ ] FURY: did you see the blade burn? Did you save it for somebody?
+- [ ] Do the words over the bodies get in the way of the next guard?
+- [ ] Is it too easy to reach on a chapter with many foes, or impossible with few?

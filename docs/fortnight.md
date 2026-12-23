@@ -563,3 +563,23 @@ get at them. There is nothing to buy yet: that is U5.
 **Also today.** 0.3.0 is on Google Play's internal track, as a draft.
 
 **Try on the phone.** Chapter I: kill two guards, then decide whether to walk back.
+
+## U2 — Different ways to kill (2026-12-23)
+
+**Built.** How a foe dies decides what he pays: a new way more, the same again less, and
+the word over the body says so. Three different ways in a row are FURY: the blade burns and
+the next blow finishes anybody but the King and the goose. The rules are in
+[`loop.md`](loop.md).
+
+![A new way, FURY, and what it is for](fury.png)
+
+**Found by looking.** The words stood half as large again as meant, since the adventure's
+camera is closer than the HUD, and FURY was explained on top of the word that made it.
+
+**Checked.** 20 new tests and 24 breaks on purpose. Four got through at first: one was code
+that did nothing and is gone, three needed a better test. The recorded clear runs of the
+chapters still reach their doors.
+
+**Not verified.** Whether anybody fights differently because of it.
+
+**Try on the phone.** Chapter I has two guards on the way: cut one, and plunge onto the other.

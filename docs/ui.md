@@ -332,6 +332,15 @@ them only when the level paid something, and its band opens by twelve units to
 hold a third line. The first tooth of all is explained, once, in the lesson's
 place: SAFE AT A TORCH OR A DOOR.
 
+### The word for a kill
+
+Over the body, for 1.1 seconds: what it was, and under it why it paid what it did
+(`KillWays`). Bright for a new way, paper for an ordinary one, steel for the same again. It
+is drawn in the screen's units although it stands in the level, because the adventure's
+camera is closer than the HUD, and on a plate, because it is said over blood and lit
+windows. It keeps out from under a lesson. After the teeth in the corner come two or three
+small squares while there is a row, and FURY in their place when it is complete.
+
 ### Chapter cards
 
 A chapter of *The Last Light* opens on its card (`Hud.show_card()`, fed by

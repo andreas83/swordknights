@@ -242,6 +242,7 @@ func is_guard() -> bool:
 
 func _init() -> void:
 	worth = 20
+	kneels = false
 
 
 func _ready() -> void:

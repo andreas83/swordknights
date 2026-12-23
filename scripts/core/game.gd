@@ -128,6 +128,8 @@ var secrets := SecretKeeper.new()
 var blood: Bloodshed
 # What the foes leave behind, and what of it is safe (Teeth).
 var teeth: Teeth
+# How each of them died, and FURY (KillWays).
+var ways: KillWays
 # What the prince's feet, a plate and a guard make of a head (LooseHeads).
 var _heads := LooseHeads.new(self)
 # One guard who takes it badly, or rather does not (Gerald).
@@ -161,7 +163,8 @@ func _ready() -> void:
 	_entities.name = "Entities"
 	add_child(_entities)
 	blood = Bloodshed.install(self, _entities) # --- blood ---
-	teeth = Teeth.install(self, _entities)
+	teeth = Teeth.install(self)
+	ways = KillWays.install(self, _entities)
 	_gerald = Gerald.install(self, _entities, _heads)
 	_doves = DoveQuarrel.install(self)
 	if on_strike:
@@ -565,6 +568,7 @@ func _restart() -> void:
 	_bus = ChannelBus.for_level(level.data)
 	secrets.reseal() # --- secrets --- behind the wipe, like the rest
 	teeth.clear()
+	ways.clear_row()
 	blood.clear() # --- blood --- a restart is the level starting over
 	_spawn_entities(level.data)
 	secrets.furnish(_entities)
@@ -651,6 +655,7 @@ func _on_hurt(_remaining: int) -> void:
 func _on_died() -> void:
 	Obituaries.add("fall" if player.is_fallen() else _referee.culprit)
 	teeth.lose()
+	ways.clear_row()
 	camera.shake(3.0, 0.4)
 	deaths += 1
 	_death_timer = DEATH_HOLD

@@ -1,7 +1,7 @@
 # Action, reward, upgrade
 
-The plan for giving a kill a consequence. Built so far: **U1, the teeth**, below under
-*What U1 settled*. It is sessions U1 to U8
+The plan for giving a kill a consequence. Built so far: **U1, the teeth**, and **U2, the
+ways to kill**, each with what it settled below. It is sessions U1 to U8
 of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 [`journey.md`](journey.md), so that every world is built with it.
 
@@ -42,6 +42,29 @@ goose 8, the King 20. A boss's summons pay nothing, or he would be worth farming
   already finished.
 - They are thrown to the side that has a floor. One that falls into a pit all the same is
   gone.
+
+## Different ways to kill
+
+What U2 settled. `KillWays` hears every death, names it, and says over the body what it
+paid and why.
+
+| The kill | pays | for a guard, worth 3 |
+| --- | --- | --- |
+| a way not used for the last two | half as much again: NEW WAY | 5 |
+| the first, or the one before last | what he is worth | 3 |
+| the same as the last one | a third less: AGAIN | 2 |
+| an execution | double | 6 |
+
+- The ways: a cut, a cut from the air, a plunge, a stomp, his own shot, a thrown sword; a
+  cut within 1.6 seconds of a parry, of a kick or of being hit by a head; and falling off
+  the level, which only a cat does.
+- Three different ones in a row make **FURY**. The blade burns, and the next blow that
+  wounds somebody finishes him. A blow that a shield turns does not spend it.
+- The King and the goose cannot be finished that way (`Foe.kneels`). They pay what they
+  are worth and are no part of the row.
+- One that has already paid, or a King's helper, still counts for the row.
+- A death or an execution empties the row. It is not saved and does not go from one ruin
+  to the next.
 
 ## Gifts
 
@@ -100,7 +123,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 | Session | Work | Done when |
 | --- | --- | --- |
 | U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
-| U2 | kill variety and FURY | a player can see why one kill paid more |
+| U2, *built* | kill variety and FURY | a player can see why one kill paid more |
 | U3 | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4 | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
 | U5 | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |

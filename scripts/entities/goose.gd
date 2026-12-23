@@ -96,6 +96,7 @@ var _chased := 0.0
 ## Its teeth are not its own. Nobody has asked whose.
 func _init() -> void:
 	worth = 8
+	kneels = false
 
 
 func _ready() -> void:

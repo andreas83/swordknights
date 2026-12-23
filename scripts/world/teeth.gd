@@ -3,9 +3,9 @@ extends Node2D
 ## What a killed foe leaves for the prince: teeth, which fly, land, lie there and are
 ## picked up by walking over them (docs/loop.md). At blood OFF they are coins.
 ##
-## Hung off the foe contract like the blood (Bloodshed): every foe with a post pays
-## what it says it is worth (Foe.worth), once. A boss's summons has no post and
-## pays nothing, or he would be a purse with a crown on.
+## Every foe with a post pays what it is worth (Foe.worth), more or less by how it
+## died (KillWays), once. A boss's summons has no post and pays nothing, or he would
+## be a purse with a crown on.
 ##
 ## ## In the hand, and safe
 ##
@@ -55,12 +55,11 @@ var _door_paid := false
 var _lying: Array[Dictionary] = []
 
 
-static func install(game: Game, entities: Node) -> Teeth:
+static func install(game: Game) -> Teeth:
 	var teeth := Teeth.new()
 	teeth.name = "Teeth"
 	teeth._game = game
 	game.add_child(teeth)
-	entities.child_entered_tree.connect(teeth.watch)
 	return teeth
 
 
@@ -78,26 +77,23 @@ func _ready() -> void:
 	add_to_group(MatchDusk.LIT)
 
 
-func watch(node: Node) -> void:
-	var foe := node as Foe
-	if foe != null and foe.post != "":
-		foe.defeated.connect(spill.bind(foe))
-
-
 func at_rate(teeth: int) -> int:
 	return ceili(teeth * rate)
 
 
-func spill(foe: Foe) -> void:
-	if _spilled.has(foe.post) or _settled.has(foe.post):
-		return
+## `foe` leaves `teeth`, before the chapter's rate. Answers how many it threw: none for
+## one that has paid, or that has no post.
+func spill(foe: Foe, teeth: int) -> int:
+	if foe.post == "" or _spilled.has(foe.post) or _settled.has(foe.post):
+		return 0
 	_spilled[foe.post] = true
 	var body := foe.hurt_rect()
 	var from := body.get_center() if body.has_area() else foe.global_position - Vector2(0.0, 12.0)
 	var away := signf(from.x - _game.player.global_position.x)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(foe.post)
-	for i: int in at_rate(foe.worth):
+	var thrown := at_rate(teeth)
+	for i: int in thrown:
 		if _lying.size() >= MOST:
 			_lying.pop_front()
 		_lying.append({
@@ -106,6 +102,7 @@ func spill(foe: Foe) -> void:
 				-rng.randf_range(90.0, 170.0)),
 		})
 	queue_redraw()
+	return thrown
 
 
 ## `along`, or the other way, or straight up: whichever comes down on something. A

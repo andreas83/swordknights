@@ -113,6 +113,7 @@ func _meet_foes(head: Severed) -> void:
 		var from_x := head.global_position.x - signf(speed.x) * Tuning.TILE
 		if foe.strike(Foe.Blow.SWEEP, from_x) == Foe.Outcome.NONE:
 			continue
+		_game.ways.opened(foe, KillWays.Way.HEAD)
 		head.live = false
 		_game.blood.send(head, Vector2(-speed.x * REBOUND, -REBOUND_HOP))
 		GameAudio.cue(&"bonk")

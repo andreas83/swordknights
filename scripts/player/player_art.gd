@@ -81,6 +81,8 @@ const FLASH_TIME := 0.14 ## How long a hit burns the whole figure white.
 ## drift away from the sword it is following.
 var blade_tip := Vector2.ZERO
 var blade_hot: float = 0.0
+## FURY: the blade burns, in the hand and at rest (KillWays).
+var furious := false
 ## What this body is missing. Only a dead duellist's ever is (DuelRemains).
 var lost := Severed.Part.NONE
 
@@ -301,11 +303,11 @@ func _draw_weapon(pose: Dictionary) -> void:
 
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,
-	]), Palette.steel)
+	]), Palette.light if furious else Palette.steel)
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25,
 		tip, hilt + side * 0.1,
-	]), Palette.light_soft if blade_hot > 0.0 else Palette.steel_dark)
+	]), Palette.light_soft if blade_hot > 0.0 or furious else Palette.steel_dark)
 	# Crossguard.
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 2.0 - dir * 0.5, hilt + side * 2.0 + dir * 0.5,

@@ -80,6 +80,10 @@ var _safe := 0
 var _teeth_news := News.SILENT
 var _teeth_pulse: float = 0.0
 
+# --- the row --- different kills running, and what three of them are good for.
+var _row := 0
+var _fury := false
+
 var _title: String = ""
 var _title_time: float = 999.0
 # --- the chapter card --- the numeral (or the finale's eclipse in its place)
@@ -147,6 +151,13 @@ func update_teeth(carried: int, safe: int, how: News) -> void:
 			_teeth_pulse = PULSE_TIME
 	_carried = carried
 	_safe = safe
+	queue_redraw()
+
+
+## `count` different kills in a row, and whether FURY is waiting to be spent (KillWays).
+func update_row(count: int, fury: bool) -> void:
+	_row = count
+	_fury = fury
 	queue_redraw()
 
 
@@ -302,7 +313,10 @@ func _draw_vitals(content: Rect2) -> void:
 	var after := x
 	if relics_total > 0:
 		after += 19.0 + UiFont.width("%d/%d" % [relics, relics_total], UiFont.Cut.TEXT)
-	_draw_teeth(after, middle)
+	if teeth_text() != "":
+		_draw_teeth(after, middle)
+		after += 18.0 + UiFont.width(teeth_text(), UiFont.Cut.TEXT)
+	_draw_row(after, middle)
 	if relics_total <= 0:
 		return
 	# A gain pops the lozenge two units larger and steps it back, in whole
@@ -327,6 +341,20 @@ func _draw_teeth(x: float, middle: float) -> void:
 	var colour := Palette.light_soft if _teeth_pulse > 0.0 and not lost else Palette.paper
 	UiFont.draw_text(self, text, Vector2(x + 9.0, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
 		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.6)
+
+
+## From the second different kill on: one is not a row. FURY takes the marks' place.
+func _draw_row(x: float, middle: float) -> void:
+	if _fury:
+		UiFont.draw_text(self, "FURY", Vector2(x, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
+			UiFont.Cut.TEXT, Palette.light_soft, UiFont.Align.LEFT, 0.6)
+		return
+	if _row < 2:
+		return
+	for i: int in KillWays.ROW:
+		var at := Vector2(roundf(x) + i * 6.0, roundf(middle - 2.0))
+		draw_rect(Rect2(at + Vector2.ONE, Vector2(4.0, 4.0)), Palette.with_alpha(Palette.ink, 0.6))
+		draw_rect(Rect2(at, Vector2(4.0, 4.0)), Palette.light if i < _row else Palette.shadow_deep)
 
 
 ## The mark just lost and the mark just gained answer the same way, mirrored:
@@ -385,6 +413,11 @@ func show_lesson(line: String, press: String) -> void:
 
 func lesson_showing() -> bool:
 	return _lesson != "" and _lesson_time <= _lesson_hold() + SECRET_FADE
+
+
+## What the lesson on the screen says, or "".
+func lesson_line() -> String:
+	return _lesson if lesson_showing() else ""
 
 
 func _lesson_hold() -> float:

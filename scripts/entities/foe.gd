@@ -132,6 +132,8 @@ var struck_by := Blow.SWORD
 ## How many teeth it leaves (Teeth): what a kind sets when it is made. Every kind
 ## leaves some.
 var worth := 3
+## Whether FURY can finish it in one blow (KillWays): not a foe whose fight has parts.
+var kneels := true
 ## What comes off it whatever the blow was, or NONE for what the blow decides
 ## (Bloodshed).
 var loses := Severed.Part.NONE
@@ -194,6 +196,15 @@ func strike(blow: Blow, from_x: float) -> Outcome:
 	if on_strike:
 		roused.emit()
 	return take_blow(blow, from_x)
+
+
+## The rest of its hearts at once, after a blow that wounded it (KillWays). True when
+## that killed it.
+func finish(from_x: float) -> bool:
+	for _heart: int in 8:
+		if is_alive():
+			hit(from_x)
+	return not is_alive()
 
 
 ## A blow from the prince landed on it. Every blade is a wound by default,
