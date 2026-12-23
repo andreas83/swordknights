@@ -168,6 +168,7 @@ match that.
 | `docs/level-generation.md` | segment grammar, reachability proof |
 | `docs/campaign.md` | the Adventure's campaign bible: chapters, bestiary, mechanisms, build plan |
 | `docs/netplay.md` | host-authoritative prediction and reconciliation over WebSocket |
+| `docs/server.md` | the plan for a public relay: stages, limits, privacy, what the owner decides |
 | `docs/audio.md` | synthesis, buses, adding a voice |
 | `docs/ci.md` | workflows, secrets, what the repository owner must enable |
 | `docs/playtest.md` | what only a person can judge, to try by hand |

@@ -105,7 +105,7 @@ atlas's copy had three tones the real one had never heard of. They read
 
 ## Phase 1 — themes
 
-*Next: a whole design of its own for every level, not only a theme: days 15 to 32
+*Next: a whole design of its own for every level, not only a theme: days 15 to 36
 of [`fortnight.md`](fortnight.md). Where the two differ, that plan holds.*
 
 A theme is a directory of data, not code: a ramp, the atlas baked from it,
@@ -261,7 +261,7 @@ host-authoritative already and a relay that only forwards is already written.
 If ranked play is ever wanted this is the decision to revisit, and nothing
 below is wasted by it.
 
-In order:
+In order (worked out session by session in [`server.md`](server.md)):
 
 1. **A public relay**: `rendezvous.tscn` headless on one small machine,
    behind TLS (a web build may only open `wss://`), and its address as the

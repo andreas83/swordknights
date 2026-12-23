@@ -625,7 +625,8 @@ Honestly, and in roughly the order I would fix them.
 
 - **No public relay.** You have to run your own, and the default address in the
   lobby is `127.0.0.1`. There is no relay discovery, no TLS termination built in,
-  and no authentication: anyone who can reach the port can open a room.
+  and no authentication: anyone who can reach the port can open a room. The plan
+  for one is [`server.md`](server.md).
 - **No rollback.** The client replays from the host's last snapshot, which is
   correct but means a correction can visibly snap the opponent. The simulation
   is already a pure function of its inputs, so rollback is a change to
