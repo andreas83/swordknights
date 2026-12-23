@@ -675,6 +675,26 @@ Both endings are kept (`Deeds`, `user://deeds.cfg`) and neither is on any list.
 - **His places are numbers** in `gerald.gd`, not marks in the level;
   `tests/unit/test_gerald.gd` holds each of them to the level's own stone.
 
+### The goose
+
+![The door, three tells, the theft, and the hat](goose.png)
+
+Behind a plain door in some ruins of Endless there is a goose
+(`scripts/entities/goose.gd`, `plain_door.gd`). Up goes through the door. The
+music stops. It turns every blade until it makes a mistake, bites, beats its
+wings, and takes the sword out of your hand and runs with it. Beaten seven times
+over it decides to like you, and is a HAT in the wardrobe.
+
+- **It can be read.** Three attacks, three tells of 27 frames, three outlines:
+  the neck along the floor, the wings open, the neck straight up. The scripted
+  player that wins in the test sees nothing else (`tests/goose_player.gd`); one
+  that never parries loses.
+- **It leaves no opening for having hit you.** Only a miss, a parry or a kick
+  while it carries the sword does.
+- **The sword always comes back**, after six seconds at the latest
+  (`PrinceBlade.TAKEN_TIME`), and leaving by the door brings it too.
+- **No blood.** It is a goose.
+
 ### Restarts and respawns
 
 A restart rebuilds the level, mechanisms included, on a new bus. **A

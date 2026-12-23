@@ -43,14 +43,17 @@ const DRIVE_FLOOR := 0.02
 const MOOD_DEFAULT := &""
 const MOOD_ADVENTURE := &"adventure"
 const MOOD_DUEL := &"duel"
+const MOOD_SILENCE := &"silence"
 
 ## mood -> [trim in dB on top of everything else, the most the drive stem may
 ## be raised]. The default is the menus' and the adventure's; a duel is
-## quieter and has no drum, because the duel's rhythm is the exchange.
+## quieter and has no drum, because the duel's rhythm is the exchange. Silence is
+## one room (PlainDoor).
 const MOODS := {
 	MOOD_DEFAULT: [0.0, 1.0],
 	MOOD_ADVENTURE: [0.0, 1.0],
 	MOOD_DUEL: [-5.0, 0.0],
+	MOOD_SILENCE: [-60.0, 0.0],
 }
 ## How fast a change of mood moves the music, in dB per second.
 const MOOD_RAMP := 6.0

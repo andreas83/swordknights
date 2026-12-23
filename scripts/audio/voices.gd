@@ -186,6 +186,11 @@ static func specs() -> Dictionary:
 			"peak": 0.62, "seed": 1702, "pitch_jitter": 0.05, "gain_jitter": 1.0,
 			"min_gap": 0.3,
 		},
+		# The goose (scripts/entities/goose.gd).
+		"honk": {
+			"peak": 0.7, "seed": 1703, "pitch_jitter": 0.05, "gain_jitter": 1.0,
+			"min_gap": 0.1,
+		},
 		# The Glassbearer (docs/campaign.md): the aim's rising whine, which is
 		# his telegraph and so is never jittered off its pitch, and his glass
 		# breaking when he dies.
@@ -384,6 +389,7 @@ static func _render(name: String, rate: int, seed_value: int) -> PackedFloat32Ar
 		"chain": return _chain(rate, seed_value)
 		"hiss": return CreatureVoices.hiss(rate, seed_value)
 		"yowl": return CreatureVoices.yowl(rate, seed_value)
+		"honk": return CreatureVoices.honk(rate, seed_value)
 		"glass_charge": return _glass_charge(rate, seed_value)
 		"shatter": return _shatter(rate, seed_value)
 		"hoot": return CreatureVoices.hoot(rate, seed_value)

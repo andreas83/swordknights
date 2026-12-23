@@ -87,6 +87,8 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> void:
 		]), art.ink)
 	if hat == "guard":
 		_draw_helm(art, c)
+	elif hat == "goose":
+		_draw_goose(art, c)
 
 
 ## A palace guard's helm, back to front, as its last owner wears it: the cloth
@@ -109,6 +111,25 @@ func _draw_helm(art: PlayerArt, c: Vector2) -> void:
 	_poly(art, PackedVector2Array([
 		c + Vector2(-0.9, -3.7), c + Vector2(0.0, -7.0), c + Vector2(0.9, -3.7),
 	]), PatrolArt.trim)
+
+
+## The goose, sitting. It looks where he looks.
+func _draw_goose(art: PlayerArt, c: Vector2) -> void:
+	var f := art._f
+	_poly(art, PackedVector2Array([
+		c + Vector2(-5.4 * f, -5.2), c + Vector2(-1.0 * f, -5.4), c + Vector2(3.4 * f, -5.0),
+		c + Vector2(4.0 * f, -3.0), c + Vector2(2.4 * f, -1.4), c + Vector2(-2.8 * f, -1.4),
+	]), GooseArt.white)
+	_poly(art, PackedVector2Array([
+		c + Vector2(-3.4 * f, -2.4), c + Vector2(3.6 * f, -2.4),
+		c + Vector2(2.4 * f, -1.2), c + Vector2(-2.8 * f, -1.2),
+	]), GooseArt.shade)
+	_polyline(art, [c + Vector2(2.6 * f, -4.0), c + Vector2(3.4 * f, -8.2)], GooseArt.white, 1.7)
+	_disc(art, c + Vector2(3.6 * f, -8.6), 1.3, GooseArt.white)
+	_poly(art, PackedVector2Array([
+		c + Vector2(4.4 * f, -9.2), c + Vector2(7.0 * f, -8.2), c + Vector2(4.4 * f, -7.7),
+	]), GooseArt.bill)
+	_disc(art, c + Vector2(3.9 * f, -8.8), 0.4, art.ink)
 
 
 ## --- the pieces -------------------------------------------------------------

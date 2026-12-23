@@ -1,0 +1,70 @@
+# To try by hand
+
+What only a person can judge, collected from the log in
+[`fortnight.md`](fortnight.md). The tests hold the rules; none of them knows whether
+a thing is funny, whether a thumb can do it, or how it sounds on a phone. **On the
+phone unless it says otherwise.** Tick a box, or write what was wrong beside it.
+Anything that turns out badly becomes the next session's first job.
+
+A computer with the project on it can go straight to some of these. `godot` is
+Godot 4.8.
+
+## First, five minutes
+
+- [ ] The app starts, and plays for five minutes without closing by itself. (It
+      crashed on day 2; the fix was never confirmed on the phone.)
+- [ ] SETTINGS, GAME: HAPTICS off and on buzzes once.
+- [ ] Chapter I with BLOOD at BRUTAL runs smoothly after ten kills. Nobody has
+      measured a phone.
+- [ ] The words fit, and no thumb covers anything that matters.
+
+## The duel, against the computer
+
+- [ ] **Bodies** (day 3): one kill HIGH, one MID, one LOW. Three different ends.
+- [ ] **A pinned sword** (day 4): THE ROOFTOPS, throw the sword near a wall, pull it
+      out of them.
+- [ ] **Slow motion** (day 4): do the sounds in and out help, or annoy?
+- [ ] **An execution** (day 5): lose your sword, sweep them with SWORD, then THROW.
+- [ ] **The escape** (day 5): JUMP when the glint is at the point of the blade. Can a
+      thumb hit five frames? If one try in ten works, it is right.
+- [ ] **HARD** (day 6): is it too hard? Say how many rounds of ten you won.
+- [ ] **Standing still** (day 7): HARD, jump on the spot three times. It should come.
+- [ ] **The pommel** (day 8): three steps away, down + THROW, then thrust. If you
+      meant to throw the sword low, say so: it can ask for the duck instead.
+- [ ] **The head hop** (day 8): come down on somebody's head.
+- [ ] **What day 7 found dull:** the run through empty rooms after a kill, and THE
+      ROOFTOPS going back and forth. Is it dull to a person too?
+
+## Two phones
+
+- [ ] Both on the newest build, on one Wi-Fi: one HOSTS, one JOINS with the number.
+      Play a whole match. Nothing since day 3 has been tried on two phones.
+- [ ] In that match: a retracted death. One that is shown and then taken back should
+      look odd for a moment and never be wrong at the end.
+- [ ] An old build against the new one says that they differ. It does not just hang.
+
+## The Adventure
+
+- [ ] **The Eclipse, phase three** (after day 3): dodge late. Fair now?
+- [ ] **Kick a head** (day 9): plunge onto a guard, run into his head.
+- [ ] **Play dead** (day 9): hold down three seconds in front of a guard. Let go
+      while he prods you.
+- [ ] **Gerald** (day 10): chapter I, kill the guard on the high terrace with a
+      plunge, wait. Does anybody find out how to get him over the water?
+- [ ] **His muttering** (day 10): funny, or tiring after the fourth line?
+
+## The goose (day 11)
+
+About one ruin in nine of ENDLESS has the door, so on the phone it is luck. On a
+computer, straight to a ruin that has one, a little before the middle:
+
+```bash
+godot --path . res://scenes/generated_game.tscn -- --seed 26
+```
+
+- [ ] You see the door, and try it, without being told.
+- [ ] It is quiet in there, and that is worse.
+- [ ] After three tries you know its three warnings apart.
+- [ ] It steals your sword: are you angry, or laughing? Kick it (SWORD, empty-handed).
+- [ ] Hard but fair? Say how many tries it took. Seven cuts may be too many.
+- [ ] The hat.

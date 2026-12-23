@@ -119,6 +119,16 @@ func respawn(at: Vector2) -> void:
 	moves.rearm() # --- the duel's moves --- a respawn always gives the sword back
 
 
+## Somewhere else, standing, with what he had: hearts, grace, and the sword back
+## in his hand wherever it was. For a door (Game).
+func put_at(at: Vector2) -> void:
+	position = at
+	velocity = Vector2.ZERO
+	_fall_top = at.y
+	moves.rearm()
+	_enter(State.IDLE)
+
+
 func is_alive() -> bool:
 	return state != State.DEAD
 

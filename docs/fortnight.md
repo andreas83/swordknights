@@ -23,7 +23,7 @@ The test for every idea: *would a player tell a friend about it?* If not, cut it
 4. **Look at it.** Render frames (`tools/screenshot.gd`) and view them. For motion, view a sequence.
 5. **Test.** New GUT tests, each seen to fail when the thing is broken. Then the full gate on a snapshot (`.github/scripts/check_all.sh`, or its sharded form; the memory index says where).
 6. **Commit and push**, only if the gate is green on exactly that tree. How to push from here is in the memory index. Confirm CI started; check yesterday's run first and fix it if red.
-7. **Log** in `docs/fortnight.md`, at most 15 lines: what was built, how to see it, what was not verified, questions for the owner.
+7. **Log** in `docs/fortnight.md`, at most 15 lines: what was built, how to see it, what was not verified, questions for the owner. What the owner should try by hand goes into `docs/playtest.md` as well.
 
 **Hard rules**
 - Stop at two hours. Unfinished work goes to a local branch `wip/day-N`; `main` stays green. Gate red after two honest attempts: do not push, log why.
@@ -441,3 +441,26 @@ mended. His words were behind the columns and dark at night until I looked.
 mutter sounds. Heads come off at BRUTAL only, so at the other settings he never speaks.
 
 **Try on the phone.** Chapter I: kill the guard on the high terrace, then wait.
+
+## Day 11 — The goose (2026-12-23)
+
+**Built.** One Endless ruin in nine has a plain door. Up goes through it, the music
+stops, and there is a goose. It turns every blade until it errs, and it steals your
+sword and runs. Three attacks, three warnings of 27 frames. Beaten, it sits on your
+head: THE GOOSE, in the wardrobe.
+
+![The goose](goose.png)
+
+**Harder than first built.** A scripted player that never parried won. Now an attack
+that lands leaves no opening, and it takes seven cuts, not five.
+
+**Not as planned.** It is not killed and does not bleed; it leaves. Dying in there
+comes back to the doorstep, not to the last torch.
+
+**Checked.** 15 new tests, twelve breaks on purpose. One got through and the test was mended;
+one turned out to do no harm. Ruins without a door are byte for byte what they were.
+
+**Not verified.** How hard it is for a person, and the honk.
+
+**Also.** Things to try by hand now have a page of their own:
+[`playtest.md`](playtest.md). `-- --seed N` plays a given ruin.

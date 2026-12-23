@@ -50,6 +50,8 @@ const BASTION := "w"
 const CRUMBLING := ","
 const PLATE := "o"
 const GATE := "!"
+const PLAIN_DOOR := "d"
+const GOOSE := "Z"
 
 
 ## --- vertical layout -------------------------------------------------------
@@ -727,6 +729,14 @@ class Canvas extends RefCounted:
 		if not in_bounds(x, y):
 			return " "
 		return char(_cells[y * cols + x])
+
+	## The same cells with `more` empty columns on the right.
+	func widened(more: int) -> Canvas:
+		var out := Canvas.new(cols + more, rows)
+		for y: int in rows:
+			for x: int in cols:
+				out._cells[y * out.cols + x] = _cells[y * cols + x]
+		return out
 
 	## Inclusive in both rows.
 	func fill_column(x: int, y0: int, y1: int, glyph: String) -> void:

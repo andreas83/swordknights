@@ -425,8 +425,8 @@ func _caption() -> PackedStringArray:
 			return PackedStringArray(["KEPT IN A DUEL"])
 		"hat":
 			if _look.hat == 0:
-				return PackedStringArray(["THERE IS A HELMET", "A HELMET"])
-			return PackedStringArray(["THE FRONT IS AT THE BACK", "BACK TO FRONT"])
+				return PackedStringArray(["THERE IS SOMETHING TO WEAR", "OR NOTHING"])
+			return PackedStringArray(_look.option("hat")["says"])
 	return PackedStringArray()
 
 

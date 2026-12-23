@@ -12,7 +12,7 @@ scripts/audio/
   voices.gd ........... the catalogue: one entry per sound the game can make
   gold_voices.gd ...... good news: relic, door, secret, level end, the kept sun
   steel_voices.gd ..... the catalogue's fight recipes: clash, disarm, kill, the blow
-  creature_voices.gd .. throats: the cat's hiss and yowl, the owl's hoot, a severed head's mutter
+  creature_voices.gd .. throats: the cat's hiss and yowl, the owl's hoot, a severed head's mutter, the goose
   music.gd ............ the procedural loop, in two stems
   audio_director.gd ... autoload: buses, player pool, variation, ducking
   player_audio.gd ..... the character's body — footsteps, cloth, sword, damage
@@ -383,6 +383,7 @@ the game loads anything from there.
 | chain | 0.120 | 32000 | 0.550 | 0.0626 | -0.00013 | 7 |
 | hiss | 0.260 | 32000 | 0.460 | 0.0954 | -0.00000 | 16 |
 | yowl | 0.420 | 32000 | 0.620 | 0.1727 | -0.00101 | 26 |
+| honk | 0.300 | 32000 | 0.700 | 0.1690 | -0.00009 | 18 |
 | glass_charge | 0.470 | 32000 | 0.400 | 0.1505 | -0.00000 | 29 |
 | shatter | 0.550 | 32000 | 0.600 | 0.0433 | -0.00002 | 34 |
 | mutter | 0.720 | 32000 | 0.550 | 0.1062 | -0.00080 | 45 |

@@ -12,7 +12,8 @@ extends Node2D
 ## level is: a generator is only useful if a good roll can be reported and
 ## played again. `godot --headless --script tools/generate_level.gd --
 ## --seed <n> --length 170 --difficulty <d> --full` reproduces exactly what was
-## played, and `seed_override` pins a seed from the editor.
+## played; `-- --seed <n>` on this scene plays it again, and `seed_override` pins
+## one from the editor.
 ##
 ## ## The descent
 ##
@@ -85,7 +86,9 @@ func current_difficulty() -> float:
 
 
 func _ready() -> void:
-	_first_seed = seed_override if seed_override != 0 else _fresh_seed()
+	_first_seed = seed_override if seed_override != 0 else _asked_seed()
+	if _first_seed == 0:
+		_first_seed = _fresh_seed()
 	seed_value = _first_seed
 	record = EndlessRecord.open(record_path)
 	_readout = Readout.new()
@@ -200,6 +203,13 @@ func _mount_readout() -> void:
 	layer.layer = 5
 	layer.add_child(_readout)
 	add_child(layer)
+
+
+## The seed asked for on the command line, or 0.
+static func _asked_seed() -> int:
+	var args := OS.get_cmdline_user_args()
+	var at := args.find("--seed")
+	return maxi(0, int(args[at + 1])) if at >= 0 and at + 1 < args.size() else 0
 
 
 ## Deliberately its own RandomNumberGenerator: the generator is seeded and

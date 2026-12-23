@@ -8,6 +8,7 @@ extends RefCounted
 ##              and the first foe it reaches takes it as Foe.Blow.THROWN
 ##   LOOSE      tumbling or lying: harmless, and his to pick up (down, over it)
 ##   RETURNING  flying back to the hand by itself: harmless, through anything
+##   TAKEN      somebody else has it (Goose), who says where it is
 ##
 ## The duel's DuelBlade is the model -- one record per sword, never a third --
 ## and the duel's file is not touched or shared: that blade lives in a rollback
@@ -37,8 +38,10 @@ extends RefCounted
 ## outside it -- after Tuning.RECALL_LOST. The throw keeps its price, which is
 ## those seconds unarmed in a fight, and that price has a ceiling. Walking
 ## over and stooping for it is still the quicker way to have it back.
+## A sword taken from him has the same ceiling (TAKEN_TIME), counted here and not
+## by the thief, who may be gone.
 
-enum Mode { HELD, FLYING, LOOSE, RETURNING }
+enum Mode { HELD, FLYING, LOOSE, RETURNING, TAKEN }
 
 const GRAVITY := 900.0
 const MAX_FALL := 360.0
@@ -48,6 +51,8 @@ const SLIDE_FRICTION := 400.0
 const KNOCK_BACK := Vector2(40.0, -70.0)
 ## Close enough to the hand to be caught.
 const CATCH_DISTANCE := 4.0
+## The longest anybody keeps it.
+const TAKEN_TIME := 6.0
 
 var mode := Mode.HELD
 ## The centre of the blade, in world units.
@@ -78,6 +83,10 @@ func is_flying() -> bool:
 
 func is_loose() -> bool:
 	return mode == Mode.LOOSE
+
+
+func is_taken() -> bool:
+	return mode == Mode.TAKEN
 
 
 ## Where it is, centred on its position; empty while it is in the hand.
@@ -116,10 +125,20 @@ func launch(from: Vector2, toward: int) -> void:
 	resting = false
 
 
+## Out of his hand and into somebody's, who moves `position` from here on.
+func take() -> void:
+	mode = Mode.TAKEN
+	velocity = Vector2.ZERO
+	idle = 0.0
+	lost = false
+	resting = false
+
+
 ## It met something -- a foe, or stone -- and falls from where it is, knocked
 ## a little back the way it came.
 func knock_down() -> void:
 	mode = Mode.LOOSE
+	idle = 0.0
 	velocity = Vector2(-direction * KNOCK_BACK.x, KNOCK_BACK.y)
 	resting = false
 
@@ -134,6 +153,10 @@ func step(dt: float, level: Level, hand: Vector2) -> bool:
 		Mode.LOOSE:
 			_tumble(dt, level)
 			_count_down(dt)
+		Mode.TAKEN:
+			idle += dt
+			if idle >= TAKEN_TIME:
+				mode = Mode.RETURNING
 		Mode.RETURNING:
 			var to_hand := hand - position
 			var reach := Tuning.RETURN_SPEED * dt

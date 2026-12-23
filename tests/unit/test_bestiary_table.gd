@@ -53,6 +53,12 @@ const TABLE := {
 		"live": "STOOP", "parry": false, "backstep": false, "roll": false,
 		"lesson": "SWORD", "tells": ["spread_time"],
 	},
+	"goose": {
+		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
+			"KICK": false, "SWEEP": false},
+		"live": "BITE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["tell_time"],
+	},
 	"eclipse": {
 		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
 			"KICK": false, "SWEEP": false},
@@ -132,7 +138,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 36, "six foes, six blows")
+	assert_eq(cells, 42, "seven foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a
@@ -159,7 +165,7 @@ func test_the_parry_the_backstep_and_the_roll_against_each_live_window() -> void
 		assert_eq(danger.rollable, bool(row["roll"]), "%s: the roll" % kind)
 
 
-func test_every_foe_bleeds_when_cut_down() -> void:
+func test_every_foe_says_so_when_it_is_beaten() -> void:
 	for kind: String in TABLE:
 		var foe := _foe(kind)
 		var row: Dictionary = TABLE[kind]
@@ -170,9 +176,12 @@ func test_every_foe_bleeds_when_cut_down() -> void:
 			king.call(&"_enter", Eclipse.State.POUR)
 		var fell := [false]
 		foe.defeated.connect(func() -> void: fell[0] = true)
-		for _blow: int in 4:
+		for _blow: int in 8:
 			if fell[0]:
 				break
+			if kind == "goose":
+				# One cut an opening, and there is none until it errs.
+				foe.call(&"_enter", Goose.State.REEL)
 			foe.take_blow(Foe.Blow[String(row["lesson"])], foe.position.x + FRONT)
 		assert_true(fell[0], "%s, cut down by its lesson, says so: Bloodshed hears it" % kind)
 	var stains := Bloodshed.new()

@@ -429,6 +429,19 @@ about 200 ms on a 170-column ruin. None of the shipping or generated levels
 has a stranded cell today, so the shut level is only searched cell by cell
 when an open one turns one up.
 
+### The plain door
+
+One Endless ruin in about nine has a plain door in a wall of its middle stretch
+(`scripts/levels/goose_room.gd`; what is behind it is in `docs/world.md`, "The
+goose"). The room is a box of solid stone past the end of the ruin, further than
+the camera sees from the way out, and a pair of doors is the only way in. The
+proof is not told of doors, so a ruin is proved exactly as if it had none, and
+`verify_from()` a cell in the room finds no way out. A death in the room comes
+back to the doorstep, so the doorstep is proved like a torch
+(`prove_checkpoints()`); a ruin where that fails is built again. The door has a
+random stream of its own: a ruin without one is byte for byte what it was.
+`tests/unit/test_goose.gd` holds all of it.
+
 ### Where Endless hides one
 
 After the beats are stamped and the entities placed, `_place_secret()` looks

@@ -190,6 +190,8 @@ func watch(node: Node) -> void:
 
 ## A foe was cut down: the kill's sound, the burst, the pool.
 func bleed_for(foe: Foe) -> void:
+	if not foe.bleeds():
+		return
 	kills += 1
 	GameAudio.cue(&"kill")
 	var body := foe.hurt_rect()

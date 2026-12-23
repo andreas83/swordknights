@@ -47,6 +47,8 @@ var facing := 1
 var grounded := false
 var alive := true
 var plunging := false
+## The stick is held up.
+var up := false
 
 ## Bound by Game. Each is optional: an unbound consequence does nothing.
 var exit_reached := Callable()
@@ -60,6 +62,8 @@ var shot_met := Callable()
 var harmed := Callable()
 ## `(cell: Vector2i, at: Vector2) -> bool`: true when a secret was found.
 var secret_revealed := Callable()
+## `(to: Vector2, doorstep: Vector2) -> bool`: true when he is on his way.
+var gone_through := Callable()
 
 
 ## The blade is out and live this frame.
@@ -95,6 +99,13 @@ func harm(hearts: int, from_x: float) -> bool:
 ## when a secret was found now.
 func reveal_secret(cell: Vector2i, at: Vector2) -> bool:
 	return secret_revealed.is_valid() and bool(secret_revealed.call(cell, at))
+
+
+## Puts him at `to`, behind the wipe, with his sword in his hand. While
+## `doorstep` is a place, a death comes back there and not to the checkpoint;
+## Vector2.INF ends that (PlainDoor). False while another wipe is running.
+func go_through(to: Vector2, doorstep: Vector2) -> bool:
+	return gone_through.is_valid() and bool(gone_through.call(to, doorstep))
 
 
 func meet_foe(foe: Foe) -> void:

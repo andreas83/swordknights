@@ -109,6 +109,8 @@ var _down: Dictionary = {}
 # (EntitySite.memory). Survives a respawn, as `_down` does; a restart empties
 # it, as it does `_down`.
 var _kept: Dictionary = {}
+# --- checkpoints --- the door he went in by, while he is behind it (PlainDoor).
+var _doorstep := Vector2.INF
 # --- mechanisms --- the wiring of the mechanisms now placed. A new one every
 # time they are placed again, so one on its way out never hears the next.
 var _bus := ChannelBus.new()
@@ -158,6 +160,7 @@ func _ready() -> void:
 	_contact.harmed = harm
 	_contact.secret_revealed = func(cell: Vector2i, at: Vector2) -> bool:
 		return secrets.open_at(cell, at)
+	_contact.gone_through = _go_through
 	_bus = ChannelBus.for_level(data)
 	_spawn_entities(data)
 
@@ -483,6 +486,21 @@ func _read_contact(_body: Rect2) -> void:
 	_contact.grounded = player.is_grounded()
 	_contact.alive = player.is_alive()
 	_contact.plunging = player.is_plunging()
+	_contact.up = player.input.up
+
+
+## A plain door was tried (Contact.go_through()). Nothing happens to a prince who
+## died or finished while the wipe was closing.
+func _go_through(to: Vector2, doorstep: Vector2) -> bool:
+	if Flow.busy():
+		return false
+	Flow.wipe(self, func() -> void:
+		if phase != Phase.PLAYING:
+			return
+		_doorstep = doorstep
+		player.put_at(to)
+		camera.setup(player, level.world_size()), Flow.Pace.FAST)
+	return true
 
 
 func _complete() -> void:
@@ -511,6 +529,7 @@ func _restart() -> void:
 		node.queue_free()
 	_down.clear()
 	_kept.clear()
+	_doorstep = Vector2.INF
 	_bus = ChannelBus.for_level(level.data)
 	secrets.reseal() # --- secrets --- behind the wipe, like the rest
 	blood.clear() # --- blood --- a restart is the level starting over
@@ -737,7 +756,8 @@ func _respawn() -> void:
 		var mark: Dictionary = entry["mark"]
 		if not _down.has(EntitySite.post_of(String(mark["kind"]), mark["cell"])):
 			_place(mark, int(entry["ordinal"]))
-	player.respawn(checkpoint)
+	player.respawn(_doorstep if _doorstep.is_finite() else checkpoint)
+	_doorstep = Vector2.INF
 	# The same grace as after a hit: a torch can stand on a guard's beat, and
 	# the first half-second back is for reading the room, not for paying again.
 	player.invulnerable = Tuning.INVULNERABLE_TIME

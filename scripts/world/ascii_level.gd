@@ -235,6 +235,7 @@ func parse(text: String) -> void:
 
 	_place_runs(runs, mechanisms)
 	_find_secrets()
+	_wall_behind_marks()
 
 
 ## --- directives -------------------------------------------------------------
@@ -515,6 +516,17 @@ func _find_secrets() -> void:
 		var cells: Array[Vector2i] = seal.duplicate()
 		cells.append_array(room)
 		secrets.append({"kind": kind, "seal": seal, "room": room, "cells": cells})
+
+
+## Something standing against background masonry has masonry behind it: a mark
+## with wall on both sides is no hole in the wall.
+func _wall_behind_marks() -> void:
+	for mark: Dictionary in entities:
+		var cell: Vector2i = mark["cell"]
+		if kind_at(cell.x, cell.y) == Tiles.Kind.EMPTY \
+				and kind_at(cell.x - 1, cell.y) == Tiles.Kind.BACKDROP \
+				and kind_at(cell.x + 1, cell.y) == Tiles.Kind.BACKDROP:
+			set_kind(cell.x, cell.y, Tiles.Kind.BACKDROP)
 
 
 func _in_room(cell: Vector2i, marked: Dictionary) -> bool:

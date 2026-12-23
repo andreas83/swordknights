@@ -163,6 +163,15 @@ func test_every_foe_kind_bleeds_when_it_dies() -> void:
 		var blood := _game.blood
 		if not _cut_down(foe):
 			gut.p("%s: no blow killed it; died by `defeated` alone" % kind)
+		assert_eq(foe.bleeds(), kind != "goose", "%s: all of them do but the goose" % kind)
+		if not foe.bleeds():
+			# It gives in. Nobody has ever killed one.
+			assert_eq(blood.kills, 0, "%s: no kill" % kind)
+			assert_eq(blood.drops_in_flight(), 0, "%s: and not a drop" % kind)
+			_game.queue_free()
+			_cues.heard.clear()
+			await wait_physics_frames(1)
+			continue
 		assert_eq(blood.kills, 1, "%s: one kill bled for" % kind)
 		assert_eq(blood.drops_in_flight(), Bloodshed.KILL_DROPS, "%s: a burst" % kind)
 		assert_has(_cues.heard, "kill", "%s: and the kill was heard" % kind)

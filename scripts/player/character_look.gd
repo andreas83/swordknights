@@ -66,7 +66,10 @@ static var skins: Array[Dictionary]:
 ## (Deeds): the wardrobe says nothing of it before (WardrobeScreen).
 const HATS: Array[Dictionary] = [
 	{"id": "none", "name": "NONE"},
-	{"id": "guard", "name": "GERALD'S", "deed": Deeds.GERALD_HOME},
+	{"id": "guard", "name": "GERALD'S", "deed": Deeds.GERALD_HOME,
+		"says": ["THE FRONT IS AT THE BACK", "BACK TO FRONT"]},
+	{"id": "goose", "name": "THE GOOSE", "deed": Deeds.GOOSE,
+		"says": ["IT CHOSE YOU", "IT CHOSE YOU"]},
 ]
 
 ## The keys a look is saved under, in the order the editor lists them.

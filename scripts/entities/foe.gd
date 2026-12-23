@@ -118,6 +118,8 @@ var target_rect := Rect2()
 ## air, on a ledge, a ladder or a lift. Written with `target_rect`; a foe that
 ## hunts what is not standing -- the owl -- reads it rather than the Player.
 var target_off_stone := false
+## Whether his sword is in his hand. Written with `target_rect`.
+var target_armed := true
 ## Where the prince lies playing dead, for a foe who might look into it, or an
 ## empty rect. While he does, `target_rect` is empty (PrinceFeign).
 var lying_rect := Rect2()
@@ -207,6 +209,11 @@ func knock(_from_x: float) -> bool:
 
 ## Whether a prince playing dead is dead as far as it can tell.
 func is_fooled() -> bool:
+	return true
+
+
+## Whether it leaves blood when it is beaten (Bloodshed).
+func bleeds() -> bool:
 	return true
 
 

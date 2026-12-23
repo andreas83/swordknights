@@ -850,6 +850,7 @@ moves in the adventure"). The Glassbearer's row is pinned by
 | Caracal | the claws are not rollable; the roll passes under the leap only where the arc is higher than the tuck | bowled into its skid, claws spent; knocked out of a pounce | the same | over a cat on the floor (it is lower than a chest); kills a cat in the air |
 | Glassbearer | the bolt is over the tuck by height: the roll closes on him under fire | knocked out of his aim into SPENT, no wound | the same | kills -- from six tiles, inside his aim, and leaves the prince with nothing to parry the next bolt with |
 | Owl | no meeting: it never stoops at the stone, and its talons are not rollable | knocked off its perch or out of its stoop into a pull-up thrown up and away, no wound (`Owl.knock()`) | the same, at an owl perched on the floor | kills it, perched or in flight |
+| Goose (Endless only) | under the bite and the rush for the sword, not under the wings | clangs off the bill; makes it drop a stolen sword and reel | the same | clangs off the bill unless it has just missed |
 | Eclipse | under his shove, which gains nothing; not under his slam (not rollable) or the beam (16 px reaches the tuck) | blocked | blocked | blocked: only each phase's lesson wounds |
 
 The numbers the bestiary is tied to, all from `scripts/core/tuning.gd` and

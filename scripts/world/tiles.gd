@@ -65,6 +65,8 @@ const ENTITY_LEGEND := {
 	"v": "doves", ## a flock on a lit terrace (scripts/entities/dove_flock.gd)
 	"g": "glassbearer", ## fires sunbolts while his glass is lit (Chapter IV)
 	"Y": "owl", ## the night's hunter, perched on the stone under it (Owl)
+	"d": "plain_door", ## one of a pair; up goes through (scripts/entities/plain_door.gd)
+	"Z": "goose", ## what is behind it (scripts/entities/goose.gd)
 }
 
 ## Masonry that seals a secret room. The cell parses to the Kind it has in

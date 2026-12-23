@@ -1,7 +1,7 @@
 class_name CreatureVoices
 extends RefCounted
-## The recipes for the animals' throats: the Caracal's hiss and yowl, and the
-## owl's hoot.
+## The recipes for the animals' throats: the Caracal's hiss and yowl, the
+## owl's hoot, and the goose.
 ##
 ## Part of the catalogue in every way that matters -- their spec rows and their
 ## `match` arms are in Voices, and Voices.build_buffer() puts them through the
@@ -103,4 +103,27 @@ static func mutter(rate: int, seed_value: int) -> PackedFloat32Array:
 			"q": 2.4, "attack": 0.01, "decay": length - 0.01, "curve": 1.3, "amp": 0.42,
 			"seed": seed_value + i,
 		})
+	return buf
+
+
+## The goose: two reeds at once that do not quite agree, broken upward in the
+## middle, with a band of noise for the bill. Short, loud, and pleased.
+static func honk(rate: int, seed_value: int) -> PackedFloat32Array:
+	var buf := Synth.buffer(0.3, rate)
+	for reed: float in [1.0, 1.51]:
+		Synth.add_tone(buf, {
+			"rate": rate, "len": 0.1, "freq": 330.0 * reed, "freq_end": 470.0 * reed,
+			"shape": Synth.SHAPE_SQUARE, "duty": 0.18, "attack": 0.008, "decay": 0.09,
+			"curve": 0.7, "amp": 0.3 / reed,
+		})
+		Synth.add_tone(buf, {
+			"rate": rate, "start": 0.085, "len": 0.19, "freq": 520.0 * reed,
+			"freq_end": 390.0 * reed, "shape": Synth.SHAPE_SQUARE, "duty": 0.18,
+			"attack": 0.006, "decay": 0.18, "curve": 1.3, "amp": 0.34 / reed,
+			"vibrato_hz": 28.0, "vibrato_cents": 45.0,
+		})
+	Synth.add_noise(buf, {
+		"rate": rate, "len": 0.26, "cutoff": 2100.0, "cutoff_end": 1500.0, "q": 2.0,
+		"attack": 0.008, "decay": 0.24, "curve": 1.4, "amp": 0.45, "seed": seed_value,
+	})
 	return buf

@@ -52,6 +52,7 @@ func resolve_foe(foe: Foe) -> void:
 	foe.target_rect = body if _game.player.is_alive() else Rect2()
 	_resolve_feigning(foe, body)
 	foe.target_off_stone = _game.player.is_alive() and Owl.off_the_stone(_game.player)
+	foe.target_armed = _game.player.moves.armed()
 	if not foe.is_alive():
 		return
 	var id := foe.get_instance_id()
@@ -119,8 +120,11 @@ func resolve_danger(danger: FoeDanger, body: Rect2) -> bool:
 	elif danger.damage <= 0:
 		# A shove: thrown back and staggered, no heart and no grace, so a
 		# shield is a wall even to a prince who was just hit (FoeDanger).
-		danger.landed(danger.push != Vector2.ZERO
-			and _game.player.shove(danger.push, danger.from_x, danger.stagger))
+		var shoved := danger.push != Vector2.ZERO \
+			and _game.player.shove(danger.push, danger.from_x, danger.stagger)
+		if shoved and danger.takes.is_valid() and _game.player.moves.armed():
+			danger.takes.call(_game.player.moves.blade)
+		danger.landed(shoved)
 	else:
 		danger.landed(_game.harm(danger.damage, danger.from_x))
 	return true

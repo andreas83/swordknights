@@ -259,6 +259,7 @@ referees every foe against that contract, with no branch for any one of them:
 | `hit(from_x)` | — | take one wound; true when it killed (emit `defeated`) |
 | `take_blow(blow, from_x)` | every blow is `hit()` | block a sword from the front, refuse a stomp |
 | `wound_voice()` | `guard_hit` | sound different when wounded |
+| `bleeds()` | true | leave no blood, and lose no head |
 
 The rules Game applies, once a frame per foe, in this order:
 
@@ -277,7 +278,8 @@ The rules Game applies, once a frame per foe, in this order:
    no `damage` and a `push` is a **shove**: landed, it throws the prince back
    and staggers him (`Player.shove()`) with no heart lost and no grace given
    -- the Bastion's shove, and his shield's face, which pushes back like a
-   wall because foes have no collision of their own.
+   wall because foes have no collision of their own. A shove with `takes` set
+   also has the sword out of his hand (the goose).
 
 `take_blow()` answers an `Outcome`, and Game presents it: a wound or a kill
 gets the wound sound and the impact, `BLOCKED` the clang and a small held

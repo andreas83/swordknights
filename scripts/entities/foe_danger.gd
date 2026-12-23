@@ -49,6 +49,9 @@ var rollable := true
 ## `from_x`, and how long he reels.
 var push := Vector2.ZERO
 var stagger := 0.32
+## `(blade: PrinceBlade) -> void`: it takes the sword out of his hand when it
+## lands, if there is one in it. Unbound, it does not.
+var takes := Callable()
 ## `() -> bool`: the blow met a parry; true when it was turned. Unbound, it
 ## cannot be parried.
 var parry := Callable()

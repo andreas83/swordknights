@@ -98,6 +98,8 @@ static func build(seed_value: int, length: int, difficulty: float,
 			var fallen := _audit_decks(composed["beats"] as Array[Dictionary])
 			if not bool(fallen["ok"]):
 				report = fallen
+		if bool(report["ok"]) and not GooseRoom.is_sound(level):
+			report = {"ok": false, "reason": "a plain door with no way on from it"}
 		if bool(report["ok"]):
 			return {
 				"ok": true,
@@ -226,6 +228,8 @@ static func _compose(stream_seed: int, target: int, difficulty: float,
 
 	var placed := _place_entities(canvas, beats, marks, rng, difficulty, full)
 	placed["secrets"] = _place_secret(canvas, beats, placed, stream_seed) if with_secret else 0
+	if full:
+		canvas = GooseRoom.build_onto(canvas, beats, placed, stream_seed)
 	# Two words and no seed: Hud.show_title draws this across a 320 px
 	# viewport at 15 px with letter spacing, and a ten-digit seed on the end
 	# runs off both sides of the screen. The seed is on screen for the whole
@@ -586,6 +590,8 @@ static func _render(canvas: LevelGrammar.Canvas, beats: Array[Dictionary],
 	if full:
 		lines.append(";   j  caracal      w  bastion             ,  crumbling stone")
 		lines.append(";   o  plate        !  gate                1-9  a mason's mark: its wire")
+	if placed.has("goose"):
+		lines.append(";   d  a plain door Z  what is behind it")
 	lines.append(";")
 	lines.append("; Vertical spacing comes out of scripts/core/tuning.gd:")
 	lines.append(";   %d-tile rise -> plain hop" % LevelGrammar.hop_rise())

@@ -79,6 +79,8 @@ static func kinds() -> Dictionary:
 		"scythe": Scythe,
 		"spike_slot": SpikeSlot,
 		"owl": Owl,
+		"goose": Goose,
+		"plain_door": PlainDoor,
 	}
 	out.merge(_for_tests)
 	return out
