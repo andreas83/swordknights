@@ -537,3 +537,38 @@ other the test now holds the thirty seconds.
 **Not verified.** Whether anybody finds it.
 
 **Try on the phone.** Hold the stick left on the title screen.
+
+## Day 14 — Finish (2026-12-23)
+
+**Played through.** 60 matches of computers against each other on all five strips, 10
+more with random buttons, 168 runs of random play in the Adventure and Endless, and the
+campaign's clear runs to the dawn. No script error, nobody stuck, no state that did not
+survive a snapshot. Nothing in the game had to be fixed.
+
+![All five strips, then the campaign](last-playback.png)
+
+**Still so.** On the Rooftops 2 of 6 matches at MEDIUM were not over in seven minutes
+(day 7, number 6). That wants a rule, and the rule is the owner's to choose.
+
+**The README** says what the game is now. Found wrong on the way: the duck was given as
+down alone, and is down with Shift; and "a rooftops level" was a picture of a duel's
+zone that nobody can play.
+
+**Not done, by the owner's word:** the public page. It gets a page of its own later. The
+present one is out of date where the plan above says so, and shows that same picture;
+`site/render_images.sh` still writes it over `docs/city-night.png`.
+
+### Closing report
+
+**What works.** The duel with its deaths, executions and three computers; five strips; the
+Adventure to the dawn; Endless; ten secrets and the cabinet that counts them.
+
+**Untested by human hands.** All of [`playtest.md`](playtest.md). Above all: frame time on
+a phone at BRUTAL, whether HARD is too hard, whether five frames are enough to turn an
+execution round, how it all sounds, and whether anybody laughs.
+
+**The five best next ideas.** 1. Something to earn, so that a kill leads somewhere.
+2. Worlds that look like different games. 3. A rule against the stalemate on the Rooftops.
+4. A server for duels between strangers. 5. An evening with two people and a notebook.
+
+**Try on the phone.** One duel on each strip, and write down where you were bored.
