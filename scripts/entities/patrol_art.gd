@@ -545,6 +545,22 @@ func _pose(over: Dictionary) -> Dictionary:
 	return p
 
 
+## Bent over somebody on the floor, sabre held out and down at arm's length.
+## Twice the point goes in. Then he straightens up and thinks about it.
+func _prod(t: float) -> Dictionary:
+	var bend := smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(1.35, 1.6, t))
+	var poke := 0.0
+	for at: float in Patrol.PROD_AT:
+		poke = maxf(poke, 1.0 - clampf(absf(t - at) / 0.12, 0.0, 1.0))
+	return _pose({
+		"sink": 2.4 * bend,
+		"lean": (3.0 + 2.2 * poke) * bend,
+		"stride": 1.6 * bend,
+		"arm_a": lerpf(1.0, 0.95, bend), "arm_a_len": 4.6 + (0.4 + 2.4 * poke) * bend,
+		"blade": lerpf(-1.95, 0.85, bend), "blade_front": bend > 0.3,
+	})
+
+
 func _posture() -> Dictionary:
 	var t := _guard.state_time
 	match _guard.state:
@@ -558,6 +574,8 @@ func _posture() -> Dictionary:
 			return _recover(t)
 		Patrol.State.STAGGER:
 			return _stagger(t)
+		Patrol.State.PROD:
+			return _prod(t)
 		Patrol.State.DYING:
 			return _dying(t / Patrol.DEATH_TIME)
 		_:

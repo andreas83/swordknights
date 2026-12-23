@@ -60,6 +60,7 @@ func _setup() -> void:
 
 func meet(contact: Contact) -> void:
 	var on := Weight.anyone_on(self, contact, top(), left(), right())
+	on = _head_on() or on
 	if on and not pressed:
 		bus.press(channel, self)
 		if _met:
@@ -72,6 +73,20 @@ func meet(contact: Contact) -> void:
 	if not is_equal_approx(settled, sink):
 		sink = settled
 		queue_redraw()
+
+
+## A head somebody kicked here holds the stone for as long as it has it in it
+## (Severed.press()). Never on a latched wire: one that stays on for good is a
+## deed the proof has to have walked, and the proof has never heard of heads.
+func _head_on() -> bool:
+	if bus.mode_of(channel) == ChannelBus.Mode.LATCH:
+		return false
+	var on := false
+	for node: Node in get_tree().get_nodes_in_group(Severed.KICKED):
+		var head := node as Severed
+		if head != null and head.rests_on(top(), left(), right()):
+			on = head.press() or on
+	return on
 
 
 ## The plate's top surface, in world units.

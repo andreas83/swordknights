@@ -396,3 +396,25 @@ over in three minutes, on the Rooftops, as before. EASY stood still for 6.7 s on
 you miss that, the pommel could ask for the duck instead.
 
 **Try on the phone.** Three steps away from the CPU: down + THROW, then thrust.
+
+## Day 9 — Heads are useful (2026-12-23)
+
+**Built.** Walk into a severed head and you kick it; run, or use the dive kick or
+the sweep, and it goes further. It holds a plate down for two seconds, and a guard
+it hits reels. And playing dead: hold down, keep still for three seconds. The
+guards walk past. The first one stops and prods you, twice.
+
+![A head kicked, and the prod](heads-are-useful.png)
+
+**Not as planned.** Down alone, not down + WALK: the phone's stick cannot say WALK
+without a direction. A head cannot press a plate that stays down for good, because
+the level proof knows nothing of heads. The King is not fooled.
+
+**Also.** A head falls when the slab under it does. It used to stay in the air.
+
+**Checked.** 12 new tests, eleven breaks on purpose. The level files and the proof
+are not touched. Heads come off at BRUTAL only. No phone was tried.
+The pose sheet in `character.md` is not re-rendered: this machine lacks the tool.
+
+**Try on the phone.** Cut a guard's head off with a plunge and run into it. Then lie
+down in front of the next one, and let go while he is prodding.

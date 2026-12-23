@@ -391,7 +391,7 @@ func _grounded() -> bool:
 		Player.State.CROUCH, Player.State.LAND, Player.State.ATTACK, \
 		Player.State.PLUNGE_LAND, Player.State.PARRY, Player.State.BACKSTEP, \
 		Player.State.ROLL, Player.State.KICK_LAND, Player.State.SWEEP, Player.State.PICKUP, \
-		Player.State.CRAWL:
+		Player.State.CRAWL, Player.State.FEIGN:
 			return true
 		_:
 			return _player.is_grounded()
@@ -480,7 +480,7 @@ func _state_pose() -> Dictionary:
 			return _pose(MovePoses.for_state(_player.state, t))
 		Player.State.HURT:
 			return _hurt(t)
-		Player.State.DEAD:
+		Player.State.DEAD, Player.State.FEIGN:
 			return _dead(t)
 		_:
 			return _idle()

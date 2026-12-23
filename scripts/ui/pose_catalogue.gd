@@ -90,6 +90,7 @@ static func prince_table() -> Array[Dictionary]:
 			"velocity": Vector2(Tuning.CRAWL_SPEED, 0.0)},
 		{"name": "crawl-draw", "state": Player.State.CRAWL, "t": 0.52,
 			"velocity": Vector2(Tuning.CRAWL_SPEED, 0.0)},
+		{"name": "feign", "state": Player.State.FEIGN, "t": 0.7},
 		{"name": "hurt", "state": Player.State.HURT, "t": 0.10,
 			"velocity": Vector2(-80.0, -40.0), "health": 2,
 			"emit": [["hurt", 2]]},

@@ -36,6 +36,7 @@ enum State {
 	AIR_SLASH, PLUNGE, PLUNGE_LAND, PARRY, BACKSTEP,
 	ROLL, DIVE_KICK, KICK_LAND, THROW, SWEEP, PICKUP,
 	CRAWL,
+	FEIGN,
 }
 
 const TILE := 16.0
@@ -395,7 +396,7 @@ func _free_movement(delta: float, want_x: int, walking: bool, grounded: bool) ->
 	_set_crouched(crouching)
 	if crouching:
 		velocity.x = move_toward(velocity.x, 0.0, Tuning.GROUND_FRICTION * delta)
-		_enter(State.CROUCH)
+		_enter(PrinceFeign.posture(self)) # --- playing dead ---
 		return
 
 	# Turning around has a wind-up on the ground, mirroring the original's weight.
@@ -622,7 +623,7 @@ func _steer(delta: float, want_x: int, walking: bool, grounded: bool) -> void:
 ## longer jump than Tuning.gap_tiles() is derived from.
 func _jump_allowed() -> bool:
 	match state:
-		State.ATTACK, State.AIR_SLASH, State.CROUCH, State.CRAWL, State.PLUNGE, \
+		State.ATTACK, State.AIR_SLASH, State.CROUCH, State.CRAWL, State.FEIGN, State.PLUNGE, \
 		State.PLUNGE_LAND, State.PARRY, State.BACKSTEP, \
 		State.ROLL, State.DIVE_KICK, State.KICK_LAND, State.THROW, State.SWEEP, State.PICKUP:
 			return false

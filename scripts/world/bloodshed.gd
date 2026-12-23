@@ -226,6 +226,16 @@ func remains() -> Remains:
 	return _remains
 
 
+## Sends a piece that has landed off again. What it left on the floor stays
+## there, as stains, and it leaves no more: it has bled what it had.
+func send(piece: Severed, velocity: Vector2) -> void:
+	for mark: Rect2 in piece.marks():
+		stain(Rect2(mark.position, Vector2(mark.size.x, 1.0)), Palette.blood)
+		stain(Rect2(mark.position + Vector2(1.0, 1.0), Vector2(mark.size.x - 2.0, 1.0)),
+			Palette.blood_dried)
+	piece.fly_again(_remains.kind_at, _frames, velocity)
+
+
 ## The prince cut: a few drops, thrown the way the blow knocked him.
 func spatter() -> void:
 	_bleed_prince(BRUTAL_HURT_DROPS if Gore.is_brutal() else HURT_DROPS)

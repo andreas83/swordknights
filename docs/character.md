@@ -93,6 +93,7 @@ does not care:
 | `SWEEP` | the duel's sweep: half down, one leg scything along the floor exactly in its live window |
 | `PICKUP` | a stoop onto the front knee, hand to the floor, up with the blade |
 | *unarmed* | any pose with an empty hand: no blade, the sword hand opened a little forward -- reaching, not holding (`MovePoses.unarmed()`) |
+| `FEIGN` | `DEAD`, the backwards one, on purpose: anything that gave it away to the player would give it away to the guard |
 | `HURT` | thrown back and tilted, head knocked away, whole figure burned white for 0.14 s |
 | `DEAD` | toppled, full length on the floor. Over *backwards* off a wound's knockback, head and blade behind; from a fatal fall (`Player.is_fallen()`), folded at the knees on the frame it lands and then *face down* in a fifth of a second, arms flung ahead and the blade knocked flat beyond them, with no hop — so a fall never shares a silhouette with a cut |
 
@@ -463,6 +464,27 @@ drawn on the rig crawls without a line of its own: pitched forward over the
 leading hand, head low, hands reaching in turn and knees in counter-time, the sword
 laid flat in the back hand along the floor -- no swing is coming, and the
 pose says so.
+
+### Playing dead: three seconds of keeping still
+
+Hold down without moving for three seconds (`PrinceFeign.AFTER`) and the
+prince lies down among the others. The guards walk past. The first to come to
+him stops, bends over and prods him twice, and then walks past too; one prod to
+a lie. It lasts as long as down is held.
+
+**Down alone.** It was drawn as down + WALK, but a phone's stick says WALK only
+together with a direction, so the pair cannot be made there. WALK may be held
+with it and changes nothing.
+
+**What it costs.** Three seconds is longer than any raise, so it cannot be begun
+in a fight, and a cut already on its way still lands. Getting up is being seen:
+under a prod it is answered with a raise, as long and as fair as any other.
+
+**How the foes are told.** They are not. `GameReferee` gives a foe that
+`is_fooled()` an empty `target_rect`, which is what a foe has when there is
+nobody to fight, and a `lying_rect` until somebody has looked. The King is not
+fooled. It moves the prince nowhere, so the proof has nothing to learn from it
+(`tests/unit/test_play_dead.gd`).
 
 ### The assist
 

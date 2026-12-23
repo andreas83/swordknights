@@ -118,6 +118,9 @@ var target_rect := Rect2()
 ## air, on a ledge, a ladder or a lift. Written with `target_rect`; a foe that
 ## hunts what is not standing -- the owl -- reads it rather than the Player.
 var target_off_stone := false
+## Where the prince lies playing dead, for a foe who might look into it, or an
+## empty rect. While he does, `target_rect` is empty (PrinceFeign).
+var lying_rect := Rect2()
 ## The last blow the referee landed on it.
 var struck_by := Blow.SWORD
 
@@ -196,6 +199,16 @@ func take_blow(blow: Blow, from_x: float) -> Outcome:
 ## Rocked by a kick or a sweep from `from_x`: no heart, an opening. True when
 ## it took. The default stands firm, which the referee presents as a block.
 func knock(_from_x: float) -> bool:
+	return false
+
+
+## Whether a prince playing dead is dead as far as it can tell.
+func is_fooled() -> bool:
+	return true
+
+
+## Making sure of one (`lying_rect`). One foe does; the rest take his word.
+func is_prodding() -> bool:
 	return false
 
 

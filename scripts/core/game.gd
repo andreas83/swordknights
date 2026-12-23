@@ -120,6 +120,8 @@ var secrets := SecretKeeper.new()
 # --- blood --- every foe's death, and the prince's wounds, as blood that
 # stays for the life of the level. See scripts/world/bloodshed.gd.
 var blood: Bloodshed
+# What the prince's feet, a plate and a guard make of a head (LooseHeads).
+var _heads := LooseHeads.new(self)
 ## --- the pause menu --- the list (PauseMenu), and when it opens and what
 ## its rows do here (GamePause).
 var menu: PauseMenu
@@ -454,6 +456,7 @@ func _resolve_interactions() -> void:
 
 	_read_contact(body)
 	secrets.resolve(player) # --- secrets ---
+	_heads.step()
 
 	_completing = false
 	for node: Node in _entities.get_children():

@@ -19,6 +19,8 @@ var _contact: Contact
 ## Foes the current swing has already reached, by instance id. Cleared when a
 ## new swing starts. See resolve_foe().
 var _struck: Dictionary = {}
+## This lie has been prodded: one guard in a troop is thorough.
+var _prodded := false
 
 
 func _init(game: Game, contact: Contact) -> void:
@@ -48,6 +50,7 @@ func begin_swing() -> void:
 func resolve_foe(foe: Foe) -> void:
 	var body := _contact.body
 	foe.target_rect = body if _game.player.is_alive() else Rect2()
+	_resolve_feigning(foe, body)
 	foe.target_off_stone = _game.player.is_alive() and Owl.off_the_stone(_game.player)
 	if not foe.is_alive():
 		return
@@ -81,6 +84,21 @@ func resolve_foe(foe: Foe) -> void:
 		for danger: FoeDanger in foe.dangers():
 			if resolve_danger(danger, body):
 				break
+
+
+## --- playing dead --- A foe who is taken in has nobody to fight, and a body
+## on the floor to be curious about until one of them has been.
+func _resolve_feigning(foe: Foe, body: Rect2) -> void:
+	foe.lying_rect = Rect2()
+	if not PrinceFeign.is_feigning(_game.player):
+		_prodded = false
+		return
+	if not foe.is_fooled():
+		return
+	foe.target_rect = Rect2()
+	_prodded = _prodded or foe.is_prodding()
+	if not _prodded:
+		foe.lying_rect = body
 
 
 ## One danger against the prince's body. True when it touched him, whatever

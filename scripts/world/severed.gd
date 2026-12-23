@@ -43,6 +43,16 @@ const STILL := 5.0
 ## Centre to floor, lying: a head's radius, half a limb's thickness.
 const RADIUS := {Part.HEAD: 3.4, Part.ARM: 1.4, Part.LEG: 1.4, Part.HALF: 2.6}
 
+## Kicked heads, for a plate to find, and how many frames one holds it down.
+const KICKED := &"kicked_heads"
+const PRESS_FRAMES := 120
+
+## Sent off again since it came off (fly_again()): it leaves no more marks.
+var dry := false
+## On its way from a foot, and nobody hit yet (LooseHeads).
+var live := false
+## Frames of holding a plate down it has left.
+var weight := 0
 ## Where the piece was on each frame of its flight, and how far turned.
 var points := PackedVector2Array()
 var turns := PackedFloat32Array()
@@ -159,28 +169,77 @@ func show_at(now: int) -> void:
 		queue_redraw()
 
 
+## Off again at `velocity` from where it is on frame `now`, turned as it is.
+func fly_again(kind_at: Callable, now: int, velocity: Vector2) -> void:
+	var i := mini(_age, points.size() - 1)
+	var turned := turns[i]
+	fly(kind_at, points[i], velocity, velocity.x / float(RADIUS[part]))
+	for frame: int in turns.size():
+		turns[frame] += turned
+	born = now
+	_age = 0
+	dry = true
+	queue_redraw()
+
+
+func age() -> int:
+	return _age
+
+
+## Pixels a second, along the flight, on the frame shown.
+func velocity() -> Vector2:
+	if _age + 1 >= points.size():
+		return Vector2.ZERO
+	return (points[_age + 1] - points[_age]) / DT
+
+
+func rect() -> Rect2:
+	var radius: float = RADIUS[part]
+	return Rect2(global_position - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+
+
+## On the surface `[x0, x1)` at height `top`, not in the air over it.
+func rests_on(top: float, x0: float, x1: float) -> bool:
+	var at := global_position
+	return absf(at.y + float(RADIUS[part]) - top) < 0.5 and at.x >= x0 and at.x < x1
+
+
+## One more frame of holding a plate down. False once it has none left.
+func press() -> bool:
+	weight -= 1
+	return weight >= 0
+
+
 func lies_still() -> bool:
 	return _age >= points.size() - 1
 
 
-## What it leaves on the stone: a smear at every touch, longer the later, and
-## a small pool where it came to lie. Two tones, as every mark of the ramp.
-func _draw() -> void:
+## What it has left on the stone by now: a smear at every touch, longer the
+## later, and a small pool where it came to lie.
+func marks() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if dry:
+		return out
 	for i: int in touches.size():
 		if touches[i] > _age or touches[i] >= points.size():
 			break
-		var under := points[touches[i]] + Vector2(0.0, RADIUS[part]) - position
-		_smear(under, 5.0 - minf(2.0, float(i)))
+		out.append(_mark(points[touches[i]], 5.0 - minf(2.0, float(i))))
 	if lies_still() and not gone:
-		_smear(points[points.size() - 1] + Vector2(0.0, RADIUS[part]) - position,
-			8.0 if part != Part.HALF else 14.0)
+		out.append(_mark(points[points.size() - 1], 8.0 if part != Part.HALF else 14.0))
+	return out
 
 
-func _smear(under: Vector2, width: float) -> void:
-	var left := roundf(under.x - width * 0.5)
-	var top := roundf(under.y)
-	draw_rect(Rect2(left, top, width, 1.0), Palette.blood)
-	draw_rect(Rect2(left + 1.0, top + 1.0, width - 2.0, 1.0), Palette.blood_dried)
+func _mark(at: Vector2, width: float) -> Rect2:
+	return Rect2(roundf(at.x - width * 0.5), roundf(at.y + float(RADIUS[part])), width, 2.0)
+
+
+## Two tones to a mark, as every mark of the ramp.
+func _draw() -> void:
+	for mark: Rect2 in marks():
+		var at := (mark.position - position).round()
+		draw_rect(Rect2(at, Vector2(mark.size.x, 1.0)), Palette.blood)
+		draw_rect(Rect2(at + Vector2(1.0, 1.0), Vector2(mark.size.x - 2.0, 1.0)),
+			Palette.blood_dried)
 
 
 ## The cut end, on `canvas`: of the piece, and of the body it came off.

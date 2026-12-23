@@ -645,6 +645,15 @@ Who counts as standing on a plate or a lift is one helper,
 `scripts/mechanisms/weight.gd`: the prince, and any live foe whose
 `has_weight()` is true -- a cat or an owl answers false.
 
+A plate also gives under a **kicked head**, for two seconds a kick
+(`Severed.PRESS_FRAMES`, `scripts/world/loose_heads.gd`). Three rules keep a
+head a help and never a need, because heads come off at BRUTAL only and the
+proof is not told of them. One that nobody has kicked weighs nothing, so a guard
+cut down beside a plate leaves it as he always did. A head cannot press a
+latched wire, so it puts no level into a state the proof has not walked. And a
+guard it hits is rocked as by a sweep, never wounded
+(`tests/unit/test_loose_heads.gd`).
+
 ### Restarts and respawns
 
 A restart rebuilds the level, mechanisms included, on a new bus. **A

@@ -330,6 +330,11 @@ func is_alive() -> bool:
 	return state != State.FALL
 
 
+## He has been lied to by better.
+func is_fooled() -> bool:
+	return false
+
+
 func is_dangerous() -> bool:
 	return state == State.SHOVE or _slam_live()
 

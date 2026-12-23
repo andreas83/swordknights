@@ -49,7 +49,7 @@ signal struck()
 ## A hit that did not kill.
 signal staggered()
 
-enum State { WALK, LOOK, WINDUP, STRIKE, RECOVER, STAGGER, DYING }
+enum State { WALK, LOOK, WINDUP, STRIKE, RECOVER, STAGGER, DYING, PROD }
 
 const SPEED := 26.0
 const MAX_FALL := 320.0
@@ -82,6 +82,12 @@ const KICKED_TIME := 0.7
 ## How long the body stays after the killing blow, collapsing and flickering
 ## out, before the node goes. Nothing about it is dangerous or hittable.
 const DEATH_TIME := 1.3
+
+## Over a body on the floor: how close he stops, how long he looks, and when in
+## it the point goes in. It is a poke, not a cut: nothing comes of it.
+const PROD_GAP := 6.0
+const PROD_TIME := 1.9
+const PROD_AT: Array[float] = [0.6, 1.05]
 
 ## Gap between the guard's front and the prince's body at which it stops and
 ## raises. A little inside REACH, so a prince standing still at the moment the
@@ -154,6 +160,10 @@ func windup_time() -> float:
 ## Raising, cutting or getting his blade back: a fight is on.
 func is_engaged() -> bool:
 	return state == State.WINDUP or state == State.STRIKE or state == State.RECOVER
+
+
+func is_prodding() -> bool:
+	return state == State.PROD
 
 
 ## The cut, while it is live: turned by a parry, let by by a backstep.
@@ -236,6 +246,10 @@ func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 			velocity.x = facing * SPEED
 			if grounded and _engage():
 				return
+			if grounded and _finds_a_body():
+				_enter(State.PROD)
+				velocity.x = 0.0
+				return
 			if _beat_ends(grounded):
 				_enter(State.LOOK)
 				velocity.x = 0.0
@@ -268,6 +282,16 @@ func tick(delta: float, grounded: bool, pull: float = Tuning.GRAVITY) -> void:
 				_enter(State.WALK)
 		State.DYING:
 			velocity.x *= 0.86
+		State.PROD:
+			velocity.x = 0.0
+			# He was not dead. That is a raise like any other, and as long.
+			if grounded and _engage():
+				return
+			for at: float in PROD_AT:
+				if state_time >= at and state_time - delta < at:
+					cue.emit(&"cloth", {"pitch": 1.4, "volume_db": -3.0})
+			if state_time >= PROD_TIME:
+				_enter(State.WALK)
 
 
 ## Turns toward a prince on its heels, and raises on one in front. True when
@@ -293,6 +317,16 @@ func _engage() -> bool:
 		# Already most of the way round: hearing someone is not a stroll.
 		state_time = LOOK_TIME * 0.6
 	return false
+
+
+## Somebody lies at his feet, and nobody has made sure yet.
+func _finds_a_body() -> bool:
+	if lying_rect.size == Vector2.ZERO:
+		return false
+	if absf(lying_rect.end.y - global_position.y) > SAME_FLOOR:
+		return false
+	var gap := gap_to(lying_rect)
+	return gap <= PROD_GAP and gap > 0.0
 
 
 ## Distance from the guard's front edge to the near side of `rect`, along the
