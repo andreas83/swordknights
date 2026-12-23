@@ -114,3 +114,11 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] FURY: did you see the blade burn? Did you save it for somebody?
 - [ ] Do the words over the bodies get in the way of the next guard?
 - [ ] Is it too easy to reach on a chapter with many foes, or impossible with few?
+
+## The first six gifts (session U3)
+
+- [ ] Endless, two doors down: did you read the three, or just press JUMP?
+- [ ] Which one did you want, and which would you never take?
+- [ ] You die and they are all gone: do you start again, or put the phone away?
+- [ ] Skipping Blade: do you catch it, and does it feel like your doing?
+- [ ] Is RESTART RUIN used to get out of dying? (It keeps the gifts.)

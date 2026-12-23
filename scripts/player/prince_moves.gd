@@ -334,7 +334,7 @@ func rebound() -> void:
 	p._enter(Player.State.JUMP)
 
 
-## The thrown blade reached a foe: it falls from there.
+## The thrown blade reached a foe: it falls from there, or skips off him (Gifts).
 func blade_struck() -> void:
-	if blade.is_flying():
+	if blade.is_flying() and not blade.skip():
 		blade.knock_down()

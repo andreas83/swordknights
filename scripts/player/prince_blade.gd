@@ -51,6 +51,8 @@ const SLIDE_FRICTION := 400.0
 const KNOCK_BACK := Vector2(40.0, -70.0)
 ## Close enough to the hand to be caught.
 const CATCH_DISTANCE := 4.0
+## The same for one that skipped back at him in level flight: his body, more or less.
+const CATCH_REACH := Vector2(8.0, 14.0)
 ## The longest anybody keeps it.
 const TAKEN_TIME := 6.0
 
@@ -71,6 +73,11 @@ var resting := false
 ## Where it bit into stone this step, for a cracked wall to answer
 ## (SecretKeeper.resolve()); empty on every other step.
 var bite := Rect2()
+## How often a throw may come back off what it meets, and what is left of that (Gifts).
+var skips := 0
+var skips_left := 0
+## The last foe it met, by instance id: one that skips off him is still inside him.
+var met := 0
 
 
 func is_held() -> bool:
@@ -119,6 +126,8 @@ func launch(from: Vector2, toward: int) -> void:
 	direction = 1 if toward >= 0 else -1
 	position = from
 	velocity = Vector2(direction * Tuning.THROW_SPEED, 0.0)
+	skips_left = skips
+	met = 0
 	flown = 0.0
 	idle = 0.0
 	lost = false
@@ -132,6 +141,17 @@ func take() -> void:
 	idle = 0.0
 	lost = false
 	resting = false
+
+
+## Off what it met and back the way it came, as far again, if it may. True when it did.
+func skip() -> bool:
+	if skips_left <= 0:
+		return false
+	skips_left -= 1
+	direction = -direction
+	velocity.x = -velocity.x
+	flown = 0.0
+	return true
 
 
 ## It met something -- a foe, or stone -- and falls from where it is, knocked
@@ -150,6 +170,9 @@ func step(dt: float, level: Level, hand: Vector2) -> bool:
 	match mode:
 		Mode.FLYING:
 			_fly(dt, level)
+			if _is_caught(hand):
+				hold()
+				return true
 		Mode.LOOSE:
 			_tumble(dt, level)
 			_count_down(dt)
@@ -168,6 +191,13 @@ func step(dt: float, level: Level, hand: Vector2) -> bool:
 	return false
 
 
+## On its way back off something, and he is standing where it comes.
+func _is_caught(hand: Vector2) -> bool:
+	return mode == Mode.FLYING and skips_left < skips \
+		and absf(position.x - hand.x) <= CATCH_REACH.x \
+		and absf(position.y - hand.y) <= CATCH_REACH.y
+
+
 func _fly(dt: float, level: Level) -> void:
 	var travel := velocity * dt
 	var tip := position + Vector2(direction * Tuning.THROW_SIZE.x * 0.5, 0.0) + travel
@@ -175,7 +205,8 @@ func _fly(dt: float, level: Level) -> void:
 		# The point goes into the stone by a pixel, which is what a cracked
 		# wall's seal is checked against, and the blade drops off it.
 		bite = Rect2(tip.x if direction > 0 else tip.x - 2.0, tip.y - 1.0, 2.0, 2.0)
-		knock_down()
+		if not skip():
+			knock_down()
 		return
 	position += travel
 	flown += absf(travel.x)

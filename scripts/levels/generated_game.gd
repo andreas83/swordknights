@@ -34,6 +34,10 @@ extends Node2D
 ## one family of its mechanisms -- crumbling stone or gates -- a ruin. The
 ## deepest descent is kept (EndlessRecord) and stands beside the depth.
 
+##
+## Between two ruins the prince is offered three gifts and takes one, or none (Gifts,
+## GiftPage). The offer follows from the first seed too.
+
 const GAME_SCENE := "res://scenes/game.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const TOUCH_CONTROLS := preload("res://scenes/touch_controls.tscn")
@@ -62,6 +66,10 @@ var leave := Callable()
 var record_path := ""
 
 var record: EndlessRecord
+## What this descent has given him.
+var gifts := Gifts.new()
+## The page between two ruins, while it is up.
+var page: GiftPage
 
 var _first_seed: int = 0
 var _stranded := false
@@ -104,10 +112,41 @@ func _descend() -> void:
 		remove_child(_game)
 		_game.queue_free()
 		_game = null
-	_build()
+	var offered := gifts.offer(_first_seed, depth)
+	if offered.is_empty():
+		_build()
+	else:
+		_offer(offered)
+
+
+## Still behind the cover: the page is what it lifts from.
+func _offer(offered: Array[StringName]) -> void:
+	var controls := _add_controls("TAKE IT", "NONE")
+	var layer := CanvasLayer.new()
+	layer.name = "GiftLayer"
+	layer.layer = PauseMenu.LAYER
+	page = GiftPage.make(offered, gifts.held(), controls)
+	page.chosen.connect(_on_gift_chosen)
+	layer.add_child(page)
+	add_child(layer)
+
+
+func _on_gift_chosen(gift: StringName) -> void:
+	if Flow.busy():
+		return
+	gifts.take(gift)
+	Flow.wipe(self, func() -> void:
+		page.get_parent().queue_free()
+		page = null
+		var controls := TouchControls.of(self)
+		remove_child(controls)
+		controls.queue_free()
+		_build())
 
 
 func _build() -> void:
+	gifts.enter_ruin()
+	_readout.gifts = gifts
 	var result := LevelGenerator.build(seed_value, length, current_difficulty(), true)
 	_readout.seed_value = seed_value
 	_readout.difficulty = current_difficulty()
@@ -133,6 +172,7 @@ func _build() -> void:
 	_game = packed.instantiate() as Game
 	# Before add_child, or Game._ready falls back to its level_path export.
 	_game.level_source = level
+	_game.gifts = gifts
 	_game.advance = _descend
 	# The pause menu starts this ruin over, never a new one: a roll is
 	# reported by its seed, and the seed on screen must stay the one played.
@@ -141,6 +181,7 @@ func _build() -> void:
 		_game.leave = leave
 	_game.level_completed.connect(_on_escaped)
 	add_child(_game)
+	_game.player.died.connect(_readout.queue_redraw) # they may be gone
 
 	_readout.level_name = level.name
 	_readout.beats = int((result["beats"] as Array).size())
@@ -167,10 +208,25 @@ func _on_escaped(_elapsed: float, _relics: int, _relics_total: int) -> void:
 func _strand() -> void:
 	_stranded = true
 	_readout.failure_hint = "SWORD OR PAUSE TO GO BACK"
+	_add_controls("BACK", "BACK")
+
+
+## Thumb buttons for a screen of this mode's own; a ruin has the game's.
+func _add_controls(jump: String, sword: String) -> TouchControls:
 	var controls := TOUCH_CONTROLS.instantiate() as TouchControls
 	controls.name = "TouchControls"
 	add_child(controls)
-	controls.set_labels("BACK", "BACK")
+	controls.set_labels(jump, sword)
+	return controls
+
+
+func _physics_process(delta: float) -> void:
+	if page == null or Flow.busy():
+		return
+	if Input.is_action_just_pressed("pause"):
+		page.back()
+	else:
+		page.step(delta)
 
 
 func _process(_delta: float) -> void:
@@ -184,8 +240,12 @@ func _process(_delta: float) -> void:
 ## Android's Back leaves a ruin that would not generate, as its buttons do. A
 ## ruin that did is the game's to answer (Game._notification()).
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _stranded:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _stranded:
 		_go_back()
+	elif page != null:
+		page.back()
 
 
 func _go_back() -> void:
@@ -232,6 +292,8 @@ class Readout extends Control:
 	## Whether the generator's own numbers are shown under the seed: to whoever is
 	## working on the game, and never to a player.
 	var bench := ModeRegistry.shows_dev_tools()
+	## What he has been given, as marks over the ruin's number.
+	var gifts: Gifts
 	var level_name: String = ""
 	var beats: int = 0
 	var columns: int = 0
@@ -276,6 +338,10 @@ class Readout extends Control:
 		UiFont.draw_text(self, small_print(), Vector2(left, bottom - 5.0),
 			UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.75),
 			UiFont.Align.LEFT, 0.7)
+		if gifts != null:
+			for i: int in gifts.held().size():
+				Gifts.draw_mark(self, gifts.held()[i], Vector2(left + i * 13.0, bottom - 27.0),
+					Palette.light_soft)
 
 	func headline() -> String:
 		return "RUIN %d" % depth if best <= 0 else "RUIN %d  ·  BEST %d" % [depth, best]

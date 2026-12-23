@@ -52,6 +52,9 @@ func _escape() -> void:
 	_send_jump(true)
 	await wait_physics_frames(2)
 	_send_jump(false)
+	# The gifts stand between two ruins (test_gifts.gd): on without one.
+	await wait_until(func() -> bool: return _endless.page != null and not Flow.busy(), 3.0)
+	_endless.page.back()
 	# By id: the old game is freed at full cover, and a freed capture is null.
 	await wait_until(func() -> bool:
 		var now := _game()

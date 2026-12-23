@@ -583,3 +583,25 @@ chapters still reach their doors.
 **Not verified.** Whether anybody fights differently because of it.
 
 **Try on the phone.** Chapter I has two guards on the way: cut one, and plunge onto the other.
+
+## U3 — The first six gifts (2026-12-23)
+
+**Built.** Between two Endless ruins the prince is offered three gifts and takes one. They
+change how he fights and never how he moves, and a death takes them all. The list is in
+[`loop.md`](loop.md).
+
+![The page, and what he holds in the next ruin](gifts.png)
+
+**Not as planned.** "Heads explode" was built as a burst and taken out: in 60 ruins no two
+of 284 foes stand close enough for it. Two different kills for FURY took its place, and the
+skipping blade can be caught, so that it is of use against one guard.
+
+**Found by a test.** The descriptions were too long to stand beside the thumb on the
+narrowest screen. All of them are shorter now.
+
+**Checked.** 20 new tests and 32 breaks on purpose; four got through at first and have
+better tests now. The same seed offers the same three.
+
+**Not verified.** Whether the choice is hard, and whether losing everything is fair.
+
+**Try on the phone.** Endless, three ruins deep, without RESTART RUIN.

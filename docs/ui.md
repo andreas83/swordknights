@@ -341,6 +341,14 @@ camera is closer than the HUD, and on a plate, because it is said over blood and
 windows. It keeps out from under a lesson. After the teeth in the corner come two or three
 small squares while there is a row, and FURY in their place when it is complete.
 
+### Between two ruins
+
+TAKE ONE (`GiftPage`): the pause menu's list with other rows, so it is moved, tapped and
+chosen from in the same way. Each row has a nine-pixel mark, a name and up to 21 letters of
+what it does, which is what fits beside JUMP on a 240-unit screen. JUMP takes, SWORD goes
+on without one, and so do PAUSE and Android's Back. What he holds stands down the left edge
+here, and over the ruin's number while he plays.
+
 ### Chapter cards
 
 A chapter of *The Last Light* opens on its card (`Hud.show_card()`, fed by

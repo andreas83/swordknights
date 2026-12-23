@@ -130,6 +130,10 @@ var blood: Bloodshed
 var teeth: Teeth
 # How each of them died, and FURY (KillWays).
 var ways: KillWays
+## What an Endless descent has given him, set before _ready; none anywhere else.
+var gifts := Gifts.new()
+# What those do in a fight (GiftRules).
+var rules := GiftRules.new(self)
 # What the prince's feet, a plate and a guard make of a head (LooseHeads).
 var _heads := LooseHeads.new(self)
 # One guard who takes it badly, or rather does not (Gerald).
@@ -165,6 +169,7 @@ func _ready() -> void:
 	blood = Bloodshed.install(self, _entities) # --- blood ---
 	teeth = Teeth.install(self)
 	ways = KillWays.install(self, _entities)
+	rules.begin()
 	_gerald = Gerald.install(self, _entities, _heads)
 	_doves = DoveQuarrel.install(self)
 	if on_strike:
@@ -654,7 +659,8 @@ func _on_hurt(_remaining: int) -> void:
 
 func _on_died() -> void:
 	Obituaries.add("fall" if player.is_fallen() else _referee.culprit)
-	teeth.lose()
+	if not rules.died():
+		teeth.lose()
 	ways.clear_row()
 	camera.shake(3.0, 0.4)
 	deaths += 1

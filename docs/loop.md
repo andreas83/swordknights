@@ -1,7 +1,7 @@
 # Action, reward, upgrade
 
-The plan for giving a kill a consequence. Built so far: **U1, the teeth**, and **U2, the
-ways to kill**, each with what it settled below. It is sessions U1 to U8
+The plan for giving a kill a consequence. Built so far: **U1, the teeth**, **U2, the
+ways to kill**, and **U3, the first six gifts**, each with what it settled below. It is sessions U1 to U8
 of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 [`journey.md`](journey.md), so that every world is built with it.
 
@@ -73,6 +73,31 @@ descent's seed, so a seed still replays. For example: the thrown sword bounces o
 explode; a parried bolt comes back twice as hard; a body knocks over whoever it lands on;
 the first death in each ruin is forgiven. Cursed: double teeth, but one heart.
 
+### What U3 settled
+
+`Gifts` is the list and who holds what, `GiftRules` what each does in a fight, `GiftPage`
+the page between two ruins. Three are offered, one is taken, or none.
+
+| Gift | What it does |
+| --- | --- |
+| Skipping Blade | a throw comes back once off whoever or whatever it meets; standing in its way he catches it, and has not been unarmed for long |
+| Short Temper | two different ways in a row are FURY, not three |
+| Biting Parry | turning a cut wounds him, a shot sent back wounds twice; he is knocked away, so the riposte is harder |
+| Sharp Heel | the dive kick wounds, as well as rocking |
+| Second Opinion | the first death in each ruin takes neither the gifts nor the teeth in the hand |
+| Good Appetite | an execution (FURY) heals a heart |
+
+- **A gift has to be good against one foe at a time.** In 60 ruins with 284 foes no two
+  were posted within 40 pixels of each other, and four within 96. "Heads explode" was built
+  as a burst that wounds whoever stands beside the dead, and taken out again: it would never
+  have hit anybody. The same goes for "a body knocks over whoever it lands on". Both need
+  ruins with foes in company, or a world of the second journey.
+- Endless has no foe that shoots, so half of Biting Parry waits for one.
+- The offer is drawn from the first seed and the depth. What he holds is passed over, so
+  the same seed with the same choices is the same descent.
+- A death takes them all, in the middle of a ruin too. Restarting a ruin does not.
+- A shield turns a gift's wound like any other, and a gift's kill never spends FURY.
+
 ## The dentist
 
 Permanent. He buys teeth and asks no questions. His page opens from the title screen, the
@@ -124,7 +149,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 | --- | --- | --- |
 | U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
 | U2, *built* | kill variety and FURY | a player can see why one kill paid more |
-| U3 | choosing a gift between ruins, the first six | the same seed offers the same gifts |
+| U3, *built* | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4 | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
 | U5 | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
 | U6 | habits and bounties | each bounty can be done, and a test proves it |

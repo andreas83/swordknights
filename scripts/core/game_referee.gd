@@ -119,6 +119,7 @@ func resolve_danger(danger: FoeDanger, body: Rect2) -> bool:
 		_on_parried(danger)
 		if _fighting != null:
 			_game.ways.opened(_fighting, KillWays.Way.RIPOSTE)
+			_game.rules.parried(_fighting)
 	elif danger.evadable and _game.player.evades(danger.from_x):
 		# The backstep: the cut goes by in front of him. Nothing happens
 		# to either of them -- the guard's own cut is its sound, and the
@@ -156,6 +157,7 @@ func resolve_shot(shot: FoeProjectile) -> void:
 		if foe == null or not foe.is_alive() or not shot.rect().intersects(foe.hurt_rect()):
 			continue
 		var outcome := _game.ways.land(foe, Foe.Blow.SHOT, shot.global_position.x - shot.velocity.x)
+		outcome = _game.rules.returned(foe, outcome, shot.global_position.x - shot.velocity.x)
 		_sword_hit(foe, outcome)
 		shot.spend()
 		return
@@ -168,11 +170,14 @@ func resolve_shot(shot: FoeProjectile) -> void:
 ## as a sword's blow, because it is one -- a wound, or the clang off a shield.
 func _resolve_thrown(foe: Foe) -> void:
 	var blade := _game.player.moves.blade
+	if blade.met == foe.get_instance_id():
+		return
 	if not blade.is_flying() or not blade.rect().intersects(foe.hurt_rect()):
 		return
 	var outcome := _game.ways.land(foe, Foe.Blow.THROWN, blade.strike_from_x())
 	if outcome == Foe.Outcome.NONE:
 		return
+	blade.met = foe.get_instance_id()
 	_game.player.moves.blade_struck()
 	_sword_hit(foe, outcome)
 
@@ -195,6 +200,7 @@ func _resolve_feet(foe: Foe, id: int) -> bool:
 		_:
 			# The duel's knock-down voice: a body hit, not a blade in it.
 			_game.ways.opened(foe, KillWays.Way.KICK)
+			_game.rules.kicked(foe)
 			GameAudio.cue(&"guard_hit", {"pitch": 0.85, "volume_db": -2.0})
 			_game.impact(foe.impact_point(), Flow.HURT_FRAMES, 1.4, 0.5)
 	_game.player.moves.rebound()

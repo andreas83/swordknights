@@ -23,13 +23,13 @@ extends Node2D
 ##
 ## A death empties the row. So does an execution: it is spent, and starts from nothing.
 
-enum Way { CUT, AIR, PLUNGE, STOMP, SHOT, THROW, RIPOSTE, KICK, HEAD, FALL, EXECUTION }
+enum Way { CUT, AIR, PLUNGE, STOMP, SHOT, THROW, RIPOSTE, KICK, HEAD, FALL, EXECUTION, HEEL }
 
 const WORDS := {
 	Way.CUT: "CUT", Way.AIR: "AIR CUT", Way.PLUNGE: "PLUNGE", Way.STOMP: "TRAMPLED",
 	Way.SHOT: "OWN MEDICINE", Way.THROW: "THROWN", Way.RIPOSTE: "RIPOSTE",
 	Way.KICK: "KICK AND CUT", Way.HEAD: "WITH A HEAD", Way.FALL: "GRAVITY",
-	Way.EXECUTION: "EXECUTED",
+	Way.EXECUTION: "EXECUTED", Way.HEEL: "KICKED",
 }
 ## The kills looked back on, and with this one the row that makes FURY.
 const LOOKS_BACK := 2
@@ -41,7 +41,7 @@ const EXECUTION_PAYS := 2.0
 ## any foe reels, because a guard has two hearts and the second blow has to count too.
 const OPENING := 1.6
 
-const FURY_LINE := "FURY. THREE DIFFERENT WAYS IN A ROW."
+const FURY_LINE := "FURY. NO TWO DIED ALIKE."
 
 ## The top of the screen is the corner's, and under it a lesson's while there is one.
 const UNDER_CORNER := 22.0
@@ -59,6 +59,8 @@ var _row: Array[Way] = []
 var _furious := false
 ## The blow being landed is the one FURY was for (GameReferee).
 var _executing := false
+## What a wound that is not the prince's own blow is called (strike_as()), or -1.
+var _named := -1
 ## Foe id -> {way, until}: what was done to it that a cut would finish.
 var _openings: Dictionary = {}
 var _now := 0.0
@@ -119,10 +121,19 @@ func land(foe: Foe, blow: Foe.Blow, from_x: float) -> Foe.Outcome:
 		outcome = Foe.Outcome.KILLED
 	_executing = false
 	if outcome == Foe.Outcome.KILLED:
+		_game.rules.executed()
 		GameAudio.cue(&"land_hard", {"pitch": 0.8, "volume_db": -4.0})
 		_game.impact(foe.impact_point(), Flow.PLUNGE_FRAMES, 2.8, 1.0)
 	else:
 		foe.loses = loses
+	return outcome
+
+
+## A blade's wound that a gift gives (GiftRules), counted as `way` if it kills.
+func strike_as(way: Way, foe: Foe, from_x: float) -> Foe.Outcome:
+	_named = way
+	var outcome := foe.strike(Foe.Blow.SWORD, from_x)
+	_named = -1
 	return outcome
 
 
@@ -153,6 +164,8 @@ func judge(foe: Foe) -> void:
 
 
 func _way_of(foe: Foe) -> Way:
+	if _named >= 0:
+		return _named as Way
 	if _executing:
 		return Way.EXECUTION
 	if foe.global_position.y > _game.level.world_size().y:
@@ -176,7 +189,7 @@ func _way_of(foe: Foe) -> Way:
 func _add(way: Way) -> void:
 	_row = _row.slice(_row.rfind(way) + 1)
 	_row.append(way)
-	if _row.size() >= ROW and not _furious:
+	if _row.size() >= _game.rules.row_for_fury() and not _furious:
 		_furious = true
 		GameAudio.cue(&"relic", {"pitch": 0.5})
 		if not _explained:
