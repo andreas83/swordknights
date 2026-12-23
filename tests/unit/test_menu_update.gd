@@ -89,6 +89,25 @@ func test_taking_the_offer_down_clears_the_target() -> void:
 	assert_false(_menu.offer_rect().has_area())
 
 
+func test_the_title_screen_says_which_version_it_is() -> void:
+	assert_eq(DevUpdate.version_phrasings("0.3.0")[0], "V0.3.0")
+	assert_eq(DevUpdate.version_phrasings("0.3.0-dev+4f2c9e1"),
+		PackedStringArray(["V0.3.0-DEV", "V0.3.0"]), "the commit is for the settings page")
+	for wide: float in [240.0, 320.0, 400.0]:
+		_menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_menu.size = Vector2(wide, 180.0)
+		for offer: Dictionary in [{}, _offer()]:
+			_menu.offer_update(offer)
+			_menu.queue_redraw()
+			await wait_process_frames(2)
+			var at := _menu.version_rect()
+			assert_true(at.has_area(), "drawn at %d" % int(wide))
+			assert_gte(at.position.x, 0.0)
+			assert_gte(at.position.y, 0.0)
+			assert_lt(at.end.x, wide * 0.5)
+			assert_false(at.intersects(_menu.offer_rect()), "beside the plaque at %d" % int(wide))
+
+
 func test_the_settings_page_names_the_running_build() -> void:
 	var panel := _menu.get_node(^"SettingsPanel") as SettingsPanel
 	var line := panel.build_line()

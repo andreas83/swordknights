@@ -9,6 +9,7 @@ extends GutTest
 ## to parse never boots. This runs the real script on copies of the two real
 ## files, then compiles the result.
 
+const BuildStamp := preload("res://scripts/core/build_stamp.gd")
 const SCRIPT := "res://.github/scripts/stamp_version.sh"
 const SHA := "4f2c9e1aabbccddeeff00112233445566778899a"
 const FEED := "https://github.com/o/r/releases/download/dev/version.json"
@@ -68,7 +69,8 @@ func test_a_dev_stamp_is_a_build_that_checks_its_feed() -> void:
 	var stamped := _constants()
 	assert_false(stamped.is_empty(), "the stamped file compiles")
 	assert_eq(stamped.get("CODE"), 57)
-	assert_eq(stamped.get("NAME"), "0.1.0-dev+4f2c9e1", "the name carries the short commit")
+	assert_eq(stamped.get("NAME"), BuildStamp.NAME + "-dev+4f2c9e1",
+		"the name carries the short commit")
 	assert_eq(stamped.get("SHA"), SHA)
 	assert_eq(stamped.get("FEED"), FEED)
 	assert_true(DevUpdate.should_check(true, String(stamped.get("CHANNEL")),

@@ -371,7 +371,8 @@ half-published.
 
 Four jobs. `.github/scripts/stamp_version.sh` writes the tag into
 `export_presets.cfg` and `scripts/core/build_stamp.gd` inside the runner
-first, so the committed files can keep placeholder versions. `v1.2.3` becomes
+first, so the committed files need no commit per release. They hold the last released
+version, which dev builds and the title screen show: raise both after a release. `v1.2.3` becomes
 `version/name "1.2.3"` and `version/code 10203`, which keeps the Android
 version code rising with the tag, and the stamp's channel becomes `release`,
 which never checks for updates. A tag that is not `vMAJOR.MINOR.PATCH` fails

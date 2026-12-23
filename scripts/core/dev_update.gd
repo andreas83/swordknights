@@ -116,6 +116,13 @@ static func running_label(name: String, code: int, sha: String) -> String:
 	return " · ".join(parts)
 
 
+## The version for the title screen, longest first for UiFont.fit(): "V0.3.0", and on a
+## dev build "V0.3.0-DEV" where there is room. The commit stays on the settings page.
+static func version_phrasings(name: String) -> PackedStringArray:
+	var whole := "V" + name.get_slice("+", 0).to_upper()
+	return PackedStringArray([whole, whole.get_slice("-", 0)])
+
+
 ## A JSON number is a float; a build number has to be a whole one.
 static func _whole_number(value: Variant) -> int:
 	match typeof(value):

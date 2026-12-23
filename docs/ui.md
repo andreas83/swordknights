@@ -449,9 +449,9 @@ reaching for the global, so `tests/ui_layout_test.gd` can drive it with a stub
 and not touch the real mixer or write to `user://`.
 
 Under the list, small and dim, is the running build: its version name, build
-number and commit (`0.1.0-DEV+4F2C9E1 · BUILD 57`; a build nobody stamped says
-`LOCAL`). It is on this page and not the title screen because only someone
-reporting a bug needs it, and they will look for it where the settings are.
+number and commit (`0.3.0-DEV+4F2C9E1 · BUILD 57`; a build nobody stamped says
+`LOCAL`). The title screen has only the version (`V0.3.0`, or `V0.3.0-DEV`), small in
+the left end of the lintel; the rest is here because only someone reporting a bug needs it.
 
 Volume is a ten-cell gauge, and a step snaps to the grid. Driven by the same
 four actions as the menu: up/down to choose, left/right to set, jump to

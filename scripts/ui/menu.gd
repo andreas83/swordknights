@@ -27,6 +27,7 @@ extends Control
 ## stick, because it is not a way into the game and should not sit in the list
 ## the stick walks. A release build never asks, so never shows it.
 
+const BuildStamp := preload("res://scripts/core/build_stamp.gd")
 ## Twelve, not thirteen, since WARDROBE made it seven rows: at thirteen the
 ## caption under the list landed on the rail. The selection band stays 13 tall
 ## and overlaps its neighbours' gaps, which is invisible with one band drawn.
@@ -75,6 +76,7 @@ var _cabinet: CabinetPage
 var _word: TitleWord
 var _update: UpdateCheck
 var _offer: Dictionary = {}
+var _version_rect := Rect2()
 var _offer_rect := Rect2()
 var _hold := 0.0
 ## Where each row can be tapped, as last drawn; empty before the first draw.
@@ -457,6 +459,7 @@ func _draw() -> void:
 
 	if not _offer.is_empty():
 		_draw_plaque(safe, lintel, cx)
+	_draw_version(content.position.x, lintel, cx)
 
 	var title_top := soffit + 8.0
 	_word.place(Vector2(cx, title_top), rail)
@@ -574,6 +577,25 @@ func _draw_plaque(safe: Rect2, lintel: float, cx: float) -> void:
 
 	_offer_rect = Rect2(plate.position.x - 4.0, 0.0, plate.size.x + 8.0,
 		maxf(plate.end.y + 8.0, safe.position.y + PLAQUE_TOUCH))
+
+
+## Which version this is, cut small into the left end of the lintel: the one stretch of
+## the screen no button, row or plaque ever covers. The rest of it (build, commit) is on
+## the settings page.
+func _draw_version(left: float, lintel: float, cx: float) -> void:
+	var end := cx if _offer.is_empty() else _offer_rect.position.x
+	var label := UiFont.fit(DevUpdate.version_phrasings(BuildStamp.NAME), end - left - 4.0,
+		UiFont.Cut.MICRO)
+	var cap := UiFont.cap(UiFont.Cut.MICRO)
+	var at := Vector2(left, lintel - 2.0 - cap)
+	_version_rect = Rect2(at, Vector2(UiFont.width(label, UiFont.Cut.MICRO), cap))
+	UiFont.draw_text(self, label, at, UiFont.Cut.MICRO,
+		Palette.with_alpha(Palette.paper, 0.66))
+
+
+## Where the version was last drawn; no area until it has been.
+func version_rect() -> Rect2:
+	return _version_rect
 
 
 ## The terrace rail you are standing behind (UiMarks.balustrade). The nearest

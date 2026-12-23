@@ -26,7 +26,7 @@ extends RefCounted
 ## follow the fork.
 
 const CODE := 1
-const NAME := "0.1.0"
+const NAME := "0.3.0"
 const SHA := ""
 const CHANNEL := ""
 const FEED := ""
