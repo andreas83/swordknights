@@ -210,7 +210,9 @@ func _dismember(foe: Foe, feet: Vector2, away: float) -> void:
 	var art := foe.get_node_or_null("Art") as FoeArt
 	if art == null:
 		return
-	var part := part_for(foe.struck_by, art.parts(), kills)
+	var part := foe.loses
+	if part == Severed.Part.NONE:
+		part = part_for(foe.struck_by, art.parts(), kills)
 	var facing := float(foe.get("facing")) if foe.get("facing") != null else 1.0
 	_remains.throw(art.loose(part, facing), part, feet, away, kills,
 		Vector2i(kills, 0), _frames)
@@ -226,14 +228,21 @@ func remains() -> Remains:
 	return _remains
 
 
+## A head of `art`'s that nobody has just lost, lying at `feet`.
+func lay_head(art: FoeArt, feet: Vector2) -> Severed:
+	return _remains.throw(art, Severed.Part.HEAD, feet, 1.0, 0, Vector2i.ZERO, _frames,
+		Vector2.ZERO)
+
+
 ## Sends a piece that has landed off again. What it left on the floor stays
-## there, as stains, and it leaves no more: it has bled what it had.
-func send(piece: Severed, velocity: Vector2) -> void:
+## there, as stains, and it leaves no more: it has bled what it had. `kind_at`
+## is what it flies through, the level's stone unless somebody knows better.
+func send(piece: Severed, velocity: Vector2, kind_at := Callable()) -> void:
 	for mark: Rect2 in piece.marks():
 		stain(Rect2(mark.position, Vector2(mark.size.x, 1.0)), Palette.blood)
 		stain(Rect2(mark.position + Vector2(1.0, 1.0), Vector2(mark.size.x - 2.0, 1.0)),
 			Palette.blood_dried)
-	piece.fly_again(_remains.kind_at, _frames, velocity)
+	piece.fly_again(kind_at if kind_at.is_valid() else _remains.kind_at, _frames, velocity)
 
 
 ## The prince cut: a few drops, thrown the way the blow knocked him.

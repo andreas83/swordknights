@@ -182,6 +182,12 @@ func fly_again(kind_at: Callable, now: int, velocity: Vector2) -> void:
 	queue_redraw()
 
 
+## Lifts what is drawn `by` pixels off where the piece is: a head that talks.
+func nod(by: float) -> void:
+	if _art != null:
+		_art.position.y = -by
+
+
 func age() -> int:
 	return _age
 

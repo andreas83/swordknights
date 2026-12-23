@@ -82,6 +82,13 @@ func wipe(death: Vector2i) -> int:
 	return removed
 
 
+## `piece` is somebody's again.
+func take_out(piece: Severed) -> void:
+	var i := _pieces.find(piece)
+	if i >= 0:
+		_drop(i)
+
+
 func clear() -> void:
 	while not _pieces.is_empty():
 		_drop(0)

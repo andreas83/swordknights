@@ -79,3 +79,28 @@ static func hoot(rate: int, seed_value: int) -> PackedFloat32Array:
 			"seed": seed_value + i,
 		})
 	return buf
+
+
+## A head with nothing under it, making a remark: five short syllables through a
+## closed helm, falling, the last one longest. A reedy square for the throat, and
+## the vowel is a band of noise over it. No words, and no hurry.
+static func mutter(rate: int, seed_value: int) -> PackedFloat32Array:
+	var buf := Synth.buffer(0.72, rate)
+	var syllables := [[0.0, 0.08, 176.0], [0.11, 0.07, 196.0], [0.21, 0.1, 165.0],
+		[0.35, 0.07, 156.0], [0.45, 0.22, 131.0]]
+	for i: int in syllables.size():
+		var each: Array = syllables[i]
+		var start := float(each[0])
+		var length := float(each[1])
+		var pitch := float(each[2])
+		Synth.add_tone(buf, {
+			"rate": rate, "start": start, "len": length, "freq": pitch * 1.06,
+			"freq_end": pitch * 0.94, "shape": Synth.SHAPE_SQUARE, "duty": 0.14,
+			"attack": 0.012, "decay": length - 0.012, "curve": 1.1, "amp": 0.34,
+		})
+		Synth.add_noise(buf, {
+			"rate": rate, "start": start, "len": length, "cutoff": 1700.0 + 500.0 * (i % 3),
+			"q": 2.4, "attack": 0.01, "decay": length - 0.01, "curve": 1.3, "amp": 0.42,
+			"seed": seed_value + i,
+		})
+	return buf

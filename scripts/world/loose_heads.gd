@@ -19,6 +19,9 @@ extends RefCounted
 ##
 ## The flight is Severed's own, worked out again from where the head lies.
 
+## A foot sent `head` off. It still lies where it lay.
+signal kicked(head: Severed)
+
 ## Frames before a head that has just come off, or just been kicked, can be
 ## kicked again: a runner dribbles it rather than carrying it on his toes.
 const FRESH := 30
@@ -62,6 +65,7 @@ func step() -> void:
 ## Sends `head` off at `velocity` as a foot does: it will hold a plate, and
 ## rock whoever it hits.
 func boot(head: Severed, velocity: Vector2) -> void:
+	kicked.emit(head)
 	_game.blood.send(head, velocity)
 	head.live = true
 	head.weight = Severed.PRESS_FRAMES

@@ -123,6 +123,9 @@ var target_off_stone := false
 var lying_rect := Rect2()
 ## The last blow the referee landed on it.
 var struck_by := Blow.SWORD
+## What comes off it whatever the blow was, or NONE for what the blow decides
+## (Bloodshed).
+var loses := Severed.Part.NONE
 
 
 ## On no collision layer, so the prince's body passes through and every

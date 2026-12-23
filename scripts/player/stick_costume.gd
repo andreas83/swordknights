@@ -35,6 +35,8 @@ var head_shade: Color = Palette.cloth_dark
 ## here, beside the colours it is about, because a look replaces the costume
 ## whole and the seat is put on after it, sometimes twice.
 var team_head := true
+## What is on the head, by its id (CharacterLook.HATS).
+var hat := "none"
 
 const CORE := 1.3 ## Width of a stroke's colour.
 const CASING := 0.65 ## Ink on each side of it.
@@ -83,6 +85,30 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> void:
 			eye + Vector2(-0.8, -0.2), eye + Vector2(0.8, -0.2),
 			eye + Vector2(0.8, 0.3), eye + Vector2(-0.8, 0.3),
 		]), art.ink)
+	if hat == "guard":
+		_draw_helm(art, c)
+
+
+## A palace guard's helm, back to front, as its last owner wears it: the cloth
+## that should hang behind hangs over the brow.
+func _draw_helm(art: PlayerArt, c: Vector2) -> void:
+	var f := art._f
+	_poly(art, PackedVector2Array([
+		c + Vector2(1.6 * f, -1.6), c + Vector2(3.3 * f, -1.4),
+		c + Vector2(4.4 * f, 2.2), c + Vector2(3.0 * f, 2.6),
+	]), PatrolArt.cloth)
+	var dome := PackedVector2Array()
+	for i: int in 9:
+		var a := PI + PI * float(i) / 8.0
+		dome.append(c + Vector2(cos(a) * 3.2, -1.0 + sin(a) * 3.0))
+	_poly(art, dome, PatrolArt.armour)
+	_poly(art, PackedVector2Array([
+		c + Vector2(-3.5, -1.7), c + Vector2(3.5, -1.7),
+		c + Vector2(3.5, -0.8), c + Vector2(-3.5, -0.8),
+	]), PatrolArt.trim)
+	_poly(art, PackedVector2Array([
+		c + Vector2(-0.9, -3.7), c + Vector2(0.0, -7.0), c + Vector2(0.9, -3.7),
+	]), PatrolArt.trim)
 
 
 ## --- the pieces -------------------------------------------------------------

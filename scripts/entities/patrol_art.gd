@@ -100,6 +100,14 @@ const TOPPLE_AT := 0.5
 const FLOOR_AT := 0.72
 const FLICKER_AT := 0.86
 
+## Set by whoever stands him somewhere without a fight to pose him: these fields
+## in place of what his state would say (GeraldBody).
+var posed: Dictionary = {}
+## Whether the sabre is in his hand.
+var armed := true
+## -1 for a head put on back to front: the eye and the cloth change sides.
+var head_way := 1.0
+
 var _guard: Patrol
 var _time: float = 0.0
 var _sway := Vector2.ZERO
@@ -178,7 +186,7 @@ func _draw() -> void:
 	if lost == Severed.Part.NONE or has_lost(Severed.Part.ARM):
 		_draw_tail(pose)
 	var in_front := bool(pose["blade_front"])
-	if not in_front and not dying:
+	if not in_front and not dying and armed:
 		_draw_blade(pose)
 	var halved := has_lost(Severed.Part.HALF)
 	if not halved:
@@ -198,7 +206,7 @@ func _draw() -> void:
 		Severed.stump(self, _shoulder + Vector2(HW_PAULDRON * 0.6 * _f, 1.4))
 	else:
 		_draw_arm(_hand_front, armour, armour_shade)
-	if in_front and not dying:
+	if in_front and not dying and armed:
 		_draw_blade(pose)
 
 
@@ -289,7 +297,7 @@ func _draw_tail(pose: Dictionary) -> void:
 		Vector2(-4.6 - lift * 0.9, 7.4 - lift * 1.6), Vector2(-3.3 - lift * 0.8, 7.6 - lift * 1.3),
 		Vector2(-2.2, 4.4), Vector2(-0.8, 2.2),
 	]:
-		outline.append(_head + Vector2(p.x * _f, p.y))
+		outline.append(_head + Vector2(p.x * _f * head_way, p.y))
 	_plane(outline, cloth, cloth_shade, true)
 
 
@@ -359,7 +367,7 @@ func _draw_pauldrons() -> void:
 ## A veiled face under a dome helm with a spike. Upright where the prince's
 ## cowl leans; round where it is pointed.
 func _draw_head(pose: Dictionary) -> void:
-	var look: float = float(pose["look"])
+	var look: float = float(pose["look"]) * head_way
 	var c := _head
 	# The veil: a block of ink, the face entirely hidden.
 	_plane(_turn(c, [
@@ -562,6 +570,8 @@ func _prod(t: float) -> Dictionary:
 
 
 func _posture() -> Dictionary:
+	if not posed.is_empty():
+		return _pose(posed)
 	var t := _guard.state_time
 	match _guard.state:
 		Patrol.State.LOOK:

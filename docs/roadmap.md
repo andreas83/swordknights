@@ -290,6 +290,8 @@ design, and the owner's; nothing here presumes a list.
 
 ## Phase 7 — Easter eggs
 
+*Begun: days 8 to 13 of [`fortnight.md`](fortnight.md).*
+
 Cheap, late, and better per theme than global. Two rules: an egg never
 changes the simulation of a duel (or it is an item and belongs in phase 6),
 and it never writes outside `UserData`.

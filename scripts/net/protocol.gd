@@ -167,7 +167,7 @@ const MAX_TEXT := 64
 
 const LOOK_FORMAT := 1
 ## Wire tags. Append only; see above.
-const LOOK_TAGS: Array[String] = ["figure", "outfit", "accent", "hair", "skin"]
+const LOOK_TAGS: Array[String] = ["figure", "outfit", "accent", "hair", "skin", "hat"]
 ## More entries than a look could need, so a newer build has room to grow and
 ## a hostile one cannot make the reader loop for long.
 const MAX_LOOK_FIELDS := 16

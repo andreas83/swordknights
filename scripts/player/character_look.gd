@@ -1,6 +1,6 @@
 class_name CharacterLook
 extends RefCounted
-## One player's look: the stick's colours, and nothing else to choose.
+## One player's look: the stick's colours, and a hat for whoever has found one.
 ##
 ## Purely presentation. A look changes what PlayerArt draws and nothing that
 ## the body, the hitbox, the tuning or the networked simulation can see. The
@@ -62,12 +62,20 @@ static var skins: Array[Dictionary]:
 			{"id": "umber", "name": "UMBER", "lit": Palette.shadow_warm, "shade": Palette.shadow},
 		]
 
+## What is on the head. A hat with a `deed` is on nobody's list until that is done
+## (Deeds): the wardrobe says nothing of it before (WardrobeScreen).
+const HATS: Array[Dictionary] = [
+	{"id": "none", "name": "NONE"},
+	{"id": "guard", "name": "GERALD'S", "deed": Deeds.GERALD_HOME},
+]
+
 ## The keys a look is saved under, in the order the editor lists them.
-const FIELDS: Array[String] = ["figure", "outfit", "skin"]
+const FIELDS: Array[String] = ["figure", "outfit", "skin", "hat"]
 
 var figure: int = Figure.STICK
 var outfit := 0
 var skin := 0
+var hat := 0
 
 
 ## The option table behind a field, so the editor and the loader walk the same
@@ -80,6 +88,8 @@ static func options(field: String) -> Array[Dictionary]:
 			return outfits
 		"skin":
 			return skins
+		"hat":
+			return HATS
 	return []
 
 
@@ -98,6 +108,8 @@ func index_of(field: String) -> int:
 			return outfit
 		"skin":
 			return skin
+		"hat":
+			return hat
 	return 0
 
 
@@ -113,6 +125,8 @@ func set_index(field: String, value: int) -> void:
 			outfit = wrapi(value, 0, count)
 		"skin":
 			skin = wrapi(value, 0, count)
+		"hat":
+			hat = wrapi(value, 0, count)
 
 
 func option(field: String) -> Dictionary:
@@ -174,5 +188,6 @@ func dress(art: PlayerArt) -> void:
 	stick.head_lit = head["lit"]
 	stick.head_shade = head["shade"]
 	stick.team_head = has_team_head()
+	stick.hat = String(option("hat")["id"])
 	art.costume = stick
 	art.queue_redraw()

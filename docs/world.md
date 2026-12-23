@@ -654,6 +654,27 @@ latched wire, so it puts no level into a state the proof has not walked. And a
 guard it hits is rocked as by a sweep, never wounded
 (`tests/unit/test_loose_heads.gd`).
 
+### Gerald
+
+![His body, the well, home, and the next chapter](gerald.png)
+
+The first guard of the Sun Terrace goes on talking when his head is off, and his
+body goes home without him (`scripts/world/gerald.gd`, `gerald_body.gd`). Kicked
+after it, over the spikes and the cistern to the first torch, he is put back on
+the wrong way round, salutes, and does so again at the start of the next four
+chapters; his helmet is then a HAT in the wardrobe. Down the cistern he stays.
+Both endings are kept (`Deeds`, `user://deeds.cfg`) and neither is on any list.
+
+- **Nothing needs him.** The level file is untouched and the proof is not told.
+  He happens at BRUTAL only, where heads come off.
+- **He cannot be lost by accident, except down the well.** From the spikes, the
+  water and the far side of the terrace he comes back by himself to where he was
+  last kicked from, moved west until there is floor behind him to kick from.
+- **The cistern wants a dive kick** or a sweep, from within four tiles of its lip.
+  A run is not enough, and he says so.
+- **His places are numbers** in `gerald.gd`, not marks in the level;
+  `tests/unit/test_gerald.gd` holds each of them to the level's own stone.
+
 ### Restarts and respawns
 
 A restart rebuilds the level, mechanisms included, on a new bus. **A

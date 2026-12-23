@@ -63,6 +63,9 @@ const ROWS: Array[Dictionary] = [
 	{"id": "outfit", "label": "ROBE"},
 	{"id": "skin", "label": "SKIN"},
 ]
+## Below them once there is a hat to put on, and not before: a row with one
+## choice would ask what the other one is.
+const HAT_ROW := {"id": "hat", "label": "HAT"}
 const PLAYER_NAMES: Array[String] = ["PLAYER ONE", "PLAYER TWO"]
 
 ## Test seams: set before _ready. Where the wardrobe is kept, and what going
@@ -71,6 +74,7 @@ var store_path := UserData.at(Wardrobe.PATH)
 var leave := Callable()
 
 var _wardrobe: Wardrobe
+var _rows: Array[Dictionary] = ROWS.duplicate()
 var _player := Wardrobe.PLAYER_ONE
 var _look := CharacterLook.new()
 var _index := 0
@@ -89,6 +93,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wardrobe = Wardrobe.open(store_path)
 	_look = _wardrobe.look(_player)
+	if CharacterLook.HATS.any(func(hat: Dictionary) -> bool:
+			return hat.has("deed") and Deeds.has(String(hat["deed"]))):
+		_rows.append(HAT_ROW)
 
 	var sky := get_node_or_null(^"Sky/ParallaxSky") as ParallaxSky
 	if sky != null:
@@ -111,7 +118,7 @@ func _ready() -> void:
 ## --- the model the page shows -------------------------------------------------
 
 func rows() -> Array[Dictionary]:
-	return ROWS
+	return _rows
 
 
 ## Where the caption was last drawn and the niche the arch stands in; both
@@ -142,14 +149,14 @@ func look() -> CharacterLook:
 ## Whether a row can be changed for this player. Player two's body is the
 ## sea-green seat's in a duel, so its outfit row is closed.
 func is_open(row: int) -> bool:
-	if String(ROWS[row]["id"]) == "outfit":
+	if String(_rows[row]["id"]) == "outfit":
 		return _player == Wardrobe.PLAYER_ONE
 	return true
 
 
 ## What a row reads, as drawn.
 func value_text(row: int) -> String:
-	var id := String(ROWS[row]["id"])
+	var id := String(_rows[row]["id"])
 	if id == "player":
 		return PLAYER_NAMES[_player]
 	if _is_the_seats(row):
@@ -164,14 +171,14 @@ func value_text(row: int) -> String:
 func _is_the_seats(row: int) -> bool:
 	if _player != Wardrobe.PLAYER_TWO:
 		return false
-	var id := String(ROWS[row]["id"])
+	var id := String(_rows[row]["id"])
 	return id == "outfit" or (id == "skin" and _look.has_team_head())
 
 
 func move(by: int) -> void:
 	var next := _index
-	for _step: int in ROWS.size():
-		next = wrapi(next + by, 0, ROWS.size())
+	for _step: int in _rows.size():
+		next = wrapi(next + by, 0, _rows.size())
 		if is_open(next):
 			break
 	_index = next
@@ -183,12 +190,14 @@ func move(by: int) -> void:
 func adjust(by: int) -> void:
 	if not is_open(_index):
 		return
-	var id := String(ROWS[_index]["id"])
+	var id := String(_rows[_index]["id"])
 	if id == "player":
 		_player = wrapi(_player + by, 0, PLAYER_NAMES.size())
 		_look = _wardrobe.look(_player)
 	else:
 		_look.set_index(id, _look.index_of(id) + by)
+		while not _is_found(_look.option(id)):
+			_look.set_index(id, _look.index_of(id) + by)
 		_wardrobe.set_look(_player, _look)
 		var err := _wardrobe.save()
 		if err != OK:
@@ -198,6 +207,11 @@ func adjust(by: int) -> void:
 	_dress_previews()
 	GameAudio.cue("ui_move")
 	queue_redraw()
+
+
+## Whether a choice is one this player knows of.
+func _is_found(option: Dictionary) -> bool:
+	return not option.has("deed") or Deeds.has(String(option["deed"]))
 
 
 func confirm() -> void:
@@ -296,7 +310,7 @@ func _draw() -> void:
 	var content := UiLayout.content(view)
 	var wide := minf(content.size.x, LIST_WIDTH + GAP + NICHE_WIDTH)
 	var left := roundf(content.position.x + (content.size.x - wide) * 0.5)
-	var list := Rect2(left, LIST_TOP, wide - GAP - NICHE_WIDTH, ROWS.size() * ROW_HEIGHT)
+	var list := Rect2(left, LIST_TOP, wide - GAP - NICHE_WIDTH, _rows.size() * ROW_HEIGHT)
 	var niche := Rect2(list.end.x + GAP, content.position.y + 26.0, NICHE_WIDTH,
 		SILL_Y - content.position.y - 26.0)
 
@@ -315,7 +329,7 @@ func _draw() -> void:
 
 	_row_rects.clear()
 	_value_rects.clear()
-	for row: int in ROWS.size():
+	for row: int in _rows.size():
 		_draw_row(row, Rect2(list.position.x, list.position.y + row * ROW_HEIGHT,
 			list.size.x, ROW_HEIGHT))
 
@@ -357,7 +371,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 	var ink := Palette.with_alpha(Palette.paper, 0.3)
 	if open:
 		ink = Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
-	UiFont.draw_text(self, String(ROWS[row]["label"]), Vector2(rect.position.x + 8.0, y),
+	UiFont.draw_text(self, String(_rows[row]["label"]), Vector2(rect.position.x + 8.0, y),
 		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6 if open else 0.3)
 
 	# The value between two arrows.
@@ -380,7 +394,7 @@ func _draw_row(row: int, rect: Rect2) -> void:
 
 ## The colour a row's value names, or null for a row that names no colour.
 func _swatch(row: int) -> Variant:
-	var id := String(ROWS[row]["id"])
+	var id := String(_rows[row]["id"])
 	if _is_the_seats(row):
 		return FighterArt.seat_cloth[Wardrobe.PLAYER_TWO]
 	if id == "outfit":
@@ -397,7 +411,7 @@ func _swatch(row: int) -> Variant:
 ## fit() draws the last whatever the room
 ## (tests/unit/test_wardrobe_screen.gd holds every one of them clear).
 func _caption() -> PackedStringArray:
-	match String(ROWS[_index]["id"]):
+	match String(_rows[_index]["id"]):
 		"player":
 			if _player == Wardrobe.PLAYER_ONE:
 				return PackedStringArray(["ADVENTURE AND CRIMSON SEAT", "CRIMSON SEAT"])
@@ -409,6 +423,10 @@ func _caption() -> PackedStringArray:
 			if _look.has_team_head():
 				return PackedStringArray(["THE SEAT'S IN A DUEL", "SEAT COLOUR"])
 			return PackedStringArray(["KEPT IN A DUEL"])
+		"hat":
+			if _look.hat == 0:
+				return PackedStringArray(["THERE IS A HELMET", "A HELMET"])
+			return PackedStringArray(["THE FRONT IS AT THE BACK", "BACK TO FRONT"])
 	return PackedStringArray()
 
 

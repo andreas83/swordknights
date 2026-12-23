@@ -600,6 +600,7 @@ Three rows on the left, the figure on the right:
 | FOR | PLAYER ONE, PLAYER TWO | one is the adventure, Endless, the feel lab and the crimson duel seat; two is the sea-green seat, whoever sits in it: the second player on one keyboard, or the computer |
 | ROBE | CRIMSON, EMBER, SAFFRON, WINE | the body's colour, and the adventure's: closed and shown as SEA-GREEN for player two |
 | SKIN | CRIMSON, SAND, AMBER, COPPER, UMBER | the head's colour, in the adventure and in a duel; open for both players, and the first reads SEA-GREEN for player two |
+| HAT | NONE, GERALD'S | not on the page until it is found (`Deeds`; `tests/unit/test_hat.gd`); worn everywhere, by both players |
 
 The rows kept the names the robed figures gave them: ROBE is the stick's body
 and SKIN its head. There were six -- FIGURE (prince or heroine), SASH and HAIR

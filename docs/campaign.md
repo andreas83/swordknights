@@ -115,7 +115,8 @@ No dialogue, no cutscene text. The story is told by four things only.
 **Title cards.** The level card, plus a numeral and one line of epigraph in
 the TEXT cut under it, inside the reserved band (`Hud.show_card()`,
 `docs/ui.md`, "Chapter cards"). Nothing else is ever written on screen in
-play.
+play -- but for the Eclipse's phases, and one guard who will not stop talking
+(`scripts/world/gerald.gd`, `docs/world.md`, "Gerald").
 
 | | Card | Epigraph |
 | --- | --- | --- |

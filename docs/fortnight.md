@@ -418,3 +418,26 @@ The pose sheet in `character.md` is not re-rendered: this machine lacks the tool
 
 **Try on the phone.** Cut a guard's head off with a plunge and run into it. Then lie
 down in front of the next one, and let go while he is prodding.
+
+## Day 10 — Gerald (2026-12-23)
+
+**Built.** The first guard of the first chapter keeps talking once his head is off.
+His body gets up and goes home without him. Kick him after it, over the spikes and
+the cistern: it feels about for him and puts him on back to front. Then he salutes at
+the start of chapters II to V, and his helmet is in the wardrobe. Or he goes down the
+well and stays there. Twelve lines, and a mutter.
+
+![Gerald](gerald.png)
+
+**Further than planned.** After the well, his head is lying in the Sun Well.
+
+**Not as planned.** One hat, not a whole costume; the goose of day 11 can use the row.
+If he lands where nobody can fetch him, he comes back by himself.
+
+**Checked.** 21 new tests; eleven breaks on purpose, two got through and the tests were
+mended. His words were behind the columns and dark at night until I looked.
+
+**Not verified.** Whether anybody finds the dive kick over the cistern, and how the
+mutter sounds. Heads come off at BRUTAL only, so at the other settings he never speaks.
+
+**Try on the phone.** Chapter I: kill the guard on the high terrace, then wait.

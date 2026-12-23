@@ -137,6 +137,11 @@ static func specs() -> Dictionary:
 			"peak": 0.88, "seed": 1211, "pitch_jitter": 0.04, "gain_jitter": 0.5,
 			"min_gap": 0.1, "duck": 6.0,
 		},
+		# A severed head with something to say (scripts/world/gerald.gd).
+		"mutter": {
+			"peak": 0.55, "seed": 1212, "pitch_jitter": 0.1, "gain_jitter": 0.5,
+			"min_gap": 0.3,
+		},
 		"kill": {
 			"peak": 0.95, "seed": 1208, "pitch_jitter": 0.04, "gain_jitter": 0.5,
 			"min_gap": 0.15, "duck": 10.0,
@@ -367,6 +372,7 @@ static func _render(name: String, rate: int, seed_value: int) -> PackedFloat32Ar
 		"clash": return SteelVoices.clash(rate, seed_value)
 		"disarm": return SteelVoices.disarm(rate, seed_value)
 		"bonk": return SteelVoices.bonk(rate, seed_value)
+		"mutter": return CreatureVoices.mutter(rate, seed_value)
 		"kill": return SteelVoices.kill(rate, seed_value)
 		"slow_in": return SteelVoices.slow_in(rate, seed_value)
 		"slow_out": return SteelVoices.slow_out(rate, seed_value)

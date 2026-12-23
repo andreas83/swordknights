@@ -122,6 +122,8 @@ var secrets := SecretKeeper.new()
 var blood: Bloodshed
 # What the prince's feet, a plate and a guard make of a head (LooseHeads).
 var _heads := LooseHeads.new(self)
+# One guard who takes it badly, or rather does not (Gerald).
+var _gerald: Gerald
 ## --- the pause menu --- the list (PauseMenu), and when it opens and what
 ## its rows do here (GamePause).
 var menu: PauseMenu
@@ -148,6 +150,7 @@ func _ready() -> void:
 	_entities.name = "Entities"
 	add_child(_entities)
 	blood = Bloodshed.install(self, _entities) # --- blood ---
+	_gerald = Gerald.install(self, _entities, _heads)
 	_contact.exit_reached = func() -> void: _completing = true
 	_contact.checkpoint_offered = _offer_checkpoint
 	_contact.foe_met = _referee.resolve_foe
@@ -457,6 +460,7 @@ func _resolve_interactions() -> void:
 	_read_contact(body)
 	secrets.resolve(player) # --- secrets ---
 	_heads.step()
+	_gerald.step(get_physics_process_delta_time())
 
 	_completing = false
 	for node: Node in _entities.get_children():
