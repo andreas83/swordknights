@@ -747,8 +747,9 @@ is in [`netplay.md`](netplay.md#finding-a-duel). Still no public relay.
 **Not as planned.** The page says how many are on the relay, not how many wait: two who
 wait are paired at once. The computer is offered at once, not after 20 seconds.
 
-**Found by measuring.** The Clockwork Well desyncs on a busy computer, in more than half of
-all runs, and did before this. Not fixed.
+**Found by measuring.** The Clockwork Well can report a desync on a busy computer, and did
+before this. The cause is the engine's floor contact, 0.005 px, put right by the next
+snapshot. One fix was tried, was worse, and is not in ([`netplay.md`](netplay.md)).
 
 **Checked.** Two real processes, one killed and one asleep. 37 breaks on purpose; four got
 through at first and have better tests now.

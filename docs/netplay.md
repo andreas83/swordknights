@@ -744,6 +744,12 @@ Honestly, and in roughly the order I would fix them.
   engine's collision recovery visiting the ground's tile shapes in a different
   order. The round duel this was first tested on was bit-exact. The checksum's
   1/256 quantum absorbs it unless a value sits on a rounding boundary, where a
-  reconciling client would report a false desync; none has been seen in
-  `tests/net_live.sh`. Fixing it is a change to the fighter's movement or to
-  the ground's collision, both of which are the owner's open decisions.
+  reconciling client reports a false desync. **That has now been seen**, in the
+  Clockwork Well round of `tests/net_live.sh`, mostly on a busy computer: host and
+  guest had the same state and inputs and stood 0.005 px apart, and the next
+  snapshot put it right. Of 7,188 states on two strips, each stepped in fifty engine
+  frames, seven had two answers. One body a cell (`physics_quadrant_size = 1`) is
+  **not** the fix: the answer then holds from frame to frame, but differs between a
+  peer that built the strip once and one that changed to it, in every run. What
+  would fix it is a fighter that works out its own collision on the strip's grid, which
+  changes how it moves: the owner's open decision.

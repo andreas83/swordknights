@@ -1,7 +1,7 @@
 # The second journey
 
-The bible for seven worlds that each look and feel like a different game. Nothing
-here is built; how each world is to look is in [`art-direction.md`](art-direction.md), a picture
+The bible for seven worlds that each look and feel like a different game. The Comic,
+China and the Moon are built (2026-12-24); what each settled is at the end. How each world is to look is in [`art-direction.md`](art-direction.md), a picture
 each, waiting for the owner's word. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
 what a kill earns in all of them is in [`loop.md`](loop.md).
 
