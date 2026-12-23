@@ -71,6 +71,8 @@ var _settings: SettingsPanel
 var _note: GoreNote
 var _age: AgeNote
 var _credits: CreditsPage
+var _cabinet: CabinetPage
+var _word: TitleWord
 var _update: UpdateCheck
 var _offer: Dictionary = {}
 var _offer_rect := Rect2()
@@ -88,6 +90,9 @@ var benches := ModeRegistry.shows_benches()
 ## Test seam: what Android's Back does on this screen, which is the root and
 ## has nothing behind it: the app closes. A test must never quit its runner.
 var quit_app := Callable()
+## Test seam, set before _ready: the date, for the one day a year or so that has a
+## cat in it (TitleWord). Today's, when empty.
+var today: Dictionary = {}
 
 @onready var _sky: ParallaxSky = $Sky/ParallaxSky
 
@@ -97,6 +102,12 @@ func _ready() -> void:
 	_sky.seed_value = 0xa17e5
 	_rows = _build_rows()
 	_index = _first_enabled()
+
+	_word = TitleWord.new()
+	_word.name = "TitleWord"
+	_word.today = today
+	_word.opened.connect(_open_cabinet)
+	add_child(_word)
 
 	_settings = SettingsPanel.new()
 	_settings.name = "SettingsPanel"
@@ -109,6 +120,12 @@ func _ready() -> void:
 	_credits.visible = false
 	_credits.closed.connect(queue_redraw)
 	add_child(_credits)
+
+	_cabinet = CabinetPage.new()
+	_cabinet.name = "CabinetPage"
+	_cabinet.visible = false
+	_cabinet.closed.connect(queue_redraw)
+	add_child(_cabinet)
 
 	# The first start's question, over a title that waits for the answer.
 	_note = GoreNote.new()
@@ -310,6 +327,8 @@ func _notification(what: int) -> void:
 		_settings.back()
 	elif _credits != null and _credits.visible:
 		_credits.back()
+	elif _cabinet != null and _cabinet.visible:
+		_cabinet.back()
 	elif quit_app.is_valid():
 		quit_app.call()
 	elif is_inside_tree():
@@ -319,7 +338,7 @@ func _notification(what: int) -> void:
 ## Whether a page covers the title: the settings, the credits, or one
 ## of the first start's notes. It has the buttons, the taps and the screen until it is gone.
 func _page_is_up() -> bool:
-	for page: Control in [_settings, _credits, _note, _age]:
+	for page: Control in [_settings, _credits, _cabinet, _note, _age]:
 		if page != null and page.visible:
 			return true
 	return false
@@ -333,6 +352,13 @@ func _age_answered() -> void:
 		if err != OK:
 			push_warning("gore: could not save the choice: %s" % error_string(err))
 	_note.visible = Gore.is_unasked()
+	queue_redraw()
+
+
+## Behind the word. No row leads there.
+func _open_cabinet() -> void:
+	GameAudio.cue(&"masonry", {"pitch": 1.3, "volume_db": -6.0})
+	_cabinet.open()
 	queue_redraw()
 
 
@@ -376,7 +402,11 @@ func _process(delta: float) -> void:
 	_repeat = maxf(0.0, _repeat - delta)
 	_hold = maxf(0.0, _hold - delta)
 	queue_redraw()
+	_word.visible = not _page_is_up()
 
+	if _page_is_up():
+		return
+	_word.listen(delta)
 	if _page_is_up():
 		return
 	# Both buttons open the row here, as both always have: the title screen
@@ -429,8 +459,7 @@ func _draw() -> void:
 		_draw_plaque(safe, lintel, cx)
 
 	var title_top := soffit + 8.0
-	UiFont.draw_text(self, "SWORDKNIGHTS", Vector2(cx, title_top),
-		UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.CENTER, 0.85)
+	_word.place(Vector2(cx, title_top), rail)
 	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0),
 		minf(view.x * 0.26, 76.0), Palette.with_alpha(Palette.light_soft, 0.8))
 

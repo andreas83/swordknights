@@ -100,6 +100,7 @@ var _deaths := DuelDeaths.new()
 ## Who came back last, and on which frame: two on one frame are said as two.
 var _returned := Vector2i(-1, -1)
 var _slow_sound := SlowSound.new()
+var _tea := TeaBreak.new()
 
 
 func _ready() -> void:
@@ -127,6 +128,9 @@ func _ready() -> void:
 	beacon.name = "RespawnBeacon"
 	$World.add_child(beacon)
 	$World.move_child(beacon, remains.get_index() + 1)
+	_tea.name = "TeaBreak"
+	$World.add_child(_tea)
+	$World.move_child(_tea, beacon.get_index() + 1)
 
 	fight.fighter_scene = FIGHTER_SCENE
 	fight.arena_switch = use_strip
@@ -484,6 +488,7 @@ func _follow_the_match() -> void:
 	gore.show_zones(camera.visible_zones())
 	gore.tick(fight.frame)
 	remains.tick(fight.frame)
+	_tea.follow(fight, get_physics_process_delta_time())
 	for seat: int in _gates.size():
 		_gates[seat].consuming = (
 			clampf(fight.phase_time / DuelMatch.CONSUMED_TIME, 0.0, 1.0)
@@ -496,6 +501,7 @@ func _rematch() -> void:
 	fight.reset_match()
 	gore.clear()
 	remains.clear()
+	_tea.reset()
 	_slow_sound.reset()
 	camera.setup(fight)
 	hud.footer = PLAY_FOOTER

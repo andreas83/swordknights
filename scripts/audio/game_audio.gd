@@ -18,7 +18,14 @@ extends RefCounted
 
 const NODE_NAME := ^"AudioDirector"
 
+## What honks while `honks` is set: every sound of somebody being hit.
+const BLOWS: Array[StringName] = [
+	&"sword_hit", &"guard_hit", &"hurt", &"die", &"kill", &"bonk", &"clash",
+]
+
 static var _director: Node
+## Said to the title screen, and until it is said again (TitleWord).
+static var honks := false
 
 
 ## Play a one-shot voice. Silently does nothing when the autoload is absent —
@@ -26,7 +33,12 @@ static var _director: Node
 static func cue(voice: StringName, options: Dictionary = {}) -> void:
 	var director := _resolve()
 	if director != null:
-		director.play(voice, options)
+		director.play(voiced(voice), options)
+
+
+## The voice that is really played for `voice`.
+static func voiced(voice: StringName) -> StringName:
+	return &"honk" if honks and BLOWS.has(voice) else voice
 
 
 ## Put the music in a Mix mood while `claimant` is in the tree (a duel's

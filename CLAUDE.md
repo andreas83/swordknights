@@ -171,6 +171,7 @@ match that.
 | `docs/server.md` | the plan for a public relay: stages, limits, privacy, what the owner decides |
 | `docs/audio.md` | synthesis, buses, adding a voice |
 | `docs/ci.md` | workflows, secrets, what the repository owner must enable |
+| `docs/secrets.md` | every secret and how to find it, and the rules for another |
 | `docs/playtest.md` | what only a person can judge, to try by hand |
 | `docs/roadmap.md` | themes, realms, blood and slow motion, sound, online, Steam: the order and the open decisions |
 

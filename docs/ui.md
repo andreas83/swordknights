@@ -237,7 +237,9 @@ duel — DUEL, DUEL VS CPU with EASY, MEDIUM and HARD stepped with left and
 right in the caption slot, and DUEL ONLINE — three of eight rows for one mode,
 and the only row on the screen that did two things. Now there is one DUEL, and
 the way and the level are chosen on its own page, as the Adventure's chapter
-is (*Duel page*, below). Left and right do nothing on this screen.
+is (*Duel page*, below). Left and right choose nothing on this screen; what they do
+do is the title's own business (`scripts/ui/title_word.gd`, and
+[`secrets.md`](secrets.md), which spoils it).
 
 **The row pitch** is twelve units at most. With more rows than twelve leaves
 room for between the title and a caption clear of the rail, the pitch closes

@@ -514,3 +514,26 @@ last steps have a script of their own.
 the server ([`server.md`](server.md), with four questions).
 
 **Try on the phone.** Chapter I without a kill, then chapter II.
+
+## Day 13 — The cabinet (2026-12-23)
+
+**Built.** The word on the title screen is a door: hold LEFT. Behind it is a shelf with
+an object for each of ten secrets, dark and with a hint until it is found, and on the
+back OBITUARIES: fifteen ways to die, counted, each with three epitaphs by how often.
+
+![The cat, the door, the shelf, the obituaries, and tea](cabinet.png)
+
+**Three small ones.** A code at the title makes every blow honk. On a Friday the 13th a
+cat pushes the S off SWORDKNIGHTS. Two duellists who do nothing for thirty seconds are
+brought tea; the match knows nothing of it.
+
+**Not as planned.** The obituaries are on the cabinet's back, not beside it: both do not
+fit a phone. Duels count only against the computer. All ten are explained in
+[`secrets.md`](secrets.md), which the README will not mention by content.
+
+**Checked.** 12 new tests, 12 breaks on purpose. Two got through: one was harmless, for the
+other the test now holds the thirty seconds.
+
+**Not verified.** Whether anybody finds it.
+
+**Try on the phone.** Hold the stick left on the title screen.

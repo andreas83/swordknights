@@ -167,7 +167,9 @@ func _ready() -> void:
 	_contact.checkpoint_offered = _offer_checkpoint
 	_contact.foe_met = _referee.resolve_foe
 	_contact.shot_met = _referee.resolve_shot
-	_contact.harmed = harm
+	_contact.harmed = func(hearts: int, from_x: float) -> bool:
+		_referee.culprit = "scythe"
+		return harm(hearts, from_x)
 	_contact.secret_revealed = func(cell: Vector2i, at: Vector2) -> bool:
 		return secrets.open_at(cell, at)
 	_contact.gone_through = _go_through
@@ -469,6 +471,7 @@ func _resolve_interactions() -> void:
 
 	if player.is_alive():
 		if level.rect_is_deadly(body) or body.position.y > level.world_size().y + 48.0:
+			_referee.culprit = _place_of_death(body)
 			player.kill()
 			return
 
@@ -502,6 +505,13 @@ func _read_contact(_body: Rect2) -> void:
 	_contact.alive = player.is_alive()
 	_contact.plunging = player.is_plunging()
 	_contact.up = player.input.up
+
+
+## What the level itself killed him with (Obituaries).
+func _place_of_death(body: Rect2) -> String:
+	if level.rect_has_kind(body, [Tiles.Kind.SPIKES]):
+		return "spikes"
+	return "water" if level.rect_has_kind(body, [Tiles.Kind.WATER]) else "void"
 
 
 ## A plain door was tried (Contact.go_through()). Nothing happens to a prince who
@@ -632,6 +642,7 @@ func _on_hurt(_remaining: int) -> void:
 
 
 func _on_died() -> void:
+	Obituaries.add("fall" if player.is_fallen() else _referee.culprit)
 	camera.shake(3.0, 0.4)
 	deaths += 1
 	_death_timer = DEATH_HOLD

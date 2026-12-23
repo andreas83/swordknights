@@ -2,11 +2,11 @@ class_name Deeds
 extends RefCounted
 ## Things found out that no list in the game mentions, persisted to
 ## user://deeds.cfg: Gerald's two endings, the goose, the doves,
-## the strike, and whatever else is hidden later.
+## the strike, and the rest of what stands in the cabinet (CabinetPage).
 ##
 ## A deed is a name and done or not. It is kept apart from CampaignProgress
 ## because it is nobody's progress: no chapter opens for one, no count on any
-## screen goes up, and starting a chapter over does not undo it.
+## screen that is listed goes up, and starting a chapter over does not undo it.
 ##
 ## ## The file
 ##
@@ -28,8 +28,16 @@ const DOVES_FUNERAL := "doves_funeral"
 const DOVES_FORGIVEN := "doves_forgiven"
 ## The guards sat down (Strike).
 const STRIKE := "strike"
+## The cabinet was opened; blows honk; the cat had the S (TitleWord).
+const CABINET := "cabinet"
+const HONK := "honk"
+const FRIDAY := "friday"
+## Two fighters were brought tea (TeaBreak).
+const TEA := "tea"
+## All of them, in the order they stand on the cabinet's shelf (CabinetShelf).
 const ALL: Array[String] = [
-	GERALD_HOME, GERALD_WELL, GOOSE, DOVES_FUNERAL, DOVES_FORGIVEN, STRIKE,
+	CABINET, GERALD_HOME, GERALD_WELL, GOOSE, STRIKE,
+	DOVES_FUNERAL, DOVES_FORGIVEN, HONK, FRIDAY, TEA,
 ]
 
 

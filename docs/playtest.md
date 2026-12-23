@@ -85,3 +85,15 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
       it fun to try? Chapter II's guards should be sitting.
 - [ ] Can the signs be read on the phone? They are meant to be tiny.
 - [ ] Hit one. Is it clear that you have just ruined it for everybody?
+
+## The cabinet (day 13)
+
+- [ ] On the title screen hold the stick left. Would you ever have found it? Once
+      something is found, the word stands a little open: did you notice?
+- [ ] Do the ten hints help without giving it away?
+- [ ] OBITUARIES after an evening's play: funny, or a scolding?
+- [ ] LEFT RIGHT LEFT LEFT RIGHT with a thumb on the stick: does it get it?
+- [ ] Honking: for how long is it funny?
+- [ ] Two people, one duel, thirty seconds of nothing. (Two phones, or a keyboard.)
+- [ ] The next Friday the 13th is in August 2027. Set the phone's date to it, start
+      the game and wait.

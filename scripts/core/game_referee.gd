@@ -21,6 +21,9 @@ var _contact: Contact
 var _struck: Dictionary = {}
 ## This lie has been prodded: one guard in a troop is thorough.
 var _prodded := false
+## What the danger being resolved belongs to, by its registered kind: the cause
+## of death, should it come to that (Obituaries).
+var culprit := ""
 
 
 func _init(game: Game, contact: Contact) -> void:
@@ -82,6 +85,7 @@ func resolve_foe(foe: Foe) -> void:
 			_stomp_hit(foe, outcome)
 			return
 	if foe.is_dangerous() and not foe.on_strike:
+		culprit = foe.post.get_slice("@", 0)
 		for danger: FoeDanger in foe.dangers():
 			if resolve_danger(danger, body):
 				break
@@ -138,6 +142,7 @@ func resolve_shot(shot: FoeProjectile) -> void:
 	if not shot.reflected:
 		var danger := shot.danger()
 		if danger != null and _game.player.is_alive():
+			culprit = "shot"
 			resolve_danger(danger, _contact.body)
 		return
 	for node: Node in _game.entities().get_children():

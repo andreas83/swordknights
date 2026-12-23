@@ -73,6 +73,13 @@ func _rematch() -> void:
 	_announce()
 
 
+## The only duels that are counted (Obituaries).
+func _on_fighter_died(victim: int, killer: int, at: Vector2) -> void:
+	super(victim, killer, at)
+	if victim != CPU_SEAT:
+		Obituaries.add(Obituaries.CPU)
+
+
 func _announce() -> void:
 	print("duel vs cpu: %s, seed %d" % [DuelBrain.level_name(level), seed_value])
 
