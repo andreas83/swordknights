@@ -1,9 +1,13 @@
 # Swordknights
 
-A mobile-first platform adventure in the spirit of *Prince of Persia*:
-deliberate, weighty movement, ledge grabs, and a sun-bleached duotone city —
-plus a two-player sword duel in the spirit of *Nidhogg*, playable on one
-keyboard, over the network, or against the computer.
+One sword each, and one hit kills. A duel in the spirit of *Nidhogg* -- against
+the computer, over the network, or on one keyboard -- and a platform adventure
+in the spirit of *Prince of Persia*: deliberate, weighty movement and ledge
+grabs. Made for phones first.
+
+**It is for adults.** People bleed in it, a lot, and come apart; how much is a
+setting. It does not take itself entirely seriously, and there are things in it
+that nobody will tell you about, this page included.
 
 Built with **Godot 4.8**. There are no hand-drawn assets — terrain, skyline,
 characters and effects are all generated or drawn from one small palette.
@@ -11,7 +15,7 @@ characters and effects are all generated or drawn from one small palette.
 **[Play it in the browser, or get the Android build](https://andreas83.github.io/swordknights/)**
 — the project's page, rebuilt from `main` on every push.
 
-![The Sun Terrace](docs/screenshot.png)
+![A duel, decided](docs/screenshot.png)
 
 ## Themes
 
@@ -24,7 +28,7 @@ every level and every duel plays in every theme.
 after dark: towers with
 their windows lit, setbacks and spires, water tanks, fire escapes, a moon.
 
-![City Night: the duel and the rooftops level](docs/city-night.png)
+![City Night: the duel, and the first chapter](docs/city-night.png)
 
 Choose a theme under **Settings → Game → Theme** on the title screen; the
 choice is saved. Or look at one without choosing it:
@@ -33,14 +37,16 @@ choice is saved. Or look at one without choosing it:
 godot --path . -- --theme city_night
 ```
 
-The game is for adults: people bleed in it, a lot. **Settings → Game → Blood**
-offers BRUTAL (the default: they come apart), STANDARD and OFF, and the first
-start asks — after the year you were born, which decides how much of it is on
-offer.
+## Blood
 
-How a theme is built, and what is planned — a forest, the moon with its own
-physics, bloodier fights with slow motion, more sound, a public lobby, Steam —
-is in [`docs/roadmap.md`](docs/roadmap.md).
+**Settings → Game → Blood** offers BRUTAL (the default: a kill takes something
+off, and it rolls), STANDARD and OFF. The first start asks, after the year you
+were born, which decides how much of it is on offer and never leaves the device.
+
+How a theme is built is in [`docs/roadmap.md`](docs/roadmap.md); what comes next,
+seven levels that each look like a game of their own and a server for duels
+between strangers, is planned in [`docs/fortnight.md`](docs/fortnight.md) and
+[`docs/server.md`](docs/server.md).
 
 ## Running it
 
@@ -213,14 +219,16 @@ bindings are keyboard-only by design:
 | ---------------------- | ------------- | ---------------------- |
 | Run                    | `A` `D`       | `←` `→` / numpad `4 6` |
 | Sword high / low       | hold `W` / `S` | hold `↑` / `↓` / numpad `8 5` |
-| Duck                   | hold `S`, standing still | hold `↓`, standing still |
+| Duck                   | `S` + `Shift` | `↓` + `;`              |
 | Jump                   | `Space` / `V` | `K` / numpad `0`       |
 | Thrust                 | `F`           | `J` / numpad `1`       |
 | Throw the sword        | `G`           | `L` / numpad `2`       |
 | Catch a thrown sword   | `G` with an empty hand, as it arrives | `L` / numpad `2`, the same |
+| Finish them            | throw, beside somebody who is down | same |
 | Roll / dive kick       | down + jump, on the ground / in the air | same |
 
-Holding neither up nor down is the middle stance. Meet a thrust at its height
+Holding neither up nor down is the middle stance. On a phone the stick straight
+down is the low guard, and down and aside the duck. Meet a thrust at its height
 and the blades clash; move your sword *into* its height just as it starts and
 you disarm the attacker. Up + throw angles the throw upward. An empty-handed
 fighter sweeps on the ground and stamps from the air, and picks a sword up by
@@ -228,6 +236,12 @@ holding down over it. It can also snatch a thrown sword out of the air: press
 throw just as the blade arrives, and it is yours. Snatch too early and you stand
 there with open hands; a low throw cannot be caught at all
 ([`docs/duel-combat.md`](docs/duel-combat.md#the-catch)).
+
+A sweep puts somebody on the floor. Throw, standing beside them, finishes it, in
+one of three ways by the height of the sword; a glint runs up the blade, and
+whoever is on the floor can turn it round by pressing jump when it stands at the
+point ([`docs/duel-combat.md`](docs/duel-combat.md#the-execution)). What takes a
+life decides how it ends: a head, an arm, a leg, a wall, the spikes, the water.
 
 **Duel** on the title screen asks how: **One keyboard**, **VS CPU** or
 **Online**, and where: the **Strip** row, stepped with left and right, chooses
@@ -278,8 +292,7 @@ duel seat, and for player two, the sea-green seat. The choice is saved on the
 device. In a duel the body takes the seat's colour, so the two seats stay
 crimson and sea-green whatever either player chose, and the head is the one
 its player chose — a head left crimson, the default, is the seat's colour
-too. The body's colour is something only the adventure, Endless and the Feel
-Lab show. Online, each phone sends its player's look once, in the handshake,
+too. The body's colour is something only the adventure and Endless show. Online, each phone sends its player's look once, in the handshake,
 so the head across the strip is the other player's own. The
 hooded prince and the
 heroine — robed figures with a sash and hair to choose as well — were retired
@@ -406,8 +419,11 @@ CI, so that each is looked at before it is published.
 | [`docs/level-generation.md`](docs/level-generation.md) | segment grammar and the reachability proof |
 | [`docs/campaign.md`](docs/campaign.md) | the campaign bible: five chapters, the bestiary, the mechanisms, the build plan |
 | [`docs/netplay.md`](docs/netplay.md) | host-authoritative prediction and reconciliation |
+| [`docs/server.md`](docs/server.md) | the plan for a server where strangers can duel; not built |
 | [`docs/audio.md`](docs/audio.md) | synthesis, buses, adding a voice |
 | [`docs/ci.md`](docs/ci.md) | workflows, secrets, what the repository owner must enable |
+| [`docs/playtest.md`](docs/playtest.md) | what only a person can judge, to try by hand (spoilers) |
+| [`docs/fortnight.md`](docs/fortnight.md) | what was built day by day, and the days to come (spoilers) |
 | [`docs/roadmap.md`](docs/roadmap.md) | what is planned and in what order: themes, realms, blood and slow motion, sound, online, Steam |
 
 Contributors — human or agent — should start at [`CLAUDE.md`](CLAUDE.md): one
@@ -426,17 +442,19 @@ test and release pipeline; procedural level generation with a reachability proof
 audio — synthesised sound effects, an Andalusian music loop with an intensity
 parameter, and persisted volume and mute settings; a two-player duel on the
 *Nidhogg* model — one hit kills, three sword stances that clash or kill,
-disarm, sword throw, and a tug-of-war over a chain of zones — on one
-keyboard, over the network, with host-authoritative prediction,
+disarm, sword throw, executions, and a tug-of-war over a chain of zones, on
+five strips — on one keyboard, over the network, with host-authoritative prediction,
 reconciliation and a desync test, and against a computer opponent at three
 levels that plays through the input seam and sees the fight a reaction time
 late; themes — the whole game re-lit and re-dressed from a ramp file, with
-City Night as the first, chosen in the settings. The round-based duel it
-replaced is retired.
+City Night as the first, chosen in the settings; and blood in three amounts,
+with a death for each cause.
 
-In progress: the duel's open items, listed under *Status* in
+Open: the duel's items, listed under *Status* in
 [`docs/duel-match.md`](docs/duel-match.md). The specification and the
-objections to it are in [`docs/duel-spec.md`](docs/duel-spec.md).
+objections to it are in [`docs/duel-spec.md`](docs/duel-spec.md). What only a
+person can judge, and nobody has yet, is listed to be tried by hand in
+[`docs/playtest.md`](docs/playtest.md).
 
 The Adventure, *The Last Light*, is built: five chapters, the Eclipse and the
 dawn, each proved reachable and played end to end by a frozen clear run
