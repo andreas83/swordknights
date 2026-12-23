@@ -113,6 +113,10 @@ func joins_strike() -> bool:
 	return false
 
 
+func _init() -> void:
+	worth = 5
+
+
 func _ready() -> void:
 	super()
 	motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

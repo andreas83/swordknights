@@ -20,7 +20,8 @@ extends RefCounted
 ## ## The vocabulary
 ##
 ## `harm(hearts, from_x)` is a mechanism's way to hurt him without being a
-## foe. `reach_exit()` and `offer_checkpoint(at)` are the level's two goals.
+## foe. `reach_exit()` and `offer_checkpoint(at)` are the level's two goals, and
+## `reach_torch()` is any torch at all, where what he carries is safe (Teeth).
 ## `reveal_secret(cell, at)` finds a secret for him, for a seal his body and
 ## blade cannot open -- the sun seal, which light opens. A
 ## relic's tally and heal ride on its own `collected` signal, which its
@@ -54,6 +55,8 @@ var up := false
 var exit_reached := Callable()
 ## `(at: Vector2) -> bool`: true when the checkpoint moved there.
 var checkpoint_offered := Callable()
+## `() -> void`: he is standing at a torch, whether or not it has anything for him.
+var torch_reached := Callable()
 ## `(foe: Foe) -> void`
 var foe_met := Callable()
 ## `(shot: FoeProjectile) -> void`
@@ -82,6 +85,11 @@ func reach_exit() -> void:
 ## further on than the checkpoint already held.
 func offer_checkpoint(at: Vector2) -> bool:
 	return checkpoint_offered.is_valid() and bool(checkpoint_offered.call(at))
+
+
+func reach_torch() -> void:
+	if torch_reached.is_valid():
+		torch_reached.call()
 
 
 ## Hurts the prince by `hearts`, from the side `from_x` is on -- a crushing

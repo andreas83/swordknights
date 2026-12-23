@@ -93,6 +93,11 @@ var _spent := false
 var _chased := 0.0
 
 
+## Its teeth are not its own. Nobody has asked whose.
+func _init() -> void:
+	worth = 8
+
+
 func _ready() -> void:
 	super()
 	motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

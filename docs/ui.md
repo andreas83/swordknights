@@ -309,8 +309,8 @@ refill, which sets off nothing (`tests/unit/test_pickup_feedback.gd`,
 `tests/unit/test_relic_heals.gd`).
 
 A relic is worth a heart. At full health it is only a relic: it still counts
-toward the tally on the complete screen, nothing is banked and nothing becomes
-a score — the game keeps none, and a heal you could store would make every
+toward the tally on the complete screen, and at the door each is worth three
+teeth (below). The heart is never stored: a heal you could keep would make every
 relic a reason to stand still in front of a guard. The heart comes back
 through `Player.heal()`, which emits `healed`; `Game` refreshes the corner on
 that and on `hurt`. Before, the corner heard only about deaths, so a hit that
@@ -320,6 +320,17 @@ The relic itself answers in the world: it bursts into a star and six sparks for
 `Relic.BURST_TIME` instead of vanishing, and is no longer collectable from the
 moment it is taken, so standing in the burst cannot count it twice. Still no
 hitstop on a pickup — `docs/feel.md` explains why.
+
+### The teeth in the corner
+
+A tooth and a number stand after the relics while the prince has any in his hand
+(`Hud.update_teeth()`), and not otherwise: there is nothing to read until there is
+something to lose. One more lights the number for `PULSE_TIME`; a death blinks it
+out; at a torch it becomes "23 SAFE", what is in the purse now, for
+`BANKED_TIME`. At blood OFF they are coins. The complete screen gets a line for
+them only when the level paid something, and its band opens by twelve units to
+hold a third line. The first tooth of all is explained, once, in the lesson's
+place: SAFE AT A TORCH OR A DOOR.
 
 ### Chapter cards
 

@@ -97,3 +97,12 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] Two people, one duel, thirty seconds of nothing. (Two phones, or a keyboard.)
 - [ ] The next Friday the 13th is in August 2027. Set the phone's date to it, start
       the game and wait.
+
+## The teeth (session U1)
+
+- [ ] Kill a guard. Did you see the teeth, and did you know to walk over them?
+- [ ] Is losing them to a death annoying in the good way or the bad way?
+- [ ] Did you ever walk back to a torch to be safe?
+- [ ] Do they land out of reach too often, over pits and on ledges?
+- [ ] There is nothing to buy yet. How many do you have after an evening? (The prices
+      of the dentist will follow from that number.)

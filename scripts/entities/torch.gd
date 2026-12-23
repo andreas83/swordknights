@@ -72,13 +72,14 @@ func place(site: EntitySite) -> void:
 ## not jumping past it or standing on a ledge above it -- and within REACH.
 ## Whether it is further on than the checkpoint already held is Game's call.
 func meet(contact: Contact) -> void:
-	if not checkpoint or claimed or not contact.grounded:
+	if not contact.grounded:
 		return
 	if absf(contact.body.get_center().x - position.x) > REACH:
 		return
 	if absf(contact.feet.y - position.y) > 1.0:
 		return
-	if contact.offer_checkpoint(position):
+	contact.reach_torch()
+	if checkpoint and not claimed and contact.offer_checkpoint(position):
 		claim()
 
 

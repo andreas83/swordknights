@@ -1,6 +1,7 @@
 # Action, reward, upgrade
 
-The plan for giving a kill a consequence. Nothing here is built. It is sessions U1 to U8
+The plan for giving a kill a consequence. Built so far: **U1, the teeth**, below under
+*What U1 settled*. It is sessions U1 to U8
 of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 [`journey.md`](journey.md), so that every world is built with it.
 
@@ -26,6 +27,21 @@ included**; it is built before the worlds. Names, prices and lists below are pro
 - A foe that comes back after your death pays nothing again. A cleared chapter pays half.
 - Sparing people pays too: guards on strike leave an envelope at the exit.
 - Relics keep their heart, and also pay a handful of teeth at the door.
+
+### What U1 settled
+
+`Teeth` throws and counts them, `Purse` keeps them. A foe says what it is worth when it
+is made (`Foe.worth`): a guard or an owl 3, a Caracal 4, a Bastion or a Glassbearer 5, the
+goose 8, the King 20. A boss's summons pay nothing, or he would be worth farming.
+
+- *Any* torch makes them safe, also one long passed; the checkpoint still only moves on.
+- A post that has paid is remembered with the purse until its chapter is finished, so
+  neither RESTART nor leaving and coming back lets anybody be paid for twice.
+- A death leaves on the floor what was not yet picked up.
+- At the door: 3 for each relic held, 10 in the envelope, half of both in a chapter
+  already finished.
+- They are thrown to the side that has a floor. One that falls into a pit all the same is
+  gone.
 
 ## Gifts
 
@@ -83,7 +99,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 
 | Session | Work | Done when |
 | --- | --- | --- |
-| U1 | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
+| U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
 | U2 | kill variety and FURY | a player can see why one kill paid more |
 | U3 | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4 | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |

@@ -129,6 +129,10 @@ var post_x := 0.0
 var _recoil := 0
 
 
+func _init() -> void:
+	worth = 5
+
+
 func _ready() -> void:
 	super()
 	motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

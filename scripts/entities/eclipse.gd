@@ -240,6 +240,10 @@ func is_guard() -> bool:
 	return false
 
 
+func _init() -> void:
+	worth = 20
+
+
 func _ready() -> void:
 	super()
 	add_to_group(KING)

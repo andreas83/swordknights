@@ -536,3 +536,30 @@ Documents only. The owner's plan for what comes after day 14 is now in this file
 two of its own: [`loop.md`](loop.md), to be built first, and [`journey.md`](journey.md).
 It replaces days 15 to 36 as they stood. What the owner decided and what is only proposed
 is marked in both. Next: U1, the teeth.
+
+## U1 — Teeth (2026-12-23)
+
+**Built.** A killed foe leaves teeth. They fly, lie there and are picked up by walking
+over them. What is in the hand is safe at any torch or at the door, and a death takes it.
+Relics pay at the door, and so do guards who were left on strike. At blood OFF: coins.
+
+![Thrown, lying, in the hand, and safe](teeth.png)
+
+**Settled on the way.** Nobody can be paid for twice, not by RESTART and not by leaving at
+a torch and coming back. The King's helpers pay nothing. Details in [`loop.md`](loop.md).
+
+**Found by looking.** A guard killed at an edge threw two of his three teeth into the
+drop; they now go to the side with a floor. The line about the envelope ran off a narrow screen, and a third
+line did not fit the band of the complete screen.
+
+**Checked.** 18 new tests and 18 breaks on purpose. Two got through at first, hidden by a
+test that was already failing; both tests were mended. The first full gate was red: the
+teeth had bloody roots, and that red is the blood's alone. They are clean now. Every recorded clear run still
+reaches its door.
+
+**Not verified.** Whether three for a guard is right, and whether they land where one can
+get at them. There is nothing to buy yet: that is U5.
+
+**Also today.** 0.3.0 is on Google Play's internal track, as a draft.
+
+**Try on the phone.** Chapter I: kill two guards, then decide whether to walk back.

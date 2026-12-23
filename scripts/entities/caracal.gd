@@ -108,6 +108,10 @@ var _landed_at := 0.0
 var _fall_cued := false
 
 
+func _init() -> void:
+	worth = 4
+
+
 func _ready() -> void:
 	super()
 	motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

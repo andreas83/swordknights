@@ -15,6 +15,9 @@ extends Control
 ## place words are allowed when the game is stopped, so the level art knows
 ## what it has to keep clear.
 
+## What has just happened to the teeth (Teeth).
+enum News { SILENT, GAINED, BANKED, LOST }
+
 const TITLE_HOLD := 2.6
 const TITLE_FADE := 0.9
 ## A chapter's card (show_card()) is set in three strokes rather than at
@@ -59,6 +62,9 @@ const LESSON_PRESS_HOLD := 4.0
 ## saw change.
 const PULSE_TIME := 0.45
 
+## How long the corner shows what is in the purse after something went into it.
+const BANKED_TIME := 2.0
+
 ## Health marks: a 3-unit stroke every 5 units.
 const TALLY_STRIDE := 5.0
 const TALLY_HEIGHT := 9.0
@@ -67,6 +73,12 @@ var health: int = Tuning.MAX_HEALTH
 var max_health: int = Tuning.MAX_HEALTH
 var relics: int = 0
 var relics_total: int = 0
+
+# --- teeth --- in the hand, in the purse, and the last thing that happened.
+var _carried := 0
+var _safe := 0
+var _teeth_news := News.SILENT
+var _teeth_pulse: float = 0.0
 
 var _title: String = ""
 var _title_time: float = 999.0
@@ -120,6 +132,31 @@ func update_model(hp: int, hp_max: int, got: int, total: int, refill: bool = fal
 	relics = got
 	relics_total = total
 	queue_redraw()
+
+
+## `carried` in the prince's hand and `safe` in the purse. `how` is what the corner
+## says about it: one more, put away, gone, or nothing.
+func update_teeth(carried: int, safe: int, how: News) -> void:
+	_teeth_news = how
+	match how:
+		News.SILENT:
+			_teeth_pulse = 0.0
+		News.BANKED:
+			_teeth_pulse = BANKED_TIME
+		_:
+			_teeth_pulse = PULSE_TIME
+	_carried = carried
+	_safe = safe
+	queue_redraw()
+
+
+## The words beside the tooth, or "" when there is nothing to say and none is drawn.
+func teeth_text() -> String:
+	if _teeth_news == News.BANKED and _teeth_pulse > 0.0 and _carried == 0:
+		return "%d SAFE" % _safe
+	if _carried > 0 or (_teeth_news == News.LOST and _teeth_pulse > 0.0):
+		return str(_carried)
+	return ""
 
 
 func show_title(level_name: String) -> void:
@@ -203,6 +240,9 @@ func _process(delta: float) -> void:
 	if lesson_showing():
 		_lesson_time += delta
 		queue_redraw()
+	if _teeth_pulse > 0.0:
+		_teeth_pulse = maxf(0.0, _teeth_pulse - delta)
+		queue_redraw()
 	if _relic_pulse > 0.0 or _hurt_pulse > 0.0 or _heal_pulse > 0.0:
 		_relic_pulse = maxf(0.0, _relic_pulse - delta)
 		_hurt_pulse = maxf(0.0, _hurt_pulse - delta)
@@ -257,10 +297,14 @@ func _draw_vitals(content: Rect2) -> void:
 		UiMarks.tally(self, Vector2(pen.x + i * TALLY_STRIDE, pen.y),
 			_tally_lit(i), Palette.paper if _tally_burning(i) else Palette.light_soft)
 
-	if relics_total <= 0:
-		return
 	var x := pen.x + max_health * TALLY_STRIDE + 7.0
 	var middle := pen.y + TALLY_HEIGHT * 0.5
+	var after := x
+	if relics_total > 0:
+		after += 19.0 + UiFont.width("%d/%d" % [relics, relics_total], UiFont.Cut.TEXT)
+	_draw_teeth(after, middle)
+	if relics_total <= 0:
+		return
 	# A gain pops the lozenge two units larger and steps it back, in whole
 	# units: a smooth scale on a pixel mark is a shimmer, not a pop.
 	var pop := ceilf(2.0 * _relic_pulse / PULSE_TIME)
@@ -271,6 +315,18 @@ func _draw_vitals(content: Rect2) -> void:
 		Vector2(x + 10.0 + pop, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
 		UiFont.Cut.TEXT, Palette.light_soft if _relic_pulse > 0.0 else Palette.paper,
 		UiFont.Align.LEFT, 0.6)
+
+
+## Only while there are any in the hand, and for a moment after they left it.
+func _draw_teeth(x: float, middle: float) -> void:
+	var text := teeth_text()
+	var lost := _teeth_news == News.LOST
+	if text == "" or (lost and not _blink_on(_teeth_pulse)):
+		return
+	Teeth.draw_one(self, Vector2(roundf(x + 3.0), roundf(middle + 3.0)))
+	var colour := Palette.light_soft if _teeth_pulse > 0.0 and not lost else Palette.paper
+	UiFont.draw_text(self, text, Vector2(x + 9.0, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
+		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.6)
 
 
 ## The mark just lost and the mark just gained answer the same way, mirrored:
@@ -439,7 +495,11 @@ func _draw_eclipse(at: Vector2, alpha: float) -> void:
 func _draw_overlay(view: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.62))
 
+	var lines := _overlay_subtitle.split("\n", false)
 	var band := UiLayout.banner(view)
+	# Two lines fit the reserved band; a third (what the level paid) opens it.
+	var spare := 6.0 * float(maxi(0, lines.size() - 2))
+	band = band.grow_individual(0.0, spare, 0.0, spare)
 	draw_rect(band, Palette.with_alpha(Palette.shadow_deep, 0.55))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 1.0)),
 		Palette.with_alpha(Palette.light_warm, 0.8))
@@ -450,8 +510,7 @@ func _draw_overlay(view: Vector2) -> void:
 	# --- secrets --- a subtitle may carry a second line (the complete screen
 	# of a level with secrets); the block rises by half a line per extra line
 	# so it stays centred in the band.
-	var lines := _overlay_subtitle.split("\n", false)
-	var top := band.position.y + 9.0 - 4.0 * float(maxi(0, lines.size() - 1))
+	var top := band.position.y + 9.0 - (4.0 if lines.size() > 1 else 0.0)
 	UiFont.draw_text(self, _overlay_title, Vector2(cx, top), UiFont.Cut.DISPLAY,
 		Palette.paper, UiFont.Align.CENTER, 0.8)
 

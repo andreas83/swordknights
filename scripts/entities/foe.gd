@@ -129,6 +129,9 @@ var on_strike := false
 var lying_rect := Rect2()
 ## The last blow the referee landed on it.
 var struck_by := Blow.SWORD
+## How many teeth it leaves (Teeth): what a kind sets when it is made. Every kind
+## leaves some.
+var worth := 3
 ## What comes off it whatever the blow was, or NONE for what the blow decides
 ## (Bloodshed).
 var loses := Severed.Part.NONE
