@@ -23,6 +23,8 @@ signal level_completed(elapsed: float, relics: int, relics_total: int)
 signal checkpoint_taken(cell: Vector2i, latched: PackedStringArray)
 ## The pause menu's RESTART: the run that torch belonged to is over.
 signal restarted()
+## A guard is dead, whatever killed him (Strike).
+signal guard_fell()
 
 enum Phase { PLAYING, DYING, COMPLETE, PAUSED }
 
@@ -54,6 +56,8 @@ var advance := Callable()
 ## The word the complete screen gives `advance`: JUMP TO DESCEND in Endless,
 ## JUMP TO CONTINUE between chapters (CampaignGame).
 var advance_label := "DESCEND"
+## The guards are sitting this one out (Picket).
+var on_strike := false
 ## Where sword takes the player from the pause and complete screens: the
 ## title screen, or the chapter select for a chapter of the campaign.
 var quit_scene := MENU_SCENE
@@ -126,6 +130,9 @@ var blood: Bloodshed
 var _heads := LooseHeads.new(self)
 # One guard who takes it badly, or rather does not (Gerald).
 var _gerald: Gerald
+# What the doves think of him, and the guards' strike when there is one.
+var _doves: DoveQuarrel
+var picket: Picket
 ## --- the pause menu --- the list (PauseMenu), and when it opens and what
 ## its rows do here (GamePause).
 var menu: PauseMenu
@@ -153,6 +160,9 @@ func _ready() -> void:
 	add_child(_entities)
 	blood = Bloodshed.install(self, _entities) # --- blood ---
 	_gerald = Gerald.install(self, _entities, _heads)
+	_doves = DoveQuarrel.install(self)
+	if on_strike:
+		picket = Picket.install(self, _entities)
 	_contact.exit_reached = func() -> void: _completing = true
 	_contact.checkpoint_offered = _offer_checkpoint
 	_contact.foe_met = _referee.resolve_foe
@@ -439,6 +449,8 @@ func _adopt(node: Node) -> void:
 	if foe.post != "":
 		var post := foe.post
 		foe.defeated.connect(func() -> void: _down[post] = true)
+	if foe.is_guard():
+		foe.defeated.connect(func() -> void: guard_fell.emit())
 
 
 ## Something a foe brought into the level -- a projectile, a summons. It has
@@ -464,6 +476,9 @@ func _resolve_interactions() -> void:
 	secrets.resolve(player) # --- secrets ---
 	_heads.step()
 	_gerald.step(get_physics_process_delta_time())
+	_doves.step(get_physics_process_delta_time())
+	if picket != null:
+		picket.step(get_physics_process_delta_time())
 
 	_completing = false
 	for node: Node in _entities.get_children():
@@ -575,6 +590,13 @@ func _on_relic_collected() -> void:
 	# at once; a pickup at full health has to refresh it here instead.
 	if not player.heal(1):
 		_update_hud()
+
+
+## A relic he had, left behind (DoveQuarrel). It is off the count, and the heart
+## it gave is his.
+func give_relic() -> void:
+	relics = maxi(0, relics - 1)
+	_update_hud(true)
 
 
 # --- feel/flow (additive) --- one place for "something connected": a few

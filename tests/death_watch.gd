@@ -126,6 +126,10 @@ func close_test() -> void:
 		)
 	_expected = 0
 	_deaths.clear()
+	# What the city holds against the prince is for one test and not the next.
+	for grudge: String in [DoveGrudge.PATH, Strike.PATH]:
+		if FileAccess.file_exists(UserData.at(grudge)):
+			DirAccess.remove_absolute(UserData.at(grudge))
 	if not GameTheme.is_reference():
 		GameTheme.reset()
 		_report.call(

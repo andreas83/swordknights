@@ -111,6 +111,14 @@ func pose() -> Dictionary:
 		"sink": 0.0, "lean": 0.0, "board": 5.0, "board_y": 0.0, "board_w": 7.0,
 		"stance": 2.6, "glint": -1.0, "tilt": 0.0, "back": false, "breath": 0.0,
 	}
+	if _guard.on_strike:
+		# On the floor, the pavise behind him to lean on.
+		p["sink"] = 6.5
+		p["lean"] = -1.0
+		p["board"] = -6.0
+		p["breath"] = sin(_time * 1.6) * 0.25
+		p["stance"] = 5.0
+		return p
 	match _guard.state:
 		Bastion.State.BRACE:
 			p["sink"] = 1.0
@@ -202,7 +210,7 @@ func _draw() -> void:
 	var behind := bool(p["back"])
 	if dying:
 		_draw_fallen_board(death)
-	elif behind:
+	elif behind or _guard.on_strike:
 		_draw_board(p, sink)
 	_draw_boots(float(p["stance"]))
 	_draw_body(p, sink)
@@ -211,7 +219,7 @@ func _draw() -> void:
 	else:
 		_draw_face(p, sink)
 		_draw_hat(p, sink)
-	if not dying and not behind:
+	if not dying and not behind and not _guard.on_strike:
 		_draw_board(p, sink)
 
 

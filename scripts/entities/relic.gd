@@ -26,6 +26,7 @@ const BURST_TIME := 0.32
 
 var _time: float = 0.0
 var _taken_at: float = -1.0
+var _stolen := false
 
 
 ## --- the entity protocol (scripts/entities/entity_registry.gd) ---------------
@@ -50,8 +51,13 @@ func bounds() -> Rect2:
 	return Rect2(global_position - Vector2(SIZE.x * 0.5, 16.0), SIZE)
 
 
+## Off with somebody else (DoveQuarrel): nobody's to take, and still in the total.
+func steal() -> void:
+	_stolen = true
+
+
 func is_taken() -> bool:
-	return _taken_at >= 0.0
+	return _stolen or _taken_at >= 0.0
 
 
 func collect() -> void:
@@ -63,14 +69,14 @@ func collect() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if is_taken() and _time - _taken_at >= BURST_TIME:
+	if _taken_at >= 0.0 and _time - _taken_at >= BURST_TIME:
 		queue_free()
 	queue_redraw()
 
 
 func _draw() -> void:
-	var cy := -10.0 + sin((_taken_at if is_taken() else _time) * 2.4) * 1.6
-	if is_taken():
+	var cy := -10.0 + sin((_taken_at if _taken_at >= 0.0 else _time) * 2.4) * 1.6
+	if _taken_at >= 0.0:
 		_draw_burst(Vector2(0.0, roundf(cy)), (_time - _taken_at) / BURST_TIME)
 		return
 	var r := 4.5

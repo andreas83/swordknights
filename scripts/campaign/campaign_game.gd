@@ -92,6 +92,8 @@ func _build(resuming: bool = false) -> void:
 	_game.quit_label = "QUIT TO CHAPTERS"
 	if leave.is_valid():
 		_game.leave = leave
+	_game.on_strike = Strike.is_on(String(entry["id"]))
+	_game.guard_fell.connect(Strike.bloodied)
 	_game.level_completed.connect(_on_completed)
 	add_child(_game)
 	# The chapter's own card over the level's plain one, which Game._ready
@@ -102,7 +104,7 @@ func _build(resuming: bool = false) -> void:
 	_game.sky.tower = float(entry.get("tower", 0.0))
 	_pick_up_or_forget(resuming)
 	_game.checkpoint_taken.connect(_on_torch)
-	_game.restarted.connect(func() -> void: _forget_torch())
+	_game.restarted.connect(_start_over)
 
 
 ## CONTINUE, with a torch saved: the run goes on from it. Anything else, or a
@@ -112,12 +114,18 @@ func _pick_up_or_forget(resuming: bool) -> void:
 	if resuming and not torch.is_empty() and _game.resume_at(torch["cell"],
 			torch["latched"], float(torch["time"])):
 		return
-	_forget_torch()
+	_start_over()
 
 
 func _on_torch(cell: Vector2i, latched: PackedStringArray) -> void:
 	progress.set_torch(index, cell, latched, _game.elapsed)
 	_save()
+
+
+## A run from the first step: no torch taken, and nobody dead.
+func _start_over() -> void:
+	_forget_torch()
+	Strike.begun(String(Campaign.entry(index)["id"]))
 
 
 func _forget_torch() -> void:
@@ -136,6 +144,8 @@ func _on_completed(elapsed: float, relics: int, relics_total: int) -> void:
 	progress.record_clear(index, elapsed, relics, relics_total,
 		_game.secrets.count, _game.secrets.total)
 	_save()
+	Strike.finished(String(Campaign.entry(index)["id"]),
+		String(Campaign.entry(index + 1).get("id", "")))
 
 
 func _save() -> void:

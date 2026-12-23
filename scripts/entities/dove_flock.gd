@@ -67,6 +67,11 @@ var _frames := 0
 var _clock := 0
 var _roosting := false
 var _birds: Array[Dictionary] = []
+## Put up by the prince once already: he is only blamed for it once.
+var _blamed := false
+## Feathers of the last one he killed: where, and how long ago in frames.
+var _feathers := Vector2.INF
+var _feathers_age := 0
 
 
 func place(site: EntitySite) -> void:
@@ -98,7 +103,7 @@ func spot() -> Vector2:
 
 
 func is_settled() -> bool:
-	return mood == Mood.PECKING and not _roosting
+	return mood == Mood.PECKING and not _roosting and not _birds.is_empty()
 
 
 ## Something came at it from `from_x`: up they go.
@@ -119,18 +124,46 @@ func startle(from_x: float) -> void:
 func meet(contact: Contact) -> void:
 	if not is_settled() or not contact.alive:
 		return
+	if contact.has_blade() and _cut_down(contact.blade):
+		startle(contact.feet.x)
+		return
 	var near := absf(contact.feet.x - _x) <= STARTLE_TILES * Level.TILE \
 		and absf(contact.feet.y - _floor_y) <= 2.0 * Level.TILE
 	var hurried := absf(contact.velocity.x) > Tuning.WALK_SPEED + 1.0 \
 		or absf(contact.velocity.y) > 60.0
 	if near and hurried:
 		startle(contact.feet.x)
+		if not _blamed:
+			_blamed = true
+			DoveGrudge.add(DoveGrudge.STARTLED)
+
+
+## The birds on the floor under `blade` are dead, all of them. True when any was.
+## Nobody made him do it, and nothing is won by it.
+func _cut_down(blade: Rect2) -> bool:
+	var left: Array[Dictionary] = []
+	for i: int in _birds.size():
+		var at := _bird_at(_birds[i], i)
+		if blade.grow(1.0).intersects(Rect2(at - Vector2(2.0, 4.0), Vector2(4.0, 4.0))):
+			_feathers = at
+			_feathers_age = 0
+		else:
+			left.append(_birds[i])
+	var dead := _birds.size() - left.size()
+	if dead == 0:
+		return false
+	_birds = left
+	count = left.size()
+	DoveGrudge.add(DoveGrudge.KILLED * dead)
+	cue.emit(&"guard_hit", {"pitch": 1.7, "volume_db": -8.0})
+	return true
 
 
 func _physics_process(_delta: float) -> void:
 	if _roosting:
 		return
 	_clock += 1
+	_feathers_age += 1
 	match mood:
 		Mood.FLYING, Mood.LEAVING:
 			if BEATS.has(_frames):
@@ -191,6 +224,12 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if _feathers.is_finite() and _feathers_age < 70:
+		for i: int in 6:
+			var drift := Vector2(float(i) * 3.0 - 7.5 + sin(_feathers_age * 0.1 + i) * 2.0,
+				-10.0 - float(i % 3) * 4.0 + float(_feathers_age) * 0.2)
+			draw_rect(Rect2((_feathers - position + drift).round(), Vector2(2.0, 1.0)),
+				bird_colour)
 	if _roosting or mood == Mood.AWAY:
 		return
 	for i: int in _birds.size():

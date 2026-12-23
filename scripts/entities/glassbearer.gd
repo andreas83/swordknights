@@ -107,6 +107,12 @@ var frame_half_width := 0.0
 var _post_x := 0.0
 
 
+## Never: somebody has to hold the light. The Mirror Tower's third door opens to
+## his bolt, and a chapter must not lose a way through to a joke.
+func joins_strike() -> bool:
+	return false
+
+
 func _ready() -> void:
 	super()
 	motion_mode = CharacterBody2D.MOTION_MODE_GROUNDED

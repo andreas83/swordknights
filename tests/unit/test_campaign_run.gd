@@ -131,6 +131,9 @@ func _on_tick() -> void:
 ## A new entry: its program in the prince's hands, and a record begun.
 func _take(game: Game) -> void:
 	_game = game
+	# The runs were recorded against guards at work. What a strike does to a
+	# chapter is tests/unit/test_strike.gd's.
+	Strike.bloodied()
 	var index := _campaign.index
 	var programs := _programs()
 	_step = 0

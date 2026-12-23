@@ -186,7 +186,7 @@ func _draw() -> void:
 	if lost == Severed.Part.NONE or has_lost(Severed.Part.ARM):
 		_draw_tail(pose)
 	var in_front := bool(pose["blade_front"])
-	if not in_front and not dying and armed:
+	if not in_front and not dying and armed and not _guard.on_strike:
 		_draw_blade(pose)
 	var halved := has_lost(Severed.Part.HALF)
 	if not halved:
@@ -516,6 +516,12 @@ func _rig(pose: Dictionary) -> void:
 	_foot_back = _place(-stride - stance, -maxf(0.0, -stride) * 0.35, 0.0, 0.0, tilt)
 	_knee_front = _place(stride * 0.6 + 1.0, lerpf(_hip.y, 0.0, 0.5) - knee, lean, 0.12, tilt)
 	_knee_back = _place(-stride * 0.5 + 0.2, lerpf(_hip.y, 0.0, 0.52), lean, 0.12, tilt)
+	if float(pose["sit"]) > 0.0:
+		# On the floor, knees up, both feet in front of him.
+		_foot_front = Vector2(7.4 * _f, 0.0)
+		_foot_back = Vector2(6.0 * _f, 0.0)
+		_knee_front = Vector2(4.4 * _f, -5.0)
+		_knee_back = Vector2(3.0 * _f, -5.4)
 
 	_hand_front = _hand(float(pose["arm_a"]), float(pose["arm_a_len"]))
 	_hand_back = _hand(float(pose["arm_b"]), 5.2)
@@ -537,7 +543,7 @@ func _place(forward: float, y: float, lean: float, weight: float, tilt: float) -
 func _pose(over: Dictionary) -> Dictionary:
 	var p := {
 		"sink": 0.0, "bob": 0.0, "lean": 0.0, "tilt": 0.0,
-		"stride": 0.0, "stance": 1.4, "knee": 0.0,
+		"stride": 0.0, "stance": 1.4, "knee": 0.0, "sit": 0.0,
 		"hem_lift": 0.0, "hem_fwd": 0.0, "hem_spread": 0.0,
 		"look": 1.0,       # +1 the eye slit looks forward, -1 over the shoulder
 		"burn": 0.0,       # how white the eye slit burns
@@ -572,6 +578,9 @@ func _prod(t: float) -> Dictionary:
 func _posture() -> Dictionary:
 	if not posed.is_empty():
 		return _pose(posed)
+	if _guard != null and _guard.on_strike:
+		return _pose({"sit": 1.0, "sink": 5.6, "bob": sin(_time * 1.6) * 0.25, "lean": -1.0,
+			"arm_a": 0.9, "arm_a_len": 5.0, "arm_b": 2.4})
 	var t := _guard.state_time
 	match _guard.state:
 		Patrol.State.LOOK:

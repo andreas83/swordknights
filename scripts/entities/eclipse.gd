@@ -236,6 +236,10 @@ var _cracked := false
 var _released := false
 
 
+func is_guard() -> bool:
+	return false
+
+
 func _ready() -> void:
 	super()
 	add_to_group(KING)

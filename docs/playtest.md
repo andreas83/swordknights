@@ -68,3 +68,20 @@ godot --path . res://scenes/generated_game.tscn -- --seed 26
 - [ ] It steals your sword: are you angry, or laughing? Kick it (SWORD, empty-handed).
 - [ ] Hard but fair? Say how many tries it took. Seven cuts may be too many.
 - [ ] The hat.
+
+## The grudges (day 12)
+
+The doves are in chapter III. Their memory outlasts the app, so the later stages
+need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
+(funeral) under `[doves]` into `doves.cfg` in the game's data folder.
+
+- [ ] Run at every flock in chapter III, twice. Later something lands on you. Do you
+      know why?
+- [ ] A dove takes a relic from under your nose. Annoyed in the good way? Can you be
+      quicker?
+- [ ] The funeral: does it get a laugh, and can you see it well enough on the phone?
+- [ ] Do you find out how to say sorry (hold down beside them, with a relic)?
+- [ ] **The strike:** finish chapter I without killing anybody. Can it be done, and is
+      it fun to try? Chapter II's guards should be sitting.
+- [ ] Can the signs be read on the phone? They are meant to be tiny.
+- [ ] Hit one. Is it clear that you have just ruined it for everybody?

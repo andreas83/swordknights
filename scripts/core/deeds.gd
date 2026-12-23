@@ -1,7 +1,8 @@
 class_name Deeds
 extends RefCounted
 ## Things found out that no list in the game mentions, persisted to
-## user://deeds.cfg: Gerald's two endings, the goose, and whatever else is hidden later.
+## user://deeds.cfg: Gerald's two endings, the goose, the doves,
+## the strike, and whatever else is hidden later.
 ##
 ## A deed is a name and done or not. It is kept apart from CampaignProgress
 ## because it is nobody's progress: no chapter opens for one, no count on any
@@ -22,7 +23,14 @@ const GERALD_HOME := "gerald_home"
 const GERALD_WELL := "gerald_well"
 ## The goose was beaten (Goose).
 const GOOSE := "goose"
-const ALL: Array[String] = [GERALD_HOME, GERALD_WELL, GOOSE]
+## The doves held a funeral, and the doves were given a relic (DoveQuarrel).
+const DOVES_FUNERAL := "doves_funeral"
+const DOVES_FORGIVEN := "doves_forgiven"
+## The guards sat down (Strike).
+const STRIKE := "strike"
+const ALL: Array[String] = [
+	GERALD_HOME, GERALD_WELL, GOOSE, DOVES_FUNERAL, DOVES_FORGIVEN, STRIKE,
+]
 
 
 static func has(deed: String) -> bool:

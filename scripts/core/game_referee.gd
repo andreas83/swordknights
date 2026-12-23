@@ -81,7 +81,7 @@ func resolve_foe(foe: Foe) -> void:
 		if outcome != Foe.Outcome.NONE:
 			_stomp_hit(foe, outcome)
 			return
-	if foe.is_dangerous():
+	if foe.is_dangerous() and not foe.on_strike:
 		for danger: FoeDanger in foe.dangers():
 			if resolve_danger(danger, body):
 				break

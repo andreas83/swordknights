@@ -695,6 +695,25 @@ over it decides to like you, and is a HAT in the wardrobe.
   (`PrinceBlade.TAKEN_TIME`), and leaving by the door brings it too.
 - **No blood.** It is a goose.
 
+### The doves' grudge, and the strike
+
+![Droppings, the thief, the funeral; the strike, and its end](grudges.png)
+
+What the prince does to the city's life is kept between runs, and can be undone.
+
+- **The doves** (`scripts/core/dove_grudge.gd`, `scripts/world/dove_quarrel.gd`).
+  Putting a flock up counts one, once a flock and visit; a dove cut down counts
+  five. At 6 they aim, at 14 one of them takes a relic a level, at 24 there is a
+  funeral near the start. Only by daylight. Kneeling beside them with a relic
+  costs the relic and clears the account.
+- **The strike** (`scripts/campaign/strike.gd`, `scripts/world/picket.gd`). A
+  chapter of the campaign finished without a guard dying sits the next one's
+  guards down. Any blow on one ends it for all. The beasts and the King work
+  on, and so do the Glassbearers: the Mirror Tower's third door opens to their
+  light.
+- **No proof changes.** A relic is never needed, and a guard on strike is a guard
+  fewer.
+
 ### Restarts and respawns
 
 A restart rebuilds the level, mechanisms included, on a new bus. **A

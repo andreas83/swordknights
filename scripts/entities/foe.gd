@@ -87,6 +87,8 @@ signal impact(at: Vector2, frames: int, shake: float, weight: float)
 ## Words for the player: a line, and under it what to press, or "". Game puts
 ## them at the top of the screen (Hud.show_lesson).
 signal said(line: String, press: String)
+## Hit while it was sitting down (Picket).
+signal roused()
 ## A projectile loosed: Game adopts it.
 signal launched(projectile: FoeProjectile)
 ## A foe made at runtime -- a boss's summons: Game adopts it, without a post.
@@ -120,6 +122,8 @@ var target_rect := Rect2()
 var target_off_stone := false
 ## Whether his sword is in his hand. Written with `target_rect`.
 var target_armed := true
+## Sitting down, with a sign: neither stepped nor dangerous (Picket).
+var on_strike := false
 ## Where the prince lies playing dead, for a foe who might look into it, or an
 ## empty rect. While he does, `target_rect` is empty (PrinceFeign).
 var lying_rect := Rect2()
@@ -184,6 +188,8 @@ func hit(_from_x: float) -> bool:
 ## whoever hears `defeated` and has to know how (Bloodshed).
 func strike(blow: Blow, from_x: float) -> Outcome:
 	struck_by = blow
+	if on_strike:
+		roused.emit()
 	return take_blow(blow, from_x)
 
 
@@ -237,6 +243,17 @@ func impact_point() -> Vector2:
 ## answers false (docs/campaign.md, "Counterweights").
 func has_weight() -> bool:
 	return true
+
+
+## One of the palace's own, whose death ends a clean run (Strike). The beasts are
+## not, and neither is their King.
+func is_guard() -> bool:
+	return has_weight()
+
+
+## Whether he sits down with the others when they do (Picket).
+func joins_strike() -> bool:
+	return is_guard()
 
 
 ## --- the entity protocol (scripts/entities/entity_registry.gd) ---------------
