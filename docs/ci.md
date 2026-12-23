@@ -867,9 +867,10 @@ re-run it:
 
 ### Everything excluded from shipped builds
 
-All three presets carry
-`exclude_filter="tests/*, addons/gut/*, .gutconfig.json"`, so the test suite and
-the test framework are not packed into the game. `legacy/` needs no exclusion —
+All four presets exclude `tests/*`, `docs/*`, `addons/gut/*` and
+`.gutconfig.json` (`exclude_filter`), so neither the test suite nor its framework
+is packed into the game, nor the pictures of this documentation, which were more
+than half of what it weighed (`tests/unit/test_export_leaves_out.gd`). `legacy/` needs no exclusion —
 it carries a `.gdignore`, so the engine never sees it at all.
 
 ---
