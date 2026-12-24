@@ -7,7 +7,7 @@ extends Control
 ## Only the words; the picture under them is DawnFrame's. They come up after
 ## the picture has been seen on its own (WORDS_AT), the epigraph a beat after
 ## the title, as a chapter card's does (Hud.show_card()). Jump, sword or a tap
-## returns to the chapter select, but not before HOLD: a card that a held
+## returns to the page of worlds, but not before HOLD: a card that a held
 ## jump skips is a card nobody saw, and this one is the last.
 
 signal done()
@@ -43,7 +43,7 @@ func can_leave() -> bool:
 	return _time >= HOLD
 
 
-## Goes back to the chapter select, once the card has been up for HOLD.
+## Goes back to the page of worlds, once the card has been up for HOLD.
 func leave() -> bool:
 	if not can_leave() or _left:
 		return false
@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 		leave()
 
 
-## Android's Back is either button here: back to the chapters, once it can be.
+## Android's Back is either button here: back to the worlds, once it can be.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		leave()
@@ -95,7 +95,7 @@ func _draw() -> void:
 		UiFont.Cut.TEXT, Palette.with_alpha(Palette.paper, 0.92 * line), 0.8 * line)
 	if can_leave():
 		var hint := UiFont.fit(PackedStringArray([
-			"JUMP TO RETURN TO THE CHAPTERS", "JUMP TO RETURN",
+			"JUMP TO RETURN TO THE WORLDS", "JUMP TO RETURN",
 		]), UiLayout.content(view).size.x, UiFont.Cut.MICRO)
 		_text(hint, Vector2(cx, UiLayout.rail(view) + 1.0), UiFont.Cut.MICRO,
 			Palette.with_alpha(Palette.paper, 0.66), 0.6)

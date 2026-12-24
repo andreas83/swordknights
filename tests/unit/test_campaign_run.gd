@@ -254,6 +254,19 @@ func test_the_last_light_from_the_first_terrace_to_the_dawn() -> void:
 	get_tree().physics_frame.disconnect(_on_tick)
 	var played := _ticks - started
 
+	# The dawn, and from it the chapter select.
+	var dawn := _campaign.dawn()
+	assert_not_null(dawn, "the last door led to the dawn")
+	if dawn != null:
+		await wait_physics_frames(roundi((EndingCard.HOLD + 0.5) * 60.0))
+		Input.action_press("jump")
+		await wait_physics_frames(3)
+		Input.action_release("jump")
+		await wait_physics_frames(3)
+	assert_eq(_left, 1, "and the dawn went back to the chapter select")
+	assert_eq(Campaign.journey, Campaign.LONG_WAY, "on the page of worlds")
+	Campaign.journey = Campaign.LAST_LIGHT
+
 	# Every chapter opened on its own card and offered the next.
 	assert_eq(_seen.size(), Campaign.count(), "every entry was played")
 	for record: Dictionary in _seen:
@@ -267,16 +280,6 @@ func test_the_last_light_from_the_first_terrace_to_the_dawn() -> void:
 		var expected := "CONTINUE" if index + 1 < Campaign.count() else "DAWN"
 		assert_eq(String(record["label"]), expected, "and its door said JUMP TO %s" % expected)
 
-	# The dawn, and from it the chapter select.
-	var dawn := _campaign.dawn()
-	assert_not_null(dawn, "the last door led to the dawn")
-	if dawn != null:
-		await wait_physics_frames(roundi((EndingCard.HOLD + 0.5) * 60.0))
-		Input.action_press("jump")
-		await wait_physics_frames(3)
-		Input.action_release("jump")
-		await wait_physics_frames(3)
-	assert_eq(_left, 1, "and the dawn went back to the chapter select")
 	var page := (load(SELECT) as PackedScene).instantiate() as ChapterSelect
 	page.store_path = _progress
 	add_child_autofree(page)
