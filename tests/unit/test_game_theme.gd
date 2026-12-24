@@ -226,10 +226,11 @@ func test_a_running_title_is_built_again_in_the_theme_tapped() -> void:
 	assert_false(is_instance_id_valid(first), "and it is not the one that stood in the old theme")
 	assert_eq(GameTheme.current, &"city_night", "it was built in the theme tapped")
 	assert_eq(GameTheme.saved_choice(), &"city_night", "which is kept for the next start")
-	var sky := rebuilt.get_node_or_null(^"Sky/ParallaxSky") as ParallaxSky
-	assert_not_null(sky, "the title has its sky")
-	if sky != null:
-		assert_true((sky._layers[0][0] as Dictionary).has("lights"), "and it is the city's")
+	var wall := (rebuilt as MenuScene)._wall
+	await wait_process_frames(1)
+	assert_gt(wall.hanging().size(), 0, "the title has its picture")
+	for picture: Dictionary in wall.hanging():
+		assert_string_contains(String(picture["path"]), "city_night", "and it is the city's")
 
 
 func test_closing_the_page_on_the_theme_in_use_changes_nothing() -> void:

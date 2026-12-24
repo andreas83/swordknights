@@ -107,12 +107,12 @@ static func lesson(view: Vector2) -> Rect2:
 	return Rect2(area.position + Vector2(0.0, LESSON_DROP), Vector2(area.size.x, LESSON_HEIGHT))
 
 
-## The y of the title screen's terrace rail — the face a hint line is cut into.
+## The y of a page's hint line, at the foot of the safe area.
 ##
-## Shared so the menu and the settings page put their hint on the same course
-## of stone, rather than each picking a number near the bottom.
+## Shared so every page puts its hint on the same line, rather than each picking a
+## number near the bottom.
 static func rail(view: Vector2) -> float:
-	return roundf(minf(view.y * 0.84, safe(view).end.y - GUTTER - 7.0)) + 2.0
+	return roundf(safe(view).end.y - GUTTER - 5.0)
 
 
 ## A column of `want` units, centred in the safe area and never wider than it.

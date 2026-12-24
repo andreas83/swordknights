@@ -281,11 +281,9 @@ func test_the_last_light_from_the_first_terrace_to_the_dawn() -> void:
 	page.store_path = _progress
 	add_child_autofree(page)
 	await wait_physics_frames(2)
-	for row: int in page.rows().size():
-		assert_true(page.is_open(row), "the chapter select opens row %d" % row)
-		if not bool(page.rows()[row]["continue"]):
-			assert_true(page.row_value(row).contains(":"),
-				"%s shows its best time" % page.row_title(row))
+	for at: int in Campaign.count():
+		assert_true(page.is_open(at), "the chapter select opens %s" % page.title_of(at))
+		assert_true(page.value_of(at).contains(":"), "and shows its best time")
 
 	_report(clocks, deaths, played)
 	_hold_to_the_bible(clocks)

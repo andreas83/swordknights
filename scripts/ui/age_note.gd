@@ -108,39 +108,29 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.42))
-	var content := UiLayout.content(view)
+	UiPage.ground(self, view)
 	var cx := roundf(view.x * 0.5)
-	var top := content.position.y + 28.0
-	UiFont.draw_text(self, "WHAT YEAR WERE YOU BORN?", Vector2(cx, top), UiFont.Cut.TEXT,
-		Palette.paper, UiFont.Align.CENTER, 0.7)
-	UiMarks.rule(self, Vector2(cx, top + 15.0), 54.0, Palette.with_alpha(Palette.light_soft, 0.8))
+	var top := UiPage.top(view) + 26.0
+	UiType.draw_text(self, "WHAT YEAR WERE YOU BORN?", Vector2(cx, top), UiFont.Cut.TEXT,
+		UiTone.text, UiFont.Align.CENTER)
 
 	var middle := top + 42.0
 	_rects.clear()
 	for i: int in STEPS.size():
 		var plate := Rect2(Vector2(cx + STEP_X[i], middle) - STEP_SIZE * 0.5, STEP_SIZE)
 		_rects.append(plate)
-		draw_rect(plate, Palette.with_alpha(Palette.light_soft, 0.12))
-		UiFont.draw_text(self, "%+d" % STEPS[i], Vector2(plate.get_center().x, middle - 3.0),
-			UiFont.Cut.TEXT, Palette.with_alpha(Palette.paper, 0.8), UiFont.Align.CENTER, 0.6)
+		draw_rect(plate, UiTone.panel)
+		UiType.draw_text(self, "%+d" % STEPS[i], Vector2(plate.get_center().x, middle - 3.0),
+			UiFont.Cut.TEXT, UiTone.text, UiFont.Align.CENTER)
 	_rects.append(Rect2(cx - 34.0, middle - 13.0, 68.0, 26.0))
-	UiFont.draw_text(self, str(_year), Vector2(cx, middle - 7.0), UiFont.Cut.DISPLAY,
-		Palette.light if _moved else Palette.with_alpha(Palette.paper, 0.45),
-		UiFont.Align.CENTER, 0.85)
-	UiFont.draw_text(self, "KEPT ON THIS DEVICE, SENT TO NOBODY", Vector2(cx, middle + 25.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.CENTER, 0.6)
+	UiType.draw_text(self, str(_year), Vector2(cx, middle - 7.0), UiFont.Cut.DISPLAY,
+		UiTone.lit if _moved else UiTone.with_alpha(UiTone.dim, 0.7),
+		UiFont.Align.CENTER)
+	UiType.draw_text(self, "KEPT ON THIS DEVICE, SENT TO NOBODY", Vector2(cx, middle + 25.0),
+		UiFont.Cut.MICRO, UiTone.dim, UiFont.Align.CENTER)
 
-	# Cut into the rail, and moved to its left end under the thumb buttons, as
-	# every page's hint is.
-	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
-	var thumbs := surface != null and surface.visible
-	var hint := UiFont.fit(PackedStringArray([
+	UiPage.hint(self, view, PackedStringArray([
 		"UP / DOWN  10 YEARS   ·   LEFT / RIGHT  1   ·   JUMP WHEN IT IS RIGHT",
 		"SET THE YEAR, THEN JUMP",
 		"SET THE YEAR",
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint,
-		Vector2(content.position.x if thumbs else cx, UiLayout.rail(view) + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+	]), UiPage.thumbs_up(get_parent()))

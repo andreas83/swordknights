@@ -30,11 +30,11 @@ func test_the_page_names_the_makers_and_what_the_licences_ask() -> void:
 		assert_string_contains(said, owed)
 
 
-func test_every_line_fits_the_narrowest_screen() -> void:
+func test_every_line_fits_the_list() -> void:
 	for entry: Dictionary in CreditsPage.ENTRIES:
 		var cut := UiFont.Cut.MICRO if entry.get("small", false) else UiFont.Cut.TEXT
-		assert_lt(UiFont.width(String(entry["name"]), cut),
-			UiLayout.content(Vector2(240.0, 180.0)).size.x, "%s, at 4:3" % entry["name"])
+		assert_lt(UiType.width(String(entry["name"]), cut), UiPage.SPLIT - UiPage.INSET,
+			"%s ends before the picture begins" % entry["name"])
 
 
 ## SWORD opens a row on the title and goes back from a page, so the press that

@@ -161,7 +161,7 @@ func test_a_tap_selects_and_a_second_takes() -> void:
 ## 240 units of screen less JUMP's corner, and a safe area's margin on the left.
 func test_the_words_fit_beside_the_thumb_on_the_narrowest_phone() -> void:
 	var room := UiLayout.content(Vector2(240.0, 180.0))
-	var wide := 240.0 - PauseMenu.JUMP_CORNER - room.position.x - 24.0
+	var wide := 240.0 - UiPage.JUMP_CORNER - room.position.x - 24.0
 	for gift: StringName in Gifts.ALL:
-		assert_lt(UiFont.width(Gifts.NAMES[gift], UiFont.Cut.TEXT), wide, gift)
-		assert_lt(UiFont.width(Gifts.words(gift), UiFont.Cut.MICRO), wide, gift)
+		assert_lt(UiType.width(Gifts.NAMES[gift], UiFont.Cut.TEXT), wide, gift)
+		assert_lt(UiType.width(Gifts.words(gift), UiFont.Cut.MICRO), wide, gift)

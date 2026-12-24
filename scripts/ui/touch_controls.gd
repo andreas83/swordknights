@@ -435,7 +435,13 @@ func _local(event: InputEvent) -> Vector2:
 	return (local as InputEventScreenTouch).position
 
 
+## The buttons over play are drawn in the place's tones and the game's face; over a page
+## they are the page's (UiTone, UiType), on whatever picture hangs behind them.
 func draw_surface() -> void:
+	var over_page := not is_play()
+	var base := UiTone.ground if over_page else Palette.ink
+	var ring := UiTone.text if over_page else Palette.light_soft
+	var words := UiTone.text if over_page else Palette.paper
 	for button: Dictionary in _buttons:
 		if not _shown(button):
 			continue
@@ -443,15 +449,19 @@ func draw_surface() -> void:
 		var r: float = button["r"]
 		var action := String(button["action"])
 		var held := action != "" and Input.is_action_pressed(action)
-		_surface.draw_circle(at, r, Palette.with_alpha(Palette.ink, 0.4 if held else 0.22))
+		_surface.draw_circle(at, r, Palette.with_alpha(base,
+			(0.9 if held else 0.72) if over_page else (0.4 if held else 0.22)))
 		_surface.draw_arc(at, r, 0.0, TAU, 32,
-			Palette.with_alpha(Palette.light_soft, 0.85 if held else 0.45), 1.2)
+			Palette.with_alpha(ring, 0.85 if held else 0.45), 1.2)
 
-		var ink := Palette.with_alpha(Palette.paper, 1.0 if held else 0.75)
+		var ink := Palette.with_alpha(words, 1.0 if held or over_page else 0.75)
 		var label := String(button["label"])
 		if LABELLED.has(String(button["id"])):
 			label = label_of(String(button["id"]))
-		if label != "":
+		if label != "" and over_page:
+			UiType.draw_text(_surface, label, Vector2(at.x, at.y - UiType.cap(UiFont.Cut.MICRO) * 0.5),
+				UiFont.Cut.MICRO, ink, UiFont.Align.CENTER)
+		elif label != "":
 			UiFont.draw_text(_surface, label,
 				Vector2(at.x, at.y - UiFont.cap(UiFont.Cut.MICRO) * 0.5),
 				UiFont.Cut.MICRO, ink, UiFont.Align.CENTER)

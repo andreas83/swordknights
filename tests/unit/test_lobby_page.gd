@@ -66,15 +66,15 @@ func test_the_rows_are_clear_of_the_thumbs() -> void:
 	surface.visible = true
 	for view: Vector2 in VIEWS:
 		var column := _lobby._column(view)
-		assert_lte(column.end.x, view.x - DuelSelect.JUMP_CORNER,
+		assert_lte(column.end.x, view.x - UiPage.JUMP_CORNER,
 			"%s: the list ends short of JUMP" % view)
 		var rows := _lobby._buttons.duplicate()
 		_lobby.show_finding()
 		rows.append_array(_lobby._buttons)
 		_lobby.show_menu()
 		for row: DuelLobby.Row in rows:
-			var wide := 18.0 + UiFont.width(row.title, UiFont.Cut.TEXT) \
-				+ UiFont.width(row.value, UiFont.Cut.MICRO)
+			var wide := UiPage.left(view) + 16.0 + UiType.width(row.title, UiFont.Cut.TEXT) \
+				+ UiType.width(row.value, UiFont.Cut.MICRO)
 			assert_lte(wide, column.size.x, "%s: '%s' fits its row" % [view, row.title])
 	assert_eq(_lobby._buttons.size(), 8, "the longest list there is, a desktop's")
 	for open: Callable in [_lobby.show_menu, _lobby.show_finding]:

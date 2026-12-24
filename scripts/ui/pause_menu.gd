@@ -17,11 +17,9 @@ extends Control
 ## A page, not an overlay. The reserved band (docs/ui.md) is a promise to the
 ## level art that nothing is written over the floor while it is being read;
 ## a list of four rows does not fit in its 48 units, and while this is open
-## nothing is being read but this. So it takes the whole screen under a heavy
-## scrim, set like the chapter select -- the title in the display cut over a
-## rule, the rows in the text cut, one caption, the hint at the foot -- and
-## the world shows dimly through, stopped, so the player can see where they
-## left off.
+## nothing is being read but this. So it is set as every page is (UiPage): the
+## list on the wall at the left, and where a page has a picture, the game itself,
+## stopped and a little darker, so the player can see where they left off.
 ##
 ## The rows come from the mode (`open()`), because what "start again" means
 ## is the mode's: the torch and the chapter in the campaign, the ruin in
@@ -44,15 +42,10 @@ extends Control
 
 signal chosen(id: StringName)
 
-const ROW_HEIGHT := 14.0
-const LIST_WIDTH := 176.0
+const ROW_HEIGHT := 20.0
 const REPEAT_FIRST := 0.42
 ## How long each of the gifts is told.
 const GIFT_TIME := 1.8
-## The touch buttons with their hit padding (scripts/ui/touch_controls.gd),
-## measured as the chapter select measures them.
-const JUMP_CORNER := 66.0
-const SWORD_REACH := Vector2(110.0, 50.0)
 ## Over the HUD's layer, under the touch controls' (50).
 const LAYER := 40
 
@@ -63,8 +56,8 @@ var caption := ""
 ## What he holds in Endless, told one at a time under the caption: a mark in the corner
 ## of the ruin says that he has it, and not what it does.
 var gifts: Array[StringName] = []
-## How dark the world goes behind the list. An online duel, which cannot
-## stop, keeps more of the fight in view.
+## How solid the wall is over the world, and half as much of it over the rest. An
+## online duel, which cannot stop, keeps more of the fight in view.
 var scrim := 0.74
 ## What SWORD and PAUSE choose: the row that goes back into the game.
 var back_id: StringName = &"resume"
@@ -240,104 +233,49 @@ func _input(event: InputEvent) -> void:
 ## --- drawing ----------------------------------------------------------------
 
 func _thumbs_up() -> bool:
-	if controls == null:
-		return false
-	var surface := controls.get_node_or_null(^"Surface") as Control
-	return surface != null and surface.visible
-
-
-## The list's column: centred, or with the thumbs up, centred in what is left
-## beside JUMP's corner.
-func list_column(view: Vector2) -> Rect2:
-	var content := UiLayout.content(view)
-	var left := content.position.x
-	var right := content.end.x
-	if _thumbs_up():
-		right = minf(right, view.x - JUMP_CORNER)
-	var wide := minf(LIST_WIDTH, right - left)
-	return Rect2(roundf(left + (right - left - wide) * 0.5), content.position.y,
-		wide, content.size.y)
+	return controls != null and UiPage.thumbs_up(controls.get_parent())
 
 
 func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, scrim))
-	var column := list_column(view)
-	var cx := roundf(column.position.x + column.size.x * 0.5)
-	var title_top := column.position.y + 8.0
-	UiFont.draw_text(self, title, Vector2(cx, title_top), UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.CENTER, 0.85)
-	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
-		minf(column.size.x * 0.3, 56.0), Palette.with_alpha(Palette.light_soft, 0.8))
+	var column := UiPage.column(view)
+	var left := UiPage.left(view)
+	draw_rect(UiPage.wall(view), UiTone.with_alpha(UiTone.ground, scrim * 0.5))
+	draw_rect(Rect2(0.0, 0.0, column.size.x, view.y),
+		UiTone.with_alpha(UiTone.ground, minf(1.0, scrim + 0.26)))
+	UiPage.heading(self, view, title)
 
-	var list_top := title_top + 30.0
+	var y := UiPage.top(view) + 24.0
 	_row_rects.clear()
 	for row: int in _rows.size():
-		var rect := Rect2(column.position.x, list_top + row * ROW_HEIGHT - 3.0,
-			column.size.x, ROW_HEIGHT)
+		var rect := Rect2(0.0, y, column.size.x, ROW_HEIGHT)
 		_row_rects.append(rect)
 		_draw_row(row, rect)
+		y += ROW_HEIGHT
 
-	var caption_y := list_top + _rows.size() * ROW_HEIGHT + 3.0
-	var caption_right := column.end.x
-	if _thumbs_up():
-		caption_right = minf(caption_right, view.x - SWORD_REACH.x)
-	if caption != "":
-		var line := UiFont.fit(PackedStringArray([caption]), caption_right - column.position.x,
-			UiFont.Cut.MICRO)
-		if UiFont.width(line, UiFont.Cut.MICRO) <= caption_right - column.position.x:
-			UiFont.draw_text(self, line,
-				Vector2(roundf((column.position.x + caption_right) * 0.5), caption_y),
-				UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85),
-				UiFont.Align.CENTER, 0.6)
+	y += 7.0
+	if caption != "" and UiType.width(caption, UiFont.Cut.MICRO) <= column.end.x - left:
+		UiType.draw_text(self, caption, Vector2(left, y), UiFont.Cut.MICRO, UiTone.dim)
 	if not gifts.is_empty():
-		_draw_gift(gifts[int(_time / GIFT_TIME) % gifts.size()],
-			Vector2(column.position.x + 4.0, caption_y + 12.0))
-	_draw_hint(view, cx)
+		_draw_gift(gifts[int(_time / GIFT_TIME) % gifts.size()], Vector2(left, y + 12.0))
+	UiPage.hint(self, view, PackedStringArray([
+		"UP / DOWN  ·  JUMP SELECT  ·  SWORD BACK", "JUMP TO SELECT",
+	]), _thumbs_up(), column.end.x - left)
 
 
 func _draw_gift(gift: StringName, at: Vector2) -> void:
-	Gifts.draw_mark(self, gift, at + Vector2(0.0, 2.0), Palette.light_soft)
-	UiFont.draw_text(self, Gifts.NAMES[gift], at + Vector2(16.0, 0.0), UiFont.Cut.MICRO,
-		Palette.paper, UiFont.Align.LEFT, 0.6)
-	UiFont.draw_text(self, Gifts.words(gift), at + Vector2(16.0, 9.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.LEFT, 0.6)
+	Gifts.draw_mark(self, gift, at + Vector2(0.0, 2.0), UiTone.text)
+	UiType.draw_text(self, Gifts.NAMES[gift], at + Vector2(16.0, 0.0), UiFont.Cut.MICRO,
+		UiTone.text)
+	UiType.draw_text(self, Gifts.words(gift), at + Vector2(16.0, 9.0), UiFont.Cut.MICRO,
+		UiTone.dim)
 
 
 func _draw_row(row: int, rect: Rect2) -> void:
-	var selected_row := row == _index
-	var open := bool(_rows[row].get("enabled", true))
-	var y := rect.position.y + 3.0
-	if selected_row:
-		var pulse := 0.17 + sin(_time * 3.4) * 0.05
-		draw_rect(Rect2(rect.position.x, y - 3.0, rect.size.x, 13.0),
-			Palette.with_alpha(Palette.light_soft, pulse))
-		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.light)
-	var ink := Palette.with_alpha(Palette.paper, 0.3)
-	if open:
-		ink = Palette.paper if selected_row else Palette.with_alpha(Palette.paper, 0.74)
-	UiFont.draw_text(self, String(_rows[row]["title"]),
-		Vector2(roundf(rect.position.x + rect.size.x * 0.5), y), UiFont.Cut.TEXT, ink,
-		UiFont.Align.CENTER, 0.6 if open else 0.3)
-
-
-## The instructions at the foot of the content rectangle. With the thumbs up
-## they move to the left end and say less: the buttons are lettered.
-func _draw_hint(view: Vector2, cx: float) -> void:
-	var content := UiLayout.content(view)
-	var thumbs := _thumbs_up()
-	var room := content.size.x if not thumbs else content.size.x * 0.5
-	var hint := UiFont.fit(PackedStringArray([
-		"UP / DOWN TO CHOOSE   ·   JUMP TO SELECT   ·   SWORD TO GO BACK",
-		"UP / DOWN  ·  JUMP SELECT  ·  SWORD BACK",
-		"JUMP TO SELECT",
-	]), room, UiFont.Cut.MICRO)
-	var at := Vector2(cx, content.end.y - UiFont.cap(UiFont.Cut.MICRO) - 2.0)
-	var align := UiFont.Align.CENTER
-	if thumbs:
-		at.x = content.position.x
-		align = UiFont.Align.LEFT
-	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.paper, 0.66), align)
+	if row == _index:
+		UiPage.mark(self, rect)
+	UiType.draw_text(self, String(_rows[row]["title"]), Vector2(UiPage.left(size),
+		rect.get_center().y - 3.5), UiFont.Cut.TEXT,
+		UiPage.ink(row == _index, bool(_rows[row].get("enabled", true))))

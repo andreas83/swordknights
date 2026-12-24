@@ -9,10 +9,10 @@ extends Control
 ##
 ## Asked once, before the title screen, because BRUTAL is the default and
 ## nobody should learn that from the first kill. It is a page of the title
-## screen rather than a scene of its own, like the settings, so the city is
-## already behind it and answering it is the menu appearing, not a load. The
-## answer is saved as it is given (Gore.choose()); after that the same choice
-## is a row of the settings page, and the last line says so.
+## screen rather than a scene of its own, like the settings, so answering it is
+## the menu appearing, not a load. The answer is saved as it is given
+## (Gore.choose()); after that the same choice is a row of the settings page, and
+## the last line says so.
 ##
 ## The cursor starts on BRUTAL: the default is the default. There is no way
 ## past without choosing, and no wrong button -- JUMP and SWORD both choose, as
@@ -23,9 +23,7 @@ extends Control
 signal answered()
 
 const REPEAT_DELAY := 0.26
-## Twice the settings page's air: three rows, and the page is about them.
-const ROW_HEIGHT := 16.0
-const COLUMN_WIDTH := 120.0
+const ROW_HEIGHT := 22.0
 const TAP_HOLD := 0.42
 const ORDER: Array[Gore.Amount] = [Gore.Amount.BRUTAL, Gore.Amount.STANDARD, Gore.Amount.OFF]
 const CAPTIONS := {
@@ -122,52 +120,29 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.42))
-	var column := UiLayout.column(view, COLUMN_WIDTH)
-	var cx := column.position.x + column.size.x * 0.5
-	var top := UiLayout.content(view).position.y + 14.0
-
+	UiPage.ground(self, view)
+	var left := UiPage.left(view)
 	var grown := Gore.most() == Gore.Amount.BRUTAL
-	UiFont.draw_text(self, "18+" if grown else "BLOOD", Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.CENTER, 0.85)
-	var y := top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0
-	UiMarks.rule(self, Vector2(cx, y), 54.0, Palette.with_alpha(Palette.light_soft, 0.8))
-	y += 10.0
-	var warning := "PEOPLE COME APART IN THIS GAME." if grown \
-		else "THE SWORDS IN THIS GAME ARE SHARP."
-	UiFont.draw_text(self, warning, Vector2(cx, y), UiFont.Cut.TEXT, Palette.paper,
-		UiFont.Align.CENTER, 0.7)
+	UiPage.heading(self, view, "18+" if grown else "BLOOD")
+	var y := UiPage.top(view) + 22.0
+	UiType.draw_text(self, "PEOPLE COME APART IN THIS GAME." if grown
+		else "THE SWORDS IN THIS GAME ARE SHARP.", Vector2(left, y), UiFont.Cut.TEXT, UiTone.text)
 
-	y += 23.0
+	y += 20.0
 	_row_rects.clear()
 	var order := offered()
 	for i: int in order.size():
-		var row_y := y + i * ROW_HEIGHT
-		var band := Rect2(column.position.x, row_y - 4.0, column.size.x, ROW_HEIGHT)
+		var band := Rect2(0.0, y + i * ROW_HEIGHT, UiPage.column(view).size.x, ROW_HEIGHT)
 		_row_rects.append(band)
-		var chosen := i == _index
-		if chosen:
-			draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
-			UiMarks.caret(self, Vector2(band.position.x - 6.0, row_y + 3.5), 4.0, Palette.light)
-		UiFont.draw_text(self, Gore.word(order[i]), Vector2(cx, row_y), UiFont.Cut.TEXT,
-			Palette.paper if chosen else Palette.with_alpha(Palette.paper, 0.7),
-			UiFont.Align.CENTER, 0.5)
+		if i == _index:
+			UiPage.mark(self, band)
+		UiType.draw_text(self, Gore.word(order[i]), Vector2(left, band.get_center().y - 3.5),
+			UiFont.Cut.TEXT, UiPage.ink(i == _index))
 
-	y += order.size() * ROW_HEIGHT + 5.0
-	UiFont.draw_text(self, String(CAPTIONS[pointed_at()]), Vector2(cx, y), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.CENTER, 0.6)
-	_draw_hint(UiLayout.content(view), cx, UiLayout.rail(view))
-
-
-## Cut into the rail as every page's hint is, and like theirs moved to its left
-## end and shortened when the thumb buttons stand on the right one.
-func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
-	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
-	var thumbs := surface != null and surface.visible
-	var hint := UiFont.fit(PackedStringArray([
+	y += order.size() * ROW_HEIGHT + 8.0
+	UiType.draw_text(self, String(CAPTIONS[pointed_at()]), Vector2(left, y), UiFont.Cut.MICRO,
+		UiTone.dim)
+	UiPage.hint(self, view, PackedStringArray([
 		"YOU CAN CHANGE YOUR MIND UNDER SETTINGS.",
 		"ALSO UNDER SETTINGS",
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint, Vector2(content.position.x if thumbs else cx, rail + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+	]), UiPage.thumbs_up(get_parent()))

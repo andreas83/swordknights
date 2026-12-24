@@ -2,11 +2,11 @@ extends GutTest
 ## The chapter select (scripts/ui/chapter_select.gd), on a campaign of its
 ## own: two chapters built, a third not, and a finale.
 ##
-## Held here: CONTINUE is the first row, the cursor starts on it, and it goes
-## where the progress says; a locked row says LOCKED and a row still being
-## built says TO COME, and jump on either plays nothing; a cleared row shows
-## its best time, and its caption the bests in full; a tap selects and a tap
-## on the selected row plays; sword goes back.
+## Held here: the cursor starts where the progress says; a locked place says LOCKED and
+## one still being built TO COME, and jump on either plays nothing; a cleared one has
+## its bests in its caption; a tap chooses and a tap on the chosen one plays; every
+## picture is as wide as a thumb and what is said under it fits; sword goes back.
+## The two ways into a place left at a torch are test_campaign_torch.gd's.
 
 var _path := UserData.at("user://test_chapter_select.cfg")
 const SCENE := "res://scenes/chapter_select.tscn"
@@ -58,66 +58,99 @@ func _clear_alpha(seconds: float) -> void:
 	progress.save()
 
 
-func _row_of(page: ChapterSelect, entry: int) -> int:
-	for row: int in page.rows().size():
-		if not bool(page.rows()[row]["continue"]) and page.entry_of(row) == entry:
-			return row
-	return -1
-
-
-func test_continue_is_first_and_goes_where_the_progress_says() -> void:
+func test_the_cursor_starts_where_the_progress_says() -> void:
 	var page := _page()
-	assert_eq(page.index(), 0, "the cursor starts on CONTINUE")
-	assert_eq(page.row_title(0), "CONTINUE")
-	assert_eq(page.row_value(0), "I  THE ALPHA", "a fresh campaign continues at chapter I")
-	assert_eq(page.rows().size(), 1 + _entries.size(), "then every entry")
+	assert_eq(page.index(), 0, "a fresh campaign starts at chapter I")
 	page.confirm()
 	assert_eq(_played, [0] as Array[int], "jump plays it")
 	assert_eq(Campaign.selected, 0)
+	assert_false(Campaign.resume, "from its start, since no torch was reached")
 
 
-func test_a_cleared_chapter_shows_its_bests_and_continue_moves_on() -> void:
+func test_a_cleared_chapter_shows_its_bests_and_the_cursor_moves_on() -> void:
 	_clear_alpha(62.4)
 	var page := _page()
-	assert_eq(page.row_value(0), "II  THE BETA", "CONTINUE moves on to chapter II")
-	var alpha := _row_of(page, 0)
-	assert_eq(page.row_value(alpha), "1:02.4", "chapter I shows its best time")
-	var lines := page.caption(alpha)
+	assert_eq(page.index(), 1, "on to chapter II")
+	assert_eq(page.value_of(0), "1:02.4", "chapter I shows its best time")
+	var lines := page.caption(0)
 	assert_eq(lines[0][0], "LATE AFTERNOON  ·  FIRST LIGHT", "the hour and the epigraph")
 	assert_eq(lines[1][0], "BEST 1:02.4  ·  RELICS 4/6  ·  SECRETS 1/3", "the bests in full")
-	assert_eq(page.row_value(_row_of(page, 1)), "NEW", "chapter II is open and unplayed")
+	assert_eq(page.value_of(1), "NEW", "chapter II is open and unplayed")
 	page.confirm()
-	assert_eq(_played, [1] as Array[int], "CONTINUE plays chapter II")
+	assert_eq(_played, [1] as Array[int], "jump plays chapter II")
 
 
-func test_locked_and_unbuilt_rows_say_so_and_play_nothing() -> void:
+func test_locked_and_unbuilt_places_say_so_and_play_nothing() -> void:
 	var page := _page()
-	var beta := _row_of(page, 1)
-	assert_eq(page.row_value(beta), "LOCKED")
-	assert_eq(page.caption(beta)[1][0], "CLEAR THE ALPHA TO OPEN IT")
-	var gamma := _row_of(page, 2)
-	assert_eq(page.row_value(gamma), "TO COME")
-	assert_eq(page.caption(gamma)[1][0], "STILL BEING BUILT")
-	assert_eq(page.row_value(_row_of(page, 3)), "TO COME", "the finale too")
-	for row: int in [beta, gamma]:
-		while page.index() != row:
-			page.move(1)
-		assert_false(page.is_open(row), "row %d cannot be played" % row)
+	assert_eq(page.value_of(1), "LOCKED")
+	assert_eq(page.caption(1)[1][0], "CLEAR THE ALPHA TO OPEN IT")
+	assert_eq(page.value_of(2), "TO COME")
+	assert_eq(page.caption(2)[1][0], "STILL BEING BUILT")
+	assert_eq(page.value_of(3), "TO COME", "the finale too")
+	for at: int in [1, 2, 3]:
+		page.move(1)
+		assert_eq(page.index(), at, "the cursor visits it")
+		assert_false(page.is_open(at), "%d cannot be played" % at)
 		page.confirm()
 	assert_eq(_played, [] as Array[int], "and jump on it plays nothing")
 
 
-func test_a_tap_selects_and_a_second_tap_plays() -> void:
+func test_a_tap_chooses_and_a_second_tap_plays() -> void:
+	_clear_alpha(62.4)
 	var page := _page()
 	await wait_process_frames(2)
-	var alpha := _row_of(page, 0)
-	var rect: Rect2 = page._row_rects[alpha]
-	assert_true(page.tap(rect.get_center()), "the tap landed on chapter I")
-	assert_eq(page.index(), alpha, "and selected it")
+	assert_true(page.tap(page.rect_of(0).get_center()), "the tap landed on chapter I")
+	assert_eq(page.index(), 0, "and chose it")
 	assert_eq(_played, [] as Array[int], "without playing it")
-	assert_true(page.tap(rect.get_center()))
+	await wait_process_frames(2)
+	assert_true(page.tap(page.rect_of(0).get_center()))
 	assert_eq(_played, [0] as Array[int], "the second tap plays it")
-	assert_false(page.tap(Vector2(-50.0, -50.0)), "a tap off the list is not a row")
+	assert_false(page.tap(Vector2(-50.0, -50.0)), "a tap off the wall is not a place")
+
+
+## Nine millimetres are about 24 units on a phone (docs/ui.md). Both journeys, because the
+## longer one has the narrower pictures.
+func test_every_place_is_a_thumb_wide_and_on_the_screen() -> void:
+	Campaign.reset()
+	for journey: StringName in [Campaign.LAST_LIGHT, Campaign.LONG_WAY]:
+		Campaign.journey = journey
+		var page := _page()
+		for wide: float in [240.0, 320.0, 420.0]:
+			page.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			page.size = Vector2(wide, 180.0)
+			for at: int in Campaign.count():
+				page.move(1)
+				page.queue_redraw()
+				await wait_process_frames(2)
+				var end := 0.0
+				for entry: int in Campaign.count():
+					var rect := page.rect_of(entry)
+					var which := "%s %d of %d at %d" % [journey, entry, at, int(wide)]
+					assert_gte(rect.size.x, 24.0, "%s is a thumb wide" % which)
+					assert_gte(rect.size.y, 24.0, "%s is a thumb tall" % which)
+					assert_gte(rect.position.x, end - 0.01, "%s is beside the last" % which)
+					end = rect.end.x
+				assert_lte(end, wide + 0.01, "%s fits %d" % [journey, int(wide)])
+				assert_gt(page.rect_of(page.index()).size.x, wide * 0.25,
+					"the chosen one is the wide one")
+		page.free()
+	Campaign.journey = Campaign.LAST_LIGHT
+
+
+## The name in the display cut and the last phrasing of each line, clear of SWORD.
+func test_what_is_said_of_a_place_fits_beside_the_thumbs() -> void:
+	Campaign.reset()
+	for journey: StringName in [Campaign.LAST_LIGHT, Campaign.LONG_WAY]:
+		Campaign.journey = journey
+		var page := _page()
+		var room := 320.0 - UiPage.SWORD_REACH.x - UiPage.INSET
+		for at: int in Campaign.count():
+			assert_lte(UiType.width(page.title_of(at), UiFont.Cut.DISPLAY), room,
+				page.title_of(at))
+			for line: PackedStringArray in page.caption(at):
+				assert_lte(UiType.width(line[-1], UiFont.Cut.MICRO), room, line[-1])
+		page.free()
+	Campaign.journey = Campaign.LAST_LIGHT
 
 
 func test_sword_goes_back() -> void:
