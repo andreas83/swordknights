@@ -1,6 +1,6 @@
 class_name WorldDesign
 extends Node2D
-## What draws a level as one world of the second journey: the terrain, what is
+## What draws a level as one world of the Adventure: the terrain, what is
 ## behind it, how the figures are drawn, the display, the blood and the way out.
 ##
 ## Game asks for one with every level (install()) and gets null for every theme,

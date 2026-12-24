@@ -1,6 +1,6 @@
 ; The Comic
 ;
-; The second journey, 2006: a page, and he has to get across it. Panels are ground,
+; The Adventure, 2006: a page, and he has to get across it. Panels are ground,
 ; the white between them is not. docs/journey.md has the world and its rule,
 ; docs/art-direction.md how it is drawn, scripts/worlds/comic/ what draws it.
 ;

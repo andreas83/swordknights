@@ -130,9 +130,15 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] FURY without a word: do you notice the lit blade in the corner?
 - [ ] Five gifts in: do you still know what you hold? Does the pause menu help?
 
-## The Comic (second journey)
+## One journey
 
-Title screen, SECOND JOURNEY, then I.
+- Title screen, ADVENTURE: is it clear that The Last Light opens into its chapters?
+- Are your cleared chapters and times from before still there?
+- Leave a world in the middle, close the app, come back: is the cursor where you were?
+
+## The Comic (Adventure)
+
+Title screen, ADVENTURE, then II.
 
 - Does a word help or get in the way in a fight? Stand on one and take the relic over the
   night panel with it.
@@ -141,14 +147,14 @@ Title screen, SECOND JOURNEY, then I.
 - The freeze on a kill and the lines behind it: good, or too much after ten of them?
 - Are the balloons read, or do they cover something?
 
-## China (second journey)
+## China (Adventure)
 
 - Is he too small on the phone while nobody is near? The camera comes closer for a fight.
 - Did you see the wind coming before it pushed you? Did you find out that down holds?
 - How many tries until the monk: did you find the kick, the plunge or his back?
 - Without hearts on the screen: did you know how many you had left?
 
-## The Moon (second journey)
+## The Moon (Adventure)
 
 - The jump: free, or like waiting? It is a third of the weight.
 - Did you trust the platforms while they were still coming together?

@@ -1,6 +1,6 @@
 ; The Moon
 ;
-; The second journey, 3000: white, black and a third of the weight. docs/journey.md has
+; The Adventure, 3000: white, black and a third of the weight. docs/journey.md has
 ; the world and its rule, scripts/core/realm.gd what the realm means, scripts/worlds/moon/
 ; what draws it.
 ;

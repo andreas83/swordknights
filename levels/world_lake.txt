@@ -1,6 +1,6 @@
 ; The Lake
 ;
-; The second journey, 2026: a film. docs/journey.md has the world and its rule,
+; The Adventure, 2026: a film. docs/journey.md has the world and its rule,
 ; scripts/worlds/lake/ what shows it. The ground is photographed from this very file
 ; (tools/lake/, docs/world-lake.md): move a stone here and the pictures have to be made again,
 ; and tests/unit/test_world_lake.gd says so.

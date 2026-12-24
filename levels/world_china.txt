@@ -1,6 +1,6 @@
 ; China
 ;
-; The second journey, 2014: ink on paper, and almost nothing on it. docs/journey.md has
+; The Adventure, 2014: ink on paper, and almost nothing on it. docs/journey.md has
 ; the world and its rule, scripts/worlds/china/ what draws it.
 ;
 ; Beats, left to right (columns):

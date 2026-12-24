@@ -912,3 +912,12 @@ sparks that are threads. The guards were filmed again with him, 60 poses.
 
 **Not verified.** A phone, and play by hand (`playtest.md`). The opening's film is still being
 made; without it the chapter starts at once.
+
+## One journey (2026-12-24)
+
+**Built.** The Last Light is the first world of the Adventure, and the title screen has one
+line for it. Saves stay in the two files they are in; CONTINUE remembers the world.
+
+**Checked.** Thirteen new tests, with files as 0.6.0 writes them.
+
+**Not verified.** An update over a real save on a phone.

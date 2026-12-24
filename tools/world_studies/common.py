@@ -1,6 +1,6 @@
 """What the seven world studies share: a frame, a skeleton, a few noises.
 
-A study is a still that settles how a world of the second journey is drawn
+A study is a still that settles how a world of the Adventure is drawn
 (docs/journey.md) before any of it is built. Every one is computed, like the rest of the
 game's art. They need numpy and Pillow; world 4 and 7 need a C compiler as well.
 """
