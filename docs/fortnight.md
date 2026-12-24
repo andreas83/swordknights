@@ -943,6 +943,6 @@ desktop a level takes 0.05 to 0.3 seconds to make, 0.7 at worst.
 come up over each other, the camera starts and stops slowly, and the Lake has a sound of its own:
 chords, a hall, a softer tread (`world-lake.md`).
 
-**Checked.** Five new tests, each seen to fail.
+**Checked.** Six new tests, each seen to fail.
 
 **Not verified.** How it sounds: nobody here can listen. A phone.

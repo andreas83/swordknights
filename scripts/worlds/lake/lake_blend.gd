@@ -6,11 +6,14 @@ extends RefCounted
 ## two moves they do not: he runs, and on the next frame he stands. So a picture of another
 ## move comes up over the one before it, which stays whole underneath until it is covered and
 ## then goes: two half-clear pictures would let the wood show through him. A cut has to
-## answer the button and is up in half the time.
+## answer the button and is up in half the time, and two pictures with their heads far apart are
+## changed at once: laid over each other they are two men.
 
 ## Physics frames from one move to another.
 const SLOW := 7
 const QUICK := 3
+## Units between two heads that are still seen as one.
+const ONE_MAN := 2.4
 const AT_ONCE: Array[String] = ["stroke", "parry", "throw", "kick", "hurt", "strike", "stagger"]
 ## Of a stroke's last picture, what is still on the film.
 const TRAIL := 0.3
@@ -35,7 +38,7 @@ func draw(on: CanvasItem, film: LakeFilm, index: int, tone: Color, clock: int) -
 				_long = 0
 		else:
 			_since = clock
-			_long = length_to(film.clips[index]) if _from >= 0 else 0
+			_long = length_between(film, _from, index) if _from >= 0 else 0
 			_under = _from
 		_changed = clock
 	if _long > 0 and clock - _since < _long:
@@ -46,6 +49,12 @@ func draw(on: CanvasItem, film: LakeFilm, index: int, tone: Color, clock: int) -
 	if _from >= 0 and clock - _changed < 2 and film.clips[index].begins_with("stroke"):
 		film.draw(on, _from, Color(tone, tone.a * TRAIL))
 	film.draw(on, index, tone)
+
+
+static func length_between(film: LakeFilm, from: int, to: int) -> int:
+	if film.heads[from].distance_to(film.heads[to]) > ONE_MAN:
+		return 0
+	return length_to(film.clips[to])
 
 
 static func length_to(clip: String) -> int:

@@ -134,7 +134,13 @@ func test_one_move_comes_up_over_the_other() -> void:
 	var film := LakeFilm.of("red")
 	var stand := film.clips.find("idle")
 	var run := film.clips.find("run")
-	var stroke := film.clips.find("stroke_cut")
+	var stroke := -1
+	for i: int in film.count():
+		if film.clips[i].begins_with("stroke") \
+				and film.heads[i].distance_to(film.heads[run + 1]) < LakeBlend.ONE_MAN:
+			stroke = i
+			break
+	assert_gt(stroke, -1, "a stroke he can go over into from a run")
 	assert_gt(LakeBlend.length_to("run"), LakeBlend.length_to("stroke_cut"), "a cut answers")
 	var on := Node2D.new()
 	add_child_autofree(on)
@@ -166,3 +172,19 @@ func test_his_head_is_level_while_he_walks_and_runs() -> void:
 			most = maxf(most, absf(heads[i] - heads[i - 1]))
 		assert_lt(most, 0.3, "%s: the most it jumps" % clip)
 		assert_lt(float(heads.max()) - float(heads.min()), 1.0, clip)
+
+
+## Two pictures that lie far apart, one over the other, are two people.
+func test_nobody_is_seen_twice() -> void:
+	for who: String in ["red", "blue"]:
+		var film := LakeFilm.of(who)
+		var over := 0
+		for from: int in film.count():
+			for to: int in film.count():
+				if LakeBlend.length_between(film, from, to) == 0:
+					continue
+				over += 1
+				if film.heads[from].distance_to(film.heads[to]) > 2.5:
+					fail_test("%s: %s over %s" % [who, film.clips[to], film.clips[from]])
+					return
+		assert_gt(over, 100, "%s: but most moves do go over into each other" % who)
