@@ -4,11 +4,11 @@ extends Control
 ## each player.
 ##
 ## Three rows on the left -- which player, then the body's colour and the
-## head's -- and on the right the figure itself, standing in a horseshoe
-## arch with the sky behind it and cycling through a few poses, at three times
-## its size and again at the size the game draws it. The sky is the reason for
-## the arch: a look is judged against the gold and crimson it will be played
-## against, and a figure on a flat swatch tells you nothing about that.
+## head's -- and on the right the figure itself, cycling through a few poses, at three
+## times its size and again at the size the game draws it. It stands in front of a
+## picture of the game (MenuWall), in little light: a look is judged against the
+## colours it will be played against, and a figure on a flat swatch tells you nothing
+## about that.
 ##
 ## ## Driven like every other page
 ##
@@ -39,22 +39,22 @@ extends Control
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 
-const LIST_WIDTH := 172.0
-## The arch, plus the run of sill outside it for the figure at its true size.
-const NICHE_WIDTH := 116.0
-const GAP := 12.0
-const ROW_HEIGHT := 15.0
-const LIST_TOP := 38.0
-## The floor of the arch the figure stands on, in canvas units from the top.
+const ROW_HEIGHT := 24.0
+## The ledge the figure stands on, in canvas units from the top: over JUMP's reach.
 const SILL_Y := 122.0
-## How far short of the arch the caption beside it stops.
-const CAPTION_AIR := 3.0
 ## The large preview is drawn at a whole multiple, so its edges stay hard.
 const PREVIEW_SCALE := 3.0
-## How thick the arch's frame is.
-const ARCH_WALL := 6.0
-## The sill runs on past the arch this far, for the figure at its true size.
-const AT_SIZE_ROOM := 20.0
+## Of the wall's width, where each of the two stands.
+const LARGE_AT := 0.42
+const SMALL_AT := 0.86
+## How much of a row its value has, from the right.
+const VALUE_ROOM := 112.0
+## How much light the picture behind them is left in, and what it is of.
+const BACKDROP_LIGHT := 0.42
+const BACKDROP := "sun_terrace"
+## A corner of it that has nobody in it: there are two of him here already.
+const BACKDROP_ZOOM := 1.7
+const BACKDROP_FOCUS := Vector2(0.85, 0.35)
 const REPEAT_DELAY := 0.22
 const REPEAT_FIRST := 0.42
 
@@ -85,6 +85,7 @@ var _row_rects: Array[Rect2] = []
 var _value_rects: Array[Rect2] = []
 var _caption_rect := Rect2()
 var _niche_rect := Rect2()
+var _wall: MenuWall
 var _preview: FigurePreview
 var _actual: FigurePreview
 
@@ -97,9 +98,7 @@ func _ready() -> void:
 			return hat.has("deed") and Deeds.has(String(hat["deed"]))):
 		_rows.append(HAT_ROW)
 
-	var sky := get_node_or_null(^"Sky/ParallaxSky") as ParallaxSky
-	if sky != null:
-		sky.seed_value = 0xa17e5
+	_wall = MenuWall.install(self)
 
 	_preview = FigurePreview.new()
 	_preview.name = "Preview"
@@ -121,9 +120,9 @@ func rows() -> Array[Dictionary]:
 	return _rows
 
 
-## Where the caption was last drawn and the niche the arch stands in; both
+## Where the caption was last drawn and the wall the figure stands on; both
 ## empty until the page has been drawn. For the test that keeps one out of
-## the other: a line of text running behind an arch is not otherwise a thing a
+## the other: a line of text running behind a figure is not otherwise a thing a
 ## test can see.
 func caption_rect() -> Rect2:
 	return _caption_rect
@@ -277,6 +276,10 @@ func _process(delta: float) -> void:
 	_repeat = maxf(0.0, _repeat - delta)
 	_hold = maxf(0.0, _hold - delta)
 	queue_redraw()
+	var backdrop := MenuWall.picture(BACKDROP, UiPage.wall(size), BACKDROP_LIGHT)
+	backdrop["zoom"] = BACKDROP_ZOOM
+	backdrop["focus"] = BACKDROP_FOCUS
+	_wall.hang([backdrop] as Array[Dictionary])
 	# Jump steps the selected row to its next choice (confirm()).
 	TouchControls.label(self, "NEXT", "BACK")
 
@@ -307,87 +310,53 @@ func _draw() -> void:
 	var view := size
 	if view.x <= 0.0:
 		return
-	var content := UiLayout.content(view)
-	var wide := minf(content.size.x, LIST_WIDTH + GAP + NICHE_WIDTH)
-	var left := roundf(content.position.x + (content.size.x - wide) * 0.5)
-	var list := Rect2(left, LIST_TOP, wide - GAP - NICHE_WIDTH, _rows.size() * ROW_HEIGHT)
-	var niche := Rect2(list.end.x + GAP, content.position.y + 26.0, NICHE_WIDTH,
-		SILL_Y - content.position.y - 26.0)
-
-	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.ink, 0.5), Palette.with_alpha(Palette.ink, 0.3))
-	UiMarks.wash(self, Rect2(0.0, view.y * 0.5, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.ink, 0.3), Palette.with_alpha(Palette.ink, 0.5))
-	var rail := UiMarks.balustrade(self, view)
-
-	var cx := roundf(left + wide * 0.5)
-	var title_top := content.position.y + 2.0
-	UiFont.draw_text(self, "WARDROBE", Vector2(cx, title_top), UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.CENTER, 0.85)
-	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
-		minf(wide * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
-
+	UiPage.heading(self, view, "WARDROBE")
+	var column := UiPage.column(view)
+	var y := UiPage.top(view) + 24.0
 	_row_rects.clear()
 	_value_rects.clear()
 	for row: int in _rows.size():
-		_draw_row(row, Rect2(list.position.x, list.position.y + row * ROW_HEIGHT,
-			list.size.x, ROW_HEIGHT))
+		_draw_row(row, Rect2(0.0, y, column.size.x, ROW_HEIGHT))
+		y += ROW_HEIGHT
 
-	# One caption slot, so choosing does not reflow anything. The list ends
-	# above the arch's sill, so the line under it is beside the arch and stops
-	# short of it -- which also keeps it clear of the JUMP button, when the
-	# thumbs are up. (Six rows ended below the sill, and the line could run on
-	# under it; cut to three it ran on behind the arch instead, with the end
-	# of every sentence lost in it.) UiFont.fit() falls back on a caption's
-	# last phrasing whatever the room, so the last one of each is written to
-	# fit beside the arch on the narrowest screen (_caption()).
-	var caption_at := Vector2(list.position.x + 8.0, list.end.y + 5.0)
-	var room := niche.position.x - caption_at.x - CAPTION_AIR
-	var caption := UiFont.fit(_caption(), room, UiFont.Cut.MICRO)
-	var used := UiFont.draw_text(self, caption, caption_at,
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.LEFT, 0.6)
-	_caption_rect = Rect2(caption_at, Vector2(used, UiFont.cap(UiFont.Cut.MICRO)))
-	_niche_rect = niche
-
-	_draw_niche(niche)
-	_draw_hint(content, cx, rail)
+	# One caption slot, so choosing does not reflow anything.
+	var at := Vector2(UiPage.left(view), y + 7.0)
+	var used := UiType.draw_text(self, UiType.fit(_caption(), column.end.x - at.x,
+		UiFont.Cut.MICRO), at, UiFont.Cut.MICRO, UiTone.dim)
+	_caption_rect = Rect2(at, Vector2(used, UiType.cap(UiFont.Cut.MICRO)))
+	_niche_rect = UiPage.wall(view)
+	_stand(_niche_rect)
+	UiPage.hint(self, view, PackedStringArray([
+		"LEFT / RIGHT TO CHANGE   ·   SWORD TO GO BACK", "LEFT / RIGHT TO CHANGE",
+	]), UiPage.thumbs_up(self), column.end.x - at.x)
 
 
 func _draw_row(row: int, rect: Rect2) -> void:
 	var open := is_open(row)
 	var selected := row == _index
-	var y := rect.position.y + 4.0
+	var y := rect.get_center().y - 3.5
 	_row_rects.append(rect)
-	var value_box := Rect2(rect.position.x + 62.0, rect.position.y,
-		rect.size.x - 62.0, rect.size.y)
+	var value_box := Rect2(rect.end.x - VALUE_ROOM, rect.position.y, VALUE_ROOM, rect.size.y)
 	_value_rects.append(value_box)
-
 	if selected:
-		var pulse := 0.16 + sin(_time * 3.4) * 0.05
-		draw_rect(Rect2(rect.position.x, rect.position.y + 1.0, rect.size.x, 13.0),
-			Palette.with_alpha(Palette.light_soft, pulse))
-		UiMarks.caret(self, Vector2(rect.position.x - 6.0, y + 3.5), 4.0, Palette.light)
-
-	var ink := Palette.with_alpha(Palette.paper, 0.3)
-	if open:
-		ink = Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
-	UiFont.draw_text(self, String(_rows[row]["label"]), Vector2(rect.position.x + 8.0, y),
-		UiFont.Cut.TEXT, ink, UiFont.Align.LEFT, 0.6 if open else 0.3)
+		UiPage.mark(self, rect)
+	var ink := UiPage.ink(selected, open)
+	UiType.draw_text(self, String(_rows[row]["label"]), Vector2(UiPage.left(size), y),
+		UiFont.Cut.TEXT, ink)
 
 	# The value between two arrows.
-	var right := value_box.end.x - 4.0
+	var right := value_box.end.x - 8.0
 	var text := value_text(row)
-	UiFont.draw_text(self, text, Vector2(right - 7.0, y + 1.0), UiFont.Cut.MICRO,
-		ink, UiFont.Align.RIGHT, 0.5 if open else 0.2)
-	var text_left := right - 7.0 - UiFont.width(text, UiFont.Cut.MICRO)
+	UiType.draw_text(self, text, Vector2(right - 7.0, y + 1.0), UiFont.Cut.MICRO,
+		ink, UiFont.Align.RIGHT)
+	var text_left := right - 7.0 - UiType.width(text, UiFont.Cut.MICRO)
 	var swatch: Variant = _swatch(row)
 	if swatch != null:
 		text_left -= 9.0
 		UiMarks.lozenge(self, Vector2(text_left + 3.0, y + 3.5), 3.5,
-			swatch as Color if open else Palette.with_alpha(swatch as Color, 0.45),
-			0.6 if open else 0.0)
+			swatch as Color if open else UiTone.with_alpha(swatch as Color, 0.45))
 	if open:
-		var arrow := Palette.light if selected else Palette.with_alpha(Palette.light, 0.45)
+		var arrow := UiTone.lit if selected else UiTone.dim
 		UiMarks.caret(self, Vector2(right, y + 3.5), 2.5, arrow)
 		UiMarks.caret(self, Vector2(text_left - 4.0, y + 3.5), -2.5, arrow)
 
@@ -404,12 +373,8 @@ func _swatch(row: int) -> Variant:
 	return null
 
 
-## One line under the list about the selected row: the phrasing for the room
-## beside the arch at full width first -- 173 units, which is all there ever
-## is, the page being no wider than its list and its arch -- and last one
-## that fits there at 240 units wide, a 4:3 tablet, where the room is 99.
-## fit() draws the last whatever the room
-## (tests/unit/test_wardrobe_screen.gd holds every one of them clear).
+## One line under the list about the selected row: longest phrasing first, and the last
+## one short enough for any screen (tests/unit/test_wardrobe_screen.gd).
 func _caption() -> PackedStringArray:
 	match String(_rows[_index]["id"]):
 		"player":
@@ -430,67 +395,10 @@ func _caption() -> PackedStringArray:
 	return PackedStringArray()
 
 
-## The arch the figure stands in: a horseshoe frame with the sky through it, a
-## lit sill, and the figure three times its size, so the costume can be read.
-## The same figure at its true size stands on the sill outside the arch,
-## because that is the size that has to read. Outside and to the right, so it
-## is clear of the caption and above the reach of the JUMP button.
-func _draw_niche(niche: Rect2) -> void:
-	var span := niche.size.x - AT_SIZE_ROOM
-	var radius := minf(span * 0.5 - ARCH_WALL, niche.size.y * 0.5)
-	var centre := Vector2(roundf(niche.position.x + span * 0.5),
-		niche.position.y + radius + ARCH_WALL)
-	_draw_arch(centre, radius, niche.end.y, Palette.with_alpha(Palette.ink, 0.86))
-	var outer := radius + ARCH_WALL
-	var sill := Rect2(centre.x - outer - 3.0, niche.end.y, outer * 2.0 + AT_SIZE_ROOM, 1.0)
-	draw_rect(sill, Palette.with_alpha(Palette.light, 0.9))
-	draw_rect(Rect2(sill.position.x, sill.end.y, sill.size.x, 3.0),
-		Palette.with_alpha(Palette.shadow_deep, 0.9))
-
-	if _preview != null:
-		_preview.position = Vector2(centre.x - 3.0, niche.end.y)
-		_actual.position = Vector2(centre.x + outer + AT_SIZE_ROOM * 0.5, niche.end.y)
-
-
-## A horseshoe arch as an ink frame `ARCH_WALL` thick, built a column at a time
-## like UiMarks.arcade: solid from the outer curve down to the opening, and
-## solid again below the haunches, where a horseshoe closes back in before its
-## jambs drop to the sill.
-func _draw_arch(centre: Vector2, radius: float, sill: float, colour: Color) -> void:
-	var outer := radius + ARCH_WALL
-	var jamb := radius * 0.9
-	var x := floorf(centre.x - outer)
-	while x < centre.x + outer:
-		var dx := absf(x + 0.5 - centre.x)
-		var top := centre.y - sqrt(maxf(0.0, outer * outer - dx * dx))
-		if dx >= radius:
-			draw_rect(Rect2(x, roundf(top), 1.0, sill - roundf(top)), colour)
-		else:
-			var reach := sqrt(radius * radius - dx * dx)
-			draw_rect(Rect2(x, roundf(top), 1.0, roundf(centre.y - reach) - roundf(top)),
-				colour)
-			if dx > jamb:
-				var low := roundf(centre.y + reach)
-				draw_rect(Rect2(x, low, 1.0, sill - low), colour)
-		x += 1.0
-
-
-## The instructions, cut into the rail like the title screen's. With the
-## on-screen stick up, the SWORD button sits over the right of the rail, so
-## the hint moves left and says less.
-func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
-	var surface := get_node_or_null(^"TouchControls/Surface") as Control
-	var thumbs := surface != null and surface.visible
-	var room := content.size.x if not thumbs else content.size.x * 0.5
-	var hint := UiFont.fit(PackedStringArray([
-		"LEFT / RIGHT TO CHANGE   ·   SWORD TO GO BACK",
-		"LEFT / RIGHT  ·  SWORD TO GO BACK",
-		"TAP TO CHANGE",
-	]), room, UiFont.Cut.MICRO)
-	var at := Vector2(cx, rail + 1.0)
-	var align := UiFont.Align.CENTER
-	if thumbs:
-		at.x = content.position.x
-		align = UiFont.Align.LEFT
-	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.paper, 0.66), align)
+## The figure on its ledge, large, and beside it at the size that has to read.
+func _stand(wall: Rect2) -> void:
+	draw_rect(Rect2(wall.position.x, SILL_Y, wall.size.x, 2.0), UiTone.dim)
+	draw_rect(Rect2(wall.position.x, SILL_Y + 2.0, wall.size.x, wall.end.y - SILL_Y),
+		UiTone.with_alpha(UiTone.ground, 0.8))
+	_preview.position = Vector2(roundf(wall.position.x + wall.size.x * LARGE_AT), SILL_Y)
+	_actual.position = Vector2(roundf(wall.position.x + wall.size.x * SMALL_AT), SILL_Y)

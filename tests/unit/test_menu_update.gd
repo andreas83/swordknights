@@ -49,7 +49,8 @@ func test_the_plaque_is_a_thumb_sized_target_at_the_top() -> void:
 	assert_gte(hit.size.y, MenuScene.PLAQUE_TOUCH, "tall enough for a thumb")
 	assert_gte(hit.size.x, MenuScene.PLAQUE_TOUCH, "and wide enough")
 	assert_lt(hit.end.y, view.y * 0.25, "in the top quarter, clear of the list")
-	assert_almost_eq(hit.get_center().x, view.x * 0.5, 2.0, "centred over the title")
+	assert_gte(hit.position.x, UiPage.wall(view).position.x, "on the picture, clear of the title")
+	assert_lte(hit.end.x, view.x - MenuScene.CORNER_BUTTONS, "and of the corner buttons")
 
 
 func test_a_tap_on_the_plaque_opens_the_apk_once() -> void:
@@ -104,8 +105,8 @@ func test_the_title_screen_says_which_version_it_is() -> void:
 			assert_true(at.has_area(), "drawn at %d" % int(wide))
 			assert_gte(at.position.x, 0.0)
 			assert_gte(at.position.y, 0.0)
-			assert_lt(at.end.x, wide * 0.5)
-			assert_false(at.intersects(_menu.offer_rect()), "beside the plaque at %d" % int(wide))
+			assert_lte(at.end.x, wide)
+			assert_false(at.intersects(_menu.offer_rect()), "clear of the plaque at %d" % int(wide))
 
 
 func test_the_settings_page_names_the_running_build() -> void:

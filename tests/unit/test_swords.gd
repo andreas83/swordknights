@@ -99,7 +99,7 @@ func test_his_page_sells_wears_and_fits() -> void:
 	assert_eq(Purse.balance(), 5, "and costs nothing")
 	for id: StringName in Swords.ALL:
 		for line: String in [Swords.ALL[id]["gives"], Swords.ALL[id]["takes"]]:
-			assert_lte(UiFont.width(line, UiFont.Cut.MICRO),
+			assert_lte(UiType.width(line, UiFont.Cut.MICRO),
 				ArmouryPage.WORDS_WIDTH - ArmouryPage.LABEL_WIDTH, line)
 	assert_lte(ArmouryPage.WORDS_WIDTH, 240.0 - 2.0 * UiLayout.GUTTER, "on the narrowest screen")
 

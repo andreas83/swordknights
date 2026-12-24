@@ -93,4 +93,4 @@ func test_adventure_opens_the_chapter_select() -> void:
 	assert_not_null(page, "and is the chapter select")
 	page.store_path = UserData.at("user://test_catalogue_progress.cfg")
 	add_child_autofree(page)
-	assert_eq(page.row_title(0), "CONTINUE", "CONTINUE first")
+	assert_eq(page.title_of(0), "THE SUN TERRACE", "on its first chapter")

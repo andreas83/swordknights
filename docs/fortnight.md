@@ -833,3 +833,17 @@ each.
 were, and the machine player's runs are the same to the kill. Eleven breaks on purpose.
 
 **Not verified.** By hand, on a phone. The turn is only three or four frames long.
+
+## A menu that belongs to no world (2026-12-24)
+
+**Asked for by the owner:** the menu looks too much like City Night, and the worlds are now
+very different.
+
+**Built.** One clean frame for every page: graphite, off-white, one red, a plain face. The
+worlds are the pictures in it. Both journeys are a band of pictures. The other direction, a
+menu in each world's own style, was drawn too and is in `docs/ui-directions.png`. The armoury
+was put into the same frame while merging.
+
+**Checked.** Every page on rendered frames, eleven breaks on purpose.
+
+**Not verified.** On a phone, with a gamepad in hand, and how long the title takes to start.

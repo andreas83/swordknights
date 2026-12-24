@@ -152,16 +152,14 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.8))
-	var content := UiLayout.content(view)
+	UiPage.ground(self, view)
 	var column := UiLayout.column(view, COLUMN_WIDTH)
-	var top := content.position.y + 3.0
-	UiFont.draw_text(self, "THE ARMOURY", Vector2(column.position.x, top),
-		UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.LEFT, 0.8)
-	var thumbs := _has_thumbs()
+	var top := UiPage.top(view)
+	UiPage.heading(self, view, "THE ARMOURY")
+	var thumbs := UiPage.thumbs_up(get_parent())
 	var end := minf(column.end.x, view.x - CORNER) if thumbs else column.end.x
-	UiFont.draw_text(self, str(Purse.balance()), Vector2(end - 11.0, top + 4.0),
-		UiFont.Cut.TEXT, Palette.paper, UiFont.Align.RIGHT, 0.7)
+	UiType.draw_text(self, str(Purse.balance()), Vector2(end - 11.0, top + 4.0),
+		UiFont.Cut.TEXT, UiTone.mark if _refused else UiTone.text, UiFont.Align.RIGHT)
 	Coins.draw_one(self, Vector2(end - 4.0, top + 11.5), 1.15)
 	var y := top + RACK_TOP
 	_draw_rack(Rect2(column.position.x, y, column.size.x, RACK_HEIGHT))
@@ -172,7 +170,7 @@ func _draw() -> void:
 	# The thumbs have the right of the page.
 	_draw_words(column.position.x + 1.0 if thumbs else column.get_center().x - WORDS_WIDTH * 0.5,
 		y + high + 4.0)
-	_draw_hint(content, view, thumbs)
+	_draw_hint(view, thumbs)
 
 
 func _draw_rack(rack: Rect2) -> void:
@@ -184,10 +182,9 @@ func _draw_rack(rack: Rect2) -> void:
 		_rects.append(cell)
 		var here := i == _index
 		var plate := cell.grow_individual(-1.0, 0.0, -1.0, 0.0)
-		draw_rect(plate, Palette.with_alpha(Palette.light_soft if here else Palette.mid,
-			0.26 if here else 0.1))
+		draw_rect(plate, UiTone.line if here else UiTone.panel)
 		if here:
-			draw_rect(Rect2(plate.position.x, plate.end.y - 1.0, plate.size.x, 1.0), Palette.light)
+			draw_rect(Rect2(plate.position.x, plate.end.y - 1.0, plate.size.x, 1.0), UiTone.mark)
 		_draw_one_of_them(ids[i], cell, here)
 
 
@@ -200,27 +197,27 @@ func _draw_one_of_them(sword: StringName, cell: Rect2, here: bool) -> void:
 	_lay(sword, Vector2(cell.get_center().x, cell.position.y + 7.5), 0.0, unit, brush)
 	if not mine:
 		draw_rect(Rect2(cell.position + Vector2(1.0, 0.0), Vector2(cell.size.x - 2.0, 15.0)),
-			Palette.with_alpha(Palette.ink, 0.2 if here else 0.45))
+			UiTone.with_alpha(UiTone.ground, 0.2 if here else 0.5))
 	var foot := Vector2(cell.get_center().x, cell.end.y - 7.0)
-	var bright := Palette.with_alpha(Palette.paper, 1.0 if here else 0.72)
+	var bright := UiPage.ink(here)
 	if mine:
 		var worn := Purse.worn() == sword
-		UiFont.draw_text(self, "WORN" if worn else "OWNED", foot, UiFont.Cut.MICRO,
-			Palette.light if worn else bright, UiFont.Align.CENTER, 0.6)
+		UiType.draw_text(self, "WORN" if worn else "OWNED", foot, UiFont.Cut.MICRO,
+			UiTone.lit if worn else bright, UiFont.Align.CENTER)
 		return
 	var price := str(Swords.price(sword))
-	UiFont.draw_text(self, price, foot + Vector2(-3.5, 0.0), UiFont.Cut.MICRO, bright,
-		UiFont.Align.CENTER, 0.6)
-	Coins.draw_one(self, foot + Vector2(UiFont.width(price, UiFont.Cut.MICRO) * 0.5 + 1.5, 5.6),
+	UiType.draw_text(self, price, foot + Vector2(-3.5, 0.0), UiFont.Cut.MICRO, bright,
+		UiFont.Align.CENTER)
+	Coins.draw_one(self, foot + Vector2(UiType.width(price, UiFont.Cut.MICRO) * 0.5 + 1.5, 5.6),
 		0.8)
 
 
 ## The chosen one over its own shadow, hung by nothing, on a dark cloth.
 func _draw_stage(stage: Rect2) -> void:
-	draw_rect(stage, Palette.with_alpha(Palette.shadow_deep, 0.62))
+	draw_rect(stage, UiTone.panel)
 	for y: float in [stage.position.y, stage.end.y - 1.0]:
 		draw_rect(Rect2(stage.position.x, y, stage.size.x, 1.0),
-			Palette.with_alpha(Palette.light_warm, 0.5))
+			UiTone.line)
 	var unit := (stage.size.x - 22.0) / _span(SLENDER)
 	var arriving := 1.0 - ease(clampf(_since_chosen / ARRIVE_TIME, 0.0, 1.0), 0.3)
 	var at := stage.get_center() + Vector2(-14.0 * arriving, 0.9 * sin(_time * 1.1))
@@ -228,7 +225,7 @@ func _draw_stage(stage: Rect2) -> void:
 	var shade := SwordBrush.new()
 	for tone: StringName in [&"steel", &"steel_shade", &"shine", &"cut", &"metal",
 			&"metal_shade", &"grip", &"binding", &"ink"] as Array[StringName]:
-		shade.set(tone, Palette.shadow_pit)
+		shade.set(tone, UiTone.ground)
 	shade.girth = unit * SLENDER
 	_lay(chosen(), at + Vector2(3.0, 4.0), tilt, unit, shade)
 	var brush := SwordBrush.plain()
@@ -260,30 +257,21 @@ func _lay(sword: StringName, at: Vector2, tilt: float, unit: float, brush: Sword
 		blade, brush, glint)
 
 
-func _has_thumbs() -> bool:
-	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
-	return surface != null and surface.visible
-
-
 func _draw_words(left: float, top: float) -> void:
 	var about: Dictionary = Swords.ALL[chosen()]
-	UiFont.draw_text(self, String(about["name"]), Vector2(left, top), UiFont.Cut.TEXT,
-		Palette.light, UiFont.Align.LEFT, 0.8)
+	UiType.draw_text(self, String(about["name"]), Vector2(left, top), UiFont.Cut.TEXT,
+		UiTone.text, UiFont.Align.LEFT)
 	var y := top + 12.0
-	for line: Array in [["GIVES", about["gives"], Palette.light_soft],
-			["TAKES", about["takes"], Palette.shadow_warm]]:
-		UiFont.draw_text(self, line[0], Vector2(left, y), UiFont.Cut.MICRO, line[2],
-			UiFont.Align.LEFT, 0.6)
-		UiFont.draw_text(self, line[1], Vector2(left + LABEL_WIDTH, y), UiFont.Cut.MICRO,
-			Palette.paper, UiFont.Align.LEFT, 0.6)
+	for line: Array in [["GIVES", about["gives"], UiTone.lit],
+			["TAKES", about["takes"], UiTone.mark]]:
+		UiType.draw_text(self, line[0], Vector2(left, y), UiFont.Cut.MICRO, line[2],
+			UiFont.Align.LEFT)
+		UiType.draw_text(self, line[1], Vector2(left + LABEL_WIDTH, y), UiFont.Cut.MICRO,
+			UiTone.text, UiFont.Align.LEFT)
 		y += 9.0
 
 
-func _draw_hint(content: Rect2, view: Vector2, thumbs: bool) -> void:
-	var hint := UiFont.fit(PackedStringArray([
+func _draw_hint(view: Vector2, thumbs: bool) -> void:
+	UiPage.hint(self, view, PackedStringArray([
 		offer() + "   ·   SWORD TO GO BACK", offer(),
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint, Vector2(content.position.x if thumbs
-		else content.get_center().x, UiLayout.rail(view) + 1.0),
-		UiFont.Cut.MICRO, Palette.light if _refused else Palette.with_alpha(Palette.paper, 0.72),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+	]), thumbs)

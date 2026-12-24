@@ -11,12 +11,16 @@ extends SceneTree
 ## `--window` matters more than it looks. The viewport is fixed-height with an
 ## aspect-derived width, so 1280x720 is a 320x180 canvas and 1680x720 is a
 ## 420x180 one. Any layout that assumes 320 falls apart in the second, which is
-## exactly what a wide phone is.
+## exactly what a wide phone is. `--theme city_night` is the theme the game ships in; the
+## reference palette is the default. `--only menu,worlds` for some of them.
 ##
 ## Deliberately not named *_test.gd: the runner collects that suffix and would
 ## try to run this as an assertion suite. tests/ui_layout_test.gd is the suite.
 
 const SETTLE_FRAMES := 6
+## How many more it may take a page's picture to arrive (MenuWall), or a panel to open.
+const PICTURE_FRAMES := 240
+const OPENING_FRAMES := 30
 ## Where the wardrobe shots keep their looks: never the real save, so a shot
 ## does not change what someone plays as, nor depend on it.
 var _wardrobe_store := UserData.at("user://ui_screens_wardrobe.cfg")
@@ -59,7 +63,10 @@ func _process(_delta: float) -> bool:
 		return false
 	# One last poke, now that the scene has had frames to settle.
 	_pose(_shots[_index])
-	if _settle == 0:
+	if _settle == 0 or (_settle > -OPENING_FRAMES and _stage is ChapterSelect):
+		return false
+	var wall := _wall_of(_stage)
+	if wall != null and not wall.is_still() and _settle > -PICTURE_FRAMES:
 		return false
 
 	_capture(String(_shots[_index]["name"]))
@@ -69,11 +76,24 @@ func _process(_delta: float) -> bool:
 	return false
 
 
+## The wall of the page that is up, or null where a scene has none.
+func _wall_of(stage: Node) -> MenuWall:
+	for child: Node in stage.find_children("*", "Control", true, false):
+		if child is MenuWall and (child as MenuWall).is_visible_in_tree():
+			return child
+	return null
+
+
 func _catalogue() -> Array[Dictionary]:
 	var all: Array[Dictionary] = [
 		{"name": "menu", "scene": "res://scenes/menu.tscn", "pose": ""},
 		{"name": "menu_touch", "scene": "res://scenes/menu.tscn", "pose": "touch"},
 		{"name": "menu_update", "scene": "res://scenes/menu.tscn", "pose": "update"},
+		# The rows with another place on the wall, and one with none.
+		{"name": "menu_adventure", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 1},
+		{"name": "menu_second", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 2},
+		{"name": "menu_endless", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 3},
+		{"name": "menu_credits", "scene": "res://scenes/menu.tscn", "pose": "row", "row": -1},
 		{"name": "settings", "scene": "res://scenes/menu.tscn", "pose": "settings"},
 		{"name": "settings_game", "scene": "res://scenes/menu.tscn", "pose": "settings",
 			"page": SettingsPanel.GAME},
@@ -125,12 +145,25 @@ func _catalogue() -> Array[Dictionary]:
 		{"name": "chapters", "scene": "res://scenes/chapter_select.tscn", "pose": ""},
 		{"name": "chapters_touch", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "touch", "cleared": true},
+		{"name": "chapters_torch", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "", "torch": true},
+		{"name": "chapters_closed", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 4},
+		# The second journey, on each of its worlds.
+		{"name": "worlds", "scene": "res://scenes/chapter_select.tscn", "pose": "",
+			"journey": Campaign.LONG_WAY},
+		{"name": "worlds_china", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 1, "thumbs": true, "journey": Campaign.LONG_WAY},
+		{"name": "worlds_moon", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": -1, "journey": Campaign.LONG_WAY},
+		{"name": "worlds_lake", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 3, "journey": Campaign.LONG_WAY},
 	]
 	if _only == "":
 		return all
 	var picked: Array[Dictionary] = []
 	for shot: Dictionary in all:
-		if String(shot["name"]) == _only:
+		if String(shot["name"]) in _only.split(","):
 			picked.append(shot)
 	return picked
 
@@ -163,7 +196,8 @@ func _build(shot: Dictionary) -> void:
 		_stock_wardrobe(String(shot["pose"]))
 		(_stage as WardrobeScreen).store_path = _wardrobe_store
 	if _stage is ChapterSelect:
-		_stock_progress(bool(shot.get("cleared", false)))
+		Campaign.journey = shot.get("journey", Campaign.LAST_LIGHT)
+		_stock_progress(bool(shot.get("cleared", false)), bool(shot.get("torch", false)))
 		(_stage as ChapterSelect).store_path = _progress_store
 	root.add_child(_stage)
 
@@ -176,6 +210,10 @@ func _pose(shot: Dictionary) -> void:
 		if thumbs != null:
 			thumbs.visible = true
 	match String(shot["pose"]):
+		"row":
+			# The row that many down, or up from the top.
+			if int(_stage.call("index")) == 0:
+				_stage.call("move", int(shot["row"]))
 		"touch":
 			var surface := _stage.get_node_or_null(^"TouchControls/Surface")
 			if surface != null:
@@ -294,12 +332,15 @@ func _stock_wardrobe(pose: String) -> void:
 	wardrobe.save()
 
 
-## A first launch, or chapter I cleared with something left to find in it.
-func _stock_progress(cleared: bool) -> void:
+## A first launch, or chapter I cleared with something left to find in it, or left at a
+## torch.
+func _stock_progress(cleared: bool, torch: bool) -> void:
 	var progress := CampaignProgress.new()
 	progress.path = _progress_store
 	if cleared:
 		progress.record_clear(0, 74.6, 5, 6, 2, 3)
+	if torch:
+		progress.set_torch(0, Vector2i(40, 8), PackedStringArray(), 31.0)
 	progress.save()
 
 
@@ -325,6 +366,9 @@ func _parse_args() -> void:
 		match key:
 			"--out":
 				_out_dir = value
+				i += 2
+			"--theme":
+				GameTheme.use(StringName(value))
 				i += 2
 			"--only":
 				_only = value

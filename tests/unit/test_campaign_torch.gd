@@ -167,21 +167,42 @@ func test_resuming_keeps_only_the_wires_the_level_declares() -> void:
 
 ## --- the chapter select -------------------------------------------------------
 
-func test_continue_resumes_and_says_so_and_a_chapter_row_does_not() -> void:
+func test_a_torch_gives_two_ways_in_and_the_cursor_is_on_continue() -> void:
 	_save_torch(TORCH, 30.0)
+	var played: Array[int] = []
 	var page := (load(CHAPTERS) as PackedScene).instantiate() as ChapterSelect
 	page.store_path = _progress
-	page.play = func(_at: int) -> void: pass
+	page.play = func(at: int) -> void: played.append(at)
 	add_child_autofree(page)
 	await wait_process_frames(2)
-	assert_eq(page.index(), 0, "on CONTINUE")
-	assert_eq(page.caption(0)[1][0], "FROM THE LAST TORCH REACHED",
-		"which says where it carries on from")
+	assert_eq(page.index(), 0, "on the chapter with the torch")
+	assert_true(page.is_resuming(), "and on CONTINUE")
 	page.confirm()
-	assert_true(Campaign.resume, "CONTINUE resumes")
-	page.move(1)
+	assert_true(Campaign.resume, "which goes on from the torch")
+	page.switch_way()
 	page.confirm()
-	assert_false(Campaign.resume, "the chapter's own row starts it")
+	assert_false(Campaign.resume, "START OVER does not")
+
+	var ways := page.way_rects()
+	assert_eq(ways.size(), 2, "both are on the picture")
+	played.clear()
+	assert_true(page.tap(ways[0].get_center()), "a tap on the other way")
+	assert_true(page.is_resuming(), "chooses it")
+	assert_eq(played, [] as Array[int], "without playing")
+	page.tap(ways[0].get_center())
+	assert_eq(played, [0] as Array[int], "a second tap plays")
+	assert_true(Campaign.resume)
+
+
+func test_without_a_torch_there_is_one_way_in() -> void:
+	var page := (load(CHAPTERS) as PackedScene).instantiate() as ChapterSelect
+	page.store_path = _progress
+	add_child_autofree(page)
+	await wait_process_frames(2)
+	assert_false(page.is_resuming())
+	page.switch_way()
+	assert_true(page._from_torch, "and nothing to switch to")
+	assert_eq(page.way_rects().size(), 0)
 
 
 ## --- helpers ------------------------------------------------------------------

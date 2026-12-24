@@ -27,9 +27,9 @@ extends Control
 ## that by hand would be worse, not more consistent.
 ##
 ## What they look like is another matter, and is the duel page's, since this is
-## the step after it (scripts/ui/duel_select.gd): the same wash, title, rule and
-## rail, the same lit row and caret, a caption under the list, all of it in
-## UiFont's cuts. A Row is a Button for everything but its drawing. The lobby
+## the step after it (scripts/ui/duel_select.gd): the same frame (UiPage), the same
+## marked row, a caption under the list, the strip on the wall beside it, all of it in
+## UiType's cuts. A Row is a Button for everything but its drawing. The lobby
 ## was once the one screen set in the engine's fallback font, over a match HUD
 ## that showed through its title; the scene hides the HUD while this is up.
 
@@ -51,9 +51,8 @@ enum Page { MENU, ENTER_CODE, ENTER_ADDRESS, ENTER_RELAY, BUSY, FINDING }
 const DEFAULT_RELAY := "ws://127.0.0.1:45678"
 
 const TITLE := "ONLINE"
-## From the top of the safe area: the title, the list, the text field.
-const TITLE_DROP := 6.0
-const LIST_DROP := 34.0
+## From the top of the safe area: the list, the text field.
+const LIST_DROP := 32.0
 const FIELD_DROP := 58.0
 ## The one row of the page that waits for a duel, under its lozenges.
 const FINDING_DROP := 108.0
@@ -86,6 +85,7 @@ var _rows: VBoxContainer
 var _field: LineEdit
 var _field_row: HBoxContainer
 var _buttons: Array[Row] = []
+var _wall: MenuWall
 
 
 func _ready() -> void:
@@ -350,6 +350,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## --- building ---------------------------------------------------------------
 
 func _build() -> void:
+	_wall = MenuWall.install(self)
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"
 	_rows.add_theme_constant_override("separation", 0)
@@ -363,17 +364,13 @@ func _build() -> void:
 	_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_field.custom_minimum_size.y = FIELD_HEIGHT
 	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# The face is drawn tight and wants a unit of air, as UiFont sets it.
-	var face := FontVariation.new()
-	face.base_font = UiFont.face(UiFont.Cut.TEXT)
-	face.spacing_glyph = int(UiFont.tracking(UiFont.Cut.TEXT))
-	_field.add_theme_font_override("font", face)
-	_field.add_theme_font_size_override("font_size", int(UiFont.cap(UiFont.Cut.TEXT)))
-	_field.add_theme_color_override("font_color", Palette.paper)
+	_field.add_theme_font_override("font", UiType.face(UiFont.Cut.TEXT))
+	_field.add_theme_font_size_override("font_size", UiType.SIZE[UiFont.Cut.TEXT])
+	_field.add_theme_color_override("font_color", UiTone.text)
 	_field.add_theme_color_override(
-		"font_placeholder_color", Palette.with_alpha(Palette.paper, 0.3)
+		"font_placeholder_color", UiTone.with_alpha(UiTone.text, 0.3)
 	)
-	_field.add_theme_color_override("caret_color", Palette.light)
+	_field.add_theme_color_override("caret_color", UiTone.lit)
 	_field.add_theme_stylebox_override("normal", _box(0.45, 0.4))
 	_field.add_theme_stylebox_override("focus", _box(0.6, 0.85))
 	_field.text_submitted.connect(func(_t: String) -> void: _submit_field())
@@ -411,34 +408,31 @@ func _set_rows(rows: Array[Array]) -> void:
 
 static func _box(ink_alpha: float, edge_alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.with_alpha(Palette.ink, ink_alpha)
+	box.bg_color = UiTone.with_alpha(UiTone.ground, ink_alpha)
 	box.set_content_margin_all(3.0)
 	box.border_width_bottom = 1
-	box.border_color = Palette.with_alpha(Palette.light_soft, edge_alpha)
+	box.border_color = UiTone.with_alpha(UiTone.dim, edge_alpha)
 	return box
 
 
-## The list's column, clear of JUMP's corner while the thumb buttons are up,
-## as the duel page's is.
+## The list's column: the page's, which is clear of the thumb buttons.
 func _column(view: Vector2) -> Rect2:
-	var content := UiLayout.content(view)
-	var right := content.end.x
-	if _thumbs_up():
-		right = minf(right, view.x - DuelSelect.JUMP_CORNER)
-	var wide := minf(DuelSelect.LIST_WIDTH, right - content.position.x)
-	return Rect2(roundf(content.position.x + (right - content.position.x - wide) * 0.5),
-		content.position.y, wide, content.size.y)
+	return UiPage.column(view)
 
 
 func _lay_out() -> void:
 	var column := _column(size)
 	var drop := FINDING_DROP if page == Page.FINDING else LIST_DROP
-	_rows.position = Vector2(column.position.x, column.position.y + drop)
+	_rows.position = Vector2(0.0, column.position.y + drop)
 	_rows.size = Vector2(column.size.x, 0.0)
-	var wide := minf(FIELD_WIDTH, column.size.x)
-	_field_row.position = Vector2(
-		roundf(column.position.x + (column.size.x - wide) * 0.5), column.position.y + FIELD_DROP)
-	_field_row.size = Vector2(wide, FIELD_HEIGHT)
+	var left := UiPage.left(size)
+	_field_row.position = Vector2(left, column.position.y + FIELD_DROP)
+	_field_row.size = Vector2(minf(FIELD_WIDTH, column.end.x - left), FIELD_HEIGHT)
+	# Waiting, the code has the wall to itself.
+	var places: Array[String] = []
+	if headline() == "":
+		places = MenuPictures.strips(DuelChoice.open().strip)
+	_wall.hang(MenuWall.slices(places, UiPage.wall(size)))
 
 
 func _thumbs_up() -> bool:
@@ -455,29 +449,16 @@ func _draw() -> void:
 	var view := size
 	if view.x <= 0.0:
 		return
-	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.ink, 0.66), Palette.with_alpha(Palette.ink, 0.5))
-	UiMarks.wash(self, Rect2(0.0, view.y * 0.5, view.x, view.y * 0.5),
-		Palette.with_alpha(Palette.ink, 0.5), Palette.with_alpha(Palette.ink, 0.66))
-	var rail := UiMarks.balustrade(self, view)
-
-	var column := _column(view)
-	var cx := roundf(column.get_center().x)
-	var top := column.position.y + TITLE_DROP
-	UiFont.draw_text(self, TITLE, Vector2(cx, top), UiFont.Cut.DISPLAY, Palette.paper,
-		UiFont.Align.CENTER, 0.85)
-	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 5.0),
-		minf(column.size.x * 0.3, 64.0), Palette.with_alpha(Palette.light_soft, 0.8))
-
+	UiPage.heading(self, view, TITLE)
 	if headline() != "":
-		_draw_wait(view, cx)
+		_draw_wait(view, roundf(UiLayout.safe(view).get_center().x))
 	elif _field_row.visible:
-		UiFont.draw_text(self, String(_field.get_meta("label", "")),
-			Vector2(cx, _field_row.position.y - 11.0), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.light_soft, 0.85), UiFont.Align.CENTER, 0.6)
+		UiType.draw_text(self, String(_field.get_meta("label", "")),
+			Vector2(UiPage.left(view), _field_row.position.y - 11.0), UiFont.Cut.MICRO, UiTone.dim)
 
-	_draw_foot(view, column, rail)
-	_draw_hint(view, cx, rail)
+	_draw_foot(view)
+	UiPage.hint(self, view, PackedStringArray([_hint, _hint_short]), _thumbs_up(),
+		INF if headline() != "" else _column(view).end.x - UiPage.left(view))
 
 
 ## The waiting page: the code to read across a table as large as the room lets
@@ -487,48 +468,34 @@ func _draw_wait(view: Vector2, cx: float) -> void:
 	var room := UiLayout.content(view).size.x
 	var y := roundf(view.y * 0.36)
 	var cut := UiFont.Cut.DISPLAY
-	if UiFont.width(_headline, cut) > room * 0.8:
+	if UiType.width(_headline, cut) > room * 0.8:
 		cut = UiFont.Cut.TEXT
-	UiFont.draw_text(self, _headline, Vector2(cx, y), cut, Palette.paper,
-		UiFont.Align.CENTER, 0.85)
+	UiType.draw_text(self, _headline, Vector2(cx, y), cut, UiTone.text,
+		UiFont.Align.CENTER)
 	# Too long for a tablet's width, it says its first half: the code is enough
 	# there, and the address after the dot is for a desktop.
-	var under := UiFont.fit(PackedStringArray([_subline, _subline.get_slice("   ·   ", 0)]),
+	var under := UiType.fit(PackedStringArray([_subline, _subline.get_slice("   ·   ", 0)]),
 		room, UiFont.Cut.MICRO)
-	UiFont.draw_text(self, under, Vector2(cx, y + UiFont.cap(cut) + 8.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.85),
-		UiFont.Align.CENTER, 0.6)
+	UiType.draw_text(self, under, Vector2(cx, y + UiType.cap(cut) + 8.0),
+		UiFont.Cut.MICRO, UiTone.dim,
+		UiFont.Align.CENTER)
 	var lit := int(_time * 2.5) % 4
 	for i: int in 3:
 		UiMarks.lozenge(self, Vector2(cx - 10.0 + i * 10.0, y + 42.0), 3.0,
-			Palette.with_alpha(Palette.light_soft, 0.9 if i < lit else 0.25))
+			UiTone.with_alpha(UiTone.dim, 0.9 if i < lit else 0.25))
 
 
-## The line above the rail: what the link last said, or, with nothing said,
-## what the row under the cursor does. Clear of SWORD's reach on a phone.
-func _draw_foot(view: Vector2, column: Rect2, rail: float) -> void:
+## The line above the hint: what the link last said, or, with nothing said,
+## what the row under the cursor does.
+func _draw_foot(view: Vector2) -> void:
 	var words := _status.to_upper().replace("…", "...")
-	var ink := Palette.light
+	var ink := UiTone.lit
 	if words == "":
 		var row := _focused()
 		words = row.caption if row != null else ""
-		ink = Palette.with_alpha(Palette.light_soft, 0.85)
-	var right := column.end.x
-	if _thumbs_up():
-		right = minf(right, view.x - DuelSelect.SWORD_REACH.x)
-	UiFont.draw_text(self, words, Vector2(roundf((column.position.x + right) * 0.5), rail - 11.0),
-		UiFont.Cut.MICRO, ink, UiFont.Align.CENTER, 0.6)
-
-
-## The hint, cut into the rail as every page's is.
-func _draw_hint(view: Vector2, cx: float, rail: float) -> void:
-	var content := UiLayout.content(view)
-	var thumbs := _thumbs_up()
-	var hint := UiFont.fit(PackedStringArray([_hint, _hint_short]),
-		content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint, Vector2(content.position.x if thumbs else cx, rail + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+		ink = UiTone.dim
+	UiType.draw_text(self, words, Vector2(UiPage.left(view), UiLayout.rail(view) - 11.0),
+		UiFont.Cut.MICRO, ink)
 
 
 func _shorten(url: String) -> String:
@@ -540,14 +507,13 @@ func _shorten(url: String) -> String:
 ## eye. Its words are its own rather than Button.text, which the engine would
 ## draw a second time in a face that is not the game's.
 class Row extends Button:
-	const HEIGHT := 12.0
+	const HEIGHT := 15.0
 
 	var title := ""
 	## What the row is set to, at its right end; "" for one that only acts.
 	var value := ""
 	## What it does, for the line under the list while it has the focus.
 	var caption := ""
-	var _time := 0.0
 
 	func _init() -> void:
 		custom_minimum_size.y = HEIGHT
@@ -555,23 +521,14 @@ class Row extends Button:
 		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
 
-	func _process(delta: float) -> void:
-		_time += delta
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		var selected := has_focus()
-		if selected:
-			var pulse := 0.17 + sin(_time * 3.4) * 0.05
-			draw_rect(Rect2(Vector2.ZERO, size), Palette.with_alpha(Palette.light_soft, pulse))
-			UiMarks.caret(self, Vector2(-6.0, 6.5), 4.0, Palette.light)
-		var ink := Palette.paper
-		if disabled:
-			ink = Palette.with_alpha(Palette.paper, 0.35)
-		elif not selected and not is_hovered():
-			ink = Palette.with_alpha(Palette.paper, 0.74)
-		UiFont.draw_text(self, title, Vector2(12.0, 3.0), UiFont.Cut.TEXT, ink,
-			UiFont.Align.LEFT, 0.6)
-		UiFont.draw_text(self, value, Vector2(size.x - 6.0, 4.0), UiFont.Cut.MICRO,
-			Palette.light if selected else Palette.with_alpha(Palette.paper, 0.45),
-			UiFont.Align.RIGHT, 0.5)
+		var chosen := has_focus()
+		if chosen:
+			UiPage.mark(self, Rect2(Vector2.ZERO, size))
+		UiType.draw_text(self, title, Vector2(UiPage.left(get_viewport_rect().size), 4.0),
+			UiFont.Cut.TEXT, UiPage.ink(chosen or is_hovered(), not disabled))
+		UiType.draw_text(self, value, Vector2(size.x - 8.0, 5.0), UiFont.Cut.MICRO,
+			UiTone.lit if chosen else UiTone.dim, UiFont.Align.RIGHT)

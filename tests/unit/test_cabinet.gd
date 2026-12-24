@@ -85,9 +85,9 @@ func test_every_line_fits_the_narrowest_screen() -> void:
 	for deed: String in CabinetShelf.CARDS:
 		for line: String in ["says", "hint"]:
 			var text: String = CabinetShelf.CARDS[deed][line]
-			assert_lte(UiFont.width(text, UiFont.Cut.MICRO), NARROW, text)
+			assert_lte(UiType.width(text, UiFont.Cut.MICRO), NARROW, text)
 	for cause: String in Obituaries.CAUSES:
-		assert_lte(UiFont.width(Obituaries.CAUSES[cause], UiFont.Cut.MICRO), NARROW, cause)
+		assert_lte(UiType.width(Obituaries.CAUSES[cause], UiFont.Cut.MICRO), NARROW, cause)
 
 
 func test_a_card_is_a_hint_until_the_secret_is_found() -> void:

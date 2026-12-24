@@ -32,6 +32,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 \
   --script tools/screenshot.gd -- --scene res://scenes/game.tscn --out /tmp/shots --shots 1,3,6
 godot --path . --fixed-fps 60 --script tools/stroke_strip.gd -- \
   --keys "40:A,54:A,68:A" --from 38 --to 100 --out /tmp/strokes  # film sword strokes
+xvfb-run -a tools/menu_pictures.sh [name ...]                    # assets/menu, the pages' pictures
 ```
 
 `tools/screenshot.gd` is how a visual change gets judged on rendered pixels
@@ -95,6 +96,11 @@ palette, and the atlas had grown three tones the first had never heard of.
 A theme is set through `GameTheme.use()`, which brings its atlas and its
 skyline with its ramp; a bare `Palette.apply()` is for judging a ramp, not
 for playing in one.
+
+**A page is drawn in `UiTone` and `UiType`, play in `Palette` and `UiFont`.** The
+navigation belongs to no world. A new world or chapter needs a picture in
+`assets/menu/` and a focus in `MenuPictures.FOCUS`; `test_menu_pictures.gd`
+fails without.
 
 **A hazard narrower than grab reach is not a hazard.** The ledge-grab probe
 runs every falling frame, so a 2-tile spike pit is free passage. A pit must be

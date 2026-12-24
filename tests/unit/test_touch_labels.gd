@@ -168,10 +168,10 @@ func test_the_pages() -> void:
 			"file": "res://levels/level_01.txt", "finale": false},
 	])
 	var chapters := await _page(CHAPTERS)
-	_says(TouchControls.of(chapters), "PLAY", "BACK", "the chapter select, on an open row")
-	chapters.move(2)
+	_says(TouchControls.of(chapters), "PLAY", "BACK", "the chapter select, on an open chapter")
+	chapters.move(1)
 	await wait_frames(2)
-	_says(TouchControls.of(chapters), "", "BACK", "on a locked row JUMP does nothing")
+	_says(TouchControls.of(chapters), "", "BACK", "on a locked chapter JUMP does nothing")
 	_says(TouchControls.of(await _page(DUELS)), "PLAY", "BACK", "the duel page")
 	_says(TouchControls.of(await _page(WARDROBE)), "NEXT", "BACK", "the wardrobe")
 

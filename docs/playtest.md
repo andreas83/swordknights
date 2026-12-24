@@ -193,3 +193,11 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] Let a guard raise his sword twice: can you see in time that the second cut comes from
       low behind him, and does the parry feel the same?
 - [ ] In the duel, can you tell HIGH, MID and LOW thrusts apart by the body?
+
+## The new menu (2026-12-24)
+
+- [ ] On the phone: does the title's list answer at once while its picture is still arriving?
+- [ ] Can you hit each narrow picture in both journeys with a thumb, the last one beside
+      PLAY too?
+- [ ] Is it clear that CONTINUE and START OVER are two choices?
+- [ ] Are the small lines readable at arm's length?

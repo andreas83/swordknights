@@ -14,12 +14,11 @@ extends Control
 signal closed()
 
 const SITE := "https://www.moving-bytes.at"
-const COLUMN_WIDTH := 200.0
-## From the top of the title to the first role.
-const LIST_DROP := 28.0
+## From the heading's cap line to the first role.
+const LIST_DROP := 25.0
 ## From a role to its name, and from a name to the next role.
 const NAME_DROP := 8.0
-const ENTRY_HEIGHT := 20.0
+const ENTRY_HEIGHT := 25.0
 ## Above and below the maker's two lines, so a thumb finds them.
 const TAP_AIR := 5.0
 
@@ -104,46 +103,20 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.42))
-	var content := UiLayout.content(view)
-	var column := UiLayout.column(view, COLUMN_WIDTH)
-	var cx := column.position.x + column.size.x * 0.5
-	var top := content.position.y + 8.0
-	UiFont.draw_text(self, "CREDITS", Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.CENTER, 0.8)
-	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 6.0),
-		54.0, Palette.with_alpha(Palette.light_soft, 0.7))
-
+	UiPage.heading(self, view, "CREDITS")
 	for i: int in ENTRIES.size():
-		_draw_entry(ENTRIES[i], cx, top + LIST_DROP + i * ENTRY_HEIGHT, i == 0)
-
-	# Cut into the rail, and moved to its left end under the thumb buttons, as
-	# every page's hint is.
-	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
-	var thumbs := surface != null and surface.visible
-	var hint := UiFont.fit(PackedStringArray([
-		"JUMP TO VISIT MOVING-BYTES.AT   ·   SWORD TO GO BACK",
-		"JUMP TO VISIT  ·  SWORD TO GO BACK",
-		"SWORD TO GO BACK",
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint,
-		Vector2(content.position.x if thumbs else cx, UiLayout.rail(view) + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+		_draw_entry(ENTRIES[i], view, UiPage.top(view) + LIST_DROP + i * ENTRY_HEIGHT, i == 0)
+	UiPage.hint(self, view, PackedStringArray([
+		"JUMP TO VISIT  ·  SWORD TO GO BACK", "SWORD TO GO BACK",
+	]), UiPage.thumbs_up(get_parent()), UiPage.SPLIT - UiPage.INSET * 2.0)
 
 
-func _draw_entry(entry: Dictionary, cx: float, y: float, maker: bool) -> void:
+func _draw_entry(entry: Dictionary, view: Vector2, y: float, maker: bool) -> void:
 	var cut := UiFont.Cut.MICRO if bool(entry.get("small", false)) else UiFont.Cut.TEXT
-	var label := String(entry["name"])
 	if maker:
-		var half := UiFont.width(label, cut) * 0.5 + 14.0
-		_site_rect = Rect2(cx - half, y - TAP_AIR, half * 2.0,
-			NAME_DROP + UiFont.cap(cut) + TAP_AIR * 2.0)
-		draw_rect(Rect2(cx - half, y + NAME_DROP - 3.0, half * 2.0, 13.0),
-			Palette.with_alpha(Palette.light_soft, 0.16))
-		UiMarks.caret(self, Vector2(cx - half - 6.0, y + NAME_DROP + 3.5), 4.0, Palette.light)
-	UiFont.draw_text(self, String(entry["role"]), Vector2(cx, y), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.CENTER, 0.6)
-	UiFont.draw_text(self, label, Vector2(cx, y + NAME_DROP), cut,
-		Palette.paper if maker else Palette.with_alpha(Palette.paper, 0.86),
-		UiFont.Align.CENTER, 0.7)
+		_site_rect = Rect2(0.0, y - TAP_AIR, UiPage.column(view).size.x,
+			NAME_DROP + UiType.cap(cut) + TAP_AIR * 2.0)
+		UiPage.mark(self, _site_rect)
+	var at := Vector2(UiPage.left(view), y)
+	UiType.draw_text(self, String(entry["role"]), at, UiFont.Cut.MICRO, UiTone.dim)
+	UiType.draw_text(self, String(entry["name"]), at + Vector2(0.0, NAME_DROP), cut, UiTone.text)

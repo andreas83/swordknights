@@ -40,8 +40,11 @@ extends Control
 ## Under the list, small and dim, the build that is running: its name, build
 ## number and commit. Here rather than on the title screen because only the
 ## person reporting a bug needs it, and they will look for it where the
-## settings are; the title screen's lintel is kept for the one notice that
-## needs to be seen, a newer build.
+## settings are; the title screen says the version, and when there is a newer one.
+##
+## It draws words only. The wall behind it is the title screen's (MenuScene._hang()),
+## with the picture still on it, in the theme that THEME stands on: a theme is chosen
+## by looking at it.
 
 signal closed()
 
@@ -51,23 +54,16 @@ const REPEAT_DELAY := 0.22
 const REPEAT_FIRST := 0.42
 const STEP := 0.1
 const GAUGE_CELLS := 10
-## Fifteen, now that a page is six rows at the most: as tall as they go with
-## the build line still clear of the rail. It is the selection band's height as
-## well, so the bands meet and a tap has no gap between rows to fall in.
-const ROW_HEIGHT := 15.0
-## From the top of a row's band to the cap of its text.
-const ROW_AIR := 4.0
-## From the top of the title to the first row's text.
-const LIST_DROP := 30.0
+## Six rows at the most on a page: as tall as they go with the build line still clear of
+## the hint. The rows meet, so a tap has no gap to fall in.
+const ROW_HEIGHT := 20.0
+## From the heading's cap line to the first row.
+const LIST_DROP := 22.0
 ## The gauge's cells, as drawn and as tapped.
 const GAUGE_CELL := Vector2(4.0, 7.0)
 ## How long the stick is ignored after a tap: the same thumb is now on the
 ## floating stick, and a wobble in the tap is not a second move.
 const TAP_HOLD := 0.42
-## SWORD with its hit padding (scripts/ui/touch_controls.gd), measured from
-## the bottom right as the chapter select measures it.
-const SWORD_REACH := Vector2(110.0, 50.0)
-const COLUMN_WIDTH := 168.0
 
 enum Kind { GAUGE, TOGGLE, ACTION, CHOICE, PAGES }
 
@@ -410,96 +406,59 @@ func _draw() -> void:
 	var view := size if size.x > 0.0 else get_viewport_rect().size
 	if view.x <= 0.0:
 		return
-	draw_rect(Rect2(Vector2.ZERO, view), Palette.with_alpha(Palette.ink, 0.22))
-
-	var content := UiLayout.content(view)
-	var column := UiLayout.column(view, COLUMN_WIDTH)
-	var cx := column.position.x + column.size.x * 0.5
-
-	var top := content.position.y + 10.0
-	UiFont.draw_text(self, "SETTINGS", Vector2(cx, top), UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.CENTER, 0.8)
-	UiMarks.rule(self, Vector2(cx, top + UiFont.cap(UiFont.Cut.DISPLAY) + 6.0),
-		minf(column.size.x * 0.5, 54.0), Palette.with_alpha(Palette.light_soft, 0.7))
-
-	var list_top := top + LIST_DROP
+	UiPage.heading(self, view, "SETTINGS")
+	var column := UiPage.column(view)
+	var y := UiPage.top(view) + LIST_DROP
 	_row_rects.clear()
 	_gauge_rects.clear()
 	for i: int in _rows.size():
-		var y := list_top + i * ROW_HEIGHT
-		_row_rects.append(Rect2(column.position.x, y - ROW_AIR, column.size.x, ROW_HEIGHT))
-		var gauge := _draw_row(_rows[i], column, y, i == _index)
+		var rect := Rect2(0.0, y + i * ROW_HEIGHT, column.size.x, ROW_HEIGHT)
+		_row_rects.append(rect)
+		var gauge := _draw_row(_rows[i], rect, UiPage.left(view), i == _index)
 		if gauge.has_area():
 			_gauge_rects[i] = gauge
 
-	var controls := TouchControls.of(get_parent())
-	var surface := controls.get_node_or_null(^"Surface") as Control if controls else null
-	var thumbs := surface != null and surface.visible
-
-	# The build line sits low enough to reach SWORD's ring at 320 units, so
-	# with the thumbs up it slides left, just clear of SWORD's reach, rather
-	# than shortening: the person reporting a bug needs all of it.
-	var right := view.x - SWORD_REACH.x if thumbs else content.end.x
-	var build := UiFont.fit(PackedStringArray([
-		build_line(), "BUILD %d" % BuildStamp.CODE,
-	]), right - content.position.x, UiFont.Cut.MICRO)
-	var half := UiFont.width(build, UiFont.Cut.MICRO) * 0.5
-	var build_x := maxf(content.position.x + half, minf(cx, right - half))
-	UiFont.draw_text(self, build, Vector2(roundf(build_x),
-		list_top + _rows.size() * ROW_HEIGHT + 4.0), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.paper, 0.42), UiFont.Align.CENTER, 0.5)
-
-	# On the same course of stone the title screen cuts its hint into, and
-	# like its hint it moves to the rail's left end when the thumb buttons
-	# are up: SWORD covers the right end, and says BACK itself.
-	var hint := UiFont.fit(PackedStringArray([
-		"LEFT / RIGHT TO SET   ·   SWORD TO GO BACK",
-		"LEFT / RIGHT  ·  SWORD TO GO BACK",
-		"SWORD TO GO BACK",
-	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
-	UiFont.draw_text(self, hint,
-		Vector2(content.position.x if thumbs else cx, UiLayout.rail(view) + 1.0),
-		UiFont.Cut.MICRO, Palette.with_alpha(Palette.paper, 0.66),
-		UiFont.Align.LEFT if thumbs else UiFont.Align.CENTER)
+	# The person reporting a bug needs all of it, so it stands where no button does.
+	UiType.draw_text(self, build_line(), Vector2(UiPage.left(view),
+		y + _rows.size() * ROW_HEIGHT + 4.0), UiFont.Cut.MICRO,
+		UiTone.with_alpha(UiTone.dim, 0.7))
+	UiPage.hint(self, view, PackedStringArray([
+		"LEFT / RIGHT TO SET   ·   SWORD TO GO BACK", "SWORD TO GO BACK",
+	]), UiPage.thumbs_up(get_parent()), column.size.x - UiPage.INSET)
 
 
 ## Draws one row; returns its gauge's cells, grown to the row's height so a
 ## thumb need not land on a seven-unit cell, or an empty rect.
-func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect2:
-	var left := column.position.x + 12.0
-	var right := column.end.x
-	var band := Rect2(column.position.x + 4.0, y - ROW_AIR, column.size.x - 8.0, ROW_HEIGHT)
-
+func _draw_row(row: Dictionary, rect: Rect2, left: float, selected: bool) -> Rect2:
+	var right := rect.end.x - 8.0
+	var y := rect.get_center().y - UiType.cap(UiFont.Cut.TEXT) * 0.5
 	if selected:
-		draw_rect(band, Palette.with_alpha(Palette.light_soft, 0.16))
-		UiMarks.caret(self, Vector2(column.position.x - 4.0, y + 3.5), 4.0, Palette.light)
-
-	var colour := Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.7)
-	UiFont.draw_text(self, String(row["label"]), Vector2(left, y),
-		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.5)
+		UiPage.mark(self, rect)
+	UiType.draw_text(self, String(row["label"]), Vector2(left, y), UiFont.Cut.TEXT,
+		UiPage.ink(selected))
 
 	match int(row["kind"]):
 		Kind.GAUGE:
 			var wide := GAUGE_CELLS * (GAUGE_CELL.x + 1.0) - 1.0
 			var at := Vector2(right - wide - 2.0, y)
 			UiMarks.gauge(self, at, GAUGE_CELLS, GAUGE_CELL, value_of(row),
-				Palette.light_soft, selected)
-			return Rect2(at.x, y - ROW_AIR, wide, ROW_HEIGHT)
+				UiTone.text, selected)
+			return Rect2(at.x, rect.position.y, wide, ROW_HEIGHT)
 		Kind.TOGGLE:
 			var on := is_on(row)
 			_draw_word("ON" if on else "OFF", Vector2(right, y),
-				Palette.cloth if on else Palette.with_alpha(Palette.paper, 0.55))
+				UiTone.lit if on else UiTone.dim)
 		Kind.PAGES:
-			_draw_pages(column, y)
+			_draw_pages(left, rect.end.x, y)
 		Kind.CHOICE when String(row["id"]) == "gore":
 			_draw_word(Gore.word(Gore.level()), Vector2(right, y),
-				Palette.light if Gore.is_brutal() else Palette.with_alpha(Palette.paper, 0.7))
+				UiTone.lit if selected else UiTone.dim)
 		Kind.CHOICE:
 			# The choice by name; lit while it differs from the theme the
 			# title is standing in, which is the one it will be rebuilt in.
 			var waiting := _theme != GameTheme.current
 			_draw_word(String(GameTheme.CATALOGUE[_theme]["name"]), Vector2(right, y),
-				Palette.light if waiting else Palette.with_alpha(Palette.paper, 0.7))
+				UiTone.lit if waiting or selected else UiTone.dim)
 		_:
 			pass
 	return Rect2()
@@ -507,20 +466,18 @@ func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> Rect
 
 ## The pages' names, each in the middle of its half of the row, the open one
 ## lit and underlined.
-func _draw_pages(column: Rect2, y: float) -> void:
+func _draw_pages(left: float, right: float, y: float) -> void:
+	var half := (right - left) * 0.5
 	for i: int in PAGE_NAMES.size():
-		var open := i == _page
-		var x := column.position.x + column.size.x * (0.25 + 0.5 * i)
-		UiFont.draw_text(self, PAGE_NAMES[i], Vector2(x, y), UiFont.Cut.TEXT,
-			Palette.light if open else Palette.with_alpha(Palette.paper, 0.55),
-			UiFont.Align.CENTER, 0.5)
-		if open:
-			var half := UiFont.width(PAGE_NAMES[i], UiFont.Cut.TEXT) * 0.5
-			draw_rect(Rect2(roundf(x - half), y + 9.0, roundf(half * 2.0), 1.0), Palette.light)
+		var at := Vector2(left + half * i, y)
+		var wide := UiType.draw_text(self, PAGE_NAMES[i], at, UiFont.Cut.TEXT,
+			UiPage.ink(i == _page))
+		if i == _page:
+			draw_rect(Rect2(at + Vector2(0.0, 10.0), Vector2(wide, 1.0)), UiTone.mark)
 
 
 ## A row's value as a word, set against the row's right end where a gauge's
 ## last cell would be.
 func _draw_word(word: String, row_end: Vector2, tone: Color) -> void:
-	UiFont.draw_text(self, word, row_end + Vector2(-2.0, 1.0), UiFont.Cut.MICRO, tone,
-		UiFont.Align.RIGHT, 0.5)
+	UiType.draw_text(self, word, row_end + Vector2(-2.0, 1.0), UiFont.Cut.MICRO, tone,
+		UiFont.Align.RIGHT)

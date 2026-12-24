@@ -144,11 +144,11 @@ func _draw() -> void:
 	var cap := UiFont.cap(UiFont.Cut.DISPLAY)
 	if slide > 0.0:
 		# What is behind it: a dark opening, and light at the far edge.
-		draw_rect(Rect2(_at.x + half - slide + 1.0, _at.y - 2.0, slide, cap + 4.0), Palette.ink)
-		draw_rect(Rect2(_at.x + half, _at.y - 2.0, 1.0, cap + 4.0), Palette.light)
+		draw_rect(Rect2(_at.x + half - slide + 1.0, _at.y - 2.0, slide, cap + 4.0), UiTone.panel)
+		draw_rect(Rect2(_at.x + half, _at.y - 2.0, 1.0, cap + 4.0), UiTone.lit)
 	var end := Vector2(_at.x + half - slide, _at.y)
 	UiFont.draw_text(self, WITHOUT if letter_gone else WORD, end, UiFont.Cut.DISPLAY,
-		Palette.paper, UiFont.Align.RIGHT, 0.85)
+		UiTone.text, UiFont.Align.RIGHT)
 	if not is_unlucky(today):
 		return
 	if letter_gone:
@@ -164,18 +164,18 @@ func _draw_letter(from: Vector2, cap: float) -> void:
 	# It lands on its side, in quarter turns: a bitmap letter has no others.
 	var turns := 1 if t >= _fall_time() else int(t * 9.0) % 4
 	draw_set_transform(middle.round(), turns * PI * 0.5)
-	UiFont.draw_text(self, "S", Vector2(0.0, -cap * 0.5), UiFont.Cut.DISPLAY, Palette.paper,
-		UiFont.Align.CENTER, 0.85)
+	UiFont.draw_text(self, "S", Vector2(0.0, -cap * 0.5), UiFont.Cut.DISPLAY, UiTone.text,
+		UiFont.Align.CENTER)
 	draw_set_transform(Vector2.ZERO)
 
 
-## Black, on the letters, going left. Then sitting, eyes on you. Low: there are
-## eight units between the word and the lintel, and black on that is no cat.
+## Grey, on the letters, going left. Then sitting, eyes on you. Low: there are
+## eight units between the word and the top of the screen.
 func _draw_cat(right_end: Vector2) -> void:
 	var t := _cat - CAT_COMES
 	var walking := t < _walk_time()
 	var at := (right_end - Vector2(minf(t, _walk_time()) * CAT_SPEED, 0.0)).round()
-	var ink := Palette.ink
+	var ink := UiTone.line
 	if walking:
 		var step := int(t * 8.0) % 2
 		draw_rect(Rect2(at + Vector2(-5.0, -6.0), Vector2(10.0, 3.0)), ink)
@@ -194,11 +194,11 @@ func _draw_cat(right_end: Vector2) -> void:
 
 
 func _draw_face(at: Vector2, at_you: bool) -> void:
-	draw_rect(Rect2(at + Vector2(-2.5, -2.0), Vector2(5.0, 4.0)), Palette.ink)
+	draw_rect(Rect2(at + Vector2(-2.5, -2.0), Vector2(5.0, 4.0)), UiTone.line)
 	for ear: float in [-2.5, 1.5]:
-		draw_rect(Rect2(at + Vector2(ear, -3.5), Vector2(1.0, 2.0)), Palette.ink)
+		draw_rect(Rect2(at + Vector2(ear, -3.5), Vector2(1.0, 2.0)), UiTone.line)
 	if fposmod(_time, 3.1) < 0.12:
 		return
-	draw_rect(Rect2(at + Vector2(-1.5, -0.5), Vector2(1.0, 1.0)), Palette.light)
+	draw_rect(Rect2(at + Vector2(-1.5, -0.5), Vector2(1.0, 1.0)), UiTone.lit)
 	if at_you:
-		draw_rect(Rect2(at + Vector2(0.5, -0.5), Vector2(1.0, 1.0)), Palette.light)
+		draw_rect(Rect2(at + Vector2(0.5, -0.5), Vector2(1.0, 1.0)), UiTone.lit)

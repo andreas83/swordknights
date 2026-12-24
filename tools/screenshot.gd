@@ -51,6 +51,9 @@ extends SceneTree
 ## --bare leaves out every CanvasLayer in front of the world -- the HUD, its
 ## announcements, the wipe -- for a picture of the place rather than of a match.
 ##
+## --bloodless draws no blood, whatever happens: for a picture everybody may see
+## (tools/menu_pictures.sh).
+##
 ## --ramp sets another theme's ramp (a JSON file, tone name to "rrggbb";
 ## Palette.ramp_from_json()) before anything is built, which is the only time
 ## Palette allows it. --atlas puts that theme's atlas, baked from the same file
@@ -111,8 +114,6 @@ func _initialize() -> void:
 		(instance as MenuScene).benches = false
 	root.add_child(instance)
 	root.set_meta("screenshot_target", instance)
-	if _bare:
-		_hide_layers(instance)
 	if _ending:
 		(instance as CampaignGame).call_deferred("_advance")
 
@@ -126,6 +127,9 @@ func _process(delta: float) -> bool:
 	_elapsed += delta
 	_stand_at()
 	_take_the_prince()
+	if _bare:
+		# Every frame: a campaign builds its game after the first one.
+		_hide_layers(root.get_meta("screenshot_target"))
 
 	while _taken < _shot_times.size() and _elapsed >= _shot_times[_taken]:
 		_capture(_taken)
@@ -292,6 +296,9 @@ func _parse_args() -> void:
 			"--theme":
 				_theme_id = value
 				i += 2
+			"--bloodless":
+				Gore.allow(Gore.Amount.OFF)
+				i += 1
 			"--bare":
 				_bare = true
 				i += 1

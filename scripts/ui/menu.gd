@@ -1,11 +1,14 @@
 class_name MenuScene
 extends Control
-## The title screen: a gallery above a city, and a list of ways into it.
+## The title screen: the game's name, a list of ways into it, and a picture of where
+## the chosen one goes.
 ##
-## The first ten seconds should establish the place before they establish the
-## menu, so the screen is built back to front — the parallax city, a scrim, a
-## loggia of horseshoe arches across the top, the floor you are standing on —
-## and the list is set on that, not floated over it.
+## The list stands on a plain wall (UiTone) in a plain face (UiType), and the picture
+## takes the rest of the screen (MenuWall): the strip the next duel is fought on, the
+## chapter the Adventure goes on from, the worlds of the second journey side by side.
+## It used to stand in a city, and the city was all anybody saw of a game that had
+## since gone to other places. A row that is no place leaves the last picture up, in
+## less light.
 ##
 ## Navigated with up/down and confirmed with jump, so the keyboard, a gamepad
 ## and the on-screen touch controls all work without any extra plumbing. Sword
@@ -20,46 +23,44 @@ extends Control
 ## second page (ChapterSelect, DuelSelect), not on this one.
 ##
 ## A development build also asks the dev channel whether it has been
-## superseded (UpdateCheck), and if so hangs a plaque from the lintel:
+## superseded (UpdateCheck), and if so puts a red plate over the picture:
 ## UPDATE AVAILABLE · BUILD n. Tapping it hands the APK's URL to the browser,
-## which downloads it and lets Android install it over this copy. The plaque is
+## which downloads it and lets Android install it over this copy. The plate is
 ## the one thing on this screen that is only touched, never chosen with the
 ## stick, because it is not a way into the game and should not sit in the list
 ## the stick walks. A release build never asks, so never shows it.
 
 const BuildStamp := preload("res://scripts/core/build_stamp.gd")
-## Twelve, not thirteen, since WARDROBE made it seven rows: at thirteen the
-## caption under the list landed on the rail. The selection band stays 13 tall
-## and overlaps its neighbours' gaps, which is invisible with one band drawn.
-## It is the most a row gets: with more rows than fit at twelve -- DUEL VS CPU
-## once made eight -- the pitch closes up instead (_row_pitch), never below the
-## smallest that still clears a TEXT cap.
-const ROW_HEIGHT := 12.0
-const MIN_ROW_HEIGHT := 10.0
-## Between the last row and the rail's face: the caption's gap, its cap, and
-## clear stone under it.
-const CAPTION_ROOM := 14.0
-const COLUMN_WIDTH := 104.0
+## A row gets as much height as there is, up to this, and never less than the least
+## that still clears a TEXT cap. Eight rows on a phone get sixteen units, about six
+## millimetres, and the width of the list.
+const ROW_HEIGHT := 18.0
+const MIN_ROW_HEIGHT := 13.0
+## From the name's cap line to the caption, and to the first row.
+const CAPTION_DROP := 19.0
+const LIST_DROP := 28.0
+## Clear wall under the last row, and between the ways to play and the rest.
+const FOOT := 5.0
+const GROUP_GAP := 5.0
 const REPEAT_DELAY := 0.26
-## Depth of the lintel across the top, before its scalloped fringe.
-const LINTEL_HEIGHT := 9.0
+## How much light a picture is left in while the cursor is on a row that is no place.
+const DIMMED := 0.4
 const SETTINGS_ID := "settings"
 const CREDITS_ID := "credits"
 const ARMOURY_ID := "armoury"
 ## The figure editor. Like SETTINGS it is not a mode -- nothing is played there --
 ## so it is a row of this menu rather than an entry in ModeRegistry.
 const WARDROBE_SCENE := "res://scenes/wardrobe.tscn"
-## Horizontal room for the plaque's text either side of it. The touch pause and
-## mute buttons, with their hit padding, take the top-right 52 units; the same
-## is kept clear on the left so the plaque stays centred over the title.
-const PLAQUE_CLEARANCE := 56.0
-const PLAQUE_PAD := 9.0
-## How far the plaque hangs below the lintel.
-const PLAQUE_DROP := 7.0
-## The plaque's touch target reaches this far below the top of the safe area:
+## The row the ways to play end before.
+const WARDROBE_ID := "wardrobe"
+## What the touch pause and mute buttons take of the top right, with their hit padding.
+const CORNER_BUTTONS := 54.0
+## Air either side of the words on a plate over the picture.
+const PLATE_PAD := 6.0
+const PLATE_HEIGHT := 13.0
+## The update plate's touch target reaches this far below the top of the safe area:
 ## 24 of the 180 units is about 9 mm on a phone held sideways, over the usual
-## 7 mm floor for a thumb. It overlaps the top of the title, which is not
-## touchable, rather than shrinking.
+## 7 mm floor for a thumb.
 const PLAQUE_TOUCH := 24.0
 ## How long the stick is ignored after a tap on a row: the same thumb is now
 ## on the floating stick, and a wobble in the tap is not a second move.
@@ -98,13 +99,18 @@ var quit_app := Callable()
 ## cat in it (TitleWord). Today's, when empty.
 var today: Dictionary = {}
 
-@onready var _sky: ParallaxSky = $Sky/ParallaxSky
+var _wall: MenuWall
+## The pictures of each row that is a place, by the row's id.
+var _places: Dictionary = {}
+## The last of them that was up.
+var _last_place := ""
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_sky.seed_value = 0xa17e5
+	_wall = MenuWall.install(self)
 	_rows = _build_rows()
+	_places = _find_places()
 	_index = _first_enabled()
 
 	_word = TitleWord.new()
@@ -196,7 +202,7 @@ func _build_rows() -> Array[Dictionary]:
 			"enabled": bool(mode.get("available", true)),
 		})
 	out.append({
-		"id": "wardrobe",
+		"id": WARDROBE_ID,
 		"title": "WARDROBE",
 		"subtitle": "EACH PLAYER'S COLOURS",
 		"scene": WARDROBE_SCENE,
@@ -224,6 +230,30 @@ func _build_rows() -> Array[Dictionary]:
 		"enabled": true,
 	})
 	return out
+
+
+## What there is to see behind each way to play: a list of pictures (MenuPictures), one
+## for a place and several for a choice of them.
+func _find_places() -> Dictionary:
+	var worlds: Array[String] = []
+	for entry: Dictionary in Campaign.entries_of(Campaign.LONG_WAY):
+		if String(entry["file"]) != "":
+			worlds.append(String(entry["id"]))
+	return {
+		"duel": MenuPictures.strips(DuelChoice.open().strip),
+		"adventure": [_chapter_reached()] as Array[String],
+		"long_way": worlds, "endless": [MenuPictures.ENDLESS] as Array[String],
+	}
+
+
+## The chapter of The Last Light that the Adventure goes on from.
+static func _chapter_reached() -> String:
+	var journey := Campaign.journey
+	Campaign.journey = Campaign.LAST_LIGHT
+	var at := CampaignProgress.open(Campaign.save_path()).continue_index()
+	var id := String(Campaign.entry(at).get("id", ""))
+	Campaign.journey = journey
+	return id
 
 
 func rows() -> Array[Dictionary]:
@@ -429,6 +459,7 @@ func _process(delta: float) -> void:
 	_hold = maxf(0.0, _hold - delta)
 	queue_redraw()
 	_word.visible = not _page_is_up()
+	_hang()
 
 	if _page_is_up():
 		return
@@ -455,166 +486,96 @@ func _process(delta: float) -> void:
 
 ## --- drawing ----------------------------------------------------------------
 
+## What is on the wall now: the chosen row's place, or the last one in less light. The
+## settings keep it, in the theme they stand on, because that is what THEME chooses;
+## the pages that fill the screen have the wall to themselves.
+func _hang() -> void:
+	var id := String(_rows[_index]["id"]) if not _rows.is_empty() else ""
+	var is_place := _places.has(id)
+	if is_place or _last_place == "":
+		_last_place = id if is_place else String(_places.keys()[0])
+	var theme := GameTheme.current
+	var light := 1.0 if is_place else DIMMED
+	if _settings.visible:
+		theme = _settings.chosen_theme()
+		light = 1.0
+	elif _page_is_up() and not _credits.visible:
+		_wall.hang([])
+		return
+	_wall.hang(MenuWall.slices(_places[_last_place], UiPage.wall(size), light, theme))
+
+
 func _draw() -> void:
 	var view := size
-	if view.x <= 0.0:
+	if view.x <= 0.0 or _page_is_up():
 		return
-	var safe := UiLayout.safe(view)
-	var content := UiLayout.content(view)
-	var column := UiLayout.column(view, COLUMN_WIDTH)
-	var cx := column.position.x + column.size.x * 0.5
+	var top := UiPage.top(view)
+	_word.place(Vector2(UiPage.left(view)
+		+ UiFont.width(TitleWord.WORD, UiFont.Cut.DISPLAY) * 0.5, top), view.y - 4.0)
 
-	# The city is already behind us; this only stops it shouting over the type.
-	# Heaviest at the top, where the title is, and again at the foot.
-	UiMarks.wash(self, Rect2(0.0, 0.0, view.x, view.y * 0.45),
-		Palette.with_alpha(Palette.ink, 0.46), Palette.with_alpha(Palette.ink, 0.26))
-	UiMarks.wash(self, Rect2(0.0, view.y * 0.45, view.x, view.y * 0.55),
-		Palette.with_alpha(Palette.ink, 0.26), Palette.with_alpha(Palette.ink, 0.5))
+	# One caption slot, above the list, where no thumb button comes.
+	var row := _rows[_index]
+	UiType.draw_text(self, String(row["subtitle"]) if bool(row["enabled"]) else "COMING SOON",
+		Vector2(UiPage.left(view), top + CAPTION_DROP), UiFont.Cut.MICRO, UiTone.dim)
 
-	var lintel := _lintel(safe)
-	var soffit := _draw_soffit(view, lintel)
-	var rail := _draw_balustrade(view)
-
-	# The settings page is a page, not a dialogue: it keeps the scenery and
-	# replaces everything else, so the two screens read as one place. So is the
-	# first start's note.
-	if _page_is_up():
-		return
-
-	if not _offer.is_empty():
-		_draw_plaque(safe, lintel, cx)
-	_draw_version(content.position.x, lintel, cx)
-
-	var title_top := soffit + 8.0
-	_word.place(Vector2(cx, title_top), rail)
-	UiMarks.rule(self, Vector2(cx, title_top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0),
-		minf(view.x * 0.26, 76.0), Palette.with_alpha(Palette.light_soft, 0.8))
-
-	var list_top := title_top + 29.0
-	var pitch := _row_pitch(list_top, rail)
+	var column := UiPage.column(view)
+	var y := top + LIST_DROP
+	var pitch := _row_pitch(y, column.end.y - FOOT)
 	_row_rects.clear()
 	for i: int in _rows.size():
-		var y := list_top + i * pitch
-		# The selection band's top to the next row's: the whole pitch, so
-		# there is no gap between rows a tap can fall through.
-		_row_rects.append(Rect2(column.position.x, y - 3.0, column.size.x, pitch))
-		_draw_row(_rows[i], column, y, i == _index)
+		if String(_rows[i]["id"]) == WARDROBE_ID:
+			y += GROUP_GAP
+		# The whole pitch, and the whole width of the list: there is no gap between
+		# rows a tap can fall through.
+		var rect := Rect2(0.0, y, column.size.x, pitch)
+		_row_rects.append(rect)
+		_draw_row(_rows[i], rect, UiPage.left(view), i == _index)
+		y += pitch
 
-	# One caption slot, below the list, so choosing does not reflow anything.
-	var caption_y := list_top + _rows.size() * pitch + 5.0
-	if not _rows.is_empty():
-		var row := _rows[_index]
-		var caption := String(row["subtitle"])
-		if not bool(row["enabled"]):
-			caption = "COMING SOON"
-		UiFont.draw_text(self, caption, Vector2(cx, caption_y), UiFont.Cut.MICRO,
-			Palette.with_alpha(Palette.light_soft, 0.8), UiFont.Align.CENTER, 0.6)
-
-	_draw_hint(content, cx, rail)
+	_draw_plates(view)
 
 
-## The instructions, cut into the rail rather than floating above the floor.
-##
-## The on-screen stick puts a sword button over the right end of that rail, so
-## when it is up the hint moves to the left end and says less. The buttons are
-## lettered; they are the instruction at that point.
-func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
-	var surface := get_node_or_null(^"TouchControls/Surface") as Control
-	var thumbs := surface != null and surface.visible
-
-	var room := content.size.x if not thumbs else content.size.x * 0.5
-	var phrasings := PackedStringArray([
-		"UP / DOWN TO CHOOSE   ·   JUMP TO BEGIN",
-		"UP / DOWN  ·  JUMP TO BEGIN",
-		"JUMP TO BEGIN",
-	])
-	var hint := UiFont.fit(phrasings, room, UiFont.Cut.MICRO)
-
-	var at := Vector2(cx, rail + 1.0)
-	var align := UiFont.Align.CENTER
-	if thumbs:
-		at.x = content.position.x
-		align = UiFont.Align.LEFT
-	UiFont.draw_text(self, hint, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.paper, 0.66), align)
+func _draw_row(row: Dictionary, rect: Rect2, left: float, chosen: bool) -> void:
+	if chosen:
+		UiPage.mark(self, rect)
+	var ink := UiPage.ink(chosen, bool(row["enabled"]))
+	if _places.has(String(row["id"])):
+		ink = UiTone.text
+	UiType.draw_text(self, String(row["title"]), Vector2(left, rect.get_center().y
+		- UiType.cap(UiFont.Cut.TEXT) * 0.5), UiFont.Cut.TEXT, ink)
 
 
-## The y the lintel's face ends at, above its fringe. It may run under a notch —
-## it is scenery, not chrome — so it only reaches past the safe top by a little.
-func _lintel(safe: Rect2) -> float:
-	return maxf(LINTEL_HEIGHT, safe.position.y + 4.0)
+## What stands over the picture, each on a plate of the wall: the update notice and the
+## version at the top, left of the corner buttons, and the hint at the foot. The hint
+## is for a keyboard; with the thumbs up the buttons are lettered and stand there.
+func _draw_plates(view: Vector2) -> void:
+	var wall := UiPage.wall(view)
+	var safe := UiLayout.safe(view)
+	var at := Vector2(wall.position.x, safe.position.y)
+	var room := safe.end.x - CORNER_BUTTONS - at.x - PLATE_PAD * 2.0
+	_offer_rect = Rect2()
+	if not _offer.is_empty():
+		var plate := _draw_plate(at, UiType.fit(DevUpdate.offer_phrasings(int(_offer["code"])),
+			room, UiFont.Cut.MICRO), PLAQUE_TOUCH - 4.0, UiTone.mark, UiTone.lit)
+		_offer_rect = Rect2(plate.position, Vector2(plate.size.x, PLAQUE_TOUCH))
+		at.y = _offer_rect.end.y
+	_version_rect = _draw_plate(at, UiType.fit(DevUpdate.version_phrasings(BuildStamp.NAME),
+		room, UiFont.Cut.MICRO), PLATE_HEIGHT, UiTone.ground, UiTone.dim)
+	if not UiPage.thumbs_up(self):
+		var hint := UiType.fit(PackedStringArray(["UP / DOWN TO CHOOSE   ·   JUMP TO BEGIN",
+			"UP / DOWN  ·  JUMP TO BEGIN", "JUMP TO BEGIN"]),
+			safe.end.x - at.x - PLATE_PAD * 2.0, UiFont.Cut.MICRO)
+		_draw_plate(Vector2(at.x, view.y - PLATE_HEIGHT), hint, PLATE_HEIGHT, UiTone.ground,
+			UiTone.dim)
 
 
-## The underside of whatever we are standing under: a shallow lintel with a
-## fringe of pendant scallops. Returns the y it ends at.
-##
-## Shallow on purpose. An arcade deep enough to read as architecture costs
-## forty of the hundred and eighty units this screen has, and the list needs
-## them more. The foreground balustrade does the heavy lifting.
-func _draw_soffit(view: Vector2, bottom: float) -> float:
-	var ink := Palette.with_alpha(Palette.ink, 0.88)
-	draw_rect(Rect2(0.0, 0.0, view.x, bottom), ink)
-	draw_rect(Rect2(0.0, bottom - 1.0, view.x, 1.0),
-		Palette.with_alpha(Palette.light_warm, 0.45))
-
-	var step := 10.0
-	var x := roundf(fposmod(view.x * 0.5, step) - step)
-	while x < view.x:
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(x, bottom), Vector2(x + step * 0.5, bottom),
-			Vector2(x + step * 0.25, bottom + 4.0),
-		]), ink)
-		x += step
-	return bottom + 4.0
-
-
-## The update notice: a plaque hung from the lintel, over the scallops and
-## clear of the title.
-##
-## Hung from the architecture rather than floated as a toast, so it reads as
-## part of the place and not as an interruption; in the lintel's own ink, so
-## it is quiet, with the one bright line of type on the screen apart from the
-## selected row, so it is still found. It sits at the top centre because that
-## is the only spot on this screen that is neither the list nor a touch button,
-## and the only one wide enough for the whole phrase at 320 units.
-func _draw_plaque(safe: Rect2, lintel: float, cx: float) -> void:
-	var room := safe.size.x - PLAQUE_CLEARANCE * 2.0 - PLAQUE_PAD * 2.0
-	var label := UiFont.fit(DevUpdate.offer_phrasings(int(_offer["code"])), room,
-		UiFont.Cut.MICRO)
-	var wide := UiFont.width(label, UiFont.Cut.MICRO)
-	var plate := Rect2(roundf(cx - wide * 0.5 - PLAQUE_PAD), 0.0,
-		roundf(wide + PLAQUE_PAD * 2.0), lintel + PLAQUE_DROP)
-
-	var edge := Palette.with_alpha(Palette.light_warm, 0.55)
-	draw_rect(plate, Palette.with_alpha(Palette.ink, 0.94))
-	draw_rect(Rect2(plate.position.x, plate.end.y - 1.0, plate.size.x, 1.0), edge)
-	draw_rect(Rect2(plate.position.x, lintel - 1.0, 1.0, plate.end.y - lintel), edge)
-	draw_rect(Rect2(plate.end.x - 1.0, lintel - 1.0, 1.0, plate.end.y - lintel), edge)
-
-	var text_y := plate.end.y - 3.0 - UiFont.cap(UiFont.Cut.MICRO)
-	UiFont.draw_text(self, label, Vector2(cx, text_y), UiFont.Cut.MICRO,
-		Palette.light, UiFont.Align.CENTER, 0.6)
-	var mark_y := text_y + UiFont.cap(UiFont.Cut.MICRO) * 0.5
-	for x: float in [plate.position.x + 4.5, plate.end.x - 4.5]:
-		UiMarks.lozenge(self, Vector2(x, mark_y), 2.0,
-			Palette.with_alpha(Palette.light, 0.7))
-
-	_offer_rect = Rect2(plate.position.x - 4.0, 0.0, plate.size.x + 8.0,
-		maxf(plate.end.y + 8.0, safe.position.y + PLAQUE_TOUCH))
-
-
-## Which version this is, cut small into the left end of the lintel: the one stretch of
-## the screen no button, row or plaque ever covers. The rest of it (build, commit) is on
-## the settings page.
-func _draw_version(left: float, lintel: float, cx: float) -> void:
-	var end := cx if _offer.is_empty() else _offer_rect.position.x
-	var label := UiFont.fit(DevUpdate.version_phrasings(BuildStamp.NAME), end - left - 4.0,
-		UiFont.Cut.MICRO)
-	var cap := UiFont.cap(UiFont.Cut.MICRO)
-	var at := Vector2(left, lintel - 2.0 - cap)
-	_version_rect = Rect2(at, Vector2(UiFont.width(label, UiFont.Cut.MICRO), cap))
-	UiFont.draw_text(self, label, at, UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.paper, 0.66))
+func _draw_plate(at: Vector2, words: String, tall: float, ground: Color, ink: Color) -> Rect2:
+	var plate := Rect2(at, Vector2(UiType.width(words, UiFont.Cut.MICRO) + PLATE_PAD * 2.0,
+		tall))
+	draw_rect(plate, ground)
+	UiType.draw_text(self, words, plate.position + Vector2(PLATE_PAD,
+		(tall - UiType.cap(UiFont.Cut.MICRO)) * 0.5), UiFont.Cut.MICRO, ink)
+	return plate
 
 
 ## Where the version was last drawn; no area until it has been.
@@ -622,36 +583,7 @@ func version_rect() -> Rect2:
 	return _version_rect
 
 
-## The terrace rail you are standing behind (UiMarks.balustrade). The nearest
-## plane in the picture and the only piece of foreground occlusion on this
-## screen — which, per the art direction, is worth more than any amount of
-## ornament. Returns the y of the rail's face, where the hint line is cut.
-func _draw_balustrade(view: Vector2) -> float:
-	return UiMarks.balustrade(self, view)
-
-
-func _draw_row(row: Dictionary, column: Rect2, y: float, selected: bool) -> void:
-	var enabled := bool(row["enabled"])
-	var label := String(row["title"])
-
-	if selected:
-		var pulse := 0.17 + sin(_time * 3.4) * 0.05
-		draw_rect(Rect2(column.position.x, y - 3.0, column.size.x, 13.0),
-			Palette.with_alpha(Palette.light_soft, pulse))
-		UiMarks.caret(self, Vector2(column.position.x - 6.0, y + 3.5), 4.0, Palette.light)
-		UiMarks.lozenge(self, Vector2(column.end.x - 4.0, y + 3.5), 3.0,
-			Palette.with_alpha(Palette.light, 0.8))
-
-	var colour := Palette.with_alpha(Palette.paper, 0.28)
-	if enabled:
-		colour = Palette.paper if selected else Palette.with_alpha(Palette.paper, 0.74)
-	UiFont.draw_text(self, label, Vector2(column.position.x + 12.0, y),
-		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.7 if enabled else 0.3)
-
-
-## As many rows as fit at ROW_HEIGHT, closing up when there are more: the
-## caption under the list has to stay clear of the rail it sits above.
-func _row_pitch(list_top: float, rail: float) -> float:
-	var room := rail - CAPTION_ROOM - list_top
-	var pitch := floorf(room / maxf(1.0, float(_rows.size())))
+## As much height as the rows can have between `from` and `to`.
+func _row_pitch(from: float, to: float) -> float:
+	var pitch := floorf((to - from - GROUP_GAP) / maxf(1.0, _rows.size()))
 	return clampf(pitch, MIN_ROW_HEIGHT, ROW_HEIGHT)
