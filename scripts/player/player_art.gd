@@ -83,10 +83,10 @@ const SWOOSHES: Array[Player.State] = [Player.State.ATTACK, Player.State.AIR_SLA
 const AFTER_A_STROKE: Array[Player.State] = [
 	Player.State.IDLE, Player.State.WALK, Player.State.RUN, Player.State.CROUCH,
 ]
-## How much of the stroke hangs in the air behind the blade, in seconds, and in how many
-## pieces it is drawn.
+## How much of the stroke hangs in the air behind the blade, in seconds, and how finely
+## it is posed.
 const TRAIL := 0.075
-const TRAIL_STEPS := 20
+const TRAIL_STEP := TRAIL / 20.0
 ## Less of an arc than this is a splinter and not a trail.
 const SWOOSH_LEAST := 0.03
 ## The camera stands a little above him, so what turns past his near side is drawn lower.
@@ -118,6 +118,8 @@ var _time: float = 0.0
 var _impulse: float = 0.0 ## Signed: negative squashes, positive stretches.
 var _impulse_t: float = 1.0
 var _flash: float = 0.0 ## How white the figure burns after a hit.
+var _arc := PackedVector2Array() ## Hilt and point, a pair a step, of the stroke `_arc_of`.
+var _arc_of := Vector3i.ZERO
 ## Whether this airborne spell began as a running jump, so an acrobatic figure
 ## flips through it (Acrobatics). Cosmetic, like the squash spring.
 var _flipping := false
@@ -349,47 +351,63 @@ func _sword_line(pose: Dictionary, angle: float) -> PackedVector2Array:
 
 
 ## What the blade has just been through, behind the figure: the last TRAIL of the stroke,
-## posed and rigged again a fraction of a frame at a time. A trail joined from the points
-## the frames happened to land on was a slab with two corners, because a cut is over in
-## four of them; this one is the arc, whatever the frame rate.
+## posed and rigged a fraction of a frame at a time. A trail joined from the points the
+## frames happened to land on was a slab with two corners, because a cut is over in four of
+## them; this one is the arc, whatever the frame rate.
+##
+## The arc is kept while the stroke lasts and only its new end is posed, four or five steps
+## a frame: posing all of it every time cost a millisecond, and this runs on phones.
 func _draw_swoosh() -> void:
 	if _player == null or not _player.moves.armed() or not _player.state in SWOOSHES:
 		return
-	var state := _player.state
 	var now := _player.state_time
 	var start := StrokePoses.LIVE_FROM * Tuning.ATTACK_TIME * 0.8
 	var from := maxf(start, now - TRAIL)
 	var to := minf(now, StrokePoses.LIVE_TO * Tuning.ATTACK_TIME)
 	if to - from < SWOOSH_LEAST:
 		return
+	var which := Vector3i(_player.strokes.count, _player.state * 100
+		+ _player.strokes.shown(_player.state), _player.facing)
+	if which != _arc_of or _arc.size() * 0.5 * TRAIL_STEP > to - start + TRAIL_STEP * 2.0:
+		_arc_of = which
+		_arc.clear()
+	while start + _arc.size() * 0.5 * TRAIL_STEP <= to:
+		_arc.append_array(_sword_at(start + _arc.size() * 0.5 * TRAIL_STEP))
 	# It thins as it dies, or the last of it is a wedge standing beside the blade.
-	var left := minf(1.0, (to - from) / (TRAIL * 0.7))
+	var left := minf(1.0, pow((to - from) / (TRAIL * 0.8), 2.0))
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
-	var needle := _player.strokes.shown(state) in StrokePoses.POINTS
-	for i: int in TRAIL_STEPS + 1:
-		var fresh := float(i) / TRAIL_STEPS
-		var t := lerpf(from, to, fresh)
-		var pose := _stroke_pose(state, t)
-		_rig(pose)
-		var line := _sword_line(pose, float(pose["blade"]) + float(pose["spin"]))
+	@warning_ignore("integer_division")
+	var steps := _arc.size() / 2
+	for i: int in range(ceili((from - start) / TRAIL_STEP), steps + 1):
+		var t := minf(start + i * TRAIL_STEP, to)
+		var line := _sword_at(to) if i == steps else _arc.slice(i * 2, i * 2 + 2)
+		var fresh := clampf((t - from) / (to - from), 0.0, 1.0)
 		var moved := -_player.velocity * (now - t)
 		outer.append(line[1] + moved)
 		inner.append(line[1] + moved
 			- (line[1] - line[0]) * lerpf(0.08, 0.72, fresh * fresh) * left)
-	if needle:
+	if _player.strokes.shown(_player.state) in StrokePoses.POINTS:
 		_straighten(outer, inner)
 	costume.draw_swoosh(self, outer, inner)
+
+
+## Hilt and point of the sword `t` seconds into the stroke he is in. Leaves the rig there.
+func _sword_at(t: float) -> PackedVector2Array:
+	var pose := _stroke_pose(_player.state, t)
+	_rig(pose)
+	return _sword_line(pose, float(pose["blade"]) + float(pose["spin"]))
 
 
 ## A thrust goes along its own blade, so what it leaves is no band but a line drawn out
 ## behind the point, as long as the way the point has come.
 func _straighten(outer: PackedVector2Array, inner: PackedVector2Array) -> void:
-	var point := outer[TRAIL_STEPS]
-	var way := (point - inner[TRAIL_STEPS]).normalized()
+	var last := outer.size() - 1
+	var point := outer[last]
+	var way := (point - inner[last]).normalized()
 	var come := maxf(0.0, (point - outer[0]).dot(way))
-	for i: int in TRAIL_STEPS + 1:
-		var fresh := float(i) / TRAIL_STEPS
+	for i: int in last + 1:
+		var fresh := float(i) / last
 		var at := point - way * come * (1.0 - fresh)
 		var half := way.orthogonal() * 1.3 * sin(fresh * PI * 0.8)
 		outer[i] = at + half
