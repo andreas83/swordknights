@@ -156,13 +156,16 @@ func _walk(at: Vector2, to: float) -> int:
 	return (RIGHT if off > 0.0 else LEFT) | (PlayerInput.BIT_WALK if absf(off) < 14.0 else 0)
 
 
-## The arc that gets from `here` to `there`: the one from a stand before the one from a run.
+## The arc that gets from `here` to `there`: the one from a stand before the one from a run,
+## unless it is as far as a jump goes. There the one from a stand is the proof's to the pixel,
+## and nobody's thumb is.
 func _how(here: Vector2i, there: Vector2i) -> Dictionary:
 	var side := signi(there.x - here.x)
 	var sides: Array[int] = [side, -side]
 	if side == 0:
 		sides = [0, 1, -1]
-	for run: bool in [false, true]:
+	var far := absi(there.x - here.x) > Tuning.gap_tiles()
+	for run: bool in ([true, false] if far else [false, true]):
 		for way: int in sides:
 			for jump: bool in [false, true]:
 				for part: int in (2 if run and jump and way != 0 else 1):
