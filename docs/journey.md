@@ -45,6 +45,8 @@ on through the next mirror. On the Moon you choose: kick him home to Earth, or l
 orbit. Both endings are kept in `Deeds`. At blood OFF and STANDARD, where heads stay on,
 he is already a head when the journey starts, and nothing bleeds.
 
+Eight more ideas, a picture each and none of them decided, are in [`world-drafts.md`](world-drafts.md).
+
 ## What each world must own
 
 A world that shares one of these with another is not finished.
