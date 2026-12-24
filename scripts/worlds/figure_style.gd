@@ -9,6 +9,11 @@ extends RefCounted
 ## the same book.
 
 enum Hat { NONE, CONE, STRAW, BUBBLE, RABBIT }
+## What a blade leaves in the air: a white shape with a line round it, a stroke of a
+## brush that ran dry, or nothing but its outline.
+enum Trail { INKED, BRUSHED, LINED }
+
+const BRUSH_HAIRS := 7
 
 var ink := Color.BLACK
 ## The line round every part, in world units; 0 for none.
@@ -33,6 +38,7 @@ var robe := false
 var pack := false
 ## Width of the sword at the hilt.
 var blade := 2.6
+var trail := Trail.INKED
 
 
 ## A limb or a trunk: the line, the shade, and the lit side over it.
@@ -155,3 +161,40 @@ func draw_robe(on: CanvasItem, shoulder: Vector2, hip: Vector2, hem_y: float, sp
 		hem + Vector2(-spread + minf(drag, 0.0), 0.0),
 		hip + Vector2(-half * 0.9, 0.0),
 	]), body.lerp(Color.WHITE, white))
+
+
+## What a stroke leaves (Costume.draw_swoosh()): the point's way through the air and the
+## part of the blade behind it, oldest first.
+func draw_swoosh(on: CanvasItem, outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	var last := outer.size() - 1
+	match trail:
+		Trail.INKED:
+			var edge := outer.duplicate()
+			for i: int in range(last, -1, -1):
+				edge.append(inner[i])
+			on.draw_polyline(edge, ink, casing * 1.8)
+			Costume.ribbon(on, outer, inner, Color.WHITE, 1.0)
+			# Speed, as it is drawn on paper: a few lines inside the shape, along it.
+			var line := PackedVector2Array()
+			for i: int in range(int(last * 0.5), last + 1):
+				line.append(outer[i].lerp(inner[i], 0.55))
+			on.draw_polyline(line, ink, 0.5)
+		Trail.BRUSHED:
+			for hair: int in BRUSH_HAIRS:
+				var across := float(hair) / BRUSH_HAIRS
+				# The outer hairs carry the most ink and so get furthest.
+				var from := int(last * across * 0.55)
+				for i: int in range(from, last):
+					# Dry, it skips.
+					if (i * 7 + hair * 5) % 11 < hair - 2:
+						continue
+					on.draw_line(outer[i].lerp(inner[i], across),
+						outer[i + 1].lerp(inner[i + 1], across),
+						Color(ink, 0.8 - across * 0.5), 0.35 + 0.95 * float(i) / last)
+		Trail.LINED:
+			on.draw_polyline(outer, ink, 2.0)
+			on.draw_polyline(outer, body, 0.9)
+			for i: int in range(3, last, 3):
+				var in_front := outer[i].lerp(inner[i], 0.8)
+				on.draw_line(outer[i], in_front, ink, 1.4)
+				on.draw_line(outer[i], in_front, body, 0.5)

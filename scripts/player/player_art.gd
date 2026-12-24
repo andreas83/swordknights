@@ -76,6 +76,24 @@ const SQUASH_DECAY := 11.0
 const SQUASH_RING := 26.0
 const FLASH_TIME := 0.14 ## How long a hit burns the whole figure white.
 
+## --- strokes ---------------------------------------------------------------
+
+const SWOOSHES: Array[Player.State] = [Player.State.ATTACK, Player.State.AIR_SLASH]
+## The states the end of a stroke is still seen in, on the way back to the guard.
+const AFTER_A_STROKE: Array[Player.State] = [
+	Player.State.IDLE, Player.State.WALK, Player.State.RUN, Player.State.CROUCH,
+]
+## How much of the stroke hangs in the air behind the blade, in seconds, and in how many
+## pieces it is drawn.
+const TRAIL := 0.075
+const TRAIL_STEPS := 20
+## Less of an arc than this is a splinter and not a trail.
+const SWOOSH_LEAST := 0.03
+## The camera stands a little above him, so what turns past his near side is drawn lower.
+const NEAR_SIDE := 0.3
+## The last line above the floor a blade is drawn to.
+const FLOOR_LINE := -0.4
+
 ## Where the blade's point is this frame, in this node's local space, and how
 ## hot the swing is. PlayerFx reads these for the trail, so the trail cannot
 ## drift away from the sword it is following.
@@ -234,7 +252,12 @@ func _draw() -> void:
 	if _skip_frame():
 		return
 
-	var pose := _blend.apply(_player.state if _player != null else -1, _posture())
+	var pose := _posture()
+	if _player == null:
+		pose = _blend.apply(-1, pose)
+	else:
+		pose = _blend.apply(_player.state, pose, _player.strokes.count, true)
+	_draw_swoosh()
 	_rig(pose)
 
 	if _grounded():
@@ -295,16 +318,82 @@ func _draw_weapon(pose: Dictionary) -> void:
 		blade_hot = 0.0
 		return
 	var sword: Swords = _player.sword if _player != null else null
-	var length: float = float(pose["blade_len"]) * (sword.length if sword != null else 1.0)
-	var dir := Vector2(cos(angle) * _f, sin(angle))
+	var line := _sword_line(pose, angle)
+	var hilt := line[0]
+	var tip := line[1]
+	var length := hilt.distance_to(tip)
+	var dir := (tip - hilt) / length
 	var side := Vector2(-dir.y, dir.x)
-	var hilt := _hand_front + dir * 1.2
-	var tip := hilt + dir * length
 	blade_tip = tip
 	if not costume.draw_blade(self, hilt, dir, length, blade_hot > 0.0, furious):
 		_draw_steel(hilt, tip, dir, side)
 	if sword != null:
 		SwordArt.draw(self, sword.id, hilt, dir, length)
+
+
+## Hilt and point of the sword in the hand of the rig as it stands. A body turning about
+## its own height (`yaw`) shortens it, and so does the floor, for a stroke that says so.
+func _sword_line(pose: Dictionary, angle: float) -> PackedVector2Array:
+	var sword: Swords = _player.sword if _player != null else null
+	var length: float = float(pose["blade_len"]) * (sword.length if sword != null else 1.0)
+	var yaw := float(pose["yaw"])
+	var dir := Vector2(cos(angle) * _f * cos(yaw),
+		sin(angle) - sin(yaw) * cos(angle) * NEAR_SIDE)
+	var hilt := _hand_front + dir.normalized() * 1.2
+	var tip := hilt + dir * length
+	if float(pose["skim"]) > 0.0 and tip.y > FLOOR_LINE and dir.y > 0.0:
+		tip = hilt + dir * maxf((FLOOR_LINE - hilt.y) / dir.y, 3.0)
+	if hilt.distance_squared_to(tip) < 4.0:
+		tip = hilt + dir.normalized() * 2.0
+	return PackedVector2Array([hilt, tip])
+
+
+## What the blade has just been through, behind the figure: the last TRAIL of the stroke,
+## posed and rigged again a fraction of a frame at a time. A trail joined from the points
+## the frames happened to land on was a slab with two corners, because a cut is over in
+## four of them; this one is the arc, whatever the frame rate.
+func _draw_swoosh() -> void:
+	if _player == null or not _player.moves.armed() or not _player.state in SWOOSHES:
+		return
+	var state := _player.state
+	var now := _player.state_time
+	var start := StrokePoses.LIVE_FROM * Tuning.ATTACK_TIME * 0.8
+	var from := maxf(start, now - TRAIL)
+	var to := minf(now, StrokePoses.LIVE_TO * Tuning.ATTACK_TIME)
+	if to - from < SWOOSH_LEAST:
+		return
+	# It thins as it dies, or the last of it is a wedge standing beside the blade.
+	var left := minf(1.0, (to - from) / (TRAIL * 0.7))
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var needle := _player.strokes.shown(state) in StrokePoses.POINTS
+	for i: int in TRAIL_STEPS + 1:
+		var fresh := float(i) / TRAIL_STEPS
+		var t := lerpf(from, to, fresh)
+		var pose := _stroke_pose(state, t)
+		_rig(pose)
+		var line := _sword_line(pose, float(pose["blade"]) + float(pose["spin"]))
+		var moved := -_player.velocity * (now - t)
+		outer.append(line[1] + moved)
+		inner.append(line[1] + moved
+			- (line[1] - line[0]) * lerpf(0.08, 0.72, fresh * fresh) * left)
+	if needle:
+		_straighten(outer, inner)
+	costume.draw_swoosh(self, outer, inner)
+
+
+## A thrust goes along its own blade, so what it leaves is no band but a line drawn out
+## behind the point, as long as the way the point has come.
+func _straighten(outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	var point := outer[TRAIL_STEPS]
+	var way := (point - inner[TRAIL_STEPS]).normalized()
+	var come := maxf(0.0, (point - outer[0]).dot(way))
+	for i: int in TRAIL_STEPS + 1:
+		var fresh := float(i) / TRAIL_STEPS
+		var at := point - way * come * (1.0 - fresh)
+		var half := way.orthogonal() * 1.3 * sin(fresh * PI * 0.8)
+		outer[i] = at + half
+		inner[i] = at - half
 
 
 func _draw_steel(hilt: Vector2, tip: Vector2, dir: Vector2, side: Vector2) -> void:
@@ -362,6 +451,8 @@ func _rig(pose: Dictionary) -> void:
 	_head = _place(float(pose["head_push"]), shoulder_y - HEAD_HH * 0.85, lean, 1.15, tilt)
 
 	_rig_limbs(pose, squash, tilt, lean)
+	_shift_hips(float(pose["hips"]))
+	_turn_round(float(pose["yaw"]))
 	Acrobatics.turn(self, float(pose["spin"]))
 
 
@@ -379,6 +470,30 @@ func _rig_limbs(pose: Dictionary, squash: float, tilt: float, lean: float) -> vo
 
 	_hand_front = _hand(float(pose["arm_a"]), float(pose["arm_a_len"]), squash)
 	_hand_back = _hand(float(pose["arm_b"]), float(pose["arm_b_len"]), squash)
+
+
+## The weight carried over one foot or the other: the hips lead a lunge and hang back in a
+## wind-up, and the legs and the small of the back go with them.
+func _shift_hips(by: float) -> void:
+	if is_zero_approx(by):
+		return
+	_hip.x += by * _f
+	_waist.x += by * 0.7 * _f
+	_chest.x += by * 0.25 * _f
+	_knee_front.x += by * 0.5 * _f
+	_knee_back.x += by * 0.5 * _f
+
+
+## The whole rig turned about its own height, as a dancer turns: seen from the side that is
+## every point drawn in towards the middle and out again on the other side.
+func _turn_round(yaw: float) -> void:
+	if is_zero_approx(yaw):
+		return
+	for field: StringName in Acrobatics.RIG_POINTS:
+		var at: Vector2 = get(field)
+		var off := (at.x - _waist.x) * cos(yaw)
+		var deep := -(at.x - _waist.x) * _f * sin(yaw) * NEAR_SIDE * 0.4
+		set(field, Vector2(_waist.x + off, at.y + deep))
 
 
 func _hand(angle: float, length: float, squash: float) -> Vector2:
@@ -434,6 +549,9 @@ func _pose(over: Dictionary) -> Dictionary:
 		"blade_len": 9.0,
 		"blade_hot": 0.0,   # the gleam along the edge, during a swing
 		"spin": 0.0,        # a flip: the whole body turned about the waist
+		"yaw": 0.0,         # a pirouette: the whole body turned about its height
+		"hips": 0.0,        # the weight: hips forward of the feet, or behind them
+		"skim": 0.0,        # above zero, the blade stops at the floor
 	}
 	for key: String in over:
 		p[key] = over[key]
@@ -441,12 +559,36 @@ func _pose(over: Dictionary) -> Dictionary:
 
 
 func _posture() -> Dictionary:
+	var state := _player.state
+	if state == Player.State.ATTACK or state == Player.State.AIR_SLASH:
+		return _stroke_pose(state, _player.state_time)
 	var pose := _state_pose()
+	if state in AFTER_A_STROKE and _idling():
+		pose = StrokePoses.over(pose, _player.strokes.kind, _player.strokes.clock,
+			state == Player.State.IDLE)
 	# --- the duel's moves --- an empty hand: no blade, the hand open.
 	if not _player.moves.armed():
 		pose = MovePoses.unarmed(pose)
-	return Acrobatics.flourish(pose, _player.state, _player.state_time,
+	return Acrobatics.flourish(pose, state, _player.state_time,
 		_player.velocity.y, _flipping)
+
+
+## Whether he is only standing there: a bit of business has his arms to itself.
+func _idling() -> bool:
+	return idle_art == null or idle_art.bit == IdleArt.Bit.NONE
+
+
+## The stroke he is in the middle of, `t` seconds into it. The wheel is the one the whole
+## body turns with, and only while it is in the air.
+func _stroke_pose(state: Player.State, t: float) -> Dictionary:
+	var kind := _player.strokes.shown(state)
+	var stroke := StrokePoses.at(kind, t)
+	if state == Player.State.ATTACK and kind in StrokePoses.AIR:
+		stroke = StrokePoses.landed(stroke, t)
+	var pose := _pose(stroke)
+	if state == Player.State.AIR_SLASH and kind == StrokePoses.Kind.AIR_WHEEL:
+		pose = Acrobatics.flourish(pose, state, t, _player.velocity.y, _flipping)
+	return pose if _player.moves.armed() else MovePoses.unarmed(pose)
 
 
 func _state_pose() -> Dictionary:
@@ -472,10 +614,6 @@ func _state_pose() -> Dictionary:
 			return _mantle(t)
 		Player.State.LADDER:
 			return _ladder(t)
-		Player.State.ATTACK:
-			return _pose(SwordPoses.attack(t))
-		Player.State.AIR_SLASH:
-			return _pose(SwordPoses.air_slash(t))
 		Player.State.PLUNGE:
 			return _pose(SwordPoses.plunge())
 		Player.State.PLUNGE_LAND:

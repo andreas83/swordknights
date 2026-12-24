@@ -75,5 +75,9 @@ func draw_blade(art: PlayerArt, hilt: Vector2, dir: Vector2, length: float, hot:
 	return true
 
 
+func draw_swoosh(art: PlayerArt, outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	style.draw_swoosh(art, outer, inner)
+
+
 static func _white(art: PlayerArt) -> float:
 	return art._flash * 0.85

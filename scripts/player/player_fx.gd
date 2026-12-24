@@ -173,13 +173,14 @@ func _step_scuffs(delta: float) -> void:
 		randf_range(0.2, 0.32), 1.0, Kind.SCUFF)
 
 
-## The sword trail is a ribbon through the blade tip's recent positions. The
-## tip comes from the art node, which already computes it for the swing, so the
-## trail and the blade can never disagree.
+## The plunge's trail, a ribbon through the blade tip's recent positions; a
+## stroke's is its own arc and PlayerArt's (_draw_swoosh()). The tip comes from
+## the art node, which already computes it, so the trail and the blade can never
+## disagree.
 func _step_trail(delta: float) -> void:
 	if _player == null:
 		return
-	if _player.is_striking() and _art != null and _art.blade_hot > 0.0:
+	if _player.is_plunging() and _art != null and _art.blade_hot > 0.0:
 		_trail.append(_art.to_global(_art.blade_tip))
 		while _trail.size() > TRAIL_POINTS:
 			_trail.remove_at(0)

@@ -60,6 +60,8 @@ var input: PlayerInput = LocalInput.new()
 var sword := Swords.new()
 var moves := PrinceMoves.new(self) ## --- the duel's moves (prince_moves.gd) ---
 var hands := PrinceHands.new(self) ## --- ledges and ladders (prince_hands.gd) ---
+## Which stroke a swing is drawn as; nothing here reads it (prince_strokes.gd).
+var strokes := PrinceStrokes.new(self)
 
 var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
@@ -121,6 +123,7 @@ func respawn(at: Vector2) -> void:
 	_fell = false
 	_set_crouched(false)
 	moves.rearm() # --- the duel's moves --- a respawn always gives the sword back
+	strokes.forget()
 
 
 ## Somewhere else, standing, with what he had: hearts, grace, and the sword back
@@ -274,6 +277,7 @@ func _physics_process(delta: float) -> void:
 	if input.just_pressed_attack:
 		_attack_buffer = Tuning.ATTACK_BUFFER
 	moves.step(delta) # --- the duel's moves ---
+	strokes.step(delta)
 
 	# One-way platforms are a separate physics layer, so dropping through is
 	# simply ignoring that layer for a moment.
@@ -894,6 +898,7 @@ func _enter(next: State) -> void:
 		_rise_time = 0.0
 	if next == State.PARRY:
 		_riposte = false
+	strokes.entering(next)
 	state = next
 	state_time = 0.0
 

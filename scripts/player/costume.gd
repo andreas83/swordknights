@@ -71,6 +71,28 @@ func draw_blade(_art: PlayerArt, _hilt: Vector2, _dir: Vector2, _length: float,
 	return false
 
 
+## What a stroke leaves in the air: `outer` is where the point has been and `inner` what of
+## the blade behind it still shows, oldest first, coming to nothing at the old end.
+func draw_swoosh(art: PlayerArt, outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	ribbon(art, outer, inner, Palette.with_alpha(Palette.light_soft, 0.45), 1.0)
+	ribbon(art, outer, inner, Palette.with_alpha(Palette.paper, 0.85), 0.4)
+
+
+## The band between two lines, or the `share` of it nearest `outer`, a piece at a time:
+## whole it could cross itself, which the renderer refuses.
+static func ribbon(on: CanvasItem, outer: PackedVector2Array, inner: PackedVector2Array,
+		tone: Color, share: float) -> void:
+	for i: int in outer.size() - 1:
+		var a := outer[i]
+		var b := outer[i + 1]
+		var c := b.lerp(inner[i + 1], share)
+		var d := a.lerp(inner[i], share)
+		for piece: PackedVector2Array in [PackedVector2Array([a, b, c]),
+				PackedVector2Array([a, c, d])]:
+			if absf((piece[1] - piece[0]).cross(piece[2] - piece[0])) > 0.02:
+				on.draw_colored_polygon(piece, tone)
+
+
 ## One arm, shoulder to `hand`; `back` is the far one.
 func draw_arm(_art: PlayerArt, _hand: Vector2, _back: bool) -> void:
 	pass

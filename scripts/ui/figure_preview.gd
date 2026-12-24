@@ -22,8 +22,12 @@ const LOOP: Array[Array] = [
 	[&"jump", 0.4],
 	[&"fall", 0.5],
 	[&"land", 0.35],
-	[&"attack", 0.75],
+	[&"attack", 1.2],
 	[&"hang", 1.4],
+]
+
+const PHRASE: Array[StrokePoses.Kind] = [
+	StrokePoses.Kind.CUT, StrokePoses.Kind.BACKHAND, StrokePoses.Kind.TURN,
 ]
 
 ## Which way the mannequin faces. The wardrobe turns it toward the list, which
@@ -113,7 +117,14 @@ func _posture() -> Dictionary:
 		&"land":
 			return _land()
 		&"attack":
-			return _pose(SwordPoses.attack(fmod(pose_time, Tuning.ATTACK_TIME * 2.5)))
+			return _phrase(pose_time)
 		&"hang":
 			return _hang()
 	return _idle()
+
+
+## Three strokes and the guard: what a press, and a press, and a press looks like.
+func _phrase(t: float) -> Dictionary:
+	var each := Tuning.ATTACK_TIME
+	var i := mini(int(t / each), PHRASE.size() - 1)
+	return _pose(StrokePoses.at(PHRASE[i], t - each * i))
