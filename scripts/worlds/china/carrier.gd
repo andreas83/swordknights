@@ -54,6 +54,8 @@ func build_plank() -> void:
 	box.size = Vector2(span, THICK)
 	shape.shape = box
 	shape.position = box.size * 0.5
+	# Coming back up empty it meets nobody's head.
+	shape.one_way_collision = true
 	_plank.add_child(shape)
 	add_child(_plank)
 	_settle()
@@ -77,10 +79,12 @@ func travel(to: Vector2, contact: Contact) -> void:
 	if by.y > 0.0:
 		top_left = to
 		_settle()
-	if aboard:
-		contact.carried.call(by)
-	for foe: Foe in riders:
-		foe.move_and_collide(by)
+	# Along and then down: a slant into the plank he stands on would stop at the touch.
+	for part: Vector2 in [Vector2(by.x, 0.0), Vector2(0.0, by.y)]:
+		if aboard:
+			contact.carried.call(part)
+		for foe: Foe in riders:
+			foe.move_and_collide(part)
 	if by.y <= 0.0:
 		top_left = to
 		_settle()

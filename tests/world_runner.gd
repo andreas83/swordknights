@@ -12,6 +12,7 @@ extends PlayerInput
 
 const TILE := 16.0
 const NEAR := 46.0
+const ROUTE := preload("res://tests/route_reader.gd")
 
 var game: Game
 ## Leaves everybody alive who does not stand in the way.
@@ -21,12 +22,23 @@ var _before := 0
 var _hold := 0
 var _stuck := 0
 var _last := Vector2.ZERO
+## Where to go in a level that is climbed (route_reader.gd), or null for one that is run
+## through from left to right.
+var _route: RefCounted
 
 
 static func drive(for_game: Game) -> PlayerInput:
 	var made: PlayerInput = (load("res://tests/world_runner.gd") as GDScript).new()
 	made.set(&"game", for_game)
+	made.set(&"_route", ROUTE.new(for_game) if _is_climbed(for_game.level) else null)
 	return made
+
+
+static func _is_climbed(level: Level) -> bool:
+	for mark: Dictionary in level.data.entities:
+		if String(mark["kind"]) == "stem":
+			return true
+	return level.data.directive("checkpoints").size() > 0
 
 
 func poll() -> void:
@@ -49,6 +61,8 @@ func _think() -> int:
 		_hold -= 1
 		if _over_a_monk():
 			return BIT_DOWN | BIT_ATTACK
+		if _route != null:
+			return _route.in_the_air(him.position, him.velocity)
 		if _hold <= 0 and _is_over_the_last_of_it(him.position):
 			return BIT_LEFT if him.velocity.x > 4.0 else 0
 		return BIT_RIGHT | (BIT_JUMP if _hold > 0 else 0)
@@ -60,6 +74,12 @@ func _think() -> int:
 	if ride >= 0:
 		_stuck = 0
 		return ride
+	if _under_a_lurker(him.position):
+		return 0
+	if _route != null:
+		var way: int = _route.on_the_ground(him.position)
+		if way >= 0:
+			return way
 	var ahead := him.position + Vector2(7.0, 0.0)
 	# At the very lip: the widest gap takes all of the floor there is.
 	var over := _drop(him.position + Vector2(1.0, 0.0))
@@ -118,6 +138,8 @@ func _fight(foe: Foe) -> int:
 		return 0
 	if foe.global_position.y < him.position.y - 14.0:
 		return 0
+	if gap > 12.0 and _drop(him.position + Vector2(signf(off) * 9.0, 0.0)):
+		return 0
 	if gap < him.sword.reach - 2.0:
 		return BIT_ATTACK
 	return toward | (BIT_WALK if gap < 24.0 else 0)
@@ -159,6 +181,19 @@ func _wind_at(at: Vector2) -> bool:
 	for node: Node in game.entities().get_children():
 		var gust := node as Gust
 		if gust != null and gust.air == Gust.Air.BLOW and gust.area().has_point(at):
+			return true
+	return false
+
+
+## Leaves are coming down in front of him: he stops, and lets what is up there land.
+func _under_a_lurker(at: Vector2) -> bool:
+	for node: Node in game.get_tree().get_nodes_in_group(Foe.GROUP):
+		var lurker := node as Lurker
+		if lurker == null or lurker.level != game.level:
+			continue
+		var off := lurker.global_position.x - at.x
+		if lurker.hang in [Lurker.Hang.TELL, Lurker.Hang.FALL] and absf(off) < 70.0 \
+				and absf(off) > 14.0:
 			return true
 	return false
 

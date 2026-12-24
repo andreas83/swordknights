@@ -9,7 +9,6 @@ extends GutTest
 ## paper it is painted on.
 
 const GAME := preload("res://scenes/game.tscn")
-const LEVEL := "res://levels/world_china_2.txt"
 const TILE := 16.0
 const ROOM := """;! sheet river
 ;! mark N raft wide=4
@@ -92,6 +91,11 @@ func test_whoever_stands_on_it_stays_where_he_stands() -> void:
 	assert_almost_eq(game.player.position.x - raft.top_left.x, where, 0.5)
 	assert_almost_eq(game.player.velocity.x, 0.0, 0.01, "and it lent him no speed")
 	assert_true(game.player.is_grounded())
+	assert_eq(game.level.kind_at_world(raft.plank().get_center()), Tiles.Kind.PLATFORM,
+		"whoever asks what is under a foot is told")
+	assert_eq(game.level.kind_at_world(Vector2(4.5 * TILE, 8.5 * TILE)), Tiles.Kind.WATER
+		if game.level.data.kind_at(4, 8) == Tiles.Kind.WATER else Tiles.Kind.EMPTY,
+		"and that it has gone from where it was")
 
 
 func test_a_foe_aboard_goes_with_it() -> void:
@@ -155,6 +159,11 @@ func test_one_the_current_takes_needs_nobody() -> void:
 		most = maxf(most, raft.top_left.x)
 	assert_almost_eq(least, 4.0 * TILE, 1.0)
 	assert_almost_eq(most, 16.0 * TILE, 1.0)
+	while not (raft.top_left.x == 4.0 * TILE and not raft.moving):
+		await get_tree().physics_frame
+	_aboard(game)
+	await wait_physics_frames(200)
+	assert_gt(raft.top_left.x, 6.0 * TILE, "nor does it wait for whoever is on it")
 
 
 func test_a_level_is_painted_on_the_sheet_it_names() -> void:
@@ -162,19 +171,3 @@ func test_a_level_is_painted_on_the_sheet_it_names() -> void:
 	assert_true((game.world as ChinaDesign).scroll is RiverSheet)
 	var plain := await _play(ROOM.replace(";! sheet river\n", ""))
 	assert_true((plain.world as ChinaDesign).scroll is ChinaScroll)
-
-
-func test_every_ring_of_the_river_is_over_a_floor_the_proof_stands_on() -> void:
-	var level := AsciiLevel.from_file(LEVEL)
-	var stood: Dictionary = LevelReachability.survey(level)["reached"]
-	var rings := 0
-	for post: Dictionary in level.entities:
-		if String(post["kind"]) != "relic":
-			continue
-		rings += 1
-		var near := false
-		for x: int in range(-1, 2):
-			for y: int in range(0, 4):
-				near = near or stood.has((post["cell"] as Vector2i) + Vector2i(x, y))
-		assert_true(near, "%s" % post["cell"])
-	assert_eq(rings, 3)

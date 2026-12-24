@@ -86,6 +86,8 @@ static func kinds() -> Dictionary:
 		"monk": Monk,
 		"gust": Gust,
 		"raft": Raft,
+		"stem": BendingStem,
+		"lurker": Lurker,
 		"astronaut": Astronaut,
 	}
 	out.merge(_for_tests)

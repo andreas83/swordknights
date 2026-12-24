@@ -39,6 +39,8 @@ static func of(level: AsciiLevel) -> ChinaSheet:
 	match words[0] if words.size() == 1 else "":
 		"river":
 			return RiverSheet.new()
+		"bamboo":
+			return BambooSheet.new()
 	return ChinaScroll.new()
 
 

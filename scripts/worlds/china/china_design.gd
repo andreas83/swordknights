@@ -78,6 +78,8 @@ func foe_art(foe: Foe) -> FoeArt:
 		style.body_shade = Palette.light_warm
 		style.robe = true
 		art = MonkArt.new()
+	elif foe is Lurker:
+		art = LurkerArt.new()
 	art.style = style
 	return art
 
@@ -85,6 +87,8 @@ func foe_art(foe: Foe) -> FoeArt:
 func dress_prop(node: Node) -> void:
 	if node is CrumblingStone:
 		RopeBridge.over(node as CrumblingStone)
+	elif node is BendingStem:
+		(node as BendingStem).ribbon = scroll.accent
 	elif node is Gust:
 		gusts.append(node as Gust)
 	elif node is Torch or node is Relic:
