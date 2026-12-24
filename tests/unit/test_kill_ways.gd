@@ -186,7 +186,7 @@ func test_a_kick_rocks_and_does_not_spend_it() -> void:
 	assert_true(_game.ways.is_furious())
 
 
-func test_every_foe_that_kneels_can_be_finished_and_two_do_not() -> void:
+func test_every_foe_can_be_finished_but_the_goose_and_who_fights_in_parts() -> void:
 	await _play()
 	var standing: Array[String] = []
 	for kind: String in EntityRegistry.kinds():
@@ -200,7 +200,7 @@ func test_every_foe_that_kneels_can_be_finished_and_two_do_not() -> void:
 			var there := _bring(kind)
 			assert_true(there.finish(there.position.x - 5.0), kind)
 	standing.sort()
-	assert_eq(standing, ["eclipse", "goose"] as Array[String])
+	assert_eq(standing, ["eclipse", "goose", "master"] as Array[String])
 
 
 func test_the_goose_is_not_part_of_it() -> void:
