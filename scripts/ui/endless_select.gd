@@ -21,7 +21,7 @@ const GAP := 1.0
 
 ## Test seams, set before _ready: where the records are kept, what playing does
 ## (`play.call(place)`), and what going back does.
-var record_path := ""
+var store_path := ""
 var play := Callable()
 var leave := Callable()
 
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_index = EndlessPlace.index_of(EndlessPlace.chosen)
 	for at: int in EndlessPlace.count():
 		_open.append(1.0 if at == _index else 0.0)
-		_records.append(EndlessRecord.open(record_path, EndlessPlace.at(at)["id"]))
+		_records.append(EndlessRecord.open(store_path, EndlessPlace.at(at)["id"]))
 	get_viewport().size_changed.connect(queue_redraw)
 
 

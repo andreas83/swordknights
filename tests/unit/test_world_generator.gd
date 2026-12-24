@@ -72,14 +72,29 @@ func test_every_page_is_proved() -> void:
 			assert_eq(PROVER.fault(level), "", page)
 
 
-func test_a_page_has_what_it_is_about_and_more_of_it_deeper() -> void:
+## Easy ones, where little else would bring it.
+func test_a_page_always_has_what_it_is_about() -> void:
 	for page: String in PAGES:
-		var levels := _levels(page)
-		var kinds := _kinds(levels[0])
-		assert_true(kinds.has(ABOUT[page]), "%s has a %s" % [page, ABOUT[page]])
-		var beats := WorldGenerator.grammar(page).beats()
-		assert_true(beats.any(func(beat: Dictionary) -> bool: return float(beat["from"]) > 0.2),
-			"%s keeps something for later" % page)
+		for seed_value: int in 8:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var written := WorldGenerator.grammar(page).compose(rng, 90, 0.0, 1)
+			assert_true(written.cells.values().any(func(words: String) -> bool:
+				return words.begins_with(ABOUT[page])), "%s %d has a %s"
+				% [page, seed_value, ABOUT[page]])
+
+
+func test_a_page_keeps_something_for_later() -> void:
+	for page: String in PAGES:
+		var beats := WorldGenerator.grammar(page)
+		var late := beats.beats().filter(func(beat: Dictionary) -> bool:
+			return float(beat["from"]) > WorldGenerator.START)
+		assert_gt(late.size(), 0, page)
+		for i: int in 40:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = i
+			assert_false(late.any(func(beat: Dictionary) -> bool:
+				return beat["id"] == beats.choose(rng, 0.1)), "%s: not at the start" % page)
 
 
 func test_nobody_stands_in_a_wall_and_nothing_hangs_in_the_air() -> void:

@@ -27,6 +27,7 @@ const ROUTES := {
 	"res://scenes/campaign_game.tscn": "test_back_is_pause_in_a_chapter",
 	"res://scenes/generated_game.tscn": "test_back_is_pause_in_endless_and_leaves_a_failed_ruin",
 	"res://scenes/chapter_select.tscn": "test_the_pages_go_back_one_page",
+	"res://scenes/endless_select.tscn": "test_the_pages_go_back_one_page",
 	"res://scenes/duel_select.tscn": "test_the_pages_go_back_one_page",
 	"res://scenes/wardrobe.tscn": "test_the_pages_go_back_one_page",
 	"res://scenes/duel_match.tscn": "test_back_is_pause_in_a_duel_on_one_device",
@@ -100,7 +101,7 @@ func test_the_title_screen_closes_settings_then_quits() -> void:
 
 func test_the_pages_go_back_one_page() -> void:
 	for path: String in ["res://scenes/chapter_select.tscn", "res://scenes/duel_select.tscn",
-			"res://scenes/wardrobe.tscn"]:
+			"res://scenes/wardrobe.tscn", "res://scenes/endless_select.tscn"]:
 		_left = 0
 		var page := (load(path) as PackedScene).instantiate()
 		page.set("store_path", _store)

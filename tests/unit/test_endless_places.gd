@@ -26,7 +26,7 @@ func after_each() -> void:
 
 func _page() -> EndlessSelect:
 	var page := SELECT.instantiate() as EndlessSelect
-	page.record_path = _path
+	page.store_path = _path
 	page.play = func(place: StringName) -> void: _played.append(place)
 	page.leave = func() -> void: _left += 1
 	add_child_autofree(page)

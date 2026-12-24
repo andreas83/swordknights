@@ -3,7 +3,8 @@ extends GutTest
 ## first column to the way out (tests/world_runner.gd): the proof says there is a way, and
 ## this that somebody with two thumbs has it, guards and all.
 ##
-## One level of every page here, and `ENDLESS_LEVELS=5` in the environment plays five.
+## It takes as long as playing does, so here it is the one page of each world with the most to
+## work in it; `ENDLESS_LEVELS=5` in the environment plays five levels of every page.
 
 const DeathWatch := preload("res://tests/death_watch.gd")
 const RUNNER := preload("res://tests/world_runner.gd")
@@ -45,16 +46,18 @@ func _finishes(place: StringName, page: String, seed_value: int, depth: int) -> 
 	GameTheme.reset()
 
 
-func _play(place: StringName) -> void:
-	var levels := maxi(1, OS.get_environment("ENDLESS_LEVELS").to_int())
+func _play(place: StringName, page: int) -> void:
+	var levels := OS.get_environment("ENDLESS_LEVELS").to_int()
+	if levels <= 0:
+		await _finishes(place, WorldGenerator.PLACES[place][page], 400, 1 + page)
 	for i: int in levels:
 		for at: int in 3:
 			await _finishes(place, WorldGenerator.PLACES[place][at], 400 + i, 1 + at + i * 3)
 
 
 func test_china_is_finished() -> void:
-	await _play(&"china")
+	await _play(&"china", 2)
 
 
 func test_the_comic_is_finished() -> void:
-	await _play(&"comic")
+	await _play(&"comic", 1)
