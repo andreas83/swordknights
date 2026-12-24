@@ -29,9 +29,9 @@ const COLUMN_WIDTH := 120.0
 const TAP_HOLD := 0.42
 const ORDER: Array[Gore.Amount] = [Gore.Amount.BRUTAL, Gore.Amount.STANDARD, Gore.Amount.OFF]
 const CAPTIONS := {
-	Gore.Amount.BRUTAL: "NOBODY LEAVES IN ONE PIECE",
-	Gore.Amount.STANDARD: "THEY BLEED, BUT THEY KEEP THEIR LIMBS",
-	Gore.Amount.OFF: "THEY LIE DOWN AND STAY THERE",
+	Gore.Amount.BRUTAL: "BLOOD AND SEVERED LIMBS",
+	Gore.Amount.STANDARD: "BLOOD, NO SEVERED LIMBS",
+	Gore.Amount.OFF: "NO BLOOD",
 }
 
 var _index := 0
@@ -133,8 +133,8 @@ func _draw() -> void:
 	var y := top + UiFont.cap(UiFont.Cut.DISPLAY) + 7.0
 	UiMarks.rule(self, Vector2(cx, y), 54.0, Palette.with_alpha(Palette.light_soft, 0.8))
 	y += 10.0
-	var warning := "PEOPLE COME APART IN THIS GAME." if grown \
-		else "THE SWORDS IN THIS GAME ARE SHARP."
+	var warning := "THIS GAME SHOWS GRAPHIC VIOLENCE." if grown \
+		else "THIS GAME SHOWS VIOLENCE."
 	UiFont.draw_text(self, warning, Vector2(cx, y), UiFont.Cut.TEXT, Palette.paper,
 		UiFont.Align.CENTER, 0.7)
 
@@ -165,7 +165,7 @@ func _draw_hint(content: Rect2, cx: float, rail: float) -> void:
 	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
 	var thumbs := surface != null and surface.visible
 	var hint := UiFont.fit(PackedStringArray([
-		"YOU CAN CHANGE YOUR MIND UNDER SETTINGS.",
+		"THIS CAN BE CHANGED UNDER SETTINGS.",
 		"ALSO UNDER SETTINGS",
 	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)
 	UiFont.draw_text(self, hint, Vector2(content.position.x if thumbs else cx, rail + 1.0),

@@ -99,7 +99,7 @@ func on_kill(foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
 
 
 func geralds_lines() -> Array[String]:
-	return ["IT IS VERY QUIET HERE.", "I TRIED BOWING.", "YOU GO. I WILL ROLL."]
+	return ["IT IS QUIET HERE.", "THIS IS NOT MY HOME.", "I GO ON. FOLLOW ME."]
 
 
 func _process(delta: float) -> void:

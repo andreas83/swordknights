@@ -67,9 +67,9 @@ static var skins: Array[Dictionary]:
 const HATS: Array[Dictionary] = [
 	{"id": "none", "name": "NONE"},
 	{"id": "guard", "name": "GERALD'S", "deed": Deeds.GERALD_HOME,
-		"says": ["THE FRONT IS AT THE BACK", "BACK TO FRONT"]},
+		"says": ["A GUARD'S HELMET", "A HELMET"]},
 	{"id": "goose", "name": "THE GOOSE", "deed": Deeds.GOOSE,
-		"says": ["IT CHOSE YOU", "IT CHOSE YOU"]},
+		"says": ["WON IN ENDLESS", "FROM ENDLESS"]},
 ]
 
 ## The keys a look is saved under, in the order the editor lists them.
