@@ -126,10 +126,13 @@ func close_test() -> void:
 		)
 	_expected = 0
 	_deaths.clear()
-	# What the city holds against the prince is for one test and not the next.
-	for grudge: String in [DoveGrudge.PATH, Strike.PATH, Obituaries.PATH, Purse.PATH]:
-		if FileAccess.file_exists(UserData.at(grudge)):
-			DirAccess.remove_absolute(UserData.at(grudge))
+	# What the city holds against the prince, and what he has found out, is for one test and
+	# not the next: a goose killed in the bestiary gave the wardrobe page a row of hats.
+	for left: String in [
+		DoveGrudge.PATH, Strike.PATH, Obituaries.PATH, Purse.PATH, Deeds.PATH,
+	]:
+		if FileAccess.file_exists(UserData.at(left)):
+			DirAccess.remove_absolute(UserData.at(left))
 	GameAudio.honks = false
 	if Realm.current != Realm.EARTH:
 		Realm.leave()

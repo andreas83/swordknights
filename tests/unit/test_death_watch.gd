@@ -153,3 +153,10 @@ func test_a_standalone_test_that_plays_a_game_counts_its_deaths() -> void:
 	assert_gt(playing, 0, "found the standalone tests that play a Game")
 	assert_eq(blind, [] as Array[String],
 		"these play a Game without counting deaths, and the respawn hides them")
+
+
+func test_a_deed_done_in_one_test_is_not_done_in_the_next() -> void:
+	Deeds.record(Deeds.GOOSE)
+	assert_true(Deeds.has(Deeds.GOOSE))
+	_probe.close_test()
+	assert_false(Deeds.has(Deeds.GOOSE))
