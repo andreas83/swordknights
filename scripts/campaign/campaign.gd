@@ -46,11 +46,18 @@ extends RefCounted
 ## things more: `design`, the world it is drawn as (Worlds), and `year`, which
 ## the select says where The Last Light says the hour. It is open from the start,
 ## every chapter of it, and it has no dawn: its last door leads back.
+##
+## A world of it may be as long as a journey, and then it is one: PARTS lists what it is
+## played in, `journey` is the world's id while its parts are chosen and played, and
+## outer() leads back out. Its records stand in the second journey's save, and its first
+## part has the world's own id, so whoever cleared the world when it was one level has
+## cleared the first part of it.
 
 const LAST_LIGHT := &"last_light"
 const LONG_WAY := &"long_way"
 const TITLES := {LAST_LIGHT: "The Last Light", LONG_WAY: "The Long Way Home"}
 const LONG_WAY_PATH := "user://long_way_home.cfg"
+const NUMERALS: Array[String] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
 ## The card after the last entry.
 const ENDING := {"title": "Dawn", "epigraph": "The sun remembers"}
@@ -83,6 +90,7 @@ static var selected := 0
 static var resume := false
 
 static var _for_tests: Array[Dictionary] = []
+static var _parts_for_tests: Dictionary = {}
 
 
 ## Every entry, in the order they are played. One line each.
@@ -97,6 +105,8 @@ static func entries_of(which: StringName) -> Array[Dictionary]:
 		return _for_tests.duplicate(true)
 	if which == LONG_WAY:
 		return _worlds()
+	if which != LAST_LIGHT:
+		return parts_of(which)
 	return [
 		_entry("sun_terrace", "I", "The Sun Terrace", "The last hour of light",
 			"afternoon", "res://levels/level_01.txt"),
@@ -129,6 +139,44 @@ static func _worlds() -> Array[Dictionary]:
 	]
 
 
+## What world `id` is played in, in order; empty for one that is a single level.
+static func parts_of(id: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var parts: Array = _parts_for_tests.get(id, _parts().get(id, []))
+	if parts.is_empty():
+		return out
+	var year := ""
+	for world: Dictionary in _worlds():
+		if StringName(world["id"]) == id:
+			year = String(world["year"])
+	for part: Array in parts:
+		var at := out.size()
+		var made := _world(String(id) if at == 0 else "%s_%d" % [id, at + 1],
+			NUMERALS[at], part[0], part[1], year, part[2])
+		made["design"] = id
+		out.append(made)
+	return out
+
+
+## The worlds of more than one level: title, epigraph and level of each part.
+static func _parts() -> Dictionary:
+	return {}
+
+
+## Which journey entry `index` leads into instead of being played: a world of several
+## parts. &"" for everything else.
+static func opens(index: int) -> StringName:
+	if journey != LONG_WAY:
+		return &""
+	var id := StringName(entry(index).get("id", ""))
+	return id if not parts_of(id).is_empty() else &""
+
+
+## The journey the one chosen now is a world of; &"" for the two on the title screen.
+static func outer() -> StringName:
+	return &"" if journey in [LAST_LIGHT, LONG_WAY] else LONG_WAY
+
+
 static func _world(id: String, numeral: String, title: String, epigraph: String,
 		year: String, file: String = "") -> Dictionary:
 	var out := _entry(id, numeral, title, epigraph, "afternoon", file)
@@ -143,6 +191,9 @@ static func is_last_light() -> bool:
 
 ## The journey's name, which the chapter select is headed with.
 static func title() -> String:
+	for world: Dictionary in _worlds():
+		if StringName(world["id"]) == journey:
+			return String(world["title"])
 	return String(TITLES[journey])
 
 
@@ -201,8 +252,14 @@ static func use_for_test(list: Array[Dictionary]) -> void:
 	resume = false
 
 
+## Test seam: gives worlds parts, `{id: [[title, epigraph, file], ...]}`, until reset().
+static func use_parts_for_test(parts: Dictionary) -> void:
+	_parts_for_tests = parts
+
+
 static func reset() -> void:
 	_for_tests.clear()
+	_parts_for_tests = {}
 	journey = LAST_LIGHT
 	selected = 0
 	resume = false

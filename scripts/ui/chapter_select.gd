@@ -25,6 +25,9 @@ extends Control
 ## walk too where there is only one; jump plays, sword or pause go back to the title
 ## screen. A tap on a picture chooses it, a tap on the chosen one plays it, and so for
 ## the two ways in. The narrow pictures are as wide as a thumb and four times as tall.
+##
+## A world of several parts (Campaign.opens()) is opened instead of played, and its parts
+## hang here in its place; back leads out to the worlds, with the cursor on it.
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const CAMPAIGN_SCENE := "res://scenes/campaign_game.tscn"
@@ -75,10 +78,18 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wall = MenuWall.install(self)
 	_progress = CampaignProgress.open(store_path)
-	_index = _progress.continue_index()
-	for at: int in Campaign.count():
-		_open.append(1.0 if at == _index else 0.0)
+	_turn_to(_progress.continue_index())
 	get_viewport().size_changed.connect(queue_redraw)
+
+
+## Puts the cursor on entry `at` of the journey chosen now, its picture open at once.
+func _turn_to(at: int) -> void:
+	_index = at
+	_from_torch = true
+	_open.clear()
+	for entry: int in Campaign.count():
+		_open.append(1.0 if entry == at else 0.0)
+	queue_redraw()
 
 
 ## --- the model the page shows -----------------------------------------------
@@ -117,7 +128,7 @@ func value_of(at: int) -> String:
 		return "TO COME"
 	if not _progress.is_unlocked(at):
 		return "LOCKED"
-	var record := _progress.record_of(String(Campaign.entry(at)["id"]))
+	var record := _progress.standing_of(at)
 	if not bool(record["cleared"]):
 		return "NEW"
 	return format_time(float(record["best_time"]))
@@ -144,8 +155,11 @@ func _standing(at: int) -> PackedStringArray:
 		return PackedStringArray([
 			"CLEAR %s TO OPEN IT" % before, "CLEAR %s FIRST" % before, "LOCKED",
 		])
-	var record := _progress.record_of(String(Campaign.entry(at)["id"]))
+	var record := _progress.standing_of(at)
 	if not bool(record["cleared"]):
+		if Campaign.opens(at) != &"":
+			return PackedStringArray(["%d OF %d PARTS CLEARED" % [_progress.parts_cleared(at),
+				Campaign.parts_of(Campaign.opens(at)).size()]])
 		return PackedStringArray(["NOT YET CLEARED"])
 	var relics := "%d/%d" % [int(record["relics"]), int(record["relics_total"])]
 	var secrets := "%d/%d" % [int(record["secrets"]), int(record["secrets_total"])]
@@ -189,9 +203,14 @@ func confirm() -> void:
 	if not is_open(_index):
 		GameAudio.cue("ui_back")
 		return
+	GameAudio.cue("ui_confirm")
+	if Campaign.opens(_index) != &"":
+		# A world of several parts: the same page, one step further in.
+		Campaign.journey = Campaign.opens(_index)
+		_turn_to(_progress.continue_index())
+		return
 	Campaign.selected = _index
 	Campaign.resume = is_resuming()
-	GameAudio.cue("ui_confirm")
 	if play.is_valid():
 		play.call(_index)
 	else:
@@ -200,6 +219,13 @@ func confirm() -> void:
 
 func back() -> void:
 	GameAudio.cue("ui_back")
+	if Campaign.outer() != &"":
+		var world := Campaign.journey
+		Campaign.journey = Campaign.outer()
+		for at: int in Campaign.count():
+			if StringName(Campaign.entry(at)["id"]) == world:
+				_turn_to(at)
+		return
 	if leave.is_valid():
 		leave.call()
 	else:
@@ -264,7 +290,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	# A place that cannot be played is jumped on for the back sound and nothing
 	# else, so JUMP says nothing over it.
-	TouchControls.label(self, "PLAY" if is_open(_index) else "", "BACK")
+	var jump := "OPEN" if Campaign.opens(_index) != &"" else "PLAY"
+	TouchControls.label(self, jump if is_open(_index) else "", "BACK")
 
 	var along := signi(int(signf(Input.get_axis("move_left", "move_right"))))
 	var down := signi(int(signf(Input.get_axis("move_up", "move_down"))))
@@ -387,7 +414,7 @@ func _draw_label(at: int, rect: Rect2) -> void:
 	if not is_open(at):
 		if Campaign.is_built(at):
 			_draw_lock(foot)
-	elif _progress.is_cleared(String(Campaign.entry(at)["id"])):
+	elif bool(_progress.standing_of(at)["cleared"]):
 		_draw_tick(foot)
 
 
