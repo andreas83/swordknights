@@ -5,7 +5,7 @@ extends GutTest
 ## never bought anything; each of the others gives something and takes something; coins
 ## leave the purse once and only for what is got; a purse from before keeps all of it; no
 ## sword changes a frame of how he moves; each does what its card says in a real game; and
-## with every one of them the chapters of the second journey are still finished.
+## with every one of them the worlds of the Adventure are still finished.
 
 const GAME := preload("res://scenes/game.tscn")
 const Runner := preload("res://tests/world_runner.gd")

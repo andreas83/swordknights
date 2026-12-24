@@ -91,8 +91,7 @@ func _catalogue() -> Array[Dictionary]:
 		{"name": "menu_update", "scene": "res://scenes/menu.tscn", "pose": "update"},
 		# The rows with another place on the wall, and one with none.
 		{"name": "menu_adventure", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 1},
-		{"name": "menu_second", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 2},
-		{"name": "menu_endless", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 3},
+		{"name": "menu_endless", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 2},
 		{"name": "menu_credits", "scene": "res://scenes/menu.tscn", "pose": "row", "row": -1},
 		{"name": "settings", "scene": "res://scenes/menu.tscn", "pose": "settings"},
 		{"name": "settings_game", "scene": "res://scenes/menu.tscn", "pose": "settings",
@@ -149,15 +148,15 @@ func _catalogue() -> Array[Dictionary]:
 			"pose": "", "torch": true},
 		{"name": "chapters_closed", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": 4},
-		# The second journey, on each of its worlds.
+		# The Adventure's worlds.
 		{"name": "worlds", "scene": "res://scenes/chapter_select.tscn", "pose": "",
 			"journey": Campaign.LONG_WAY},
 		{"name": "worlds_china", "scene": "res://scenes/chapter_select.tscn",
-			"pose": "row", "row": 1, "thumbs": true, "journey": Campaign.LONG_WAY},
+			"pose": "row", "row": 2, "thumbs": true, "journey": Campaign.LONG_WAY},
 		{"name": "worlds_moon", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": -1, "journey": Campaign.LONG_WAY},
 		{"name": "worlds_lake", "scene": "res://scenes/chapter_select.tscn",
-			"pose": "row", "row": 3, "journey": Campaign.LONG_WAY},
+			"pose": "row", "row": 4, "journey": Campaign.LONG_WAY},
 		{"name": "parts_china", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": 2, "thumbs": true, "journey": &"china"},
 	]

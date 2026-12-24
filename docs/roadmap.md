@@ -105,7 +105,7 @@ atlas's copy had three tones the real one had never heard of. They read
 
 ## Phase 1 — themes
 
-*Next: a second journey through seven worlds, each with a whole design of its own and
+*Next: a journey through more worlds, each with a whole design of its own and
 like a game from another year ([`journey.md`](journey.md)): days 15 to 48 of
 [`fortnight.md`](fortnight.md). Where this page differs, that plan holds: a level
 names its design, and there is no Forest theme; forest, mountain and lake are the

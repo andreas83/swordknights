@@ -5,7 +5,7 @@ extends Control
 ##
 ## The list stands on a plain wall (UiTone) in a plain face (UiType), and the picture
 ## takes the rest of the screen (MenuWall): the strip the next duel is fought on, the
-## chapter the Adventure goes on from, the worlds of the second journey side by side.
+## worlds of the Adventure side by side.
 ## It used to stand in a city, and the city was all anybody saw of a game that had
 ## since gone to other places. A row that is no place leaves the last picture up, in
 ## less light.
@@ -198,7 +198,6 @@ func _build_rows() -> Array[Dictionary]:
 			"title": String(mode["title"]).to_upper(),
 			"subtitle": String(mode["subtitle"]).to_upper(),
 			"scene": String(mode["scene"]),
-			"journey": mode.get("journey", Campaign.LAST_LIGHT),
 			"enabled": bool(mode.get("available", true)),
 		})
 	out.append({
@@ -241,19 +240,8 @@ func _find_places() -> Dictionary:
 			worlds.append(String(entry["id"]))
 	return {
 		"duel": MenuPictures.strips(DuelChoice.open().strip),
-		"adventure": [_chapter_reached()] as Array[String],
-		"long_way": worlds, "endless": [MenuPictures.ENDLESS] as Array[String],
+		"adventure": worlds, "endless": [MenuPictures.ENDLESS] as Array[String],
 	}
-
-
-## The chapter of The Last Light that the Adventure goes on from.
-static func _chapter_reached() -> String:
-	var journey := Campaign.journey
-	Campaign.journey = Campaign.LAST_LIGHT
-	var at := CampaignProgress.open(Campaign.save_path()).continue_index()
-	var id := String(Campaign.entry(at).get("id", ""))
-	Campaign.journey = journey
-	return id
 
 
 func rows() -> Array[Dictionary]:
@@ -309,7 +297,8 @@ func confirm() -> void:
 	var scene := String(row["scene"])
 	if ResourceLoader.exists(scene):
 		GameAudio.cue("ui_confirm")
-		Campaign.journey = row.get("journey", Campaign.LAST_LIGHT)
+		# The Adventure opens on its worlds, wherever the last chapter was left.
+		Campaign.journey = Campaign.LONG_WAY
 		get_tree().change_scene_to_file(scene)
 	else:
 		GameAudio.cue("ui_back")

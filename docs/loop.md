@@ -99,7 +99,7 @@ the page between two ruins. Three are offered, one is taken, or none.
   were posted within 40 pixels of each other, and four within 96. "Heads explode" was built
   as a burst that wounds whoever stands beside the dead, and taken out again: it would never
   have hit anybody. The same goes for "a body knocks over whoever it lands on". Both need
-  ruins with foes in company, or a world of the second journey.
+  ruins with foes in company, or a world after The Last Light.
 - Endless has no foe that shoots, so half of Biting Parry waits for one.
 - The offer is drawn from the first seed and the depth. What he holds is passed over, so
   the same seed with the same choices is the same descent.

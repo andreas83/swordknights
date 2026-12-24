@@ -1,11 +1,12 @@
 class_name CampaignProgress
 extends RefCounted
-## What the player has done in The Last Light, persisted to user://progress.cfg.
+## What the player has done in the Adventure, persisted: The Last Light to
+## user://progress.cfg, the other worlds to user://long_way_home.cfg (Campaign.path_of()).
 ##
 ## How many entries are open, and for each one played: cleared or not, the
 ## best time, and the most relics and secrets found in one run, with the
-## totals they were out of. Entries unlock in Campaign's order, one clear at a
-## time; a restart or a death changes none of that, only a clear does.
+## totals they were out of. The Last Light's entries unlock in Campaign's order, one clear
+## at a time; a restart or a death changes none of that, only a clear does.
 ##
 ## And the run in progress: the last torch reached in an entry not yet left
 ## by its door, so that CONTINUE picks a chapter up where the player was
@@ -15,10 +16,22 @@ extends RefCounted
 ## proves. A clear forgets it, and so does starting the entry from its own
 ## row or from RESTART CHAPTER: those are new runs (CampaignGame).
 ##
+## ## Two files, one journey
+##
+## The Last Light had a title-screen row and a file of its own before it became the first
+## world of the journey, and it keeps the file. So the page of worlds reads two: the
+## progress of either file asks the other for what stands there (_keeping()). A progress
+## at any other path, a test's, holds everything itself.
+##
+## Which entry was played last is in the journey's file, whichever world it was in, so that
+## CONTINUE finds the world as well as the chapter. A save from before that was kept is
+## read for what it shows: a run left at a torch, then a world somebody has begun.
+##
 ## ## The file
 ##
 ##     [campaign]
 ##     unlocked=2
+##     last="aqueduct"
 ##
 ##     [sun_terrace]
 ##     cleared=true
@@ -54,6 +67,12 @@ var _records: Dictionary = {}
 ## id -> {cell: Vector2i, latched: PackedStringArray, time: float}: the last
 ## torch reached in a run not yet finished.
 var _torches: Dictionary = {}
+## The id of the entry played last; only the journey's file has one.
+var _last := ""
+## Whether there is a file here that could not be read.
+var _unreadable := false
+## The progress in the other of the two files, once it has been asked for.
+var _other: CampaignProgress
 
 
 ## The saved progress at `at`, or a fresh campaign if nothing there is usable.
@@ -69,9 +88,15 @@ func load_from_disk() -> bool:
 	_unlocked = 1
 	_records.clear()
 	_torches.clear()
+	_last = ""
+	_other = null
 	var file := ConfigFile.new()
-	if file.load(path) != OK:
+	_unreadable = file.load(path) != OK
+	if _unreadable:
+		_unreadable = FileAccess.file_exists(path)
 		return false
+	var last: Variant = file.get_value(META, "last", "")
+	_last = last if typeof(last) == TYPE_STRING else ""
 	_unlocked = maxi(1, _int(file.get_value(META, "unlocked", 1), 1))
 	# Every section and not only the entries of the journey chosen now: a world's parts
 	# stand in one file with the worlds, and what is not read here is lost at save().
@@ -97,15 +122,18 @@ func load_from_disk() -> bool:
 					else PackedStringArray(),
 				"time": maxf(0.0, _time(file.get_value(id, "torch_time", 0.0))),
 			}
-	for index: int in Campaign.count():
-		if is_cleared(String(Campaign.entry(index)["id"])):
-			_unlocked = maxi(_unlocked, index + 2)
+	if Campaign.is_last_light():
+		for index: int in Campaign.count():
+			if is_cleared(String(Campaign.entry(index)["id"])):
+				_unlocked = maxi(_unlocked, index + 2)
 	return true
 
 
 func save() -> Error:
 	var file := ConfigFile.new()
 	file.set_value(META, "unlocked", _unlocked)
+	if _last != "":
+		file.set_value(META, "last", _last)
 	for id: String in _records:
 		var record: Dictionary = _records[id]
 		for key: String in record:
@@ -118,7 +146,31 @@ func save() -> Error:
 	return file.save(path)
 
 
-## How many entries are open, from the first. The second journey is open whole.
+## The progress that holds the records of `which` list: this one, or the one in the other
+## file.
+func _keeping(which: StringName) -> CampaignProgress:
+	var at := Campaign.path_of(which)
+	if path == at or path not in [Campaign.path_of(Campaign.LAST_LIGHT),
+			Campaign.path_of(Campaign.LONG_WAY)]:
+		return self
+	if _other == null:
+		_other = CampaignProgress.open(at)
+	return _other
+
+
+## Notes, and saves, that entry `index` is what is being played, for CONTINUE. Nothing is
+## written over a journey's file that is there and cannot be read: whoever plays The Last
+## Light has no other business in it.
+func stand_at(index: int) -> Error:
+	var whole := _keeping(Campaign.LONG_WAY)
+	var id := String(Campaign.entry(index).get("id", ""))
+	if whole._last == id or (whole != self and whole._unreadable):
+		return OK
+	whole._last = id
+	return whole.save()
+
+
+## How many entries are open, from the first. Only The Last Light opens one by one.
 func unlocked() -> int:
 	if not Campaign.is_last_light():
 		return maxi(1, Campaign.count())
@@ -152,8 +204,9 @@ func standing_of(index: int) -> Dictionary:
 	var whole := _blank()
 	whole["cleared"] = true
 	whole["best_time"] = 0.0
+	var kept := _keeping(world)
 	for part: Dictionary in Campaign.parts_of(world):
-		var record := record_of(String(part["id"]))
+		var record := kept.record_of(String(part["id"]))
 		whole["cleared"] = bool(whole["cleared"]) and bool(record["cleared"])
 		whole["best_time"] = float(whole["best_time"]) + maxf(0.0, float(record["best_time"]))
 		for key: String in ["relics", "relics_total", "secrets", "secrets_total"]:
@@ -163,8 +216,10 @@ func standing_of(index: int) -> Dictionary:
 
 ## How many parts of the world at `index` are cleared.
 func parts_cleared(index: int) -> int:
-	return Campaign.parts_of(Campaign.opens(index)).filter(func(part: Dictionary) -> bool:
-		return is_cleared(String(part["id"]))).size()
+	var world := Campaign.opens(index)
+	var kept := _keeping(world)
+	return Campaign.parts_of(world).filter(func(part: Dictionary) -> bool:
+		return kept.is_cleared(String(part["id"]))).size()
 
 
 ## A clear of entry `index` in `seconds`, with what was found. Keeps the best
@@ -193,7 +248,8 @@ func record_clear(index: int, seconds: float, relics: int, relics_total: int,
 		improved["secrets"] = true
 		record["secrets"] = secrets
 	_records[id] = record
-	_unlocked = maxi(_unlocked, index + 2)
+	if Campaign.is_last_light():
+		_unlocked = maxi(_unlocked, index + 2)
 	# Out by the door: there is no run left to pick up.
 	_torches.erase(id)
 	return improved
@@ -222,18 +278,46 @@ func clear_torch(index: int) -> bool:
 	return _torches.erase(String(Campaign.entry(index).get("id", "")))
 
 
-## Where CONTINUE goes: the first entry that can be played and has not been
-## cleared; once everything built is cleared, the last one that can be
-## played. Never past what is built.
+## Where CONTINUE goes: the entry played last, or the world it is in, while there is
+## something left to do there. Otherwise the first that can be played and has not been
+## cleared, one with a run left at a torch before one that is begun, and that before one
+## nobody has been in. Once everything built is cleared, the last one that can be played.
+## Never past what is built.
 func continue_index() -> int:
-	var last := 0
+	var last := _keeping(Campaign.LONG_WAY)._last
+	var found := -1
+	var most := -1
+	var end := 0
 	for index: int in Campaign.count():
 		if not is_playable(index):
 			continue
-		if not bool(standing_of(index)["cleared"]):
+		end = index
+		var cleared := bool(standing_of(index)["cleared"])
+		var torch := _has_torch_in(index)
+		if last in _ids_in(index) and (torch or not cleared):
 			return index
-		last = index
-	return last
+		if cleared:
+			continue
+		var begun := 2 if torch else mini(parts_cleared(index), 1)
+		if begun > most:
+			most = begun
+			found = index
+	return found if found >= 0 else end
+
+
+## The ids of what entry `index` is played in: its parts', or its own.
+func _ids_in(index: int) -> Array[String]:
+	var out: Array[String] = []
+	for part: Dictionary in Campaign.parts_of(Campaign.opens(index)):
+		out.append(String(part["id"]))
+	return out if not out.is_empty() else [String(Campaign.entry(index)["id"])] as Array[String]
+
+
+## Whether a run was left at a torch in entry `index` or in any part of it.
+func _has_torch_in(index: int) -> bool:
+	var world := Campaign.opens(index)
+	var kept := self if world == &"" else _keeping(world)
+	return _ids_in(index).any(func(id: String) -> bool: return kept._torches.has(id))
 
 
 static func _blank() -> Dictionary:

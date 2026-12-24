@@ -108,8 +108,8 @@ func test_a_tap_chooses_and_a_second_tap_plays() -> void:
 	assert_false(page.tap(Vector2(-50.0, -50.0)), "a tap off the wall is not a place")
 
 
-## Nine millimetres are about 24 units on a phone (docs/ui.md). Both journeys, because the
-## longer one has the narrower pictures.
+## Nine millimetres are about 24 units on a phone (docs/ui.md). The chapters and the worlds, because
+## the longer list has the narrower pictures.
 func test_every_place_is_a_thumb_wide_and_on_the_screen() -> void:
 	Campaign.reset()
 	for journey: StringName in [Campaign.LAST_LIGHT, Campaign.LONG_WAY]:
@@ -156,7 +156,10 @@ func test_what_is_said_of_a_place_fits_beside_the_thumbs() -> void:
 func test_sword_goes_back() -> void:
 	var page := _page()
 	page.back()
-	assert_eq(_left, 1)
+	assert_eq(_left, 0, "from the chapters to the worlds")
+	assert_eq(Campaign.journey, Campaign.LONG_WAY)
+	page.back()
+	assert_eq(_left, 1, "and from the worlds to the title screen")
 
 
 func test_times_read_like_a_clock() -> void:

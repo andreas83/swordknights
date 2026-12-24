@@ -38,10 +38,11 @@ choice is saved. Or look at one without choosing it:
 godot --path . -- --theme city_night
 ```
 
-## The second journey
+## The worlds
 
-Behind a mirror at the end of the first journey there are other worlds, and each
-looks and plays like a different game. Four are built; which come next is in
+The Adventure is one journey, *The Long Way Home*. It begins with *The Last Light*,
+and behind a mirror at the end of that there are other worlds, all open from the
+start. Each looks and plays like a different game. Four are built; which come next is in
 [`docs/journey.md`](docs/journey.md).
 
 **The Comic** — run from panel to panel, over the gaps between them.
@@ -72,7 +73,7 @@ off, and it rolls), STANDARD and OFF. The first start asks, after the year you
 were born, which decides how much of it is on offer and never leaves the device.
 
 How a theme is built is in [`docs/roadmap.md`](docs/roadmap.md); what comes next,
-something to earn, a second journey through six worlds that each look like a
+something to earn, more of the worlds that each look like a
 game from another year, and a server for duels between strangers, is planned in
 [`docs/loop.md`](docs/loop.md), [`docs/journey.md`](docs/journey.md) and
 [`docs/server.md`](docs/server.md).
@@ -183,7 +184,7 @@ Presses are forgiven at both ends: a jump made a moment before you land still
 fires, a jump just after running off an edge still counts, and a quick tap of
 jump is a short hop rather than nothing.
 
-**Adventure** is *The Last Light*: one evening in a stone city built to
+**Adventure** opens on its worlds. The first, *The Last Light*, is one evening in a stone city built to
 keep the sun, crossed chapter by chapter as the light goes down. The King has
 turned the city's mirrors away to keep the last light for himself, and its
 last swordknight -- whose blade, like every swordknight's, is polished to a
@@ -208,12 +209,12 @@ sweep and the thrown sword -- each in its own way, the same in every chapter
 ([`docs/campaign.md`](docs/campaign.md), "The bestiary"); every threat is told
 27 frames ahead by a pose, a glint and a sound; and the hour is a grade over
 the whole city, with what you must read lifted out of it. A steady clear of
-the whole campaign takes a little over four minutes of play; a first one with
+all six takes a little over four minutes of play; a first one with
 deaths, twenty or so.
 
-The chapter select is a place: CONTINUE carries on from the first chapter
-you have not cleared, and each chapter keeps your best time and the most
-relics and secrets you have found in it. Clearing a chapter opens the next;
+The chapter select is a place: it opens where you were last, in whichever world
+that was, and each chapter keeps your best time and the most
+relics and secrets you have found in it. Clearing a chapter of *The Last Light* opens the next;
 jump on the complete screen plays it, under its own card. There is one
 assist, **longer warnings**, under SETTINGS: every foe's tell and every timed
 window that guards a death lasts half as long again.
@@ -485,7 +486,7 @@ objections to it are in [`docs/duel-spec.md`](docs/duel-spec.md). What only a
 person can judge, and nobody has yet, is listed to be tried by hand in
 [`docs/playtest.md`](docs/playtest.md).
 
-The Adventure, *The Last Light*, is built: five chapters, the Eclipse and the
+The Adventure's first world, *The Last Light*, is built: five chapters, the Eclipse and the
 dawn, each proved reachable and played end to end by a frozen clear run
 (`tests/unit/test_campaign_run.gd`); its bible and open items are in
 [`docs/campaign.md`](docs/campaign.md). Not built: cutscenes, on purpose --

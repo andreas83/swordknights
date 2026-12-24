@@ -71,7 +71,7 @@ shoot city-duel res://scenes/duel_match.tscn 2.0 --demo --theme city_night
 shoot city-roofs res://scenes/game.tscn 3.5 --theme city_night \
 	--level res://levels/roofs_01.txt --hold move_right
 
-# The worlds of the second journey, from the middle of a run: the machine player of
+# Worlds of the Adventure, by their place in its list (Campaign), from the middle of a run: the machine player of
 # tests/world_runner.gd plays each, and these are the seconds worth stopping at.
 world() {
 	local name="$1" chapter="$2" at="$3"
@@ -83,9 +83,9 @@ world() {
 	test -s "$work/$name/00.png" || { echo "no frame for $name" >&2; exit 1; }
 	mv "$work/$name/00.png" "$work/world-$name.png"
 }
-world comic 0 36.0
-world china 1 23.0
-world moon 5 21.0
+world comic 1 36.0
+world china 2 23.0
+world moon 6 21.0
 
 mkdir -p "$OUT"
 python3 - "$work" "$OUT" <<'PY'

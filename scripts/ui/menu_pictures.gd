@@ -10,14 +10,17 @@ extends RefCounted
 ## worlds' shaders. A world that is not built yet has a piece of its concept picture.
 ##
 ## A place that is drawn in the player's theme has one picture for each theme, and the
-## one in use is shown. A world of the second journey has one: it is a place, not a
-## paint.
+## one in use is shown. A world with a design of its own has one: it is a place, not a
+## paint. The Last Light, among the worlds, shows its first chapter (SHOWS).
 
 const DIR := "res://assets/menu/"
 const ENDLESS := "endless"
+## What a place without a picture of its own shows.
+const SHOWS := {"last_light": "sun_terrace"}
 ## What to keep in view, as a share of the picture's width and height, where a page has
 ## room for a slice of it: him, mostly, and whoever he has met.
 const FOCUS := {
+	"last_light": Vector2(0.50, 0.42),
 	"sun_terrace": Vector2(0.50, 0.42),
 	"long_arcade": Vector2(0.49, 0.42),
 	"aqueduct": Vector2(0.49, 0.42),
@@ -51,7 +54,8 @@ const FOCUS := {
 
 ## The picture of `place` in theme `theme`, or its only one; "" when there is none.
 static func path(place: String, theme: StringName = GameTheme.current) -> String:
-	for name: String in ["%s_%s" % [place, theme], place]:
+	var shown := String(SHOWS.get(place, place))
+	for name: String in ["%s_%s" % [shown, theme], shown]:
 		var at := DIR + name + ".webp"
 		if ResourceLoader.exists(at):
 			return at

@@ -31,7 +31,7 @@ extends Node
 ## has no drum. The claim lasts while the node that made it is in the tree,
 ## so a scene change cannot leave the menu in a duel's mood.
 ##
-## **Score.** A world of the second journey may claim a score of its own
+## **Score.** A world of the Adventure may claim a score of its own
 ## (`set_score()`, WorldScore) under the same rule. It is baked when it is first
 ## asked for, since most sittings never need one; until it is there the city's
 ## goes on, and a build without threads keeps the city's.

@@ -27,7 +27,8 @@ Chapter V is this dark: in play its light is fire.*
 
 ## The pitch
 
-The Adventure becomes **The Last Light**: one evening in a city built to keep
+The Adventure begins with **The Last Light**, the first world of the one journey
+([`journey.md`](journey.md), *One journey*): one evening in a city built to keep
 the sun. Its masons made the city an instrument. At every sunset, mirrors on
 its towers catch the last light and pour it down the Sun Well, where it is
 kept through the night, so that the city wakes lit before the sun clears the
@@ -1926,7 +1927,8 @@ Builders treat these as settled.
    scales every foe's tell and every timed window that guards a death by the
    same factor, read through one API, so no foe can forget it. Off by default;
    the numbers in this bible are the unassisted ones.
-6. **The Adventure is called *The Last Light*.**
+6. **These chapters are called *The Last Light*.** It was the whole Adventure's name until
+   2026-12-24, when the Adventure became one journey with this as its first world.
 7. **Chapter I changes only in presentation**: the Mirror Tower in its sky and
    the title-card epigraph. Its level file does not change. Built: its card
    and its tower come from the catalogue, and `levels/level_01.txt` is

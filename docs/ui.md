@@ -5,7 +5,7 @@ is.
 
 - **In a level or a duel** the words belong to the place. The game's own face is
   **Alcazar**, a bitmap typeface drawn by `tools/generate_font.py`, in the theme's
-  palette (`UiFont`, `Palette`); a world of the second journey letters its own.
+  palette (`UiFont`, `Palette`); a world with a design of its own letters its own.
 - **On a page** -- the title, the chapters, the settings, the pause menu -- they
   belong to no place. One plain face, one grey wall, one red mark (`UiType`,
   `UiTone`), and the places hang on the wall as pictures (*The navigation*, below).
@@ -19,12 +19,12 @@ actually set at, magnified, and before/after of every screen.
 
 The pages used to be built out of the title's city: its sky, its wash, a lintel, a
 balustrade, Alcazar over all of it. That was right while the game was one place. Then
-the second journey brought a printed comic, an ink scroll and a one-bit moon, and a
+other worlds brought a printed comic, an ink scroll and a one-bit moon, and a
 menu dressed as the Alcazar at night said something untrue about every one of them.
 
 Two ways out were drawn as whole screens before one was chosen:
 
-![Above, the clean navigation: the title and the second journey. Below, the navigation in each world's own style](ui-directions.png)
+![Above, the clean navigation: the title and the page of worlds. Below, the navigation in each world's own style](ui-directions.png)
 
 - **The navigation takes on the world last played**: its backdrop, its lettering, its
   boxes. Handsome one at a time. But the words lie on the picture, and every picture
@@ -44,7 +44,7 @@ The rules that follow from it:
   chosen* or *press here* and nothing else.
 - **Type** is `UiType`: the engine's own outline face, in the three cuts `UiFont`
   names, drawn at the screen's resolution rather than the canvas's. Not Alcazar, which
-  is the first journey's voice. The one word still in Alcazar is SWORDKNIGHTS on the
+  is The Last Light's voice. The one word still in Alcazar is SWORDKNIGHTS on the
   title: it is the game's name as a mark, not a line of the menu.
 - **The frame** is `UiPage`: a heading at the top left, the list under it in a column
   184 units wide, a plate and a red bar on the chosen row, a hint at the foot, and
@@ -273,7 +273,7 @@ route, round it yourself.
 | Settings | `scripts/ui/settings_panel.gd` |
 | The first start's note: 18+, and how much blood | `scripts/ui/gore_note.gd` |
 | Wardrobe | `scripts/ui/wardrobe_screen.gd`, `scripts/ui/figure_preview.gd`, `scenes/wardrobe.tscn` |
-| Chapter select, of both journeys | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
+| Chapter select: the worlds, and the parts of one | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
 | Duel page | `scripts/ui/duel_select.gd`, `scripts/ui/duel_choice.gd`, `scenes/duel_select.tscn` |
 | Level HUD, title and chapter cards, complete overlay | `scripts/ui/hud.gd` |
 | The pause menu, in a level and in a duel | `scripts/ui/pause_menu.gd`; a level's rows and when it opens, `scripts/core/game_pause.gd` |
@@ -284,8 +284,8 @@ route, round it yourself.
 ### Title screen
 
 The name, one line about the chosen row, the list, and on the wall the place the row
-leads to: the strip DUEL is set to, the chapter ADVENTURE goes on with, the built worlds
-of the second journey side by side, a ruin for ENDLESS. A row that is no place -- the
+leads to: the strip DUEL is set to, the built worlds of the ADVENTURE side by side, The
+Last Light first, a ruin for ENDLESS. A row that is no place -- the
 wardrobe, the settings -- keeps the last one in less light, and a small gap sets those
 rows apart from the ways to play.
 
@@ -465,7 +465,7 @@ black disc ringed with fire, where the numeral would be.
 
 ### A world's own display
 
-A world of the second journey may bring a `HudSkin`: it draws the corner, the opening card
+A world may bring a `HudSkin`: it draws the corner, the opening card
 and the lessons, or leaves any of them to the game. The pause menu and the complete screen
 stay the game's own in every world so far. The Comic puts the hearts in a caption box and its
 lessons in two more; the captions of its panels are set into the ground, because at the top
@@ -584,9 +584,10 @@ the list is shown in the theme the row stands on, so a theme is chosen by lookin
 
 ### Chapter select
 
-The title screen's ADVENTURE and SECOND JOURNEY open the same page
-(`scripts/ui/chapter_select.gd`) on their own places: *The Last Light*'s chapters, *The
-Long Way Home*'s worlds. It was a list of names. A name says nothing of a place, and six
+The title screen's ADVENTURE opens this page (`scripts/ui/chapter_select.gd`) on the worlds
+of *The Long Way Home*. A world of several parts -- *The Last Light*, the Comic, China --
+is opened and not played: the same page, with its parts in the band and OPEN on the thumb
+button. Back leads out to the worlds, and from there to the title screen. It was a list of names. A name says nothing of a place, and six
 worlds that each look like another game were six lines in one typeface, so now they are
 chosen by looking at them.
 
@@ -601,21 +602,23 @@ place hangs in little light but is still visited by the cursor -- what is ahead 
 of the reason to go on -- and jump on it is the back sound and nothing else. A world not
 built yet has a piece of its concept picture.
 
-**The cursor starts on the first place that is open, built and not yet cleared**, so
-carrying on costs one press. There was a CONTINUE row for that, which named a chapter
+**The cursor starts where the player was last**, in whichever world, while there is something
+left to do there; otherwise on the first place that is open, built and not yet cleared, one
+already begun before the rest (`CampaignProgress.continue_index()`). Carrying on is jump, and
+jump once more where a world has parts. There was a CONTINUE row for that, which named a chapter
 that was in the list a second time. The word is now said where it means something: on a
 place with a torch reached in it, two plates on the picture, CONTINUE (from the torch,
 where the cursor is) and START OVER, which forgets the torch
 ([`feel.md`](feel.md), *Checkpoints: the torches*).
 
 Left and right walk along the wall; up and down choose between the two ways in, or walk
-too where there is only one. Jump plays, sword or pause go back to the title screen. A tap
+too where there is only one. Jump plays, sword or pause go back a page. A tap
 chooses, a tap on the chosen one plays. With the thumb buttons up the words keep clear of
 SWORD, which reaches 110 units in from the right, and the hint goes.
 `tests/unit/test_chapter_select.gd` holds the width of every picture and the fit of every
 line, at 240, 320 and 420 units.
 
-After the last entry comes the dawn: one still lit from the east
+After The Last Light's last entry comes the dawn: one still lit from the east
 (`DawnFrame`, `docs/world.md`, "The dawn"), held, with DAWN over THE SUN
 REMEMBERS set on it in the reserved band like a chapter card
 (`scripts/campaign/ending_card.gd`). The picture is seen alone first; the
@@ -623,7 +626,7 @@ title comes up at `EndingCard.WORDS_AT` (1.2 s) and the epigraph a second
 later, and their cast shadow falls down and to the **left**, the one place
 in the interface it does, because the light does. There is no scrim: the
 picture is the point. It holds for `EndingCard.HOLD` (3.4 s) before jump,
-sword or a tap returns to the chapter select: a card a held jump skips is a
+sword or a tap returns to the page of worlds: a card a held jump skips is a
 card nobody saw, and this one is the last.
 
 ### Duel page
