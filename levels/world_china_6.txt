@@ -1,0 +1,46 @@
+; The Snow
+;
+; The last part of China. Snow lies on boughs and eaves, more than they can carry, and comes
+; down on whoever goes under it: a trap, a weapon, and a step up a wall that is a tile too
+; high. Then a court, and somebody who has been sitting in it for a long time.
+; docs/journey.md, "What China settled"; scripts/worlds/china/snow_load.gd and master.gd have
+; the rules, snow_sheet.gd the picture.
+;
+; Beats, left to right (columns):
+;   1. A wall five high, with snow over the foot of it (14): go under, step back, climb.
+;   2. A swordsman who stands under some (21), and three posts with a load each
+;      (29, 34, 39): nobody stays there.
+;   3. The monk, under a bough (51). What no blade does the snow does.
+;   4. Two swordsmen, and the wall again (73).
+;   5. The court (108). The torch before it is close, and what is won there stays won.
+;
+;! sheet snow
+;! mark N snow
+;! mark M monk
+;! mark T master
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+                     NNN     NNN
+                    =====         NNN                                                       NNN
+                                       NNN                                                               *
+                                                   NNN
+                                                  =====                                                 ===
+              NNN     p                                 *      *         NNN   t     p
+             ====##########  ###                                        ====############              ===
+                 ##########  ###  ###                  ==     ===           ############   #####         t
+                 ##########  ###  ###  ###   t      M                       ############   #####   #########
+                 ##########  ###  ###  ###  ##############       ===        ############   #####   #########              T       D
+   @             ##########  ###  ###  ###  ##############     p      p     ############   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################
+###########################  ###  ###  ###  ############################################   #####   #################################

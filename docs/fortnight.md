@@ -860,3 +860,16 @@ stop and remove it. The privacy page changed with it.
 and the 15 seconds for silence hold there. The machine's other sites answer as before.
 
 **Not verified.** Two phones on two mobile networks.
+
+## China in six parts (2026-12-24)
+
+**Asked for by the owner:** China and the Comic about as long as the Adventure.
+
+**Built.** The river, the bamboo, the hanging scroll, the rain and the snow, each with a
+mechanism and a sheet of its own, two new foes, and the Master at the end. A world of
+several parts opens on the page of worlds and keeps its records there.
+
+**Checked.** Every part finished by the machine player without a death, 340 s in all. No
+part can be finished with its mechanism taken out. About fifty breaks on purpose.
+
+**Not verified.** On a phone: the river's mirror costs the most by far. Difficulty.

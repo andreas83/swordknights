@@ -39,6 +39,8 @@ func _built() -> Array[Dictionary]:
 		if Campaign.is_built(index):
 			out.append(Campaign.entry(index))
 	assert_gt(out.size(), 0, "a world is built")
+	# And every part of a world that has several; the first of them is the world's own.
+	out.append_array(Campaign.entries_of(&"china").slice(1))
 	return out
 
 

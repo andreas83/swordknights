@@ -23,6 +23,7 @@ extends RefCounted
 ##     ;! horizon 32                no sun below this row
 ##     ;! channel 2 hold 4.0        what wire 2 does: latch, hold S, beat P
 ##     ;! checkpoints route         order torches along the proved route
+##     ;! sheet river               which paper of its world it is painted on
 ##     ;! mark k plate channel=a    glyph k places a "plate", on wire a
 ##
 ## ## Wiring
@@ -46,6 +47,7 @@ const DIRECTIVE_MARKER := ";!"
 ## reader.
 const DIRECTIVES: Array[String] = [
 	"mark", "time", "channel", "horizon", "checkpoints", "dress", "panel", "realm",
+	"sheet",
 ]
 ## The modes a channel can be given (ChannelBus).
 const CHANNEL_MODES: Array[String] = ["momentary", "latch", "hold", "beat"]

@@ -158,6 +158,8 @@ func _catalogue() -> Array[Dictionary]:
 			"pose": "row", "row": -1, "journey": Campaign.LONG_WAY},
 		{"name": "worlds_lake", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": 3, "journey": Campaign.LONG_WAY},
+		{"name": "parts_china", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 2, "thumbs": true, "journey": &"china"},
 	]
 	if _only == "":
 		return all

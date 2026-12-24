@@ -12,14 +12,15 @@ const NEAR := 1.6
 const FIGHT := 74.0
 const LINGER := 1.1
 const CAMERA_PACE := 2.2
-const RISE := 24.0
 const CARD_FADE := 0.8
 
-var scroll: ChinaScroll
+var scroll: ChinaSheet
 var gusts: Array[Gust] = []
 
 var _costume: WorldCostume
 var _linger := 0.0
+## Who waits at the end of the last part, once he is there.
+var _master: Master
 
 
 func blood_style() -> WorldBlood.Style:
@@ -27,7 +28,7 @@ func blood_style() -> WorldBlood.Style:
 
 
 func set_the_stage() -> void:
-	scroll = ChinaScroll.new()
+	scroll = ChinaSheet.of(level.data)
 	scroll.name = "Scroll"
 	add_child(scroll)
 	scroll.setup(self)
@@ -40,8 +41,10 @@ func furnish() -> void:
 	robe.robe = true
 	_costume = WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, robe)
 	game.camera.zoom = Vector2.ONE * FAR
-	game.camera.rise = RISE
+	game.camera.rise = scroll.rise
 	game.camera.setup(game.player, level.world_size())
+	scroll.frame(game.camera)
+	game.camera.reset_smoothing()
 	game.hud.skin = ChinaHud.new()
 
 
@@ -79,6 +82,23 @@ func foe_art(foe: Foe) -> FoeArt:
 		style.body_shade = Palette.light_warm
 		style.robe = true
 		art = MonkArt.new()
+	elif foe is Lurker:
+		art = LurkerArt.new()
+	elif foe is Master:
+		# White on white: he is the only one here with a line round him.
+		style.hat = FigureStyle.Hat.NONE
+		style.body = Palette.paper
+		style.body_shade = Palette.paper
+		style.casing = 0.9
+		style.robe = true
+		art = MasterArt.new()
+		(art as MasterArt).red = scroll.accent
+		_master = foe as Master
+	elif foe is Blot:
+		style.hat = FigureStyle.Hat.NONE
+		style.body = Palette.ink
+		style.body_shade = Palette.ink
+		art = BlotArt.new()
 	art.style = style
 	return art
 
@@ -86,6 +106,10 @@ func foe_art(foe: Foe) -> FoeArt:
 func dress_prop(node: Node) -> void:
 	if node is CrumblingStone:
 		RopeBridge.over(node as CrumblingStone)
+	elif node is BendingStem:
+		(node as BendingStem).ribbon = scroll.accent
+	elif node is SealStone:
+		(node as SealStone).red = scroll.accent
 	elif node is Gust:
 		gusts.append(node as Gust)
 	elif node is Torch or node is Relic:
@@ -100,7 +124,7 @@ func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 
 
 func geralds_lines() -> Array[String]:
-	return ["IT IS QUIET HERE.", "THIS IS NOT MY HOME.", "I GO ON. FOLLOW ME."]
+	return scroll.farewell
 
 
 func _process(delta: float) -> void:
@@ -112,13 +136,18 @@ func _process(delta: float) -> void:
 	for gust: Gust in gusts:
 		if is_instance_valid(gust) and gust.area().grow(80.0).has_point(here):
 			lean = gust.strength() * gust.way
+	var with_him := is_instance_valid(_master) and _master.is_engaged()
+	if with_him:
+		lean = _master.wind() * _master.facing
 	scroll.lean = lerpf(scroll.lean, lean, 1.0 - exp(-7.0 * delta))
-	_linger = LINGER if _is_fighting() else maxf(0.0, _linger - delta)
+	# The whole court is his, so the frame does not come closer.
+	_linger = LINGER if _is_fighting() and not with_him else maxf(0.0, _linger - delta)
 	var goal := NEAR if _linger > 0.0 else FAR
 	var now := lerpf(game.camera.zoom.x, goal, 1.0 - exp(-CAMERA_PACE * delta))
 	if absf(now - goal) < 0.002:
 		now = goal
 	game.camera.zoom = Vector2.ONE * now
+	scroll.frame(game.camera)
 
 
 func _is_fighting() -> bool:

@@ -208,3 +208,12 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
       they find each other, and does a whole match hold?
 - [ ] The same with HOST A ROOM and JOIN A ROOM.
 - [ ] Does a parry against somebody far away feel fair?
+
+## China in six parts (2026-12-24)
+
+- [ ] The River: does the water hold 60 frames a second, also after several kills?
+- [ ] The Bamboo: is it clear that a stem carries you if you wait?
+- [ ] The Rain: do you see which floors and walls are wet ink before the first rain?
+- [ ] The Snow: does the Master's wind say "keep down", and his last stroke "parry"? Is
+      there time enough to reach him when he is out of breath?
+- [ ] Are twelve minutes about right, and which part drags?

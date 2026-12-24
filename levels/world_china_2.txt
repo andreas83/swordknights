@@ -1,0 +1,43 @@
+; The River
+;
+; The second part of China: water, and nothing on it that stands still. No cliff and no
+; height here: whatever is not land kills. docs/journey.md, "What China settled";
+; scripts/worlds/china/raft.gd has the rule, river_sheet.gd the picture.
+;
+; Beats, left to right (columns):
+;   1. A bank, and a raft that waits for him (14): the river, and nothing else.
+;   2. A swordsman where it lands, and a moored boat (40) with a ring over its roof.
+;   3. A raft that goes under a bridge (59). Down, or onto the bridge and over it.
+;      The willow behind it holds the second ring, a hop off the bridge's own height.
+;   4. A swordsman, and one who is on the raft already (92): it is six long, and it
+;      goes as soon as it has a passenger.
+;   5. A boat, and from its bow a raft the current takes to and fro (135): wait for it.
+;   6. The long way (162): three bridges, a ring over the middle one, and the last of it
+;      against the wind. Down is the answer to all of it.
+;   7. Two swordsmen, and the way out.
+;
+;! sheet river
+;! mark N raft wide=5
+;! mark k raft wide=6
+;! mark R raft wide=4
+;! mark q raft wide=4 from=right flow=1
+;! mark W gust way=left still=2.6
+ 
+                                                                                                                                                                                     WWWWWWWWWWWW
+ 
+ 
+ 
+ 
+                                                                            *
+                                              *                                                                                                                                    *
+                                                                         =====
+                                           =====
+                                                                     ###                                                                                                  ##     ####     ##
+   @                             p       ==         t                                p         p                   t                                       p    t                                         p    p     D
+##############NNNNNNNNNNNN############  =========  ########RRRRRRRRRRRRRRRRRRRR#############kkkkkkkkkkkkkkkkkkkkkk#########  =======   qqqqqqqqqqqqqqq############RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################
+##############~~~~~~~~~~~~############~~~~~~~~~~~~~########~~~~~~~~~~~~~~~~~~~~#############~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~~~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~####################

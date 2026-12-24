@@ -83,7 +83,7 @@ func test_the_navigation_keeps_its_tones_in_every_theme() -> void:
 func _places() -> Array[String]:
 	var out: Array[String] = [MenuPictures.ENDLESS]
 	out.append_array(MenuPictures.strips(DuelStrips.RANDOM))
-	for journey: StringName in [Campaign.LAST_LIGHT, Campaign.LONG_WAY]:
+	for journey: StringName in [Campaign.LAST_LIGHT, Campaign.LONG_WAY, &"china"]:
 		for entry: Dictionary in Campaign.entries_of(journey):
 			out.append(String(entry["id"]))
 	return out

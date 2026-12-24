@@ -194,6 +194,7 @@ func _ready() -> void:
 		return secrets.open_at(cell, at)
 	_contact.gone_through = _go_through
 	_contact.blown = player.drift
+	_contact.carried = _carry
 	_bus = ChannelBus.for_level(data)
 	_spawn_entities(data)
 
@@ -764,6 +765,13 @@ static func checkpoint_cells(data: AsciiLevel) -> Array[Vector2i]:
 		if proved.has(mark["cell"]) and String(mark["kind"]) == "torch":
 			out.append(mark["cell"])
 	return out
+
+
+## Taken along by what he stands on (Contact.carried): a displacement for the reason
+## Player.drift() is one, so a jump off something that moves is the jump it always is.
+func _carry(by: Vector2) -> void:
+	if player.is_alive():
+		player.move_and_collide(by)
 
 
 ## A torch (or anything else that can be) offered `at` as the place a death

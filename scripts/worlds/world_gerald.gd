@@ -49,7 +49,8 @@ func _physics_process(delta: float) -> void:
 	if _rolling >= 0.0:
 		_roll(delta)
 		return
-	if _next == 0 and global_position.distance_to(design.game.player.global_position) > EARSHOT:
+	if _next == 0 and (_is_held_up()
+			or global_position.distance_to(design.game.player.global_position) > EARSHOT):
 		return
 	_clock -= delta
 	if _clock > 0.0:
@@ -65,6 +66,11 @@ func _physics_process(delta: float) -> void:
 	_clock = LINE_TIME
 	GameAudio.cue(&"mutter")
 	queue_redraw()
+
+
+## Somebody still keeps the door: that is no time to talk.
+func _is_held_up() -> bool:
+	return get_tree().get_first_node_in_group(ExitDoor.HELD_SHUT) != null
 
 
 func _roll(delta: float) -> void:

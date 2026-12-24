@@ -160,7 +160,16 @@ static func parts_of(id: StringName) -> Array[Dictionary]:
 
 ## The worlds of more than one level: title, epigraph and level of each part.
 static func _parts() -> Dictionary:
-	return {}
+	return {
+		&"china": [
+			["The Cliffs", "Wait for the wind", "res://levels/world_china.txt"],
+			["The River", "It does not wait", "res://levels/world_china_2.txt"],
+			["The Bamboo", "What bends will carry you", "res://levels/world_china_3.txt"],
+			["The Hanging Scroll", "Follow the brush", "res://levels/world_china_4.txt"],
+			["The Rain", "What is dry will hold", "res://levels/world_china_5.txt"],
+			["The Snow", "One more lesson", "res://levels/world_china_6.txt"],
+		],
+	}
 
 
 ## Which journey entry `index` leads into instead of being played: a world of several

@@ -1,0 +1,50 @@
+; The Bamboo
+;
+; The third part of China: up, and let down again. A stem that carries a red ribbon takes
+; his weight and sets him down on the far side of a ravine nobody can jump.
+; docs/journey.md, "What China settled"; scripts/worlds/china/bending_stem.gd has the rule,
+; bamboo_sheet.gd the picture.
+;
+; Beats, left to right (columns):
+;   1. A step, a crown, a ravine (13): it gives under him, and that is the way.
+;   2. Somebody lets himself fall out of the leaves (33), and a swordsman after him.
+;   3. Two stems over one ravine (38), with a rock between them to change on.
+;   4. A scaffold of five floors (70), a swordsman on two of them. On the top one crown
+;      bends back to a ring, and the other lets him down over the widest ravine so far.
+;   5. Two in the leaves, one behind the other, then two single stems (118, 134).
+;   6. The long descent (150): three stems, one after another, each lower.
+;   7. Two in the leaves and one on the ground, and the way out.
+;
+;! sheet bamboo
+;! mark N stem bend=right reach=9 drop=3
+;! mark M stem bend=right reach=8 drop=2
+;! mark G stem bend=right reach=14 drop=9
+;! mark J stem bend=left reach=12 drop=3
+;! mark R stem bend=right reach=8 drop=4
+;! mark P stem bend=right reach=9 drop=4
+;! mark X lurker
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+                                                                                  JJ
+                                                                     *
+                                                                                   === GG                                                                  *
+                                                                    ===        p
+                                                                            ======                                                                    RR
+                                 X                                                                             X    X                                             NN                              X      X
+                                                                        =====                                                     *               ===
+                                                   NN                          p                                                                                ==             PP
+             NN                       MM                                    =====                                     MM        ===   NN             ===
+                                                 ==                                                                                                            #####        #####
+       ====                         ===                                 =====                                       ===             ===            ===         #####        #####
+   @                                 p          #####            t                                         t                        p              t           #####        #####                     p        D
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
+###############        #################        #####        #############################             ################        ########        ########        #####        #####         ########################
