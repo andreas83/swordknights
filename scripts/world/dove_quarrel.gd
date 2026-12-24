@@ -242,7 +242,7 @@ func _mourn() -> void:
 		return
 	if _is_near(funeral):
 		_stared = true
-		_game.hud.show_lesson("YOU WERE NOT INVITED", "KNEEL. LEAVE A RELIC.")
+		_game.hud.show_lesson("THE DOVES MOURN THEIR DEAD", "KNEEL. LEAVE A RELIC.")
 		Deeds.record(Deeds.DOVES_FUNERAL)
 
 
