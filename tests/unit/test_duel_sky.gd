@@ -9,7 +9,6 @@ extends GutTest
 
 const SCENES: Array[String] = [
 	"res://scenes/duel_match.tscn",
-	"res://scenes/menu.tscn",
 	"res://scenes/game.tscn",
 	"res://scenes/generated_game.tscn",
 ]
@@ -44,6 +43,16 @@ func test_no_scene_but_the_campaign_puts_the_tower_up() -> void:
 			_assert_plain(sky, path)
 			checked += 1
 	assert_eq(checked, SCENES.size() - 1, "checked every scene")
+
+
+## The title hangs a picture (MenuWall) where it used to build a sky. One that comes back
+## belongs in SCENES.
+func test_the_title_builds_no_sky() -> void:
+	var title := (load("res://scenes/menu.tscn") as PackedScene).instantiate()
+	add_child_autofree(title)
+	await wait_physics_frames(2)
+	assert_gt(title.find_children("*", "MenuWall", true, false).size(), 0, "it has its picture")
+	assert_eq(title.find_children("*", "ParallaxSky", true, false).size(), 0, "and no sky")
 
 
 func _assert_plain(sky: ParallaxSky, what: String) -> void:
