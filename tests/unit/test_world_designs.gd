@@ -1,5 +1,5 @@
 extends GutTest
-## Every world of the second journey (scripts/worlds/, docs/journey.md): what all of
+## Every world with a design of its own (scripts/worlds/, docs/journey.md): what all of
 ## them owe the game, whatever they look like.
 ##
 ## Held here: a world's level loads clean and is proved from the door to the mirror;
@@ -7,7 +7,8 @@ extends GutTest
 ## than a careless player may; the city's own drawing is hidden and its tiles still hold;
 ## a world is not on the player's list of themes; and it comes off again behind the last
 ## door, so the chapter select is the player's own. A world of several parts owes it for
-## every one of them (Campaign.parts_of()).
+## every one of them (Campaign.parts_of()). The Last Light is no such world: it is drawn in
+## the player's theme, and test_campaign_run.gd plays it.
 ##
 ## What a world does that no other does is in a test of its own name.
 
@@ -34,10 +35,15 @@ func after_each() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_progress))
 
 
+## Whether entry `index` is built, and drawn as a world.
+func _is_designed(index: int) -> bool:
+	return StringName(Campaign.entry(index).get("design", &"")) != &""
+
+
 func _built() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for index: int in Campaign.count():
-		if Campaign.is_built(index):
+		if _is_designed(index):
 			out.append(Campaign.entry(index))
 			var opens := Campaign.opens(index)
 			if opens != &"":
@@ -135,7 +141,7 @@ func test_a_world_comes_off_when_its_chapter_is_left() -> void:
 func _places() -> Array[Array]:
 	var out: Array[Array] = []
 	for index: int in Campaign.count():
-		if not Campaign.is_built(index):
+		if not _is_designed(index):
 			continue
 		var opens := Campaign.opens(index)
 		if opens == &"":

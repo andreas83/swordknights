@@ -1,5 +1,5 @@
 extends PlayerInput
-## Somebody who plays a world of the second journey from its door to its mirror: runs
+## Somebody who plays a world of the Adventure from its door to its mirror: runs
 ## for the exit, jumps what is in the way, grabs what is too high, and answers a guard's
 ## raise with a parry and a cut.
 ##

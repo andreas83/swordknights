@@ -416,9 +416,11 @@ both.
 
 ### Adding a chapter
 
-The Adventure is *The Last Light*, an ordered list of entries in
-`scripts/campaign/campaign.gd`. A chapter is a level file under `levels/` and
-its line in `Campaign.entries()` — `id`, numeral, title, epigraph, the hour it
+The Adventure is an ordered list of worlds in `scripts/campaign/campaign.gd`, and
+a world of several parts is a list of its own (`Campaign.parts_of()`;
+[`journey.md`](journey.md), *One journey*). *The Last Light* is the first, and what
+follows is about its chapters. A chapter is a level file under `levels/` and
+its line in `Campaign`'s `_chapters()` — `id`, numeral, title, epigraph, the hour it
 is set at, and the file. The five chapters and the finale are already listed
 from `docs/campaign.md`, with their files empty: an entry with no file is
 shown on the chapter select as still being built and is never played, so the
@@ -447,7 +449,7 @@ Three things to keep:
 opens the next entry; jump on the complete screen plays the next entry behind
 the wipe (`Game.advance`, with `Game.advance_label` saying CONTINUE), goes back
 to the chapter select when the next is not built, and shows the ending card
-(`Campaign.ENDING`) after the last; sword leaves for the chapter select
+(`Campaign.ENDING`) after the last, and then the worlds; sword leaves for the chapter select
 (`Game.quit_scene`); and every torch taken is saved, so CONTINUE picks the
 chapter up there (`Campaign.resume`, `Game.resume_at()`; `docs/feel.md`,
 *Checkpoints: the torches*). `tests/unit/test_campaign_game.gd` plays a two-chapter

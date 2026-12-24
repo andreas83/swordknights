@@ -3,7 +3,7 @@ extends Node2D
 ## Gerald's head, waiting beside the way out of a world. He says at most four
 ## short lines and rolls on through the glass.
 ##
-## In every one of them he is a head: that is how the second journey starts
+## In every one of them he is a head: that is how the way through the worlds starts
 ## (docs/journey.md), at every amount of blood. Nothing here bleeds.
 
 const WAITS_AT := 34.0

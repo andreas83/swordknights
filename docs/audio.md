@@ -14,7 +14,7 @@ scripts/audio/
   steel_voices.gd ..... the catalogue's fight recipes: clash, disarm, kill, the blow
   creature_voices.gd .. throats: the cat's hiss and yowl, the owl's hoot, a severed head's mutter, the goose
   music.gd ............ the procedural loop, in two stems
-  world_score.gd ...... a loop and an air for each world of the second journey
+  world_score.gd ...... a loop and an air for each world of its own look
   audio_director.gd ... autoload: buses, player pool, variation, ducking
   player_audio.gd ..... the character's body — footsteps, cloth, sword, damage
   fighter_audio.gd .... a duellist's body — the thrust, the clash, the disarm, the kill
@@ -548,7 +548,7 @@ Honest list, from code that nobody here has been able to hear:
 
 ## A world's own score
 
-Each world of the second journey has a loop in two stems and an air (`WorldScore`), and
+Each world of the Adventure but The Last Light has a loop in two stems and an air (`WorldScore`), and
 `GameAudio.set_score(id, claimant)` plays it for as long as the claimant is in the tree. It
 is baked on a thread when it is first asked for; until then, and in a build without
 threads, the city's music goes on. The mix's law is the same, and

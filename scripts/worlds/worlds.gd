@@ -1,6 +1,6 @@
 class_name Worlds
 extends RefCounted
-## The worlds of the second journey as recipes for GameTheme: what CATALOGUE
+## The worlds of the Adventure as recipes for GameTheme: what CATALOGUE
 ## there holds for a theme, and `design`, the script that draws the place
 ## (WorldDesign).
 ##

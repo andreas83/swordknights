@@ -1,13 +1,17 @@
-# The second journey
+# The journey
 
-The bible for six worlds that each look and feel like a different game. The Comic,
+The bible for the Adventure as one journey, THE LONG WAY HOME: The Last Light first
+([`campaign.md`](campaign.md)), and then six worlds that each look and feel like a
+different game. This page is about those six. The Comic,
 China, the Lake and the Moon are built (2026-12-24); what each settled is at the end. There were
 seven: the owner dropped Underwater on 2026-12-24, and what is written of it below stays
 only as a record. How each world is to look is in [`art-direction.md`](art-direction.md),
 a picture each. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
 what a kill earns in all of them is in [`loop.md`](loop.md).
 
-Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
+The six were planned and built as a second journey beside The Last Light, with a row of
+their own on the title screen. The owner made the two one on 2026-12-24 (*One journey*,
+below).
 
 ## What the owner decided, 2026-12-23
 
@@ -16,7 +20,7 @@ Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
 | Line-up | the Comic, China, Egypt, a photorealistic world, City Night, the Moon (Underwater was dropped on 2026-12-24) |
 | Physics | fighters float on the Moon and underwater; everywhere else they move as today |
 | Where | the Adventure first, the duel afterwards |
-| Shape | a second journey beside The Last Light, one chapter per world; The Last Light stays as it is |
+| Shape | one journey (2026-12-24): The Last Light is its first world and stays as it is, and every other world follows it. Until then it was a second journey beside it |
 | Story | Gerald's head goes through a broken mirror; you chase it from world to world. Told in earnest since 2026-12-24: only the Comic jokes |
 | Look and feel | each world like a game from a different year: the 90s, 2000, 2014, 2026, 3000 |
 | The realistic world | not a hall but forest, mountain and lake ("maybe") |
@@ -27,8 +31,9 @@ which year, Gerald's two endings and the title.
 
 ## The worlds
 
-Story order is build order, so a finished world is simply the next chapter, and the
-journey can be played after each. It is open from the start.
+Story order is build order, so a finished world is simply the next one, and the
+journey can be played after each. Every world is open from the start. The numbers here
+are the plan's; in the game The Last Light is I, so the Comic is II and the Moon VII.
 
 | # | World | Drawing | What only happens there | New foe |
 | --- | --- | --- | --- | --- |
@@ -154,11 +159,10 @@ arm's length while the blades can be found in it within a second.
 
 ## How it is built
 
-**A second campaign.** `scripts/campaign/campaign.gd` holds one static list. It gets a
-journey id, and `entries()`, `ENDING` and `TOWER` belong to a journey; without one it is
-The Last Light, so today's callers and tests do not change. The new journey has a save of
-its own through `UserData.at()`. `CampaignGame`, `CampaignProgress` and the chapter select
-are reused, and `ModeRegistry` gets one line.
+**A list of worlds, and lists inside it.** `scripts/campaign/campaign.gd` holds the worlds,
+and for a world of several parts the list of those. `Campaign.journey` says which list is
+meant; `CampaignGame`, `CampaignProgress` and the chapter select work on any of them. *One
+journey*, below, has the rest.
 
 **A level brings its own design.** `GameTheme` is extended, not joined by a second system.
 Its recipe gains the world's shader (now the constant `Level.SUN_SHADER`), the dresser's
@@ -179,6 +183,25 @@ derivation and read the realm. So must everything that reads gravity itself:
 `LevelReachability`, which takes the realm from the level it proves. `DeathWatch` gets a
 guard: a test that ends in a foreign realm fails, as it does for a theme.
 
+## One journey
+
+The title screen has one row, ADVENTURE, and it opens the worlds: The Last Light, the
+Comic, China, Egypt, the Lake, City Night, the Moon.
+
+- **The Last Light is a world of six parts**, chosen as the Comic and China are: it opens into
+  its chapters, and back leads out again. It keeps what is its own: chapters that open one
+  after the other, its hours, the tower in its sky, the player's theme, and the dawn. After
+  the dawn the player stands before the worlds.
+- **It has no year.** It is the game's own look and no other game's, so the page says its hour.
+- **Two files, as before.** Its records stay in `user://progress.cfg` and the other worlds' in
+  `user://long_way_home.cfg` (`Campaign.path_of()`). Nothing is moved, so a save from before
+  is read as it is, and an older build still reads one from after.
+- **Carrying on goes where the player was last**, whichever world that is. The journey's file
+  notes the entry played last. Where a save has no such note, a run left at a torch comes
+  first, then a world somebody has begun, then the first that is not cleared.
+
+`tests/unit/test_one_journey.gd` holds all of it, with saves as the builds before wrote them.
+
 ## What the Comic settled
 
 - **A world is a design, not a theme.** `WorldDesign` hides what the tile maps draw and draws
@@ -192,7 +215,7 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
   is stone nowhere while it falls.
 - **The Inker's warning grows with his reach.** Pen, hammer, longsword; drawing the next one
   is his opening.
-- **The page is saved apart** from The Last Light and is open whole from the start.
+- **It is saved apart** from The Last Light and is open whole from the start.
 - **Every world is finished by the same machine player** (`tests/world_runner.gd`), which reads
   the floor and the guards and nothing else.
 

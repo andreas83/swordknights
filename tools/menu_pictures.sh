@@ -95,20 +95,20 @@ chapter sun_well 4 1.5
 chapter eclipse 5 4.0
 
 # Above the caption that is lettered on its ground.
-part="110 0 1177 600" world comic 0 12.0
+part="110 0 1177 600" world comic 1 12.0
 part_of comic 2 2.0
 part_of comic 3 2.0
 part_of comic 4 4.0
 part_of comic 5 24.5
 part_of comic 6 27.5
-world china 1 5.0
+world china 2 5.0
 part_of china 2 6.0
 part_of china 3 12.0
 part_of china 4 30.0
 part_of china 5 14.8
 part_of china 6 36.2
-world lake 3 22.3
-world moon 5 22.0
+world lake 4 22.3
+world moon 6 22.0
 # Clear of the HUD they were drawn with, and of what lies beside the fight.
 concept egypt 3_egypt.png 400 412 947 720
 concept city_night_2000 5_city_night.png 0 125 690 513

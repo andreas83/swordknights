@@ -1,5 +1,5 @@
 extends GutTest
-## A world of the second journey that is played in several parts: opened from the page of
+## A world of the Adventure that is played in several parts: opened from the page of
 ## worlds, played through part by part, and kept in the same save without costing anybody
 ## the clear they had when it was one level (scripts/campaign/campaign.gd).
 
@@ -8,6 +8,9 @@ const LEVEL := "res://levels/world_comic.txt"
 const PARTS := {
 	&"comic": [["One", "First", LEVEL], ["Two", "Second", LEVEL], ["Three", "Third", LEVEL]],
 }
+
+## Where the Comic is among the worlds.
+const COMIC := 1
 
 var _path := ""
 var _played: Array[int] = []
@@ -37,6 +40,13 @@ func _page() -> ChapterSelect:
 	return page
 
 
+## On the Comic, the second of the worlds.
+func _page_at_the_comic() -> ChapterSelect:
+	var page := _page()
+	page.move(COMIC - page.index())
+	return page
+
+
 func _clear(ids: Array[String]) -> void:
 	var file := ConfigFile.new()
 	file.load(_path)
@@ -60,8 +70,7 @@ func test_the_parts_are_entries_drawn_as_their_world() -> void:
 
 
 func test_a_world_of_parts_is_opened_and_left_on_the_same_page() -> void:
-	var page := _page()
-	assert_eq(page.index(), 0, "the cursor is on the Comic")
+	var page := _page_at_the_comic()
 	page.confirm()
 	assert_eq(_played.size(), 0, "nothing is played yet")
 	assert_eq(Campaign.journey, &"comic")
@@ -72,14 +81,14 @@ func test_a_world_of_parts_is_opened_and_left_on_the_same_page() -> void:
 	page.back()
 	assert_eq(_left, 0, "back leads to the worlds and not to the title")
 	assert_eq(Campaign.journey, Campaign.LONG_WAY)
-	assert_eq(page.index(), 0, "with the cursor on the world he was in")
+	assert_eq(page.index(), COMIC, "with the cursor on the world he was in")
 	page.back()
 	assert_eq(_left, 1)
 
 
 func test_a_world_of_one_level_is_played_at_once() -> void:
 	var page := _page()
-	page.move(-1)
+	page.move(-1 - page.index())
 	assert_eq(page.title_of(page.index()), "THE MOON")
 	page.confirm()
 	assert_eq(_played, [page.index()] as Array[int])
@@ -88,8 +97,9 @@ func test_a_world_of_one_level_is_played_at_once() -> void:
 func test_who_cleared_the_one_level_has_cleared_the_first_part() -> void:
 	_clear(["comic"])
 	var page := _page()
-	assert_eq(page.value_of(0), "NEW", "the world is not done")
-	assert_eq(page.caption(0)[1][0], "1 OF 3 PARTS CLEARED")
+	assert_eq(page.value_of(COMIC), "NEW", "the world is not done")
+	assert_eq(page.caption(COMIC)[1][0], "1 OF 3 PARTS CLEARED")
+	assert_eq(page.index(), COMIC, "carrying on is where he has begun")
 	page.confirm()
 	assert_eq(page.index(), 1, "and carrying on is the second part")
 
@@ -97,9 +107,9 @@ func test_who_cleared_the_one_level_has_cleared_the_first_part() -> void:
 func test_a_world_is_cleared_when_all_of_it_is() -> void:
 	_clear(["comic", "comic_2", "comic_3"])
 	var page := _page()
-	assert_eq(page.index(), 1, "carrying on is the next world")
-	assert_eq(page.value_of(0), "1:30.0", "the times add up")
-	assert_string_contains(page.caption(0)[1][0], "RELICS 6/9")
+	assert_eq(page.index(), 0, "carrying on is the first world that is not")
+	assert_eq(page.value_of(COMIC), "1:30.0", "the times add up")
+	assert_string_contains(page.caption(COMIC)[1][0], "RELICS 6/9")
 
 
 func test_saving_in_one_world_keeps_the_others() -> void:
@@ -111,7 +121,7 @@ func test_saving_in_one_world_keeps_the_others() -> void:
 	Campaign.journey = Campaign.LONG_WAY
 	var outside := CampaignProgress.open(_path)
 	assert_true(outside.is_cleared("moon"), "the Moon's clear is still there")
-	assert_eq(outside.parts_cleared(0), 2)
+	assert_eq(outside.parts_cleared(COMIC), 2)
 
 
 func test_a_torch_inside_is_offered_inside() -> void:
@@ -121,6 +131,7 @@ func test_a_torch_inside_is_offered_inside() -> void:
 	inside.save()
 	Campaign.journey = Campaign.LONG_WAY
 	var page := _page()
-	assert_false(page.has_torch(0), "not on the page of worlds")
+	assert_false(page.has_torch(COMIC), "not on the page of worlds")
+	assert_eq(page.index(), COMIC, "though the cursor is on its world")
 	page.confirm()
 	assert_true(page.has_torch(0), "but on the part it was reached in")

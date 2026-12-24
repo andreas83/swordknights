@@ -85,7 +85,7 @@ func test_adventure_opens_the_chapter_select() -> void:
 			adventure = mode
 	assert_eq(adventure.get("scene"), CampaignGame.CHAPTER_SELECT,
 		"ADVENTURE goes to the chapter select")
-	assert_eq(String(adventure.get("subtitle")), ChapterSelect.TITLE,
+	assert_eq(String(adventure.get("subtitle")), Campaign.TITLE,
 		"under the campaign's name")
 	var scene := load(String(adventure["scene"])) as PackedScene
 	assert_not_null(scene, "which loads")

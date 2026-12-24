@@ -1,6 +1,6 @@
 class_name Campaign
 extends RefCounted
-## The Adventure -- *The Last Light* -- as an ordered list of entries.
+## The Adventure as ordered lists of entries: its worlds, and what each world is played in.
 ##
 ## Each entry is a level file played in order: a title, the numeral and
 ## epigraph on its card, the hour it is set at, and where it lives. The list
@@ -37,25 +37,28 @@ extends RefCounted
 ## After the last entry comes the ending card, ENDING, and then the chapter
 ## select.
 ##
-## ## Two journeys
+## ## One journey of several worlds
 ##
-## The second journey (docs/journey.md) is another list of the same kind, played
-## by the same CampaignGame from the same chapter select, with a save of its own.
-## `journey` says which of the two everything here answers for; the title screen
-## sets it with the mode it starts (ModeRegistry). An entry of the second has two
-## things more: `design`, the world it is drawn as (Worlds), and `year`, which
-## the select says where The Last Light says the hour. It is open from the start,
-## every chapter of it, and it has no dawn: its last door leads back.
+## THE LONG WAY HOME (docs/journey.md) is the list the title screen opens: a world to an
+## entry, The Last Light first, all of them open from the start. An entry of it may have
+## two things more: `design`, the world it is drawn as (Worlds), and `year`, which the
+## select says where The Last Light, which is the game's own look and no other year's,
+## says the hour.
 ##
-## A world of it may be as long as a journey, and then it is one: PARTS lists what it is
-## played in, `journey` is the world's id while its parts are chosen and played, and
-## outer() leads back out. Its records stand in the second journey's save, and its first
-## part has the world's own id, so whoever cleared the world when it was one level has
-## cleared the first part of it.
+## A world may be as long as a journey, and then it is a list of its own: parts_of() is
+## what it is played in, `journey` is the world's id while its parts are chosen and
+## played, opens() leads in and outer() back out. The first part of the Comic and of China
+## has the world's own id, so whoever cleared the world when it was one level has cleared
+## the first part of it.
+##
+## The Last Light is such a world, and the only one whose parts open one after the other
+## and which ends in a dawn (is_last_light()). It was a journey beside this one until the
+## two became one, so its records stand in a file of their own (path_of()). They stay in
+## it: nothing had to be moved, so nothing could be lost on the way.
 
 const LAST_LIGHT := &"last_light"
 const LONG_WAY := &"long_way"
-const TITLES := {LAST_LIGHT: "The Last Light", LONG_WAY: "The Long Way Home"}
+const TITLE := "The Long Way Home"
 const LONG_WAY_PATH := "user://long_way_home.cfg"
 const NUMERALS: Array[String] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
@@ -79,7 +82,9 @@ const TOWER := {
 	"eclipse": 0.0,
 }
 
-## Which journey all of this is about.
+## Which list all of this is about: LONG_WAY for the worlds, or the id of a world of
+## several parts. The title screen sets the first; a scene started by itself plays The
+## Last Light.
 static var journey := LAST_LIGHT
 ## Which entry CampaignGame plays: set by the chapter select before it
 ## changes scene, and moved on by CampaignGame as chapters chain.
@@ -98,15 +103,16 @@ static func entries() -> Array[Dictionary]:
 	return entries_of(journey)
 
 
-## The entries of `which` journey, whichever is chosen now: the title screen shows
-## both.
+## The entries of `which` list, whichever is chosen now.
 static func entries_of(which: StringName) -> Array[Dictionary]:
 	if not _for_tests.is_empty():
 		return _for_tests.duplicate(true)
 	if which == LONG_WAY:
 		return _worlds()
-	if which != LAST_LIGHT:
-		return parts_of(which)
+	return parts_of(which)
+
+
+static func _chapters() -> Array[Dictionary]:
 	return [
 		_entry("sun_terrace", "I", "The Sun Terrace", "The last hour of light",
 			"afternoon", "res://levels/level_01.txt"),
@@ -123,25 +129,29 @@ static func entries_of(which: StringName) -> Array[Dictionary]:
 	]
 
 
-## The second journey, in the order of its story. An entry without a file is a
-## world still being built.
+## The worlds, in the order of the story. An entry without a file is a world still being
+## built. The Last Light is introduced by its first chapter's hour and epigraph.
 static func _worlds() -> Array[Dictionary]:
 	return [
-		_world("comic", "I", "The Comic", "Mind the gutters", "2006",
+		_entry(String(LAST_LIGHT), "I", "The Last Light", "The last hour of light",
+			"afternoon", "res://levels/level_01.txt"),
+		_world("comic", "II", "The Comic", "Mind the gutters", "2006",
 			"res://levels/world_comic.txt"),
-		_world("china", "II", "China", "Wait for the wind", "2014",
+		_world("china", "III", "China", "Wait for the wind", "2014",
 			"res://levels/world_china.txt"),
-		_world("egypt", "III", "Egypt", "", "1992"),
-		_world("lake", "IV", "The Lake", "The first ice", "2026",
+		_world("egypt", "IV", "Egypt", "", "1992"),
+		_world("lake", "V", "The Lake", "The first ice", "2026",
 			"res://levels/world_lake.txt"),
-		_world("city_night_2000", "V", "City Night", "", "2000"),
-		_world("moon", "VI", "The Moon", "The last mirror", "3000",
+		_world("city_night_2000", "VI", "City Night", "", "2000"),
+		_world("moon", "VII", "The Moon", "The last mirror", "3000",
 			"res://levels/world_moon.txt"),
 	]
 
 
 ## What world `id` is played in, in order; empty for one that is a single level.
 static func parts_of(id: StringName) -> Array[Dictionary]:
+	if id == LAST_LIGHT:
+		return _chapters()
 	var out: Array[Dictionary] = []
 	var parts: Array = _parts_for_tests.get(id, _parts().get(id, []))
 	if parts.is_empty():
@@ -159,7 +169,8 @@ static func parts_of(id: StringName) -> Array[Dictionary]:
 	return out
 
 
-## The worlds of more than one level: title, epigraph and level of each part.
+## The worlds of more than one level but The Last Light: title, epigraph and level of each
+## part.
 static func _parts() -> Dictionary:
 	return {
 		&"comic": [
@@ -181,7 +192,7 @@ static func _parts() -> Dictionary:
 	}
 
 
-## Which journey entry `index` leads into instead of being played: a world of several
+## Which list entry `index` leads into instead of being played: a world of several
 ## parts. &"" for everything else.
 static func opens(index: int) -> StringName:
 	if journey != LONG_WAY:
@@ -190,9 +201,9 @@ static func opens(index: int) -> StringName:
 	return id if not parts_of(id).is_empty() else &""
 
 
-## The journey the one chosen now is a world of; &"" for the two on the title screen.
+## The list the one chosen now is a world of; &"" for the worlds themselves.
 static func outer() -> StringName:
-	return &"" if journey in [LAST_LIGHT, LONG_WAY] else LONG_WAY
+	return &"" if journey == LONG_WAY else LONG_WAY
 
 
 static func _world(id: String, numeral: String, title: String, epigraph: String,
@@ -203,21 +214,31 @@ static func _world(id: String, numeral: String, title: String, epigraph: String,
 	return out
 
 
+## Whether it is The Last Light's chapters that are chosen and played: opened one by one,
+## with the dawn after the last.
 static func is_last_light() -> bool:
 	return journey == LAST_LIGHT
 
 
-## The journey's name, which the chapter select is headed with.
+## The list's name, which the chapter select is headed with.
 static func title() -> String:
 	for world: Dictionary in _worlds():
 		if StringName(world["id"]) == journey:
 			return String(world["title"])
-	return String(TITLES[journey])
+	return TITLE
 
 
-## Where the journey's progress is kept.
+## Where the progress of the list chosen now is kept.
 static func save_path() -> String:
-	return UserData.at(CampaignProgress.PATH) if is_last_light() else UserData.at(LONG_WAY_PATH)
+	return path_of(journey)
+
+
+## Where the progress of `which` list is kept: The Last Light's in its own file, all the
+## others' in the journey's.
+static func path_of(which: StringName) -> String:
+	if which == LAST_LIGHT:
+		return UserData.at(CampaignProgress.PATH)
+	return UserData.at(LONG_WAY_PATH)
 
 
 static func count() -> int:

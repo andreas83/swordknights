@@ -1,8 +1,8 @@
 class_name CampaignGame
 extends Node2D
-## Plays The Last Light from Campaign.selected on: one entry after another,
-## each through the same res://scenes/game.tscn every other mode plays, and
-## the ending card after the last.
+## Plays a list of the campaign (Campaign.journey) from Campaign.selected on: one
+## entry after another, each through the same res://scenes/game.tscn every other mode plays, and
+## the ending card after The Last Light's last.
 ##
 ## Built like GeneratedGame and for its reason: the level is handed to
 ## `Game.level_source` before the game enters the tree, and everything else
@@ -84,6 +84,8 @@ func _build(resuming: bool = false) -> void:
 		push_error("CampaignGame: entry %d has no level to play (%s)" % [index, file])
 		_leave()
 		return
+	if progress.stand_at(index) != OK:
+		push_warning("campaign: could not note that entry %d is being played" % index)
 	_wear(StringName(entry.get("design", &"")))
 	var packed := load(GAME_SCENE) as PackedScene
 	_game = packed.instantiate() as Game
@@ -187,19 +189,25 @@ func _advance() -> void:
 
 
 ## The dawn: the one frame lit from the east, with the ending's words over
-## it (DawnFrame), and from it back to the chapter select.
+## it (DawnFrame), and from it back to the chapter select, on the page of worlds.
 func _show_ending() -> void:
 	_dawn = DawnFrame.new()
 	_dawn.name = "Dawn"
 	add_child(_dawn)
 	_ending = _dawn.card
-	_ending.done.connect(_leave)
+	_ending.done.connect(_leave_the_light)
 	# The game's thumb buttons went with the game. The dawn is a screen too,
 	# and a phone needs to be told how to leave it (docs/ui.md, "Ways back").
 	var controls := TOUCH_CONTROLS.instantiate() as TouchControls
 	controls.name = "TouchControls"
 	add_child(controls)
 	_ending.controls = controls
+
+
+## The Last Light is over: out of its chapters, to the worlds it is the first of.
+func _leave_the_light() -> void:
+	Campaign.journey = Campaign.outer()
+	_leave()
 
 
 func _clear_game() -> void:

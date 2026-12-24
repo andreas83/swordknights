@@ -1,6 +1,6 @@
 class_name WorldScore
 extends RefCounted
-## What the worlds of the second journey sound like: a loop in two stems and an air each.
+## What the worlds of the Adventure sound like: a loop in two stems and an air each.
 ##
 ## The Alcazar's music (Music) is the sun on the coast of Cadiz, and says so in every bar.
 ## Behind a mirror it would be the one thing that had not changed. So a world names a score

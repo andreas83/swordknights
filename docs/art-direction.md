@@ -189,7 +189,7 @@ python3 tools/generate_icon.py
 godot --headless --path . --import
 ```
 
-## The seven worlds of the second journey
+## The seven other worlds of the journey
 
 Proposals, one picture each, for the owner to say yes, no or change. Nothing here is built.
 What happens in each world is in [`journey.md`](journey.md). The pictures are computed by

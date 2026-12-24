@@ -141,7 +141,7 @@ var _gerald: Gerald
 # What the doves think of him, and the guards' strike when there is one.
 var _doves: DoveQuarrel
 var picket: Picket
-## What draws the level as a world of the second journey; null in the city.
+## What draws the level as a world of its own; null in the city.
 var world: WorldDesign
 ## --- the pause menu --- the list (PauseMenu), and when it opens and what
 ## its rows do here (GamePause).

@@ -2,16 +2,16 @@ class_name ChapterSelect
 extends Control
 ## Where a journey is entered: its places side by side, as pictures.
 ##
-## The Last Light's chapters and the second journey's worlds (Campaign.journey) hang on
-## the wall in the order they are played, narrow, and the chosen one is wide. It used to
+## The journey's worlds, and the parts of a world that has several (Campaign.journey), hang
+## on the wall in the order they are played, narrow, and the chosen one is wide. It used to
 ## be a list of names, and a name says nothing of a place: six worlds that each look
 ## like another game were six lines in one typeface. Now they are chosen by looking at
 ## them, and every one of them is on the screen all the time.
 ##
-## The cursor starts on the first place that is open, built and not yet cleared
-## (CampaignProgress.continue_index()), so carrying on is one press. Where a run was
-## left at a torch there are two ways in, said on the picture: CONTINUE, which is where
-## the cursor is, and START OVER (CampaignProgress, "the run in progress").
+## The cursor starts where the player was last, or else on the first place that is open,
+## built and not yet cleared (CampaignProgress.continue_index()), so carrying on is jump.
+## Where a run was left at a torch there are two ways in, said on the picture: CONTINUE,
+## which is where the cursor is, and START OVER (CampaignProgress, "the run in progress").
 ##
 ## The cursor visits every place, closed ones included, because what is ahead is part
 ## of the reason to go on. A closed one hangs in little light, and jump on it is the
@@ -27,13 +27,12 @@ extends Control
 ## the two ways in. The narrow pictures are as wide as a thumb and four times as tall.
 ##
 ## A world of several parts (Campaign.opens()) is opened instead of played, and its parts
-## hang here in its place; back leads out to the worlds, with the cursor on it.
+## hang here in its place, read from the file they are kept in; back leads out to the
+## worlds, with the cursor on it.
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const CAMPAIGN_SCENE := "res://scenes/campaign_game.tscn"
 
-## The first journey's name (an owner decision, docs/campaign.md).
-const TITLE := "The Last Light"
 ## From the heading's cap line to the pictures, and how tall they are.
 const PICTURES_DROP := 18.0
 const PICTURES_HEIGHT := 98.0
@@ -53,10 +52,11 @@ const WAY_SIZE := Vector2(112.0, 18.0)
 const REPEAT_DELAY := 0.22
 const REPEAT_FIRST := 0.42
 
-## Test seams, set before _ready: where progress is kept, what playing an
+## Test seams, set before _ready: where all progress is kept ("" for each list's own
+## file, Campaign.save_path()), what playing an
 ## entry does (`play.call(index)`; the campaign scene by default), and what
 ## going back does (the title screen).
-var store_path := Campaign.save_path()
+var store_path := ""
 var play := Callable()
 var leave := Callable()
 
@@ -77,9 +77,14 @@ var _wall: MenuWall
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wall = MenuWall.install(self)
-	_progress = CampaignProgress.open(store_path)
+	_open_book()
 	_turn_to(_progress.continue_index())
 	get_viewport().size_changed.connect(queue_redraw)
+
+
+## Reads the progress of the list chosen now.
+func _open_book() -> void:
+	_progress = CampaignProgress.open(store_path if store_path != "" else Campaign.save_path())
 
 
 ## Puts the cursor on entry `at` of the journey chosen now, its picture open at once.
@@ -207,6 +212,7 @@ func confirm() -> void:
 	if Campaign.opens(_index) != &"":
 		# A world of several parts: the same page, one step further in.
 		Campaign.journey = Campaign.opens(_index)
+		_open_book()
 		_turn_to(_progress.continue_index())
 		return
 	Campaign.selected = _index
@@ -222,6 +228,7 @@ func back() -> void:
 	if Campaign.outer() != &"":
 		var world := Campaign.journey
 		Campaign.journey = Campaign.outer()
+		_open_book()
 		for at: int in Campaign.count():
 			if StringName(Campaign.entry(at)["id"]) == world:
 				_turn_to(at)

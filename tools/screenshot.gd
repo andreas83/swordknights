@@ -34,8 +34,9 @@ extends SceneTree
 ## hour. An entry still being built is stood in for by its draft's static
 ## stand-in in docs/campaign/drafts/, set at the entry's hour, so every card
 ## and every sky can be looked at before its level exists. --ending shows the
-## dawn after the last entry. --journey long_way, given before it, counts N in the
-## second journey instead, whose entries bring the world they are drawn as.
+## dawn after the last entry. --journey long_way, given before it, counts N among the
+## worlds instead (0 is The Last Light's own first chapter, 1 the Comic), each drawn as
+## what it is; --journey with a world's id, comic or china, counts N in its parts.
 ##
 ##     ... --script tools/screenshot.gd -- --chapter 3 --out /tmp/iv --shots 0.6,1.8
 ##

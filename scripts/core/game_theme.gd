@@ -28,7 +28,7 @@ const REFERENCE := &"alcazar"
 ## boots the game is drawn in; this is only the first impression.
 const DEFAULT := &"city_night"
 
-## The worlds of the second journey are themes too, in a table of their own
+## The worlds of the Adventure are themes too, in a table of their own
 ## (Worlds.CATALOGUE): put on by a chapter through the same use(), and never
 ## offered as a player's choice, because a world is a place and not a paint. A
 ## recipe with a `design` brings the code that draws it (WorldDesign).

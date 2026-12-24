@@ -31,7 +31,7 @@ const RAMP_FILES: Array[String] = [
 	"res://scripts/duel/gore.gd",
 	"res://scripts/world/bloodshed.gd",
 	"res://scripts/world/severed.gd",
-	# The same blood in another hand: a world of the second journey has its own drops,
+	# The same blood in another hand: a world of the Adventure has its own drops,
 	# and its own ramp says what they are.
 	"res://scripts/worlds/world_blood.gd",
 ]

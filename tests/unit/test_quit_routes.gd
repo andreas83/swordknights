@@ -173,6 +173,8 @@ func test_endless_is_left_from_its_pause_menu() -> void:
 ## --- the pages ----------------------------------------------------------------
 
 func test_the_pages_go_back_on_sword() -> void:
+	# Its first page: from a world's parts the way back is to the worlds.
+	Campaign.journey = Campaign.LONG_WAY
 	for path: String in ["res://scenes/chapter_select.tscn", "res://scenes/duel_select.tscn",
 			"res://scenes/wardrobe.tscn"]:
 		_left = 0
