@@ -847,3 +847,16 @@ was put into the same frame while merging.
 **Checked.** Every page on rendered frames, eleven breaks on purpose.
 
 **Not verified.** On a phone, with a gamepad in hand, and how long the title takes to start.
+
+## The relay goes up: S3 (2026-12-24)
+
+**Asked for by the owner:** "bring it online".
+
+**Built.** A relay behind a web server with a certificate, as the app's default address.
+`tools/server/` holds what it runs from; `docs/server.md`, *Running it*, says how to update,
+stop and remove it. The privacy page changed with it.
+
+**Checked.** Two copies of the game fought through the public address. Limits per address
+and the 15 seconds for silence hold there. The machine's other sites answer as before.
+
+**Not verified.** Two phones on two mobile networks.

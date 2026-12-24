@@ -73,9 +73,10 @@ func load_from_disk() -> bool:
 	if file.load(path) != OK:
 		return false
 	_unlocked = maxi(1, _int(file.get_value(META, "unlocked", 1), 1))
-	for index: int in Campaign.count():
-		var id := String(Campaign.entry(index)["id"])
-		if not file.has_section(id):
+	# Every section and not only the entries of the journey chosen now: a world's parts
+	# stand in one file with the worlds, and what is not read here is lost at save().
+	for id: String in file.get_sections():
+		if id == META:
 			continue
 		var record := _blank()
 		record["cleared"] = _bool(file.get_value(id, "cleared", false))
@@ -87,8 +88,6 @@ func load_from_disk() -> bool:
 		record["secrets"] = clampi(_int(file.get_value(id, "secrets", 0), 0), 0,
 			int(record["secrets_total"]))
 		_records[id] = record
-		if bool(record["cleared"]):
-			_unlocked = maxi(_unlocked, index + 2)
 		var cell: Variant = file.get_value(id, "torch", Vector2.ZERO)
 		if typeof(cell) == TYPE_VECTOR2I:
 			var latched: Variant = file.get_value(id, "torch_latched", PackedStringArray())
@@ -98,6 +97,9 @@ func load_from_disk() -> bool:
 					else PackedStringArray(),
 				"time": maxf(0.0, _time(file.get_value(id, "torch_time", 0.0))),
 			}
+	for index: int in Campaign.count():
+		if is_cleared(String(Campaign.entry(index)["id"])):
+			_unlocked = maxi(_unlocked, index + 2)
 	return true
 
 
@@ -141,6 +143,30 @@ func is_cleared(id: String) -> bool:
 	return bool(record_of(id)["cleared"])
 
 
+## Entry `index`'s record, or for a world of several parts what they come to: cleared
+## when all are, the times and the finds added up.
+func standing_of(index: int) -> Dictionary:
+	var world := Campaign.opens(index)
+	if world == &"":
+		return record_of(String(Campaign.entry(index).get("id", "")))
+	var whole := _blank()
+	whole["cleared"] = true
+	whole["best_time"] = 0.0
+	for part: Dictionary in Campaign.parts_of(world):
+		var record := record_of(String(part["id"]))
+		whole["cleared"] = bool(whole["cleared"]) and bool(record["cleared"])
+		whole["best_time"] = float(whole["best_time"]) + maxf(0.0, float(record["best_time"]))
+		for key: String in ["relics", "relics_total", "secrets", "secrets_total"]:
+			whole[key] = int(whole[key]) + int(record[key])
+	return whole
+
+
+## How many parts of the world at `index` are cleared.
+func parts_cleared(index: int) -> int:
+	return Campaign.parts_of(Campaign.opens(index)).filter(func(part: Dictionary) -> bool:
+		return is_cleared(String(part["id"]))).size()
+
+
 ## A clear of entry `index` in `seconds`, with what was found. Keeps the best
 ## of each -- the shortest time, the most relics, the most secrets -- opens
 ## the next entry, and answers what this run improved: `{first, time,
@@ -176,6 +202,8 @@ func record_clear(index: int, seconds: float, relics: int, relics_total: int,
 ## The last torch reached in entry `index`'s unfinished run, as
 ## `{cell, latched, time}`; empty when there is none.
 func torch_of(index: int) -> Dictionary:
+	if Campaign.opens(index) != &"":
+		return {}
 	var id := String(Campaign.entry(index).get("id", ""))
 	return (_torches.get(id, {}) as Dictionary).duplicate()
 
@@ -202,7 +230,7 @@ func continue_index() -> int:
 	for index: int in Campaign.count():
 		if not is_playable(index):
 			continue
-		if not is_cleared(String(Campaign.entry(index)["id"])):
+		if not bool(standing_of(index)["cleared"]):
 			return index
 		last = index
 	return last

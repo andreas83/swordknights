@@ -45,10 +45,10 @@ signal back_requested()
 
 enum Page { MENU, ENTER_CODE, ENTER_ADDRESS, ENTER_RELAY, BUSY, FINDING }
 
-## No public relay is run for this game: start your own with
+## The relay that is run for this game (docs/server.md). For one of your own, start
 ##   godot --headless --path . res://scenes/rendezvous.tscn
-## and put its address in here. See docs/netplay.md.
-const DEFAULT_RELAY := "ws://127.0.0.1:45678"
+## and type its address in the lobby. See docs/netplay.md.
+const DEFAULT_RELAY := "wss://swordknight.moving-bytes.at/duel"
 
 const TITLE := "ONLINE"
 ## From the top of the safe area: the list, the text field.
@@ -499,6 +499,8 @@ func _draw_foot(view: Vector2) -> void:
 
 
 func _shorten(url: String) -> String:
+	if url == DEFAULT_RELAY:
+		return "PUBLIC"
 	var text := url.trim_prefix("ws://").trim_prefix("wss://").to_upper()
 	return text if text.length() <= 22 else text.substr(0, 19) + "..."
 
