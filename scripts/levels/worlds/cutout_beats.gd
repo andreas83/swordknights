@@ -10,6 +10,10 @@ extends StripBeats
 ## Every row is written from left to right and laid into the page, every second one turned
 ## round, with the ceiling the row above it makes. A cut is a wire, and a wire doubles what
 ## the proof has to walk, so a row has two at most (WIRES) besides the one at its end.
+##
+## Pins come through the paper: under a hole of one row their points are in the air of the
+## next. From the ground nobody jumps that high, but from two tiles up he does, so nothing
+## that can be stood on is put under them (suits()).
 
 ## Air over a row, and the paper under it.
 const AIR := 5
@@ -27,7 +31,13 @@ const SMALL: Array[String] = ["CUT ALONG THE LINE.", "ONE FOR EACH READER.",
 const ART: Array[String] = ["knights", "monocle", "boots", "moustache", "trophy", "dolls"]
 const INKS: Array[String] = ["ad_red", "ad_teal", "ad_plain"]
 
+## What there is to stand on two tiles up, and how far beside it a jump is still at its top.
+const RAISED: Array[String] = ["shelf", "offer"]
+const BESIDE := 3
+
 var _cuts := 0
+## The columns of the row being written that have pins over them.
+var _pinned: Dictionary = {}
 
 
 func page() -> String:
@@ -120,6 +130,17 @@ func lay(s: LevelScribe, id: String, with: Dictionary) -> void:
 			super(s, id, with)
 
 
+func suits(s: LevelScribe, id: String, with: Dictionary) -> bool:
+	if _pinned.is_empty() or id not in RAISED:
+		return true
+	var tried := blank()
+	lay(tried, id, with)
+	for column: int in range(s.x - BESIDE, s.x + tried.x + BESIDE):
+		if _pinned.has(column):
+			return false
+	return true
+
+
 func falling(id: String) -> Array[Dictionary]:
 	if id != "snips":
 		return []
@@ -157,12 +178,14 @@ func compose(rng: RandomNumberGenerator, length: int, hard: float, number: int) 
 	var heads := shuffled(HEADS, rng)
 	var small := shuffled(SMALL, rng)
 	var art := shuffled(ART, rng)
+	_pinned = {}
 	for i: int in rows:
 		var row := LevelScribe.new(s.rows, FIRST + i * pitch)
 		row.deep = FLOOR
 		row.wires = s.wires
 		_write_row(row, rng, hard * (0.7 + 0.15 * i), inner, i == 0, i == rows - 1)
 		var turned := i % 2 == 1
+		_pinned = _pins_under(row)
 		_advertise(row, [heads, small, art], i * 3)
 		s.lay_in(row, EDGE, turned)
 		s.arrows.append({"cells": Rect2i(EDGE, row.ground - AIR, inner, AIR + 1),
@@ -175,6 +198,15 @@ func compose(rng: RandomNumberGenerator, length: int, hard: float, number: int) 
 			if y < FIRST - AIR or not inside:
 				s.put(Vector2i(column, y), LevelScribe.SOLID)
 	return s
+
+
+## Where the pins of `row` are for the row below it, which is read the other way.
+static func _pins_under(row: LevelScribe) -> Dictionary:
+	var out := {}
+	for cell: Vector2i in row.cells:
+		if row.at(cell).begins_with(LevelScribe.SPIKES):
+			out[row.x - 1 - cell.x] = true
+	return out
 
 
 ## One row, read from left to right.

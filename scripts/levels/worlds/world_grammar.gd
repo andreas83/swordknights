@@ -173,7 +173,7 @@ func add_beat(s: LevelScribe, rng: RandomNumberGenerator, hard: float, due: bool
 		if with.is_empty() or int(with.get("wide", 0)) > room:
 			recent.append(id)
 			continue
-		if not bool(audit(id, with)["ok"]):
+		if not suits(s, id, with) or not bool(audit(id, with)["ok"]):
 			continue
 		lay(s, id, with)
 		written.append(id)
@@ -185,6 +185,12 @@ func add_beat(s: LevelScribe, rng: RandomNumberGenerator, hard: float, due: bool
 			recent.remove_at(0)
 		return id
 	return ""
+
+
+## Whether the beat of these numbers can stand where `s` has got to: what its own proof,
+## which has it alone on a page, cannot know.
+func suits(_s: LevelScribe, _id: String, _with: Dictionary) -> bool:
+	return true
 
 
 ## By weight, among those that have come in by `hard`.

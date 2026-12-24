@@ -97,6 +97,30 @@ func test_a_page_keeps_something_for_later() -> void:
 				return beat["id"] == beats.choose(rng, 0.1)), "%s: not at the start" % page)
 
 
+## The proof of a beat has it alone; what the row above does to it is seen here.
+func test_no_pins_are_over_what_is_climbed() -> void:
+	var climbed := 0
+	for seed_value: int in 40:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var level := WorldGrammar.read(WorldGenerator.grammar("cutout").compose(rng, 160, 0.8, 2))
+		var tops: Array[Vector2i] = []
+		for y: int in level.rows:
+			for x: int in level.cols:
+				if level.kind_at(x, y) == Tiles.Kind.PLATFORM:
+					tops.append(Vector2i(x, y))
+		for mark: Dictionary in level.entities:
+			if String(mark.get("params", {}).get("falls", "")) == "3":
+				for cell: Vector2i in Mechanism.mark_cells(mark):
+					tops.append(cell + Vector2i(0, 3))
+		climbed += tops.size()
+		for top: Vector2i in tops:
+			for up: int in range(1, 6):
+				assert_ne(level.kind_at(top.x, top.y - up), Tiles.Kind.SPIKES,
+					"cutout %d: pins over %s" % [seed_value, top])
+	assert_gt(climbed, 100, "and there was something to climb")
+
+
 func test_nobody_stands_in_a_wall_and_nothing_hangs_in_the_air() -> void:
 	for page: String in PAGES:
 		for level: AsciiLevel in _levels(page):
