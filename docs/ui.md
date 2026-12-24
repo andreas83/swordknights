@@ -1,13 +1,71 @@
 # Interface and typography
 
-The game's text is set in **Alcazar**, a bitmap typeface drawn by
-`tools/generate_font.py`. Nothing in the interface uses
-`ThemeDB.fallback_font`, and nothing should: the fallback is Open Sans, and a
-sun-bleached Moorish city wearing the system UI font is the loudest possible
-signal that a game was assembled rather than designed.
+There are two sets of type and tone, and which one is used says where the player
+is.
+
+- **In a level or a duel** the words belong to the place. The game's own face is
+  **Alcazar**, a bitmap typeface drawn by `tools/generate_font.py`, in the theme's
+  palette (`UiFont`, `Palette`); a world of the second journey letters its own.
+- **On a page** -- the title, the chapters, the settings, the pause menu -- they
+  belong to no place. One plain face, one grey wall, one red mark (`UiType`,
+  `UiTone`), and the places hang on the wall as pictures (*The navigation*, below).
 
 The specimen sheet is `docs/typography.png` — the face at the size it is
 actually set at, magnified, and before/after of every screen.
+
+---
+
+## The navigation
+
+The pages used to be built out of the title's city: its sky, its wash, a lintel, a
+balustrade, Alcazar over all of it. That was right while the game was one place. Then
+the second journey brought a printed comic, an ink scroll and a one-bit moon, and a
+menu dressed as the Alcazar at night said something untrue about every one of them.
+
+Two ways out were drawn as whole screens before one was chosen:
+
+![Above, the clean navigation: the title and the second journey. Below, the navigation in each world's own style](ui-directions.png)
+
+- **The navigation takes on the world last played**: its backdrop, its lettering, its
+  boxes. Handsome one at a time. But the words lie on the picture, and every picture
+  is busy somewhere else -- China's cliffs, the Moon's ground, the city's windows ran
+  under the rows -- so each world wants its own arrangement of the same list, its own
+  touch targets and its own tests, and each new world another. And it shows one world
+  at a time, which hides the thing it is meant to celebrate.
+- **One clean navigation that belongs to no world**, with the worlds as large
+  pictures. This is the one built. A picture shows more of a place than a border in
+  its style does, six side by side show how different they are, the words are always
+  on the same plain ground, and a new world costs one picture.
+
+The rules that follow from it:
+
+- **Tones** come from `themes/navigation/tones.json` through `UiTone` and are the same
+  in every theme (`tests/unit/test_menu_pictures.gd`). Red (`mark`) means *this one is
+  chosen* or *press here* and nothing else.
+- **Type** is `UiType`: the engine's own outline face, in the three cuts `UiFont`
+  names, drawn at the screen's resolution rather than the canvas's. Not Alcazar, which
+  is the first journey's voice. The one word still in Alcazar is SWORDKNIGHTS on the
+  title: it is the game's name as a mark, not a line of the menu.
+- **The frame** is `UiPage`: a heading at the top left, the list under it in a column
+  184 units wide, a plate and a red bar on the chosen row, a hint at the foot, and
+  the wall right of it. Rows run from the screen's edge to the wall and touch each
+  other, so a thumb has no gap to miss into. On a 240-unit screen the column gives way
+  to JUMP's corner.
+- **The wall** is `MenuWall`. It is told what hangs where, loads a picture on the
+  engine's loading thread the first time it is asked for, and fades from the old one
+  to the new. Nothing waits for it: the title's list is up and works while its picture
+  is still being read.
+- **The pictures** are frames of the game (`MenuPictures`, `assets/menu/`), taken by
+  `tools/menu_pictures.sh` without HUD and without blood, since a page is read by a
+  player of any age. Not live scenes: six worlds are six worlds' shaders, and the
+  title has to be there at once on a phone. The chapters, the strips and the ruin are
+  taken in both themes. When a place comes to look different, run the tool for it and
+  look at the result.
+- **Words on a picture stand on a plate** of the ground's tone. There is no wash and
+  no cast shadow on a page.
+
+The same thumb buttons lie over play and over pages. Over a page they are drawn in the
+page's tones and face.
 
 ---
 
@@ -117,11 +175,14 @@ in the face are in `K N R V W X Y Z / %`.
 
 ## Layout rules
 
-Three modules, in `scripts/ui/`:
+In `scripts/ui/`:
 
-- `ui_font.gd` — the faces, measurement, and the only text-drawing call.
+- `ui_font.gd` — Alcazar: the faces, measurement, and the only text-drawing call in
+  play. `ui_type.gd` is the same three calls for a page.
 - `ui_layout.gd` — every rectangle the interface is allowed to use.
-- `ui_marks.gd` — the drawn parts: rules, lozenges, tallies, gauges, arches.
+- `ui_marks.gd` — the drawn parts: rules, lozenges, tallies, gauges, carets.
+- `ui_page.gd`, `ui_tone.gd`, `menu_wall.gd`, `menu_pictures.gd` — a page's frame, tones
+  and pictures (*The navigation*, above).
 
 ### Safe areas
 
@@ -152,11 +213,10 @@ is **320 to about 440 units** (21:9). Height is always 180.
 Consequences:
 
 - Centre on `UiLayout.safe(view)`, never on `160`.
-- Put lists and forms in `UiLayout.column(view, want)`: a column of the width
-  you want, centred, clamped to the screen. A 440-unit-wide line of menu text
-  is not a menu.
+- A page's list is `UiPage.column(view)`, on the left, and what a wider screen adds
+  goes to the picture. A 440-unit-wide line of menu text is not a menu.
 - A sentence that fits at 440 may not fit at 320. `UiFont.fit()` takes a list
-  of phrasings, longest first, and returns the first that fits. Use it for
+  of phrasings, longest first, and returns the first that fits (`UiType.fit()` on a page). Use it for
   every hint line.
 - `tests/ui_layout_test.gd` exercises the layout at 240, 320 and 440 units and
   asserts that the two extremes do not produce the same numbers.
@@ -187,7 +247,7 @@ level is being read.
 
 ### The light
 
-Everything obeys the same lighting law as the world (`docs/art-direction.md`):
+In play, everything obeys the same lighting law as the world (`docs/art-direction.md`):
 the sun rakes in low from the left. So:
 
 - Text takes a cast shadow one unit right and down, in ink —
@@ -213,7 +273,7 @@ route, round it yourself.
 | Settings | `scripts/ui/settings_panel.gd` |
 | The first start's note: 18+, and how much blood | `scripts/ui/gore_note.gd` |
 | Wardrobe | `scripts/ui/wardrobe_screen.gd`, `scripts/ui/figure_preview.gd`, `scenes/wardrobe.tscn` |
-| Chapter select | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
+| Chapter select, of both journeys | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
 | Duel page | `scripts/ui/duel_select.gd`, `scripts/ui/duel_choice.gd`, `scenes/duel_select.tscn` |
 | Level HUD, title and chapter cards, complete overlay | `scripts/ui/hud.gd` |
 | The pause menu, in a level and in a duel | `scripts/ui/pause_menu.gd`; a level's rows and when it opens, `scripts/core/game_pause.gd` |
@@ -223,14 +283,14 @@ route, round it yourself.
 
 ### Title screen
 
-Built back to front: the parallax city, a graded wash, a scalloped lintel
-across the top, the title, the list, and a **foreground balustrade** you are
-standing behind. The balustrade is the only piece of foreground occlusion on
-any screen and it is what makes the menu a place rather than a background.
+The name, one line about the chosen row, the list, and on the wall the place the row
+leads to: the strip DUEL is set to, the chapter ADVENTURE goes on with, the built worlds
+of the second journey side by side, a ruin for ENDLESS. A row that is no place -- the
+wardrobe, the settings -- keeps the last one in less light, and a small gap sets those
+rows apart from the ways to play.
 
-Only the selected mode shows its subtitle, in a fixed slot below the list, so
-moving the selection does not reflow anything. Eight rows each with a caption
-is a wall of small type.
+The line about the chosen row has one slot, so moving the selection does not reflow
+anything. Eight rows each with a caption is a wall of small type.
 
 **Every row opens a page.** The title screen once had a row for each way to
 duel — DUEL, DUEL VS CPU with EASY, MEDIUM and HARD stepped with left and
@@ -241,11 +301,8 @@ is (*Duel page*, below). Left and right choose nothing on this screen; what they
 do is the title's own business (`scripts/ui/title_word.gd`, and
 [`secrets.md`](secrets.md), which spoils it).
 
-**The row pitch** is twelve units at most. With more rows than twelve leaves
-room for between the title and a caption clear of the rail, the pitch closes
-up (`MenuScene._row_pitch`): eight rows sat at eleven while the duel
-had three. Six or seven sit at twelve, so adding a row never moves a screen
-that had room for it.
+**The row pitch** is eighteen units at most and closes up when there are more rows
+than that leaves room for (`MenuScene.ROW_HEIGHT`, `MIN_ROW_HEIGHT`).
 
 **Rows can be tapped**, as on every page: a tap selects, a tap on the selected
 row opens it. The list ignored every touch once, on the one screen a phone
@@ -261,36 +318,30 @@ editor's own binary (`OS.has_feature("editor")`), not on a debug build: the
 APK the owner plays is CI's debug export. So FEEL LAB is not on the phone,
 and screenshots taken with the editor binary show it.
 
-The title screen has six rows on the phone and seven in the editor. DUEL is
-the first, where the cursor starts.
+DUEL is the first row, where the cursor starts.
 
 **CREDITS** is a page over the title like the settings
 (`scripts/ui/credits_page.gd`): who made the game, and what the engine's
 licence and the game's own ask to have named. The maker's line is the one that
 does something: JUMP, or a tap on it, opens the site.
 
-The hint line is cut into the rail (`UiLayout.rail(view)`, shared with the
-settings page). When the on-screen stick is up, a sword button covers the right
-end of that rail, so the hint moves to the left end and says less — the buttons
-are lettered and are the instruction at that point.
+The hint stands on a plate at the foot of the picture, and not at all when the thumb
+buttons are up: they are lettered and are the instruction at that point.
 
 **The update plaque.** A development build (and only one: see
 [`docs/ci.md`](ci.md#the-dev-channel-one-tap-updates-on-the-phone)) asks the
-dev channel's `version.json` whether it has been superseded. If it has, a
-plaque hangs from the centre of the lintel reading `UPDATE AVAILABLE · BUILD n`
-in MICRO, in the light colour, between two lozenges. It sits there because the
-top centre is the only place on this screen that is neither the list nor a
-touch button, and the only place wide enough for the whole phrase at 320 units;
-`MenuScene.PLAQUE_CLEARANCE` keeps it clear of the pause and mute buttons, and
-`UiFont.fit()` shortens it to `UPDATE · BUILD n` or `BUILD n` if a screen is
-too narrow. It is hung from the architecture rather than floated as a toast,
-so it reads as part of the place.
+dev channel's `version.json` whether it has been superseded. If it has, a red
+plate reading `UPDATE AVAILABLE · BUILD n` stands at the top left of the picture:
+neither the list nor a touch button is there, and it is the one plate on the screen in
+that colour. `MenuScene.CORNER_BUTTONS` keeps it clear of the pause and mute buttons, and
+`UiType.fit()` shortens it to `UPDATE · BUILD n` or `BUILD n` if a screen is too narrow.
+The version stands on a small plate in the same corner, under the notice when there is
+one.
 
 It is the one thing on the title screen that is **only touched**, never chosen
 with the stick: it is not a way into the game and does not belong in the list
-the stick walks. Its touch target reaches `PLAQUE_TOUCH` (24) units below the
-top of the safe area — about 9 mm on a phone held sideways — and overlaps the
-top of the title, which is not touchable, rather than shrinking. Only the touch
+the stick walks. It is `PLAQUE_TOUCH` (24) units tall, about 9 mm on a phone held
+sideways. Only the touch
 event counts, not the mouse click Godot emulates from it, so one tap opens the
 browser once. `tests/unit/test_menu_update.gd` holds both properties.
 
@@ -460,8 +511,8 @@ and not touch the real mixer or write to `user://`.
 
 Under the list, small and dim, is the running build: its version name, build
 number and commit (`0.3.0-DEV+4F2C9E1 · BUILD 57`; a build nobody stamped says
-`LOCAL`). The title screen has only the version (`V0.3.0`, or `V0.3.0-DEV`), small in
-the left end of the lintel; the rest is here because only someone reporting a bug needs it.
+`LOCAL`). The title screen has only the version (`V0.3.0`, or `V0.3.0-DEV`), small, on
+a plate; the rest is here because only someone reporting a bug needs it.
 
 Volume is a ten-cell gauge, and a step snaps to the grid. Driven by the same
 four actions as the menu: up/down to choose, left/right to set, jump to
@@ -512,42 +563,41 @@ saved to
 `user://theme.cfg` when it is used and read at boot; `-- --theme <id>` on the
 command line outranks it without changing it. At eight rows
 the page was as tight as seven-unit capitals go; BLOOD would have been a
-ninth, which is why there are two pages, of six rows at a pitch of 15.
+ninth, which is why there are two pages, of six rows at a pitch of 20. The picture beside
+the list is shown in the theme the row stands on, so a theme is chosen by looking at it.
 
 ### Chapter select
 
-The title screen's ADVENTURE opens *The Last Light*'s chapter select
-(`scripts/ui/chapter_select.gd`), headed with the campaign's name.
+The title screen's ADVENTURE and SECOND JOURNEY open the same page
+(`scripts/ui/chapter_select.gd`) on their own places: *The Last Light*'s chapters, *The
+Long Way Home*'s worlds. It was a list of names. A name says nothing of a place, and six
+worlds that each look like another game were six lines in one typeface, so now they are
+chosen by looking at them.
 
-CONTINUE is the first row and the cursor starts on it: the one thing a
-returning player wants is to carry on, and it costs one press. It goes to the
-first entry that is open, built and not yet cleared, and names it on the
-right. Under it, every entry in order — numeral, title, and on the right what
-the player has done there: the best time once cleared (`1:14.6`), NEW when
-open and unplayed, LOCKED until the one before is cleared, TO COME while it is
-still being built. The finale has no numeral; it is set in under chapter V
-with a lozenge. A row that cannot be played is dimmed but still visited by
-the cursor — what is ahead is part of the reason to go on — and jump on it is
-the back sound and nothing else.
+Every place hangs in one band across the screen, in the order it is played. The chosen
+one is wide and the others are slices of 28 units, as wide as a thumb and four times as
+tall, so nothing is ever scrolled out of sight. Under the band: the name, the hour (or
+the year) with the epigraph, and what the player has done there -- BEST, RELICS, SECRETS
+-- or why it cannot be played (CLEAR THE SUN TERRACE TO OPEN IT, STILL BEING BUILT). Each
+line falls back to a shorter phrasing at narrow widths. On each picture its numeral, a
+lozenge for the finale, a lock while it is closed, a tick once it is cleared. A closed
+place hangs in little light but is still visited by the cursor -- what is ahead is part
+of the reason to go on -- and jump on it is the back sound and nothing else. A world not
+built yet has a piece of its concept picture.
 
-CONTINUE carries on from the last torch reached in that chapter, when there
-is one, and its second caption line says FROM THE LAST TORCH REACHED; the
-chapter's own row always starts it over and forgets the torch
+**The cursor starts on the first place that is open, built and not yet cleared**, so
+carrying on costs one press. There was a CONTINUE row for that, which named a chapter
+that was in the list a second time. The word is now said where it means something: on a
+place with a torch reached in it, two plates on the picture, CONTINUE (from the torch,
+where the cursor is) and START OVER, which forgets the torch
 ([`feel.md`](feel.md), *Checkpoints: the torches*).
 
-Two caption lines under the list speak for the selected row: the hour it is
-set at and its epigraph, then its bests in full — BEST, RELICS, SECRETS — or
-why it cannot be played (CLEAR THE SUN TERRACE TO OPEN IT, STILL BEING BUILT).
-Each line falls back to a shorter phrasing at narrow widths; the best time,
-which the row already shows, is the first thing to go.
-
-Driven like every other page: up/down, jump to play, sword or pause back to
-the title screen. Rows can be tapped: a tap selects, a tap on the selected row
-plays it. With the thumb buttons up, the list keeps out of JUMP's corner and
-the caption out of SWORD's reach — SWORD sits 110 units in from the right and
-50 up, further in than the JUMP corner the wardrobe's list was measured
-against — so no tap on a row is also a tap on a button. Seven rows at 14
-units leave room for the two captions above the rail at 180 units tall.
+Left and right walk along the wall; up and down choose between the two ways in, or walk
+too where there is only one. Jump plays, sword or pause go back to the title screen. A tap
+chooses, a tap on the chosen one plays. With the thumb buttons up the words keep clear of
+SWORD, which reaches 110 units in from the right, and the hint goes.
+`tests/unit/test_chapter_select.gd` holds the width of every picture and the fit of every
+line, at 240, 320 and 420 units.
 
 After the last entry comes the dawn: one still lit from the east
 (`DawnFrame`, `docs/world.md`, "The dawn"), held, with DAWN over THE SUN
@@ -563,17 +613,14 @@ card nobody saw, and this one is the last.
 ### Duel page
 
 The title screen's DUEL opens a second step (`scripts/ui/duel_select.gd`):
-**ONE KEYBOARD**, **VS CPU**, **ONLINE**. It is the chapter select's shape —
-the same wash and rail, the title in the display cut over a rule, the
-selected row lit, one caption under the list, the hint cut in the rail — so
-the two second steps read as one place. Three rows leave room, so each is 16
-units tall, two more than a chapter's, and the list sits lower, in the middle
-of the stone.
+**ONE KEYBOARD**, **VS CPU**, **ONLINE**, and **STRIP**, in rows of 25 units, with the
+strip the duel will be fought on beside them: stepping STRIP walks past the places
+themselves, and RANDOM shows all five.
 
 On the right each row says what it is: TWO PLAYERS, TWO PHONES, and on VS CPU
 the computer's level. With that row selected the level sits between carets
 that say which way it can go — EASY points only right, HARD only left — and
-left and right step it, stopping at the ends; the hint on the rail says
+left and right step it, stopping at the ends; the hint says
 `LEFT / RIGHT: HOW HARD`. A tap selects a row, a tap on the selected row plays
 it, and a tap on either side of the level steps it that way. With the thumbs
 up the list keeps out of JUMP's corner and the caption out of SWORD's reach;
@@ -583,9 +630,7 @@ both buttons.
 **Where.** A fourth row, **STRIP**, says where the duel is fought: TUG OF WAR,
 CLOCKWORK WELL, FLOODGATES, AQUEDUCT, ROOFTOPS, then RANDOM, stepped with left
 and right between carets exactly as the level is, stopping at either end
-(`DuelStrips.step()`), with the hint `LEFT / RIGHT: WHERE`. Its slot is wider
-than the level's (104 units against 66) so CLOCKWORK WELL fits in the MICRO cut
-between the carets. The caption under the list, on that row, says what the
+(`DuelStrips.step()`), with the hint `LEFT / RIGHT: WHERE`. The caption under the list, on that row, says what the
 strip does to a duel in one line, longest phrasing first —
 `SCYTHES ON THE BEAT, SLOTS ON THE OFF-BEAT · NIGHT` down to `BLADES ON THE
 BEAT` (`DuelStrips.CAPTIONS`). It is a setting rather than a way to duel, so
@@ -680,24 +725,20 @@ on rendered duels in both themes, the body is what tells the seats apart and
 it does so with any head; a skin is also a thing a player chose to be, and
 none is closed to either seat.
 
-**The caption** under the rows speaks for the selected one. It is level with
-the arch now that the list is three rows -- under six it sat below the sill,
-where it could run on -- so it stops short of the niche and falls back to a
-shorter wording (`UiFont.fit`). `fit` draws a caption's last wording whatever
-the room, so the last of each is written for the narrowest screen: 240 units,
-a 4:3 tablet, where the room beside the arch is 99. The first is written for
-173, which is all the room there is on any screen: the page is never wider
-than its list and its arch. SKIN's line says what a duel does with the head
--- `KEPT IN A DUEL` for a skin, `THE SEAT'S IN A DUEL` for the side's colour.
-`tests/unit/test_wardrobe_screen.gd` holds every row of both players clear of
-the arch at 240, 320 and 440 units.
+**The caption** under the rows speaks for the selected one, stops short of the wall and
+falls back to a shorter wording (`UiType.fit`). `fit` draws a caption's last wording
+whatever the room, so the last of each is written for the narrowest screen.
+SKIN's line says what a duel does with the head -- `KEPT IN A DUEL` for a skin, `THE
+SEAT'S IN A DUEL` for the side's colour. `tests/unit/test_wardrobe_screen.gd` holds every
+row of both players clear of the figure at 240, 320 and 440 units.
 
 **The preview** is the real figure — `FigurePreview` is a `PlayerArt` driven
 through the same body seam as `FighterArt`, posed by a clock instead of a
-`Player`, so it has no physics, no footstep audio and no dust — standing in a
-horseshoe arch with the parallax sky behind it. It cycles idle, run, jump,
+`Player`, so it has no physics, no footstep audio and no dust — standing
+in front of a picture of the Sun Terrace in little light, because a look is judged
+against the colours it will be played against. It cycles idle, run, jump,
 fall, land, swing and hang, at three times its size (a whole multiple, so the
-edges stay hard) and again at its true size on the sill outside the arch,
+edges stay hard) and again at its true size beside it,
 because that is the size that has to read.
 
 **Touch.** Driven by the same four actions as every page — up/down to choose,
@@ -706,9 +747,7 @@ stick works. Rows can also be tapped: the left half of a value steps it back,
 the right half forward. The list is on the **left** because the JUMP and SWORD
 buttons own the bottom right; `tests/unit/test_wardrobe_screen.gd` asserts no
 row's hit rectangle reaches a thumb button's. A tap holds the stick off for a
-moment, since the same thumb has just started a stick. With the thumbs up, the
-caption under the list keeps to the list's width, clear of JUMP, which is the
-width it keeps beside the arch anyway.
+moment, since the same thumb has just started a stick.
 
 **Saving.** Every change is written at once to `user://wardrobe.cfg`
 (`scripts/player/wardrobe.gd`), as ids rather than positions. A missing file,
@@ -731,9 +770,6 @@ whatever it claims. Online, each phone still dresses its own seat in player
 one's look and the other seat in the look the other phone sent
 (`docs/netplay.md`, *The looks*): the seat's colour on the body, and each
 player's own head.
-
-The title screen's row pitch went from 13 to 12 units to make room for the
-seventh row: at 13 the caption under the list landed on the rail.
 
 ### Touch
 
@@ -829,9 +865,9 @@ above). A button lettered SKIP that also jumps would be a lie about the one
 thing the player is about to do. The dawn's card, whose press does nothing
 but leave, says so.
 
-**The lobby looks like the page before it.** Wash, title, rule, lit row, caret,
-rail and a caption for the row under the cursor are the duel page's, in
-UiFont's cuts. Its rows are Buttons that draw themselves (`DuelLobby.Row`), so
+**The lobby looks like the page before it.** The frame, the marked row, the
+strip on the wall and a caption for the row under the cursor are the duel page's, in
+UiType's cuts. Its rows are Buttons that draw themselves (`DuelLobby.Row`), so
 focus, taps and the phone's keyboard still come from the GUI. The match's HUD
 is hidden while the lobby is up, and the page sits under the thumb buttons'
 layer rather than over it. `tests/unit/test_lobby_page.gd` holds all of it,
@@ -858,8 +894,8 @@ select), and with the thumbs up the list keeps clear of JUMP's corner and the
 caption of SWORD's reach. Under the list, one line says where you are: the
 clock, the relics and the secrets.
 
-It is a page over a scrim, not an overlay in the band, and the world shows
-dimly through it, stopped. A resume chosen with JUMP or SWORD waits for the
+It is set as every page is, with the game itself where a page has its picture: the list on
+the wall at the left, and the level beside it, stopped and a little darker. A resume chosen with JUMP or SWORD waits for the
 button to come up, so the press is not also the prince's first jump or swing
 (`GamePause.resume()`); the duel holds its step the same way.
 
@@ -968,7 +1004,8 @@ different typeface.
 # and with the thumbs up (wardrobe, wardrobe_two, wardrobe_touch), and
 # the duel page on a first launch, opened on VS CPU at HARD with the
 # thumbs up, and on a phone (duel_select, duel_select_cpu,
-# duel_select_phone), and that match (match_cpu).
+# duel_select_phone), and that match (match_cpu). `--theme city_night` for the other
+# theme, `--only NAME` for one.
 xvfb-run -a godot --path . --rendering-driver opengl3 \
   --script tests/ui_screens.gd -- --out /tmp/ui/after --window 1280x720
 
@@ -988,6 +1025,10 @@ xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver \
 python3 tools/crop_1to1.py /tmp/ui/after/menu.png /tmp/menu.png
 python3 tools/crop_1to1.py /tmp/ui/after/menu.png /tmp/title.png \
   --rect 60,20,200,70 --zoom 5
+
+# The pictures on the pages, all of them or by name (docs above, "The navigation").
+xvfb-run -a tools/menu_pictures.sh
+xvfb-run -a tools/menu_pictures.sh moon strip_tug
 
 # The specimen sheet.
 python3 tools/specimen_sheet.py docs/typography.png \
