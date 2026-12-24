@@ -3,7 +3,8 @@ extends RefCounted
 ## The teeth the player owns, kept in user://purse.cfg (docs/loop.md).
 ##
 ## Only what is safe is here: a tooth in the prince's hand is Teeth's until a torch
-## or a door, and a death takes it. What a tooth buys is not this file's to know.
+## or a door, and a death takes it. What was bought is here too, by name, so that teeth
+## and what they paid for change in one write; what a sword does is Swords' to know.
 ##
 ## ## Paid once
 ##
@@ -18,6 +19,8 @@ extends RefCounted
 const PATH := "user://purse.cfg"
 const SECTION := "purse"
 const PAID := "paid"
+const OWNED := "swords"
+const WORN := "worn"
 
 
 static func balance() -> int:
@@ -38,6 +41,44 @@ static func add(teeth: int, run: String = "", posts := PackedStringArray()) -> v
 	if run != "":
 		file.set_value(PAID, run, posts)
 	_save(file)
+
+
+## Pays `price` for `sword`. False, and nothing is paid, when there is not enough.
+static func buy(sword: StringName, price: int) -> bool:
+	if owns(sword) or price < 0 or balance() < price:
+		return false
+	var file := _open()
+	file.set_value(SECTION, "teeth", balance() - price)
+	var owned := _owned()
+	owned.append(String(sword))
+	file.set_value(SECTION, OWNED, owned)
+	_save(file)
+	return true
+
+
+## The plain sword is everybody's.
+static func owns(sword: StringName) -> bool:
+	return sword == Swords.PLAIN or _owned().has(String(sword))
+
+
+## Only what is owned can be worn.
+static func wear(sword: StringName) -> void:
+	if not owns(sword):
+		return
+	var file := _open()
+	file.set_value(SECTION, WORN, String(sword))
+	_save(file)
+
+
+static func worn() -> StringName:
+	var value: Variant = _open().get_value(SECTION, WORN, "")
+	var sword := StringName(value) if typeof(value) == TYPE_STRING else Swords.PLAIN
+	return sword if Swords.ALL.has(sword) and owns(sword) else Swords.PLAIN
+
+
+static func _owned() -> PackedStringArray:
+	var value: Variant = _open().get_value(SECTION, OWNED, PackedStringArray())
+	return value if typeof(value) == TYPE_PACKED_STRING_ARRAY else PackedStringArray()
 
 
 static func paid(run: String) -> PackedStringArray:

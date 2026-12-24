@@ -232,6 +232,12 @@ func take_blow(blow: Blow, from_x: float) -> Outcome:
 	return Outcome.KILLED if hit(from_x) else Outcome.WOUNDED
 
 
+## The cleaver: the board is knocked wide as a kick knocks it.
+func break_shield() -> void:
+	_recoil = 0
+	take_blow(Blow.KICK, target_rect.get_center().x)
+
+
 ## True when it killed. He is not knocked back: the shield's weight is planted.
 func hit(_from_x: float) -> bool:
 	if not is_alive():

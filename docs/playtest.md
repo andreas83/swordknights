@@ -178,3 +178,10 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] Is it a pity when the computer's duel is cut off in the middle, or a relief?
 - [ ] Close one window at the worst moment you can think of. What does the other one say?
 - [ ] Ten minutes with nobody: it gives up and says so. Too soon, too late?
+
+## The dentist (session U5)
+
+- After how many minutes could you afford the rapier? Was that too soon or too late?
+- Which sword did you keep? If it is the same for everybody, the others are too weak.
+- The umbrella: did the longer parry feel like cheating?
+- Could you tell from the picture in his hand which sword he had?

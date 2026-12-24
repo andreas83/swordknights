@@ -294,15 +294,20 @@ func _draw_weapon(pose: Dictionary) -> void:
 	if is_inf(angle):
 		blade_hot = 0.0
 		return
-	var length: float = float(pose["blade_len"])
+	var sword: Swords = _player.sword if _player != null else null
+	var length: float = float(pose["blade_len"]) * (sword.length if sword != null else 1.0)
 	var dir := Vector2(cos(angle) * _f, sin(angle))
 	var side := Vector2(-dir.y, dir.x)
 	var hilt := _hand_front + dir * 1.2
 	var tip := hilt + dir * length
 	blade_tip = tip
-	if costume.draw_blade(self, hilt, dir, length, blade_hot > 0.0, furious):
-		return
+	if not costume.draw_blade(self, hilt, dir, length, blade_hot > 0.0, furious):
+		_draw_steel(hilt, tip, dir, side)
+	if sword != null:
+		SwordArt.draw(self, sword.id, hilt, dir, length)
 
+
+func _draw_steel(hilt: Vector2, tip: Vector2, dir: Vector2, side: Vector2) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,
 	]), Palette.light if furious else Palette.steel)
@@ -476,7 +481,7 @@ func _state_pose() -> Dictionary:
 		Player.State.PLUNGE_LAND:
 			return _pose(SwordPoses.plunge_land(t))
 		Player.State.PARRY:
-			return _pose(SwordPoses.parry(t))
+			return _pose(SwordPoses.parry(t / _player.sword.parry))
 		Player.State.BACKSTEP:
 			return _pose(SwordPoses.backstep(t))
 		Player.State.ROLL, Player.State.DIVE_KICK, Player.State.KICK_LAND, \

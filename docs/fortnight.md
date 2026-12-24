@@ -755,3 +755,19 @@ snapshot. One fix was tried, was worse, and is not in ([`netplay.md`](netplay.md
 through at first and have better tests now.
 
 **Not verified.** A real network, a phone, a browser, and the bell by ear.
+
+## U5: the dentist (2026-12-24)
+
+**Built.** A row on the title screen, his page, and five swords for teeth. Each gives one
+thing and takes another; none changes how the prince moves. What they do and cost is in
+[`loop.md`](loop.md#what-u5-settled).
+
+**Found by looking.** Two of his lines ran out of their card.
+
+**Checked.** The machine player finished the Comic, China and the Moon with each of the
+four, without a death. Twelve tests, ten breaks on purpose; one got through at first.
+
+**Not verified.** The first journey was not played with each sword, only its proofs, which
+no sword touches. Prices are guesses. His page does not open between ruins yet.
+
+**Try on the phone.** THE DENTIST. You need 40 teeth for the first one.

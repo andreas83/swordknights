@@ -135,6 +135,25 @@ chapter select and between ruins.
   without a scratch."
 - The first purchase after about ten minutes, everything after six to eight hours.
 
+### What U5 settled
+
+`Swords` is the table, `Purse` keeps what is owned and worn, `DentistPage` is his page (a
+row on the title screen), `SwordArt` is what one looks like in anybody's hand.
+
+| Sword | Teeth | Gives | Takes |
+| --- | --- | --- | --- |
+| plain | 0 | | |
+| rapier | 40 | reaches 20 px instead of 14 | 0.16 s longer to come back |
+| cleaver | 60 | a swing at a Bastion's shield opens it, as a kick does | reaches 11 px |
+| chain sword | 90 | a throw comes straight back | flies half as far |
+| umbrella | 120 | the parry holds half as long again | and takes as much longer; reaches 11 px |
+
+- The live part of a swing is the same for all of them: one guard, one timing to learn.
+- A sword is worn from the next chapter or ruin on, in both journeys and in Endless. The
+  duel gets its kits in U7.
+- Prices are guesses until real runs have been counted (U8).
+- His page does not yet open from the chapter select or between ruins.
+
 ## Rules
 
 - **No upgrade changes running, jumping, falling or grabbing.** Every level and every strip
@@ -174,7 +193,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 | U2, *built* | kill variety and FURY | a player can see why one kill paid more |
 | U3, *built* | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4, *built* | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
-| U5 | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
+| U5, *built* | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
 | U6 | habits and bounties | each bounty can be done, and a test proves it |
 | U7 | kits in the duel, local and online | snapshot round trip exact, protocol raised, a foreign kit refused |
 | U8 | the computer uses and answers them; balance | no kit over 60 %; prices checked against real runs |

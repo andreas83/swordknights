@@ -198,6 +198,7 @@ func _ready() -> void:
 	_spawn_entities(data)
 
 	player.level = level
+	player.wear(Swords.worn())
 	checkpoint = level.spawn_world_position()
 	player.respawn(checkpoint)
 	# Player one's saved look (scripts/player/wardrobe.gd). A costume and some

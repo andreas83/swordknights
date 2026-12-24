@@ -70,6 +70,10 @@ func resolve_foe(foe: Foe) -> void:
 		var plunging := _game.player.is_plunging()
 		var blow := Foe.Blow.PLUNGE if plunging else Foe.Blow.SWORD
 		var outcome := _game.ways.land(foe, blow, _game.player.global_position.x)
+		if outcome == Foe.Outcome.BLOCKED and not plunging and _game.player.sword.breaks \
+				and foe is Bastion:
+			(foe as Bastion).break_shield()
+			outcome = Foe.Outcome.STAGGERED
 		if plunging:
 			_plunge_hit(foe, outcome)
 		else:

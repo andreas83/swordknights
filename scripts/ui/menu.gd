@@ -45,6 +45,7 @@ const REPEAT_DELAY := 0.26
 const LINTEL_HEIGHT := 9.0
 const SETTINGS_ID := "settings"
 const CREDITS_ID := "credits"
+const DENTIST_ID := "dentist"
 ## The figure editor. Like SETTINGS it is not a mode -- nothing is played there --
 ## so it is a row of this menu rather than an entry in ModeRegistry.
 const WARDROBE_SCENE := "res://scenes/wardrobe.tscn"
@@ -73,6 +74,7 @@ var _note: GoreNote
 var _age: AgeNote
 var _credits: CreditsPage
 var _cabinet: CabinetPage
+var _dentist: DentistPage
 var _word: TitleWord
 var _update: UpdateCheck
 var _offer: Dictionary = {}
@@ -128,6 +130,12 @@ func _ready() -> void:
 	_cabinet.visible = false
 	_cabinet.closed.connect(queue_redraw)
 	add_child(_cabinet)
+
+	_dentist = DentistPage.new()
+	_dentist.name = "DentistPage"
+	_dentist.visible = false
+	_dentist.closed.connect(queue_redraw)
+	add_child(_dentist)
 
 	# The first start's question, over a title that waits for the answer.
 	_note = GoreNote.new()
@@ -195,6 +203,13 @@ func _build_rows() -> Array[Dictionary]:
 		"enabled": true,
 	})
 	out.append({
+		"id": DENTIST_ID,
+		"title": "THE DENTIST",
+		"subtitle": "HE BUYS TEETH AND SELLS SWORDS",
+		"scene": "",
+		"enabled": true,
+	})
+	out.append({
 		"id": SETTINGS_ID,
 		"title": "SETTINGS",
 		"subtitle": "SOUND, BLOOD AND ASSISTS",
@@ -249,6 +264,11 @@ func confirm() -> void:
 	if String(row["id"]) == SETTINGS_ID:
 		GameAudio.cue("ui_confirm")
 		_open_settings()
+		return
+	if String(row["id"]) == DENTIST_ID:
+		GameAudio.cue("ui_confirm")
+		_dentist.open()
+		queue_redraw()
 		return
 	if String(row["id"]) == CREDITS_ID:
 		GameAudio.cue("ui_confirm")
@@ -333,6 +353,8 @@ func _notification(what: int) -> void:
 		_credits.back()
 	elif _cabinet != null and _cabinet.visible:
 		_cabinet.back()
+	elif _dentist != null and _dentist.visible:
+		_dentist.back()
 	elif quit_app.is_valid():
 		quit_app.call()
 	elif is_inside_tree():
@@ -342,7 +364,7 @@ func _notification(what: int) -> void:
 ## Whether a page covers the title: the settings, the credits, or one
 ## of the first start's notes. It has the buttons, the taps and the screen until it is gone.
 func _page_is_up() -> bool:
-	for page: Control in [_settings, _credits, _cabinet, _note, _age]:
+	for page: Control in [_settings, _credits, _cabinet, _dentist, _note, _age]:
 		if page != null and page.visible:
 			return true
 	return false

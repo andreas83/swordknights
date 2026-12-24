@@ -114,7 +114,7 @@ func _fight(foe: Foe) -> int:
 		return 0
 	if foe.global_position.y < him.position.y - 14.0:
 		return 0
-	if gap < 12.0:
+	if gap < him.sword.reach - 2.0:
 		return BIT_ATTACK
 	return toward | (BIT_WALK if gap < 24.0 else 0)
 

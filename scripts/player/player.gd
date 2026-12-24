@@ -56,6 +56,8 @@ var last_impact: float = 0.0
 ## Input is read through this indirection so a replay, an AI or a network peer
 ## can drive the character with the exact same code path as a local player.
 var input: PlayerInput = LocalInput.new()
+## What is in his hand (Purse.worn(), given by Game).
+var sword := Swords.new()
 var moves := PrinceMoves.new(self) ## --- the duel's moves (prince_moves.gd) ---
 var hands := PrinceHands.new(self) ## --- ledges and ladders (prince_hands.gd) ---
 
@@ -163,6 +165,13 @@ func body_rect() -> Rect2:
 	return Rect2(position.x - Tuning.BODY_WIDTH * 0.5, position.y - h, Tuning.BODY_WIDTH, h)
 
 
+## Puts `which` in his hand (Swords). It changes no number he moves by.
+func wear(which: Swords) -> void:
+	sword = which
+	moves.blade.throw_range = which.throw_range
+	moves.blade.comes_home = which.home
+
+
 ## Sword hitbox for this frame, or a zero-size rect when not connecting.
 ##
 ## The plunge's is its own shape: see _plunge_rect().
@@ -179,7 +188,7 @@ func attack_rect() -> Rect2:
 	var phase := state_time / Tuning.ATTACK_TIME
 	if phase < 0.25 or phase > 0.8:
 		return Rect2()
-	var w := Tuning.ATTACK_REACH
+	var w := sword.reach
 	var half := Tuning.BODY_WIDTH * 0.5
 	var x := (position.x + half) if facing > 0 else (position.x - half - w)
 	if state == State.AIR_SLASH:
@@ -206,7 +215,7 @@ func is_plunging() -> bool:
 
 ## The parry is up and still inside the window where it turns a cut.
 func is_parrying() -> bool:
-	return state == State.PARRY and state_time < Tuning.PARRY_ACTIVE
+	return state == State.PARRY and state_time < Tuning.PARRY_ACTIVE * sword.parry
 
 
 ## Whether a cut from a blade at `from_x` is turned this frame: the parry is
@@ -305,12 +314,12 @@ func _update_free(delta: float) -> void:
 	match state:
 		State.ATTACK:
 			velocity.x = move_toward(velocity.x, 0.0, Tuning.GROUND_FRICTION * delta)
-			if state_time >= Tuning.ATTACK_TIME:
+			if state_time >= Tuning.ATTACK_TIME + sword.recover:
 				_enter(State.IDLE if grounded else State.FALL)
 		State.AIR_SLASH:
 			# Steered by the same code as a jump: see _steer().
 			_steer(delta, want_x, walking, false)
-			if state_time >= Tuning.ATTACK_TIME:
+			if state_time >= Tuning.ATTACK_TIME + sword.recover:
 				_enter(State.JUMP if velocity.y < 0.0 else State.FALL)
 		State.PLUNGE:
 			# Committed: no steering, no ledge, straight down until something
@@ -604,7 +613,7 @@ func _update_parry(delta: float, grounded: bool) -> void:
 		_attack_buffer = 0.0
 		_enter(State.ATTACK)
 		attacked.emit()
-	elif state_time >= Tuning.PARRY_TIME:
+	elif state_time >= Tuning.PARRY_TIME * sword.parry:
 		_enter(State.IDLE if grounded else State.FALL)
 
 

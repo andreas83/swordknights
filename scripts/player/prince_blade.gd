@@ -76,6 +76,9 @@ var bite := Rect2()
 ## How often a throw may come back off what it meets, and what is left of that (Gifts).
 var skips := 0
 var skips_left := 0
+## How far it flies, and whether it then comes straight back (Swords).
+var throw_range: float = Tuning.THROW_RANGE
+var comes_home := false
 ## The last foe it met, by instance id: one that skips off him is still inside him.
 var met := 0
 
@@ -157,6 +160,9 @@ func skip() -> bool:
 ## It met something -- a foe, or stone -- and falls from where it is, knocked
 ## a little back the way it came.
 func knock_down() -> void:
+	if comes_home:
+		mode = Mode.RETURNING
+		return
 	mode = Mode.LOOSE
 	idle = 0.0
 	velocity = Vector2(-direction * KNOCK_BACK.x, KNOCK_BACK.y)
@@ -210,7 +216,10 @@ func _fly(dt: float, level: Level) -> void:
 		return
 	position += travel
 	flown += absf(travel.x)
-	if flown >= Tuning.THROW_RANGE:
+	if flown >= throw_range:
+		if comes_home:
+			mode = Mode.RETURNING
+			return
 		# Spent: it tumbles from here, harmless, and lies where it lands.
 		mode = Mode.LOOSE
 		velocity = Vector2(direction * Tuning.THROW_SPEED * 0.2, 0.0)
