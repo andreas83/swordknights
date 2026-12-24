@@ -28,6 +28,7 @@ var index := -1
 var wounds := 0
 
 var _way := Transform2D.IDENTITY
+var _blend := LakeBlend.new()
 
 
 static func dress(art: PlayerArt) -> LakePrince:
@@ -79,7 +80,7 @@ func draw_body(art: PlayerArt, _pose: Dictionary) -> void:
 	drawn = drawn.merge(_way * film.rect(index))
 	art.draw_set_transform_matrix(_way)
 	var lit := 1.0 + art._flash * FLASH
-	film.draw(art, index, Color(lit, lit, lit))
+	_blend.draw(art, film, index, Color(lit, lit, lit), Engine.get_physics_frames())
 	for i: int in wounds:
 		var at := film.waists[index].lerp(film.heads[index], 0.45 - 0.22 * i)
 		Severed.stump(art, at + Vector2(0.4 - 0.8 * (i % 2), 0.0), 1.5)

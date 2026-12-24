@@ -934,3 +934,15 @@ come in with depth. The ruins are what they were, seed for seed.
 desktop a level takes 0.05 to 0.3 seconds to make, 0.7 at worst.
 
 **Not verified.** A phone, and play by hand.
+
+## 0.7.0, and the Lake gliding (2026-12-24)
+
+**Released.** 0.7.0 is in production on Google Play, with new pictures.
+
+**Built.** After the owner saw the film: the monk's stride is longer and his head level, moves
+come up over each other, the camera starts and stops slowly, and the Lake has a sound of its own:
+chords, a hall, a softer tread (`world-lake.md`).
+
+**Checked.** Five new tests, each seen to fail.
+
+**Not verified.** How it sounds: nobody here can listen. A phone.

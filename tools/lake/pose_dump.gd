@@ -150,11 +150,11 @@ func _prince() -> Array[Dictionary]:
 		for w: float in [0.33, 0.67]:
 			out.append(_posed(art, ["between"], w, PoseBlend.eased(ends[0], ends[1], w, true)))
 	player.velocity.x = Tuning.RUN_SPEED
-	out.append_array(_steps(art, "walk", LakeGait.Kind.WALK, 16, art._walk(0.0), true))
-	out.append_array(_steps(art, "run", LakeGait.Kind.RUN, 20, art._run(0.0), true))
-	out.append_array(_steps(art, "guard_walk", LakeGait.Kind.WALK, 10, _in_guard(art._walk(0.0)),
+	out.append_array(_steps(art, "walk", LakeGait.Kind.WALK, 24, art._walk(0.0), true))
+	out.append_array(_steps(art, "run", LakeGait.Kind.RUN, 30, art._run(0.0), true))
+	out.append_array(_steps(art, "guard_walk", LakeGait.Kind.WALK, 14, _in_guard(art._walk(0.0)),
 		false))
-	out.append_array(_steps(art, "guard_run", LakeGait.Kind.RUN, 14, _in_guard(art._run(0.0)),
+	out.append_array(_steps(art, "guard_run", LakeGait.Kind.RUN, 20, _in_guard(art._run(0.0)),
 		false))
 	# The way into three moves that are over before their one pose is reached.
 	for clip: Array in [["kick_in", Player.State.DIVE_KICK, [0.0, 0.07, 0.14, 0.22]],

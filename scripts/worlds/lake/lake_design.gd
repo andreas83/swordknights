@@ -19,6 +19,11 @@ const LOW := 250.0
 ## The camera is on a shoulder: this far from still, in units.
 const SWAY := 0.7
 const CARD_FADE := 0.8
+## It goes with him from his first step instead of catching up with him.
+const FOLLOW := 5.0
+const LEAD := 2.2
+## His step on wet moss, under everything else that is heard.
+const TREAD := {"pitch": 0.78, "volume_db": -7.0}
 
 var place: LakePlace
 var breath: LakeBreath
@@ -55,6 +60,14 @@ func furnish() -> void:
 	look.setup(ice)
 	game.camera.zoom = Vector2.ONE * look.zoom
 	game.camera.rise = _rise()
+	game.camera.drag_left_margin = 0.0
+	game.camera.drag_right_margin = 0.0
+	game.camera.position_smoothing_speed = FOLLOW
+	game.camera.look_ahead_smoothing = LEAD
+	var heard := game.player.get_node_or_null(^"PlayerAudio") as PlayerAudio
+	if heard != null:
+		heard.footfall = LakeGait.footfall
+		heard.tread = TREAD
 	game.camera.setup(game.player, level.world_size())
 	game.hud.skin = LakeHud.new()
 	if gerald != null:

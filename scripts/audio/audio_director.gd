@@ -524,9 +524,21 @@ func _follow_score(delta: float) -> void:
 	if _score_fade_db > SCORE_GONE:
 		return
 	_playing_score = _score
+	_enter_room(_playing_score)
 	_score_fade_db = 0.0
 	for player: AudioStreamPlayer in [_bed, _drive, _ambience]:
 		player.stop()
+
+
+## The sounds and the music of a world with a room of its own (WorldScore.room()) are heard in
+## it, and those of the next are not. Master and its limiter are left alone.
+func _enter_room(which: StringName) -> void:
+	for bus: StringName in [BUS_SFX, BUS_MUSIC]:
+		var index := AudioServer.get_bus_index(bus)
+		while AudioServer.get_bus_effect_count(index) > 0:
+			AudioServer.remove_bus_effect(index, 0)
+		for effect: AudioEffect in WorldScore.room(which, bus == BUS_MUSIC):
+			AudioServer.add_bus_effect(index, effect)
 
 
 func _bake_score(which: StringName) -> void:

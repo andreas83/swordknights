@@ -17,16 +17,18 @@ extends RefCounted
 enum Kind { WALK, RUN, MARCH }
 
 ## Units of ground to one step of both feet.
-const STRIDE: Array[float] = [14.8, 29.0, 13.1]
+## Long ones: at the length his legs would take by themselves he made six a second, running,
+## and pattered. A monk in a long habit glides.
+const STRIDE: Array[float] = [19.0, 44.0, 13.1]
 ## The share of it a foot is on the ground: under a half there is a moment on neither.
-const STANDS: Array[float] = [0.56, 0.34, 0.58]
+const STANDS: Array[float] = [0.56, 0.28, 0.58]
 ## How far in front the foot comes down, and as far behind it leaves.
-const REACH: Array[float] = [3.7, 4.4, 3.4]
-const LIFT: Array[float] = [1.5, 4.6, 1.3]
+const REACH: Array[float] = [4.75, 5.5, 3.4]
+const LIFT: Array[float] = [1.2, 3.3, 1.3]
 ## The hips go up and down twice a step: over the standing leg in a walk, off it in a run.
-const BOB: Array[float] = [0.3, -0.55, 0.35]
-const ARM: Array[float] = [0.34, 0.5, 0.3]
-const FREE_ARM: Array[float] = [0.42, 0.85, 0.4]
+const BOB: Array[float] = [0.12, -0.25, 0.35]
+const ARM: Array[float] = [0.2, 0.26, 0.3]
+const FREE_ARM: Array[float] = [0.26, 0.42, 0.4]
 ## A runner's free arm is bent.
 const FREE_LENGTH: Array[float] = [5.6, 4.7, 5.0]
 
@@ -37,6 +39,13 @@ const BODY: Array[StringName] = [
 
 static func phase(kind: Kind, x: float, facing: float) -> float:
 	return fposmod(x * facing / STRIDE[kind], 1.0)
+
+
+## Which step of the ground it is that `him` is on, walking or running: a foot comes down
+## where it changes (PlayerAudio.footfall).
+static func footfall(him: Player) -> int:
+	var kind := Kind.RUN if him.state == Player.State.RUN else Kind.WALK
+	return floori(him.position.x * him.facing / STRIDE[kind] * 2.0)
 
 
 ## Where a foot is, `at` of the way through its step: forward of the hips, and down.
@@ -54,7 +63,7 @@ static func foot(kind: Kind, at: float) -> Vector2:
 ## How far the toes point down, in degrees: heel first, flat, and off the ball of the foot.
 static func pitch(kind: Kind, at: float) -> float:
 	var stands := STANDS[kind]
-	var push := 58.0 if kind == Kind.RUN else 34.0
+	var push := 46.0 if kind == Kind.RUN else 34.0
 	if at < stands:
 		var gone := at / stands
 		return lerpf(-14.0, 0.0, smoothstep(0.0, 0.25, gone)) + push * smoothstep(0.55, 1.0, gone)

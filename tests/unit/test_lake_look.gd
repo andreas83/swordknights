@@ -148,3 +148,24 @@ func test_a_film_that_never_plays_is_not_waited_for() -> void:
 
 func test_nobody_who_cannot_see_it_is_shown_it() -> void:
 	assert_null(LakeOpening.over(_enter()), "a run with no screen begins at once")
+
+
+## A camera has weight: whatever the goal does, neither where it is nor how fast it goes jumps.
+func test_it_starts_slowly_and_stops_slowly() -> void:
+	var look := LakeLook.new()
+	look.setup([] as Array[Vector2i])
+	var before := look.zoom
+	var speed := 0.0
+	var most := 0.0
+	var nearest := 0.0
+	for i: int in 600:
+		var foe := 40.0 if i > 60 and i < 240 else INF
+		look.step(1.0 / 60.0, 100.0, foe, 320.0)
+		var now := look.zoom - before
+		most = maxf(most, absf(now - speed))
+		speed = now
+		before = look.zoom
+		nearest = maxf(nearest, look.zoom)
+	assert_gt(nearest, LakeLook.NEAR - 0.1, "it did go near")
+	assert_almost_eq(look.zoom, LakeLook.HOME, 0.01, "and came back")
+	assert_lt(most, 0.004, "the most its pace changed by in a frame")

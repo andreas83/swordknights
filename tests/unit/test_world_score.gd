@@ -117,3 +117,21 @@ func test_a_world_asks_for_its_own() -> void:
 	game.free()
 	GameTheme.reset()
 	assert_eq(asked, &"china")
+
+
+## The Lake is heard across water, and nobody takes the water with them.
+func test_a_room_is_left_with_its_world() -> void:
+	var director := DIRECTOR.new() as Node
+	director.bake_on_ready = false
+	add_child_autofree(director)
+	var sfx := AudioServer.get_bus_index(&"SFX")
+	var music := AudioServer.get_bus_index(&"Music")
+	director._enter_room(&"lake")
+	assert_eq(AudioServer.get_bus_effect_count(sfx), 2, "duller, and coming back")
+	assert_eq(AudioServer.get_bus_effect_count(music), 1)
+	director._enter_room(&"lake")
+	assert_eq(AudioServer.get_bus_effect_count(sfx), 2, "once")
+	director._enter_room(&"china")
+	assert_eq(AudioServer.get_bus_effect_count(sfx), 0)
+	assert_eq(AudioServer.get_bus_effect_count(music), 0)
+	assert_gt(AudioServer.get_bus_effect_count(0), 0, "the limiter stays")

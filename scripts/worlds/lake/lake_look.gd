@@ -33,9 +33,10 @@ const FIGHT_RISE := 13.0
 const FIGHT_LOW := 7.0
 const ICE_RISE := -3.0
 
-const PACE_NEAR := 2.6
-const PACE_BACK := 1.5
-const PACE_ICE := 1.2
+## A camera has weight: it starts slowly and it stops slowly (glide()).
+const PACE_NEAR := 4.4
+const PACE_BACK := 2.3
+const PACE_ICE := 2.0
 
 var zoom := HOME
 var aside := 0.0
@@ -47,6 +48,8 @@ var _sheets: Array[Vector2] = []
 var _linger := 0.0
 var _last := 0.0
 var _held := HOME
+## How fast zoom, aside and low are going.
+var _going := Vector3.ZERO
 
 
 ## The ice of a level, from the cells of its crumbling stones: from where to where, in units.
@@ -81,6 +84,15 @@ static func around(apart: float, wide: float) -> float:
 	return clampf(wide / (absf(apart) + AROUND), HOME, NEAR)
 
 
+## One step of something heavy on its way to `goal` without going past it: where it is then,
+## and how fast it goes.
+static func glide(now: float, going: float, goal: float, pace: float, delta: float) -> Vector2:
+	var off := now - goal
+	var push := (going + pace * off) * delta
+	var left := exp(-pace * delta)
+	return Vector2(goal + (off + push) * left, (going - pace * push) * left)
+
+
 func setup(cells: Array[Vector2i]) -> void:
 	_sheets = sheets_of(cells)
 
@@ -88,6 +100,7 @@ func setup(cells: Array[Vector2i]) -> void:
 ## Far off, for the end of the opening: it comes to him out of the mist.
 func arrive() -> void:
 	zoom = FAR
+	_going = Vector3.ZERO
 
 
 ## Somebody died; `more` says whether anybody is left to fight.
@@ -110,13 +123,19 @@ func step(delta: float, x: float, foe: float, wide: float) -> void:
 	elif not near:
 		goal = lerpf(HOME, FAR, out_on(_sheets, x))
 	var pace := PACE_NEAR if near else (PACE_ICE if goal < zoom and zoom <= HOME else PACE_BACK)
-	zoom = lerpf(zoom, goal, 1.0 - exp(-pace * delta))
-	if absf(zoom - goal) < 0.002:
+	var now := glide(zoom, _going.x, goal, pace, delta)
+	zoom = now.x
+	_going.x = now.y
+	if absf(zoom - goal) < 0.002 and absf(_going.x) < 0.01:
 		zoom = goal
+		_going.x = 0.0
 	out = clampf((HOME - zoom) / (HOME - FAR), 0.0, 1.0)
-	var close := 1.0 - exp(-PACE_NEAR * delta)
-	aside = lerpf(aside, foe * 0.5 if fighting else 0.0, close)
-	low = lerpf(low, FIGHT_LOW if near else 0.0, close)
+	now = glide(aside, _going.y, foe * 0.5 if fighting else 0.0, PACE_NEAR, delta)
+	aside = now.x
+	_going.y = now.y
+	now = glide(low, _going.z, FIGHT_LOW if near else 0.0, PACE_NEAR, delta)
+	low = now.x
+	_going.z = now.y
 
 
 ## How far over him the frame sits, where on land it would be `usual`.

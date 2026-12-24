@@ -23,8 +23,8 @@ def body(r):
     # a cut is made with the hips and the shoulders, and the arm comes last; a step turns them against each other
     reach = f('hand_front')[0] - sh[0]; step = (f('foot_front')[0] - f('foot_back')[0]) / 9 if 'pitch_front' in r else 0
     if r['clip'].startswith(('stroke', 'windup', 'strike', 'recover', 'guard', 'parry', 'throw')): P['chest'] = (P['chest'][0], 0, -20 + 5 * reach); P['hips'] = (P['hips'][0], 0, -14 + 2 * reach)
-    elif step: P['chest'] = (P['chest'][0], 0, -20 - 13 * step)
-    if step: P['hips'] = (P['hips'][0], 0, P['hips'][2] + 9 * step)
+    elif step: P['chest'] = (P['chest'][0], 0, -20 - 8 * step)
+    if step: P['hips'] = (P['hips'][0], 0, P['hips'][2] + 6 * step)
     lying = abs(tilt) > 45
     for s, k, side in (('R', 'foot_front', -1), ('L', 'foot_back', 1)):
         x, y = f(k); rel = (x - hip[0]) * U; kx, ky = f('knee_front' if s == 'R' else 'knee_back')

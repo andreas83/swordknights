@@ -9,8 +9,9 @@ extends RefCounted
 ##
 ##   comic  2006: a walking bass, snapped fingers, and brass that shouts when he fights.
 ##   china  2014: one instrument, and the silence between two of its notes; a drum far off.
-##   lake   2026: water on stones, and a bird a long way off. No note of music until it comes
-##          to a fight, and then two low strings and something like a heart.
+##   lake   2026: slow chords as if out of the mist, and water on stones. In a fight they come
+##          closer, over one very large drum. And everything there is heard across water
+##          (ROOMS): a world that is filmed cannot sound like a game of squares.
 ##   moon   3000: near silence, and somebody breathing in a helmet. In a fight, a pulse.
 ##
 ## Sparse, all four, for the reason Music.MELODY gives. Nobody here can listen, so what can
@@ -26,8 +27,14 @@ const AIR_RATE := 16000
 const SCORES := {
 	&"comic": {"loop": 27.4286, "bed": 0.42, "drive": 0.32, "air_db": -24.0},
 	&"china": {"loop": 48.0, "bed": 0.4, "drive": 0.3, "air_db": -17.0},
-	&"lake": {"loop": 36.0, "bed": 0.16, "drive": 0.36, "air_db": -14.0},
+	&"lake": {"loop": 36.0, "bed": 0.22, "drive": 0.32, "air_db": -16.0},
 	&"moon": {"loop": 40.0, "bed": 0.08, "drive": 0.42, "air_db": -13.0},
+}
+
+## The space a world is heard in, for those that have one (AudioDirector): what of the edges
+## of a sound the air takes, in Hz, how large the place is, and how much of it comes back.
+const ROOMS := {
+	&"lake": {"cutoff": 3600.0, "size": 0.86, "wet": 0.24, "music_wet": 0.3},
 }
 
 ## Comic: 140 to the minute, sixteen bars. A root for each bar, in semitones from D3, and
@@ -53,9 +60,11 @@ const CHINA_TUNE := [
 ]
 const CHINA_DRUM := [0.0, 1.5, 2.0, 4.0, 5.5, 6.0, 6.5]
 
-## Lake: when the bird calls, and the roots of the strings, in semitones from D3.
-const LAKE_BIRD := [9.2, 10.6, 27.5]
-const LAKE_STRINGS := [0, 0, -2, -4, 0, 0, 3, -5]
+## Lake: four chords, nine seconds each, in semitones from D3; and the notes over them:
+## [seconds, semitones, loudness].
+const LAKE_CHORDS := [[-12, 0, 7, 14], [-16, -4, 3, 10], [-7, 0, 5, 8], [-5, 2, 7, 9]]
+const LAKE_NOTES := [[2.5, 15, 0.5], [6.0, 14, 0.35], [12.5, 10, 0.5], [20.5, 12, 0.45],
+	[23.0, 8, 0.35], [30.0, 7, 0.5]]
 
 ## Moon: [seconds, semitones from E4], glass, and very far apart.
 const MOON_GLASS := [[3.0, 0], [11.0, 7], [13.5, 6], [24.0, -5], [31.0, 2], [33.5, 14]]
@@ -72,6 +81,29 @@ static func loop_samples(id: StringName) -> int:
 
 static func air_db(id: StringName) -> float:
 	return float(SCORES[id]["air_db"])
+
+
+## What to lay over the sounds, or with `music` over the score, of world `id`; nothing for one
+## without a room.
+static func room(id: StringName, music: bool) -> Array[AudioEffect]:
+	var out: Array[AudioEffect] = []
+	if not ROOMS.has(id):
+		return out
+	var about: Dictionary = ROOMS[id]
+	if not music:
+		var far := AudioEffectLowPassFilter.new()
+		far.cutoff_hz = float(about["cutoff"])
+		far.resonance = 0.3
+		out.append(far)
+	var hall := AudioEffectReverb.new()
+	hall.room_size = float(about["size"])
+	hall.damping = 0.7
+	hall.hipass = 0.15
+	hall.predelay_msec = 40.0
+	hall.wet = float(about["music_wet" if music else "wet"])
+	hall.dry = 0.9
+	out.append(hall)
+	return out
 
 
 ## [bed, drive, air] as the director plays them.
@@ -224,37 +256,51 @@ static func _valley() -> PackedFloat32Array:
 
 ## --- the Lake -----------------------------------------------------------------
 
-## Small waves running up on stones, never two alike, and one bird that is not answered.
+## Four slow chords that come up out of the water one after another, a few low notes far
+## apart, and small waves running up on stones, never two alike.
 static func _lake_bed(buf: PackedFloat32Array) -> void:
-	for i: int in 13:
-		var at := 0.3 + i * 2.7 + 0.5 * sin(i * 2.3)
+	for i: int in LAKE_CHORDS.size():
+		for tone: int in LAKE_CHORDS[i]:
+			_lake_breath(buf, i * 9.0, 11.6, _hz(146.83, tone), 0.12)
+	for note: Array in LAKE_NOTES:
+		var freq := _hz(146.83, float(note[1]))
+		var loud := float(note[2])
+		for part: Array in [[1.0, 0.5, 4.2], [2.0, 0.16, 2.6], [3.0, 0.05, 1.4]]:
+			Synth.add_tone(buf, {"rate": RATE, "start": float(note[0]), "len": 5.0,
+				"freq": freq * float(part[0]), "attack": 0.03, "decay": float(part[2]),
+				"curve": 1.6, "amp": float(part[1]) * loud})
+	for i: int in 9:
 		var loud := 0.5 + 0.3 * sin(i * 1.7)
-		Synth.add_noise(buf, {"rate": RATE, "start": at, "len": 1.9, "cutoff": 520.0,
-			"cutoff_end": 1500.0, "q": 0.8, "env": "asr", "attack": 0.7, "release": 1.0,
-			"amp": 0.5 * loud, "seed": 700 + i})
-		for drop: int in 3:
-			Synth.add_tone(buf, {"rate": RATE, "start": at + 0.8 + drop * 0.23 + 0.05 * (i % 3),
-				"len": 0.07, "freq": 620.0 + 140.0 * ((i + drop) % 4),
-				"freq_end": 900.0 + 160.0 * (drop % 2), "attack": 0.004, "decay": 0.06,
-				"amp": 0.16 * loud})
-	for call: float in LAKE_BIRD:
-		Synth.add_tone(buf, {"rate": RATE, "start": call, "len": 0.9, "freq": 1480.0,
-			"freq_end": 1240.0, "sweep_curve": 0.6, "env": "asr", "attack": 0.12, "release": 0.5,
-			"amp": 0.1, "vibrato_hz": 6.0, "vibrato_cents": 22.0})
+		Synth.add_noise(buf, {"rate": RATE, "start": 0.3 + i * 3.9 + 0.7 * sin(i * 2.3),
+			"len": 3.2, "cutoff": 340.0, "cutoff_end": 820.0, "q": 0.6, "env": "asr",
+			"attack": 1.3, "release": 1.7, "amp": 0.3 * loud, "seed": 700 + i})
 
 
+## Somebody with a long bow: a tone and what rings above it, twice, a hair apart.
+static func _lake_breath(buf: PackedFloat32Array, start: float, length: float, freq: float,
+		amp: float) -> void:
+	for side: float in [0.9985, 1.0015]:
+		for part: Array in [[1.0, 1.0], [2.0, 0.42], [3.0, 0.16], [4.0, 0.06]]:
+			Synth.add_tone(buf, {"rate": RATE, "start": start, "len": length,
+				"freq": freq * side * float(part[0]), "env": "asr", "attack": length * 0.38,
+				"release": length * 0.45, "amp": amp * float(part[1])})
+
+
+## The same chords closer by, a tone that does not belong leaning on each, and a drum as
+## large as the valley, slowly.
 static func _lake_drive(buf: PackedFloat32Array) -> void:
-	for i: int in LAKE_STRINGS.size():
-		for fifth: float in [0.0, 7.0]:
-			Synth.add_tone(buf, {"rate": RATE, "start": i * 4.5, "len": 4.9,
-				"freq": _hz(146.83, float(LAKE_STRINGS[i]) + fifth), "shape": Synth.SHAPE_SAW,
-				"env": "asr", "attack": 0.9, "release": 1.3, "amp": 0.10,
-				"vibrato_hz": 5.1, "vibrato_cents": 9.0})
-	for beat: int in 24:
-		for half: int in 2:
-			Synth.add_tone(buf, {"rate": RATE, "start": beat * 1.5 + half * 0.3, "len": 0.32,
-				"freq": 170.0 - half * 24.0, "freq_end": 84.0, "sweep_curve": 0.5,
-				"attack": 0.005, "decay": 0.28, "amp": 0.62 - 0.22 * half})
+	for i: int in LAKE_CHORDS.size() * 2:
+		var chord: Array = LAKE_CHORDS[i / 2]
+		_lake_breath(buf, i * 4.5, 5.6, _hz(146.83, float(chord[0])), 0.2)
+		_lake_breath(buf, i * 4.5 + 0.5, 4.8, _hz(146.83, float(chord[2]) + float(i % 2)), 0.13)
+	for beat: int in 12:
+		var loud := 1.0 if beat % 2 == 0 else 0.55
+		Synth.add_tone(buf, {"rate": RATE, "start": beat * 3.0, "len": 1.7, "freq": 96.0,
+			"freq_end": 52.0, "sweep_curve": 0.4, "attack": 0.02, "decay": 1.5,
+			"amp": 0.6 * loud})
+		Synth.add_noise(buf, {"rate": RATE, "start": beat * 3.0, "len": 0.5, "cutoff": 300.0,
+			"cutoff_end": 120.0, "q": 0.7, "attack": 0.02, "decay": 0.45, "amp": 0.4 * loud,
+			"seed": 760 + beat})
 
 
 ## Wind in the tops of firs: it comes in from one side and goes over.

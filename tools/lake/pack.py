@@ -38,6 +38,8 @@ CRACK = 9  # pixels: a little wider than the widest there is
 SHEET = 2048
 GAP = 2
 REST = 1.0  # units over a whole rig: this near to standing still is standing still
+STEPS = ("walk", "run", "guard_walk", "guard_run")
+LEVEL_OUT = 0.12  # of a whole step, over which a head may rise and fall
 SAME = 0.1  # and this near to any other pose is that pose
 RIM = (255, 226, 190)  # the low sun, behind them
 # The sword as it came is flat to the light. From its upper edge to its lower one:
@@ -154,6 +156,23 @@ def hanging(row: dict) -> bool:
         row["foot_front"][1], row["foot_back"][1]) > 0.5
 
 
+def gliding(rows: list[dict]) -> None:
+    """His head level while he walks and runs. In the studio he goes down until both feet reach
+    the ground, all at once on the two frames of a long step on which they are far apart, and
+    twenty of those in a row are a man on a pogo stick. The picture is moved, not the pose: for
+    those two frames his foot is just above the moss instead."""
+    for clip in STEPS:
+        step = [r for r in rows if r["clip"] == clip]
+        many = len(step)
+        heads = [r["head"][1] for r in step]
+        for i, row in enumerate(step):
+            share = [math.exp(-0.5 * (min(abs(i - k), many - abs(i - k)) / many / LEVEL_OUT) ** 2)
+                     for k in range(many)]
+            level = sum(s * h for s, h in zip(share, heads)) / sum(share)
+            for point in ("at", "hand", "head", "waist"):
+                row[point] = [row[point][0], round(row[point][1] + level - heads[i], 3)]
+
+
 def figures(args: argparse.Namespace) -> None:
     poses = json.loads(Path(args.poses).read_text())
     table: dict = {"ppu": args.ppu}
@@ -182,6 +201,8 @@ def figures(args: argparse.Namespace) -> None:
                 "hand": hand, "head": head, "waist": [round(v, 2) for v in row["waist"]],
                 "yaw": yaw, "rig": rig,
             })
+        if who == "red":
+            gliding(rows)
         at, tall = shelves([c.size for c in cut])
         sheet = Image.new("RGBA", (SHEET, tall))
         for image, spot, row in zip(cut, at, rows):

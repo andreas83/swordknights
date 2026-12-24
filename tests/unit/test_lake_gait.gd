@@ -108,3 +108,61 @@ func test_sparks_are_threads_here_and_squares_elsewhere() -> void:
 	on.queue_redraw()
 	await wait_process_frames(3)
 	assert_eq(said.slice(0, 2), [true, false] as Array[bool])
+
+
+## A foot is heard when it comes down, and it comes down where the ground says.
+func test_his_tread_is_heard_as_often_as_his_feet_come_down() -> void:
+	var game := _enter()
+	await wait_physics_frames(3)
+	var player := game.player
+	var audio := player.get_node(^"PlayerAudio") as PlayerAudio
+	assert_true(audio.footfall.is_valid(), "the Lake has its own")
+	assert_lt(float(audio._trodden(0.0)["volume_db"]), -3.0, "and it is a soft one")
+	for facing: int in [1, -1]:
+		player.state = Player.State.RUN
+		player.facing = facing
+		var steps := {}
+		for i: int in 60:
+			player.position.x = 200.0 + facing * i * Tuning.RUN_SPEED / 60.0
+			steps[int(audio.footfall.call(player))] = true
+		assert_between(steps.size(), 4, 5, "steps in a second of running")
+
+
+## Between two moves the picture before stays until the next one has covered it; within a step
+## one picture follows another.
+func test_one_move_comes_up_over_the_other() -> void:
+	var film := LakeFilm.of("red")
+	var stand := film.clips.find("idle")
+	var run := film.clips.find("run")
+	var stroke := film.clips.find("stroke_cut")
+	assert_gt(LakeBlend.length_to("run"), LakeBlend.length_to("stroke_cut"), "a cut answers")
+	var on := Node2D.new()
+	add_child_autofree(on)
+	var asked: Array[int] = [stand, stand, run, run + 1, stroke]
+	var long: Array[int] = []
+	on.draw.connect(func() -> void:
+		var blend := LakeBlend.new()
+		for i: int in asked.size():
+			blend.draw(on, film, asked[i], Color.WHITE, 100 + i)
+			long.append(blend._long))
+	on.queue_redraw()
+	await wait_process_frames(3)
+	assert_eq(long.slice(0, 5), [0, 0, LakeBlend.SLOW, LakeBlend.SLOW, LakeBlend.QUICK]
+		as Array[int])
+
+
+## He glides: from one picture of a step to the next his head goes neither up nor down by
+## more than anybody would see.
+func test_his_head_is_level_while_he_walks_and_runs() -> void:
+	var film := LakeFilm.of("red")
+	for clip: String in ["walk", "run", "guard_walk", "guard_run"]:
+		var heads: Array[float] = []
+		for i: int in film.count():
+			if film.clips[i] == clip:
+				heads.append(film.heads[i].y)
+		assert_gt(heads.size(), 12, clip)
+		var most := 0.0
+		for i: int in heads.size():
+			most = maxf(most, absf(heads[i] - heads[i - 1]))
+		assert_lt(most, 0.3, "%s: the most it jumps" % clip)
+		assert_lt(float(heads.max()) - float(heads.min()), 1.0, clip)

@@ -22,6 +22,8 @@ const RINGS := 7
 var film := LakeFilm.of("blue")
 var index := -1
 
+var _blend := LakeBlend.new()
+
 
 func _ready() -> void:
 	super()
@@ -97,7 +99,7 @@ func _show(which: int, part: Severed.Part, alone: bool, there: float) -> void:
 				draw_set_transform(cut, lean, Vector2(0.3, 1.0))
 				Severed.stump(self, Vector2.ZERO, 2.2 if part == Severed.Part.HEAD else 3.6)
 		_:
-			film.draw(self, which, tone)
+			_blend.draw(self, film, which, tone, Engine.get_physics_frames())
 	draw_set_transform(Vector2.ZERO)
 
 

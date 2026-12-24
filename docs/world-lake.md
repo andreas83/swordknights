@@ -52,6 +52,16 @@ the level.
 The mountains go less than half of the way with the zoom: he becomes small and they do not. It
 never turns or tips in play, because a jump is judged by eye and a warning has to be seen.
 
+A camera has weight. `LakeLook.glide()` lets it start slowly and stop slowly, and here it has no
+dead zone: it goes with him from his first step instead of catching up.
+
+## How it sounds
+
+Everything at the Lake is heard across water (`WorldScore.ROOMS`): the sharp edges taken off the
+sounds, and a hall behind them, while the world stands and no longer. Slow chords under it, his
+tread soft, and heard when a foot comes down (`PlayerAudio.footfall`) and not by the clock. It
+was made by somebody who cannot hear it.
+
 ## The opening
 
 A chapter begun from its first step starts with five and a half seconds of film
@@ -95,12 +105,18 @@ the air with the knee bent. Where he is in a step comes from the ground he has c
 from a clock, so the foot does stay. The guards march by the same file. It moves nothing but the
 points a picture is looked up by: his speed, his jump and every hit are the game's.
 
+**He glides.** At the length his legs would take by themselves he made six steps a second,
+running, and pattered. `LakeGait.STRIDE` is half as long again, his arms hardly swing, and
+`pack.py` keeps his head level (`gliding()`): in the studio he dropped by a tenth of his height
+on every long step. From one move to another the pictures come up over each other (`LakeBlend`)
+instead of being cut, in half the time where a button has to be answered.
+
 **A cut comes from the hips.** `film.py` turns the shoulders back as the sword hand goes back and
 through as it comes forward, the hips a little less, and the head stays on the enemy. Where a
 stroke has both hands together, both hold the sword. In a long stance he goes down until both
 feet reach the ground.
 
-**Fourteen pictures to a stroke**, two of them on the way back to his guard, twenty to a run,
+**Fourteen pictures to a stroke**, two of them on the way back to his guard, thirty to a run,
 and some between moves that follow each other. A stroke lasts fourteen frames.
 
 Sparks are hot threads along their own way (`Costume.draw_grain()`), and dust is soft.
@@ -109,7 +125,7 @@ Sparks are hot threads along their own way (`Costume.draw_grain()`), and dust is
 
 | | |
 | --- | --- |
-| In the app | 8.6 MB, 2.1 of it the opening, of the 20 that `journey.md` allows |
+| In the app | 8.7 MB, 2.1 of it the opening, of the 20 that `journey.md` allows |
 | Picture memory | 90 MB while the level is loaded, uncompressed: 64 of it the ground |
 | A frame | the panorama, the ground, two sheets of mist, the lens, and the water with its one copy of the screen |
 | Finding a picture | 0.09 ms a figure on a desktop, in GDScript |

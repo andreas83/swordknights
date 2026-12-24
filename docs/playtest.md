@@ -265,3 +265,9 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - Is level 1 easy enough, and level 8 hard enough?
 - Do the levels differ enough after ten of them?
 - Is it clear on the page that the ruins, China and the Comic each keep a record?
+
+## The Lake, gliding (2026-12-24)
+
+- Does he glide now, or do his feet slide over the moss?
+- Is a cut still felt at once, with the pictures coming up over each other?
+- The sound: does the music carry the mood? Is the hall too much, or a sword too dull?

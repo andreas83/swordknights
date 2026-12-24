@@ -74,6 +74,11 @@ const FATAL_LANDING := {"pitch": 0.68, "volume_db": 2.0}
 
 @export var drive_music_intensity := true
 
+## A world whose prince walks by the ground and not by the clock (LakeGait) says here which
+## step a walking or running Player is on, and how a tread sounds there.
+var footfall := Callable()
+var tread := {}
+
 var _player: Player
 var _director: Node
 var _last_state: int = -1
@@ -167,6 +172,8 @@ func _update_footsteps(state: int) -> void:
 		return
 
 	var index := step_index(state, _player.state_time)
+	if footfall.is_valid() and state != Player.State.LADDER:
+		index = int(footfall.call(_player))
 	if index == _step_index:
 		return
 	_step_index = index
@@ -176,13 +183,18 @@ func _update_footsteps(state: int) -> void:
 			# Scaled by how fast the character is really moving, so the first
 			# strides out of idle are lighter than full sprint.
 			var speed := clampf(absf(_player.velocity.x) / Tuning.RUN_SPEED, 0.3, 1.0)
-			_play("step_run", {"volume_db": linear_to_db(speed)})
+			_play("step_run", _trodden(linear_to_db(speed)))
 			if index % 2 == 0:
 				_play("cloth", {"volume_db": -8.0})
 		Player.State.WALK:
-			_play("step_walk")
+			_play("step_walk", _trodden(0.0))
 		Player.State.LADDER:
 			_play("ladder", {"volume_db": -3.0})
+
+
+func _trodden(volume_db: float) -> Dictionary:
+	return {"volume_db": volume_db + float(tread.get("volume_db", 0.0)),
+		"pitch": float(tread.get("pitch", 1.0))}
 
 
 func _wanted_intensity() -> float:
