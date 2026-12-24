@@ -123,7 +123,10 @@ func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	scroll.startle(foe.global_position)
 
 
+## In a level made up for Endless nobody waits: there is always another after it.
 func geralds_lines() -> Array[String]:
+	if WorldGrammar.number_of(level.data) > 0:
+		return []
 	return scroll.farewell
 
 

@@ -85,8 +85,8 @@ static func strength(cyan: bool, at: int) -> float:
 func _draw_paper(on: Node2D) -> void:
 	var size := design.level.world_size()
 	on.draw_rect(Rect2(-400.0, -400.0, size.x + 800.0, size.y + 1000.0), Palette.paper)
-	Lettering.write(on, "PAGE 5 OF 6", Vector2(24.0, size.y - 8.0), Lettering.Cut.SPEECH, 7,
-		_tones["grey"])
+	Lettering.write(on, number("PAGE 5 OF 6"), Vector2(24.0, size.y - 8.0),
+		Lettering.Cut.SPEECH, 7, _tones["grey"])
 
 
 ## Black, with the white of the paper left along the top, and speed in it.
