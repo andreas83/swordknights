@@ -61,7 +61,7 @@ func torch_banks() -> bool:
 		return true
 	if not _refused:
 		_refused = true
-		_game.hud.show_lesson("THE PURSE STAYS SHUT.", "SAFE AT THE DOOR ONLY")
+		_game.hud.show_lesson("NOTHING IS KEPT HERE.", "SAFE AT THE DOOR ONLY")
 	return false
 
 
@@ -109,7 +109,7 @@ func died() -> bool:
 	if _game.gifts.held().is_empty():
 		return false
 	if _game.gifts.death():
-		_game.hud.show_lesson("A SECOND OPINION: NOT DEAD.", "ONCE A RUIN")
+		_game.hud.show_lesson("A SECOND LIFE.", "ONCE A RUIN")
 		return true
 	_game.player.moves.blade.skips = 0
 	_game.player.max_health = Tuning.MAX_HEALTH

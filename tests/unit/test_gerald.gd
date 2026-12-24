@@ -117,14 +117,17 @@ func test_the_way_is_the_levels_own() -> void:
 	assert_false(_game.level.is_solid_at(Vector2(Gerald.TERRACE_ENDS * 16.0 + 1.0, 193.0)))
 
 
-func test_whatever_kills_him_takes_his_head_and_he_has_something_to_say() -> void:
+func test_whatever_kills_him_takes_his_head_and_he_speaks_when_he_is_kicked() -> void:
 	for blow: Foe.Blow in [Foe.Blow.SWORD, Foe.Blow.PLUNGE, Foe.Blow.THROWN]:
 		await _play()
 		_game.blood.kills = 1 # the second kill of a level takes the upper half
 		await _behead(blow)
 		assert_not_null(_gerald.head)
 		assert_eq(_gerald.head.part, Severed.Part.HEAD)
-		assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.UNNECESSARY, 120))
+		assert_false(await _until(func() -> bool: return _gerald.line() != "", 200),
+			"no word at a kill, from him either")
+		_boot(Vector2.ZERO)
+		assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.NAME, 120))
 		assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.ASKS, 400))
 		_game.free()
 
@@ -133,9 +136,8 @@ func test_he_talks_to_nobody_who_is_not_there() -> void:
 	await _play()
 	await _behead()
 	_stand(60.0, 256.0)
-	await _until(func() -> bool: return _gerald.line() == "", 200)
-	await _frames(200)
-	assert_eq(_gerald.line(), "")
+	_boot(Vector2.ZERO)
+	assert_false(await _until(func() -> bool: return _gerald.line() != "", 200))
 
 
 func test_the_body_walks_home_over_everything() -> void:
@@ -181,7 +183,7 @@ func test_down_the_well_he_stays() -> void:
 func test_he_comes_back_from_the_spikes_the_water_and_the_wrong_way() -> void:
 	await _play()
 	await _behead()
-	for case: Array in [[480.0, 256.0, Gerald.SPIKES], [824.0, 230.0, Gerald.WRONG_WAY],
+	for case: Array in [[480.0, 256.0, Gerald.WRONG_WAY], [824.0, 230.0, Gerald.WRONG_WAY],
 			[760.0, 240.0, Gerald.WRONG_WAY]]:
 		await _drop_head(600.0, 192.0)
 		_gerald.head.points = PackedVector2Array([Vector2(case[0], float(case[1]) - 12.0)])
@@ -189,7 +191,8 @@ func test_he_comes_back_from_the_spikes_the_water_and_the_wrong_way() -> void:
 		_gerald.set("_settled", false)
 		assert_true(await _until(func() -> bool: return _gerald.line() == case[2], 200),
 			"%s" % case[2])
-		assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.BACK, 300))
+		assert_true(await _until(func() -> bool:
+			return float(_gerald.get("_sulk")) <= 0.0 and not _gerald.get("_settled"), 300))
 		await _until(func() -> bool: return _gerald.head.lies_still(), 400)
 		assert_false(_gerald.head.gone)
 		assert_eq(_gerald.place_of(_gerald.head), Gerald.Place.FLOOR)
@@ -276,7 +279,8 @@ func test_starting_over_puts_him_back() -> void:
 	assert_null(_gerald.body)
 	assert_eq(_gerald.line(), "")
 	await _behead()
-	assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.UNNECESSARY, 120))
+	_boot(Vector2.ZERO)
+	assert_true(await _until(func() -> bool: return _gerald.line() == Gerald.NAME, 120))
 
 
 func test_a_respawn_leaves_him_as_he_is() -> void:
@@ -320,8 +324,8 @@ func test_from_the_one_well_to_the_other() -> void:
 	assert_true(_gerald.head.lies_still())
 
 
-func test_twelve_lines_and_every_one_fits_the_narrowest_screen() -> void:
-	assert_lte(Gerald.LINES.size(), 12)
+func test_seven_lines_and_every_one_fits_the_narrowest_screen() -> void:
+	assert_lte(Gerald.LINES.size(), 7)
 	for line: String in Gerald.LINES:
 		assert_lt(UiFont.width(line, UiFont.Cut.MICRO) + 6.0, 240.0 / GameCamera.ZOOM, line)
 

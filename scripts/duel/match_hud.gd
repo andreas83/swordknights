@@ -11,13 +11,13 @@ extends Control
 ## WHERE THINGS GO
 ## Chrome hangs from the top of `UiLayout.content()`: the rope, the line that
 ## names it, the network line, then the persistent hint, and under those the
-## words thrown up by an event (a death, the initiative, the gate). Those used to
-## be set large across the middle, in `UiLayout.banner()`: one is up for a third
-## of a match, and it lay over the two it was about while they fought. The band is
-## for when nobody does: a round's opening, its result, the match's. The bottom of
-## the screen is the floor the fight is on, and a zone's floor can be a row of
-## spikes; the only things drawn down there are the two respawn rings, which are
-## marks, not words.
+## words thrown up by an event (a catch, a turned sword, the gate). A death throws up
+## none, nor does what follows from it. The words used to be set large across the
+## middle, in `UiLayout.banner()`: one was up for a third of a match, and it lay over
+## the two it was about while they fought. The band is for when nobody does: a
+## round's opening, its result, the match's. The bottom of the screen is the floor the
+## fight is on, and a zone's floor can be a row of spikes; the only things drawn down
+## there are the two respawn rings, which are marks, not words.
 ##
 ## THE INITIATIVE INDICATOR
 ## The specification calls for showArrowUI(currentLeader), and an arrow is right
@@ -151,14 +151,6 @@ func round_title() -> String:
 ## Whether a round's plate is up.
 func is_announcing() -> bool:
 	return _round > 0 and _round_left > 0.0
-
-
-## Takes `text` off the band if it is still showing. For a word that a network
-## correction has made untrue -- "ONE DOWN" over a fighter the host says is
-## standing -- and only for that one: a newer flash is left alone.
-func withdraw(text: String) -> void:
-	if not _flash_options.is_empty() and _flash_options[0] == text:
-		_flash = 0.0
 
 
 func _process(delta: float) -> void:

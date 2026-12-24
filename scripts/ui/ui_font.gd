@@ -93,6 +93,11 @@ static func fit(options: PackedStringArray, room: float, cut: Cut,
 	return "" if options.is_empty() else options[options.size() - 1]
 
 
+## Test seam: told of every line that is drawn, here and in Lettering. What stands on the
+## screen can be listened to headless, and by nothing else.
+static var listener := Callable()
+
+
 ## Draws `text` with its cap box starting at `at`, and returns the width used.
 ##
 ## `at.x` is the left, centre or right edge according to `align`; `at.y` is
@@ -110,6 +115,8 @@ static func draw_text(
 	var font := face(cut)
 	if font == null or text.is_empty():
 		return 0.0
+	if listener.is_valid():
+		listener.call(text)
 	if track < 0.0:
 		track = TRACKING[cut]
 

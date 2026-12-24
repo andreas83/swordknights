@@ -238,7 +238,7 @@ func _pose(shot: Dictionary) -> void:
 				_stage.call("_label_thumbs")
 		"flash":
 			if hud != null:
-				hud.flash("ONE HAS THE INITIATIVE", "ONE LEADS")
+				hud.flash("ONE REACHES THE GATE", "ONE AT THE GATE")
 		"round":
 			if hud != null and hud.fight != null:
 				hud.fight.phase = DuelMatch.Phase.CONSUMED

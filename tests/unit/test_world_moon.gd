@@ -5,7 +5,7 @@ extends GutTest
 ## Held here: the picture is white and black and nothing else; what builds itself is whole
 ## before he can reach it, and is stone the whole time; the astronaut crosses open ground in
 ## one arc, warns for longer than a guard, does not jump into a hole, and kneels after it;
-## the voice says how many hearts are left, and a kill does not talk over that; and Gerald
+## the voice says how many hearts are left, and nothing of a kill; and Gerald
 ## goes home or stays, and which is kept.
 
 const GAME := preload("res://scenes/game.tscn")
@@ -146,11 +146,23 @@ func test_the_voice_says_how_many_are_left_and_is_not_talked_over() -> void:
 	assert_eq(voice.said, MoonVoice.START, "it says where he is")
 	game.player.damage(1, game.player.position.x - 10.0)
 	assert_string_contains(voice.said[0], "TWO")
-	voice.killed()
-	assert_string_contains(voice.said[0], "TWO", "a kill waits")
+	voice.found(1, 3)
+	assert_string_contains(voice.said[0], "TWO", "a relic waits")
 	game.player.invulnerable = 0.0
 	game.player.damage(1, game.player.position.x - 10.0)
 	assert_string_contains(voice.said[0], "ONE")
+	voice.died()
+	assert_false(voice.is_talking(), "and nothing when he is dead")
+
+
+func test_the_voice_counts_the_relics_once_they_are_counted() -> void:
+	var game := await _play(ROOM.replace("y  ", "*  "))
+	assert_eq(game.relics_total, 1)
+	for node: Node in game.entities().get_children():
+		if node is Relic:
+			(node as Relic).collected.emit()
+	await wait_process_frames(2)
+	assert_eq(_moon(game).voice.said, ["RELIC 1 OF 1."] as Array[String])
 
 
 func test_the_voice_is_drawn_to_the_end_of_the_sentence() -> void:
@@ -162,19 +174,9 @@ func test_the_voice_is_drawn_to_the_end_of_the_sentence() -> void:
 	assert_false(game.hud.title_showing())
 	var drawn := [0]
 	game.hud.draw.connect(func() -> void: drawn[0] += 1)
-	_moon(game).voice.killed()
-	_moon(game).voice.say(MoonVoice.STONE, 9)
+	_moon(game).voice.say(MoonVoice.START, 9)
 	await wait_process_frames(30)
 	assert_gt(drawn[0], 25, "nothing else happens on that screen, and it goes on typing")
-
-
-func test_it_wonders_when_he_stands_still() -> void:
-	var game := await _play(ROOM.replace("y  ", "   "))
-	var moon := _moon(game)
-	moon.voice._age = 99.0
-	moon._still = MoonVoice.IDLE_AFTER - 0.05
-	await wait_seconds(0.3)
-	assert_eq(moon.voice.said, Array(MoonVoice.IDLE[0], TYPE_STRING, "", null))
 
 
 ## --- Gerald -----------------------------------------------------------------------

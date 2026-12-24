@@ -1,6 +1,6 @@
 class_name MoonDesign
 extends WorldDesign
-## The Moon, 3000: white, black, and somebody watching who has read about humans.
+## The Moon, 3000: white, black, and a voice instead of a display.
 ##
 ## It floats (Realm): a jump is eight tiles long and three high, and no fall kills. What
 ## comes out of people is round and hangs where it slowed down.
@@ -12,7 +12,6 @@ var ground: MoonGround
 var voice := MoonVoice.new()
 
 var _costume: WorldCostume
-var _still := 0.0
 
 
 func blood_style() -> WorldBlood.Style:
@@ -80,19 +79,17 @@ func dress_prop(node: Node) -> void:
 		mark.of = node
 		node.add_child(mark)
 		if node is Relic:
-			(node as Relic).collected.connect(func() -> void: voice.say(MoonVoice.STONE, 1))
+			# Game was connected when the relic was made, so it has counted it by now.
+			(node as Relic).collected.connect(func() -> void:
+				voice.found(game.relics, game.relics_total))
 
 
 func wait_at_the_mirror() -> WorldGerald:
 	return MoonGerald.new()
 
 
-func on_kill(_foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
-	voice.killed()
-
-
 func geralds_lines() -> Array[String]:
-	return ["I CAN SEE MY HOUSE.", "WELL. MOST OF ME LIVES THERE.", "HIT ME HOME, OR LEAVE ME."]
+	return ["THAT IS THE EARTH.", "MY BODY IS THERE.", "STRIKE ME HOME, OR LEAVE ME."]
 
 
 func _process(delta: float) -> void:
@@ -100,11 +97,6 @@ func _process(delta: float) -> void:
 		return
 	voice.step(delta)
 	_costume.wounds = maxi(0, game.player.max_health - game.player.health)
-	var moving := game.player.velocity.length() > 2.0 or game.phase != Game.Phase.PLAYING
-	_still = 0.0 if moving else _still + delta
-	if _still > MoonVoice.IDLE_AFTER:
-		_still = 0.0
-		voice.idle()
 
 
 func speak(on: CanvasItem, at: Vector2, words: String) -> void:

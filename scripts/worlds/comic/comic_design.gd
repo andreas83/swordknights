@@ -26,6 +26,11 @@ const ON_SIGHT: Array[String] = [
 	"HE IS DRAWN BETTER THAN ME", "WRONG PAGE, FRIEND", "I ONLY HAVE ONE LINE", "EN GARDE!",
 	"IS THAT RED? HERE?", "MIND THE GUTTER",
 ]
+## What the narrator says of FURY (KillWays), once a level and when the word of the kill
+## that made it has been read. No other world says it.
+const FURY_LINE := "FURY. NO TWO DIED ALIKE."
+const FURY_NOTE := "THE NEXT BLOW FINISHES ANYBODY"
+const FURY_AFTER := 1.1
 const ON_LOSS: Array[String] = ["NOT AGAIN, GERALD", "HE HAD A SEQUEL PLANNED", "THAT WAS IN INK"]
 
 var page: ComicPage
@@ -37,6 +42,9 @@ var _since_kill := INF
 ## {foe, words, left}
 var _balloons: Array[Dictionary] = []
 var _spoke: Dictionary = {}
+## Below zero while there is nothing to explain.
+var _explain_in := -1.0
+var _explained := false
 
 
 func set_the_stage() -> void:
@@ -55,6 +63,7 @@ func furnish() -> void:
 	var display := ComicHud.new()
 	display.design = self
 	game.hud.skin = display
+	game.ways.fury_changed.connect(_on_fury)
 	if mirror != null:
 		mirror.line = 2.2
 
@@ -156,6 +165,7 @@ func _physics_process(delta: float) -> void:
 	if Flow.is_hitstopped() or game.phase == Game.Phase.PAUSED:
 		return
 	_since_kill += delta
+	_explain(delta)
 	star_left = maxf(0.0, star_left - delta)
 	for balloon: Dictionary in _balloons:
 		balloon["left"] -= delta
@@ -164,6 +174,21 @@ func _physics_process(delta: float) -> void:
 			and (balloon["foe"] as Foe).is_alive())
 	_notice()
 	(get_node(^"Balloons") as Node2D).queue_redraw()
+
+
+func _on_fury(there: bool) -> void:
+	_explain_in = FURY_AFTER if there and not _explained else -1.0
+	if not there and game.hud.lesson_line() == FURY_LINE:
+		game.hud.show_lesson("", "")
+
+
+func _explain(delta: float) -> void:
+	if _explain_in < 0.0:
+		return
+	_explain_in -= delta
+	if _explain_in < 0.0:
+		_explained = true
+		game.hud.show_lesson(FURY_LINE, FURY_NOTE)
 
 
 ## --- balloons -------------------------------------------------------------------

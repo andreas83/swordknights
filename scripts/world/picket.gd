@@ -9,16 +9,17 @@ extends Node2D
 ## on strike is the chapter with less in it, and whatever was proved of it holds.
 ##
 ## The first blow to reach one of them, from a sword, a foot or a kicked head,
-## ends it for all of them at once, and it lands like any other. The signs stay
-## where they fell.
+## ends it for all of them at once, and it lands like any other. The signs fall and
+## stay there, which is all that says so: the blow may have been a kill, and no words
+## go up at one.
 
 const SIGNS: Array[String] = [
-	"ON STRIKE", "NO MORE CUTS", "UNPAID", "A CHAIR", "WE BLEED TOO", "FEWER PRINCES", "LUNCH",
+	"ON STRIKE", "NO MORE DEAD", "ENOUGH", "LET HIM PASS",
 ]
 ## How near he comes before it is explained to him.
 const EARSHOT := 110.0
 const POLE := 17.0
-## The signs are tiny. They had what they had.
+## The signs are tiny, so that none of them hides a man.
 const SMALL := 0.6
 ## Beside the man, on the side he is not looking to.
 const ASIDE := 9.0
@@ -80,7 +81,6 @@ func end() -> void:
 	for foe: Foe in sitting():
 		foe.on_strike = false
 		foe.set_physics_process(true)
-	_game.hud.show_lesson("THE STRIKE IS OVER", "")
 
 
 func step(delta: float) -> void:
@@ -92,7 +92,7 @@ func step(delta: float) -> void:
 			if foe.position.distance_to(_game.player.position) < EARSHOT:
 				_told = true
 				Deeds.record(Deeds.STRIKE)
-				_game.hud.show_lesson("THE GUARDS ARE ON STRIKE", "THEY HEARD NOBODY DIED")
+				_game.hud.show_lesson("THE GUARDS ARE ON STRIKE", "YOU SPARED THE OTHERS")
 				break
 	queue_redraw()
 
