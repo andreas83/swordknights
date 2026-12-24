@@ -244,8 +244,9 @@ its own (`FighterArt.GUARDS`, a table) and the blade a slant (`BLADE_SLOPE`):
 The slant is drawn inside the simulation's blade rect, a pixel in from its top
 and bottom, so the rule that the picture of the sword *is* what parries still
 holds. A duck parries nothing, so it no longer draws a blade where a guard
-would be. A thrust keeps its height's slant, so a LOW thrust is seen aimed at
-the shins, and the rise out of a roll carries the sword trailing behind.
+would be. A thrust keeps its height's slant and has a body of its own at
+each (`FighterArt.LUNGES`: on the toes, long, down over the knee), so a LOW thrust is
+seen aimed at the shins, and the rise out of a roll carries the sword trailing behind.
 
 **The parry.** When blades meet, each fighter's blade strikes a spark where it
 is (`FighterArt._on_clashed()`): at the shins for a LOW parry. The height that

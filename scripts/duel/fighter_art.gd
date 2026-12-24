@@ -385,31 +385,44 @@ func _drop() -> Dictionary:
 	})
 
 
-## The thrust. Everything goes forward at once on the live frames -- front foot,
-## shoulders, head -- and comes back over the recovery, so the commitment is
-## visible: a fighter still leaning in is a fighter that missed.
+## The body behind a thrust at each height, at its furthest. The blade is the same rect three
+## times over, so the three are told apart by who is holding it: up on the toes behind a HIGH
+## one, square and long behind a MID one, down over the front knee behind a LOW one. Drawing
+## only, as the guards are (GUARDS).
+const LUNGES := {
+	DuelTuning.Stance.HIGH: {"squash": 1.03, "sink": 0.0, "lean": 4.6, "hips": 1.4,
+		"stride": 2.8, "stance": 1.1, "knee": -0.2, "arm_b": 2.2, "arm_b_len": 6.4},
+	DuelTuning.Stance.MID: {"squash": 0.97, "sink": 1.6, "lean": 4.6, "hips": 1.8,
+		"stride": 4.6, "stance": 1.5, "knee": -1.0, "arm_b": 2.8, "arm_b_len": 6.8},
+	DuelTuning.Stance.LOW: {"squash": 0.95, "sink": 3.4, "lean": 4.2, "hips": 1.0,
+		"stride": 5.4, "stance": 1.8, "knee": -1.6, "arm_b": -2.7, "arm_b_len": 6.8},
+}
+
+
+## The thrust. Everything goes forward at once on the live frames -- front foot, hips,
+## shoulders, head, the free arm flung out behind -- and comes back over the recovery, so the
+## commitment is visible: a fighter still leaning in is a fighter that missed. It comes back
+## late and then quickly, the body first and the point falling away under it.
 func _lunge() -> Dictionary:
 	var tuning := _fighter.tuning
 	var frame := _fighter.state_frame
 	var live := frame <= tuning.thrust_active
 	var back := 0.0 if live else float(frame - tuning.thrust_active) \
 		/ float(maxi(1, tuning.thrust_frames - tuning.thrust_active))
-	var reach := 1.0 - back
-	return _pose({
-		"squash": 0.96,
-		"lean": lerpf(1.0, 4.2, reach),
-		"stride": lerpf(0.6, 3.6, reach),
-		"stance": 1.3,
-		"knee": -0.8 * reach,
-		"shadow_spread": 1.2,
-		"head_push": 0.8 * reach,
-		"arm_b": lerpf(1.6, 2.6, reach), "arm_b_len": 5.6,
-		# Recovery: the blade is no longer up, so _draw_weapon() falls back to
-		# this angle -- point lowered and forward, the arm still out. A fighter
-		# who missed has to be SEEN to be open, and an empty hand would hide it.
-		"arm_a": 0.7, "arm_a_len": 6.0,
-		"blade": 0.75, "blade_len": 9.0,
-	})
+	var reach := 1.0 - smoothstep(0.0, 1.0, back)
+	var far: Dictionary = LUNGES.get(_fighter.stance, LUNGES[DuelTuning.Stance.MID])
+	# Recovery: the blade is no longer up, so _draw_weapon() falls back to an angle of the
+	# pose -- point lowered and forward, the arm still out. A fighter who missed has to be
+	# SEEN to be open, and an empty hand would hide it.
+	var pose := {"shadow_spread": 1.2, "head_push": 0.8 * reach,
+		"arm_a": lerpf(0.75, 0.25, reach), "arm_a_len": lerpf(5.6, 7.0, reach),
+		"blade": 0.2 + 0.75 * sin(back * PI * 0.5), "blade_len": 9.0}
+	var guard: Dictionary = GUARDS.get(_fighter.stance, GUARDS[DuelTuning.Stance.MID])
+	for field: String in far:
+		var rest := float(guard.get(field, 0.0))
+		pose[field] = lerp_angle(rest, float(far[field]), reach) if field == "arm_b" \
+			else lerpf(rest, float(far[field]), reach)
+	return _pose(pose)
 
 
 ## A forward roll: head tucked, going over the shoulder.
