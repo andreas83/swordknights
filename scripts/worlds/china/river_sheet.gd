@@ -160,6 +160,8 @@ func _moor_boats() -> void:
 		var on: Daub = ink_at.call(from.x)
 		if int(run["y"]) == spawn:
 			_hull(on, from, to)
+		elif int(run["y"]) == spawn - 1:
+			_bales(on, from, to)
 		elif int(run["y"]) >= spawn - 3:
 			_roof(on, from, to)
 		else:
@@ -183,6 +185,18 @@ func _hull(on: Daub, from: Vector2, to: Vector2) -> void:
 			on.piece(before, here, here + Vector2(0.0, 2.6), before + Vector2(0.0, 2.6), Palette.ink)
 		before = here
 		under = deep
+
+
+## What the boat has loaded, and the step up to its roof.
+func _bales(on: Daub, from: Vector2, to: Vector2) -> void:
+	var foot := from.y + TILE
+	on.piece(from + Vector2(1.0, 1.0), Vector2(to.x - 1.0, from.y + 0.4), Vector2(to.x, foot),
+		Vector2(from.x, foot), Palette.shadow_deep)
+	stroke(on, PackedVector2Array([from + Vector2(0.0, 1.2), Vector2(to.x, from.y + 1.0)]), 2.4,
+		2.2, Palette.ink)
+	for x: float in [lerpf(from.x, to.x, 0.3), lerpf(from.x, to.x, 0.72)]:
+		stroke(on, PackedVector2Array([Vector2(x, from.y + 3.0), Vector2(x + 0.8, foot - 1.0)]),
+			1.0, 0.7, Palette.light_warm)
 
 
 ## Mats over hoops. The floor it makes is where its highest line is.
