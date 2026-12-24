@@ -10,12 +10,15 @@ extends Node2D
 ##     figures    in between, the game's own
 ##     water      from WATERLINE down, in front: the screen upside down
 ##     mist       again, thin, in front of everybody's feet
+##     branches   an arm's length from the lens, out of focus, while he walks
+##                in the wood; gone as soon as there is somebody to look at
 ##
 ## The ground is one picture for every CHUNK units and only those in view are drawn. Nothing
 ## in this file decides anything: the tiles do, as they do everywhere.
 
 const TABLE := "res://themes/lake/ground.json"
 const PANORAMA := preload("res://themes/lake/panorama.webp")
+const FRONT := preload("res://themes/lake/front.webp")
 const WATER := preload("res://themes/lake/water.gdshader")
 const MIST := preload("res://themes/lake/mist.gdshader")
 const LENS := preload("res://themes/lake/lens.gdshader")
@@ -27,6 +30,11 @@ const WATER_Z := 6
 ## The panorama: units wide, how far down it the horizon is, and how much of the camera's
 ## way it goes along with.
 const WIDE := 440.0
+## The zoom that is said for. A camera that goes back or comes near changes how large the man
+## is and hardly how large the mountain behind him is, so the panorama goes less than half of
+## the way with the zoom.
+const SAID_AT := 1.5
+const STAYS := 0.4
 const HORIZON := 0.62
 const PACE_DOWN := 0.35
 ## Where the horizon is on the way: this far above the middle of the view, when the view is
@@ -34,12 +42,24 @@ const PACE_DOWN := 0.35
 const HORIZON_ABOVE := 6.0
 ## The panes reach this far past the view, which sways after they are laid.
 const SPARE := 6.0
+## The branches by the lens: where each is when it is in the middle of the picture, how far
+## down it they hang and how much of them is over its upper edge, as shares of its height,
+## and how much faster than the wood they pass. Never as low as anybody's head.
+const FRONT_AT: Array[float] = [470.0, 760.0, 1290.0, 1560.0]
+const FRONT_TALL := 0.95
+const FRONT_OVER := 0.55
+const FRONT_PACE := 0.9
 const BIRDS := 9
 const BIRD_TIME := 7.0
 
 var design: WorldDesign
 ## Which level the ground was photographed from (tools/lake/pack.py).
 var made_for := ""
+## How far the horizon is let down, in units: whoever is seen from below stands against the
+## sky.
+var low := 0.0
+## How much of the trees by the lens there is, 0 to 1.
+var front := 1.0
 
 var _seconds := 0.0
 var _panorama: Sprite2D
@@ -50,6 +70,7 @@ var _lens: ShaderMaterial
 var _birds_from := Vector2.ZERO
 var _birds_age := INF
 var _flock: Node2D
+var _fronts: Array[Sprite2D] = []
 ## Where the last thing went into the water and how hard, and how long ago.
 var _splash := Vector2.ZERO
 var _splashed := 99.0
@@ -76,6 +97,13 @@ func setup(for_design: WorldDesign) -> void:
 	_water_look.set_shader_parameter("deep", Palette.water_night)
 	_water_look.set_shader_parameter("shine", Palette.paper)
 	_water = _pane(_water_look, WATER_Z)
+	for i: int in FRONT_AT.size():
+		var tree := Sprite2D.new()
+		tree.texture = FRONT
+		tree.flip_h = i % 2 == 1
+		tree.z_index = WATER_Z + 2
+		add_child(tree)
+		_fronts.append(tree)
 	_lay_lens()
 
 
@@ -183,20 +211,36 @@ func _process(delta: float) -> void:
 		look.set_shader_parameter("size", pane.size)
 		look.set_shader_parameter("left", seen.position.x * (0.1 if i == 0 else 1.1))
 		look.set_shader_parameter("seconds", _seconds)
+	_place_fronts(seen)
 	_flock.visible = _birds_age < BIRD_TIME
 	if _flock.visible:
 		_flock.queue_redraw()
 
 
+## They keep their size on the screen, as the mountains do.
+func _place_fronts(seen: Rect2) -> void:
+	var tall := seen.size.y * FRONT_TALL
+	for i: int in _fronts.size():
+		var tree := _fronts[i]
+		var off := FRONT_AT[i] - seen.get_center().x
+		tree.visible = front > 0.01 and absf(off) * (1.0 + FRONT_PACE) < seen.size.x + tall
+		tree.scale = Vector2.ONE * tall / FRONT.get_height()
+		tree.modulate.a = front
+		tree.position = Vector2(FRONT_AT[i] + off * FRONT_PACE,
+			seen.position.y + tall * 0.5 - seen.size.y * FRONT_OVER)
+
+
 ## World height of the horizon for the view `seen`.
 func _horizon(seen: Rect2, size: Vector2) -> float:
 	var lowest := size.y - seen.size.y * 0.5
-	return seen.get_center().y - HORIZON_ABOVE + (lowest - seen.get_center().y) * PACE_DOWN * 0.4
+	return seen.get_center().y + low - HORIZON_ABOVE + (lowest - seen.get_center().y) * PACE_DOWN * 0.4
 
 
 func _place_panorama(seen: Rect2, size: Vector2) -> void:
-	var tall := WIDE * PANORAMA.get_height() / PANORAMA.get_width()
-	var room := maxf(0.0, WIDE - seen.size.x)
+	var wide := WIDE * pow(seen.size.y * SAID_AT / 180.0, STAYS)
+	var tall := wide * PANORAMA.get_height() / PANORAMA.get_width()
+	_panorama.scale = Vector2.ONE * wide / PANORAMA.get_width()
+	var room := maxf(0.0, wide - seen.size.x - SPARE * 2.0)
 	var share := clampf((seen.get_center().x - seen.size.x * 0.5)
 		/ maxf(1.0, size.x - seen.size.x), 0.0, 1.0)
 	_panorama.position = Vector2(seen.get_center().x + room * (0.5 - share),

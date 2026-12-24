@@ -154,6 +154,12 @@ var target: Player
 ## How far over the resting place the frame sits, in world units: 0 in the city. A
 ## world whose floor has nothing under it worth showing looks up by this much.
 var rise := 0.0
+## And how far beside it: 0 in the city. A world that frames a fight as a pair of people
+## moves over to the middle of the two.
+var aside := 0.0
+## How much of the look down a lip and up a ledge it takes, 1 to 0. Both are measured for
+## ZOOM; a world that has gone nearer to a fight, or far off, has nothing to look for.
+var looks := 1.0
 
 var _look_ahead_current: float = 0.0
 var _anchor_y: float = 0.0
@@ -383,10 +389,10 @@ func _physics_process(delta: float) -> void:
 	)
 	_anchor_y = anchor_for(_anchor_y, target.position.y, fall_speed, grounded, hanging,
 		target.is_climbing())
-	_look_y = lerpf(_look_y, _look_goal(grounded and not hanging),
+	_look_y = lerpf(_look_y, looks * _look_goal(grounded and not hanging),
 		1.0 - exp(-LOOK_SMOOTHING * delta))
 
-	var desired := Vector2(target.position.x + _look_ahead_current,
+	var desired := Vector2(target.position.x + _look_ahead_current + aside,
 		_anchor_y - rise + _fall_lead + _look_y)
 	global_position.x = desired.x
 	global_position.y = lerpf(

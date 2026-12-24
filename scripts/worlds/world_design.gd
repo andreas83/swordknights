@@ -90,6 +90,12 @@ func on_kill(_foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	pass
 
 
+## He sets out from the first step: a chapter begun, not one taken up at a torch or
+## started over. Where a world has an opening it begins here.
+func begin() -> void:
+	pass
+
+
 func on_restart() -> void:
 	blood.clear()
 

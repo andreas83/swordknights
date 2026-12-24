@@ -1,4 +1,4 @@
-"""One fighter, dressed and dropped into a pose; saved as plain meshes. args: name out [preview]"""
+"""One fighter, dressed and dropped into a pose; saved as plain meshes. args: name out [wait]"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import time
 from human import *; from dress import *; import fighters
@@ -60,7 +60,9 @@ def build(name, P, wind=None, before=None, frames=(18, 7, 12, 3), sim=True):
         for o in [q for q in cloths if os.environ['ONLY'] not in q.name]: cloths.remove(o); bpy.data.objects.remove(o)
     solid(hit, .017)
     eyes, w, _ = h.part(name + 'Eyes', lambda g, f: g in ('helper-l-eye', 'helper-r-eye')); h.bind(eyes, w); out.append(eyes)
-    belt = band(h, name + 'Belt', wz, .042, .017); out.append(belt)
+    belt = band(h, name + 'Belt', wz, .042, .022 if c.get('rope') else .017)
+    if c.get('rope'): r_ = rope(h, name + 'Rope', wz, belt); bpy.data.objects.remove(belt); belt = r_
+    out.append(belt)
     end = h.solve(P); pre = h.solve(before) if before else end
     a, b_, d, e = frames; f = 1
     if sim:
@@ -102,7 +104,7 @@ def build(name, P, wind=None, before=None, frames=(18, 7, 12, 3), sim=True):
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    h = build(a[0], POSES[a[0]], WIND.get(a[0]), BEFORE.get(a[0]), sim='nosim' not in a)
+    wait = 'wait' in a
+    h = build(a[0], POSES[a[0] + '_wait' if wait else a[0]], (190, (-.35, .9, .05)) if wait else WIND.get(a[0]),
+              None if wait else BEFORE.get(a[0]), frames=(18, 7, 12, 14) if wait else (18, 7, 12, 3), sim='nosim' not in a)
     bpy.ops.wm.save_as_mainfile(filepath=a[1], compress=True)
-    if 'preview' in a:
-        from preview import preview; preview(a[1].replace('.blend', ''), a[0])

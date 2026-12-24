@@ -10,7 +10,6 @@ extends WorldDesign
 ## The one rule: the ice (LakeIce). There is no display; how he is, is on him and at the
 ## edges of the picture.
 
-const ZOOM := 1.5
 ## How far the camera looks over his head: up into the trees while he is high in the wood,
 ## and less on the shore, where what is under him is the lake.
 const RISE_HIGH := 26.0
@@ -23,6 +22,8 @@ const CARD_FADE := 0.8
 
 var place: LakePlace
 var breath: LakeBreath
+## Where the camera stands, and how it gets there.
+var look := LakeLook.new()
 
 var _prince: LakePrince
 var _seconds := 0.0
@@ -47,7 +48,12 @@ func furnish() -> void:
 	breath.design = self
 	breath.z_index = 5
 	add_child(breath)
-	game.camera.zoom = Vector2.ONE * ZOOM
+	var ice: Array[Vector2i] = []
+	for node: Node in game.entities().get_children():
+		if node is CrumblingStone:
+			ice.append_array((node as CrumblingStone).cells)
+	look.setup(ice)
+	game.camera.zoom = Vector2.ONE * look.zoom
 	game.camera.rise = _rise()
 	game.camera.setup(game.player, level.world_size())
 	game.hud.skin = LakeHud.new()
@@ -75,6 +81,13 @@ func hang_the_mirror() -> WorldMirror:
 
 func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	place.startle(foe.global_position)
+	look.killed(_whom_he_fights(foe) != INF)
+
+
+func begin() -> void:
+	var opening := LakeOpening.over(game)
+	if opening != null:
+		opening.done.connect(look.arrive)
 
 
 func geralds_lines() -> Array[String]:
@@ -90,13 +103,39 @@ func _process(delta: float) -> void:
 	place.show_hurt(1.0 - float(him.health) / float(maxi(1, him.max_health)))
 	game.camera.offset = Vector2(sin(_seconds * 0.53) + sin(_seconds * 1.31) * 0.4,
 		sin(_seconds * 0.71 + 1.0) * 0.7 + sin(_seconds * 1.7) * 0.25) * SWAY
-	if him.is_grounded():
-		game.camera.rise = lerpf(game.camera.rise, _rise(), 1.0 - exp(-1.5 * delta))
 	var above := him.position.y < LakePlace.WATERLINE + 4.0
 	if _above_water and not above:
 		place.splash(him.position.x, 1.0)
 		GameAudio.cue(&"land_hard", {"pitch": 0.6, "volume_db": -4.0})
 	_above_water = above
+
+
+## The frame decides who is seen and so who acts, so it moves on the simulation's clock.
+func _physics_process(delta: float) -> void:
+	if _prince == null or Flow.is_hitstopped():
+		return
+	look.step(delta, game.player.position.x, _whom_he_fights(), get_viewport_rect().size.x)
+	place.low = look.low
+	place.front = clampf(1.0 - look.low / LakeLook.FIGHT_LOW - look.out, 0.0, 1.0)
+	var camera := game.camera
+	camera.zoom = Vector2.ONE * look.zoom
+	camera.aside = look.aside
+	camera.looks = place.front
+	if game.player.is_grounded():
+		camera.rise = lerpf(camera.rise, look.rise(_rise()), 1.0 - exp(-2.0 * delta))
+
+
+## How far off, and to which side, the nearest foe in a fight with him stands; INF for none.
+func _whom_he_fights(but: Foe = null) -> float:
+	var nearest := INF
+	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
+		var foe := node as Foe
+		if foe == null or foe == but or foe.level != level or not foe.is_alive():
+			continue
+		var off := foe.global_position - game.player.position
+		if absf(off.x) < minf(LakeLook.FIGHT, absf(nearest)) and absf(off.y) < LakeLook.FIGHT_HIGH:
+			nearest = off.x
+	return nearest
 
 
 func _rise() -> float:

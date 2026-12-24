@@ -4,6 +4,7 @@
     tools/lake/pack.py figures --poses poses.json --red DIR --blue DIR --ppu 8
     tools/lake/pack.py ground --chunks DIR --ppu 5
     tools/lake/pack.py rest --panorama FILE --props DIR
+    tools/lake/pack.py opening --frames DIR
 
 What it reads is made by the scenes described in docs/world-lake.md, which are too large for
 the repository; what it writes, to themes/lake/, is what the game needs and nothing else:
@@ -20,6 +21,7 @@ import argparse
 import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
@@ -147,6 +149,11 @@ def twin(rows: list[dict], row: dict) -> bool:
     return False
 
 
+def hanging(row: dict) -> bool:
+    return row["clip"] in ("hang", "ladder", "mantle") or max(
+        row["foot_front"][1], row["foot_back"][1]) > 0.5
+
+
 def figures(args: argparse.Namespace) -> None:
     poses = json.loads(Path(args.poses).read_text())
     table: dict = {"ppu": args.ppu}
@@ -161,7 +168,12 @@ def figures(args: argparse.Namespace) -> None:
                 dropped.append(f"{row['clip']} {i}")
                 continue
             image = Image.open(Path(folder) / f"{i:03d}.png").convert("RGBA")
-            image, dx, dy = trimmed(lit_from_behind(one_body(image)))
+            image = one_body(image)
+            if max(row["foot_front"][1], row["foot_back"][1]) > -0.05 and not hanging(row):
+                # a hem that swung through the floor: there is none in the studio
+                floor = round((CELL[1] - CELL[2] + 0.7) * args.ppu)
+                image.paste((0, 0, 0, 0), (0, floor, image.width, image.height))
+            image, dx, dy = trimmed(lit_from_behind(image))
             cut.append(image)
             rows.append({
                 "clip": row["clip"],
@@ -232,6 +244,36 @@ def rest(args: argparse.Namespace) -> None:
         elif name == "sword":
             image = forged(image)
         save(image, f"{name}.webp", 94)
+    save(out_of_focus(Image.open(props / "front.png").convert("RGBA")), "front.webp", 90)
+
+
+def out_of_focus(tree: Image.Image) -> Image.Image:
+    """Branches an arm's length from the lens, hanging in from above: no needle of them is
+    sharp, they are nearly black, and downwards they thin out to nothing."""
+    tree = tree.crop((0, 0, tree.width, tree.height * 3 // 5))
+    thin = Image.linear_gradient("L").rotate(180).resize(tree.size).point(
+        lambda v: min(255, v * 3))
+    tree.putalpha(ImageChops.multiply(tree.getchannel("A"), thin))
+    wide = Image.new("RGBA", (tree.width + 48, tree.height), (22, 28, 24, 0))
+    dark = Image.new("RGBA", tree.size, (22, 28, 24, 255))
+    dark = Image.blend(tree, dark, 0.55)
+    dark.putalpha(tree.getchannel("A"))
+    wide.paste(dark, (24, 0))
+    # Averaged with its alpha multiplied in, or the empty parts would bleed into the edge.
+    return wide.convert("RGBa").filter(ImageFilter.GaussianBlur(5)).convert("RGBA").resize(
+        (wide.width // 2, wide.height // 2), Image.LANCZOS)
+
+
+def opening(args: argparse.Namespace) -> None:
+    """The flight's pictures as the one kind of film the engine plays by itself. What grade.py
+    does to a still, as far as a filter can; the edge and the grain are the game's lens."""
+    look = ("eq=contrast=1.10:saturation=1.12,"
+            "colorbalance=rs=-.02:bs=.03:rh=.02:bh=-.02,format=yuv420p")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "24", "-i",
+                    str(Path(args.frames) / "%03d.png"), "-vf", f"scale=960:540,{look}",
+                    "-c:v", "libtheora", "-q:v", "9", "-g", "24", str(OUT / "opening.ogv")],
+                   check=True)
+    print(f"opening.ogv: {(OUT / 'opening.ogv').stat().st_size // 1024} KB")
 
 
 def main() -> None:
@@ -251,6 +293,9 @@ def main() -> None:
     p.add_argument("--panorama", required=True)
     p.add_argument("--props", required=True)
     p.set_defaults(run=rest)
+    p = sub.add_parser("opening")
+    p.add_argument("--frames", required=True)
+    p.set_defaults(run=opening)
     args = parser.parse_args()
     args.run(args)
 

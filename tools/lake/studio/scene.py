@@ -1,8 +1,9 @@
-"""The key picture. args: out samples percent [figures|empty]"""
+"""The key picture. args: out samples percent [figures|empty|pan]"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from place import *
 import time
 A = sys.argv[sys.argv.index('--') + 1:]; OUT, SPP, PCT = A[0], int(A[1]), int(A[2]); OPT = A[3:]
+if 'flight' in OPT: OPT += ['nofront', 'empty']          # flight.py takes it from here
 if 'pan' in OPT: OPT += ['faronly', 'nofront', 'empty']
 random.seed(7); np.random.seed(7)
 clear(); sc = bpy.context.scene
@@ -35,7 +36,7 @@ near.data.materials.append(m.m)
 def ground(x, y): return float(shore(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
 
 # --- water
-w = grid('Water', -900, 900, -14, 1200, 2, 2, lambda X, Y: X * 0); m = Mat('Water')
+w = grid('Water', -900, 900, -260 if 'flight' in OPT else -14, 1200, 2, 2, lambda X, Y: X * 0); m = Mat('Water')
 m.set(Base_Color=(.012, .020, .022, 1), Roughness=.02, IOR=1.333, Transmission_Weight=1.)
 pos = m.n('NewGeometry').outputs['Position']; mp = m.n('Mapping'); mp.inputs['Scale'].default_value = (.55, 1.5, 1); m.l(pos, mp.inputs['Vector'])
 n1 = m.n('TexNoise', i_Scale=1.1, i_Detail=5., i_Roughness=.55); m.l(mp.outputs[0], n1.inputs['Vector'])
@@ -148,7 +149,7 @@ cy.max_bounces = 7; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transmissi
 r.use_persistent_data = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = os.environ.get('LOOK', 'AgX - High Contrast'); sc.view_settings.exposure = float(os.environ.get('EXPO', '0'))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'; r.filepath = OUT
+if 'flight' in OPT: import flight; flight.film(co, ground, bump=bp, height=n1, moved=mp, air=(TONE, GLOW, SUN)); sys.exit()
 t0 = time.time(); bpy.ops.render.render(write_still=True); print('render', round(time.time() - t0), 's')
-bpy.data.images['Render Result'].save_render(OUT) if False else None
 if 'exr' in OPT:
     r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '16'; bpy.data.images['Render Result'].save_render(OUT.replace('.png', '.exr'))

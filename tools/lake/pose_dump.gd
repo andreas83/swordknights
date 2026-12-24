@@ -14,8 +14,17 @@ extends SceneTree
 ## is written down apart from the rig, because the body is really turned for it.
 
 ## Shares of a stroke at which it is filmed: close together while the blade is moving.
-const STROKE_AT: Array[float] = [0.0, 0.2, 0.3, 0.38, 0.46, 0.6, 1.0]
-const TURN_AT: Array[float] = [0.0, 0.1, 0.2, 0.27, 0.34, 0.4, 0.46, 0.6, 1.0]
+## Past 1 he is on his way back to his guard.
+const STROKE_AT: Array[float] = [
+	0.0, 0.1, 0.2, 0.26, 0.32, 0.38, 0.44, 0.5, 0.58, 0.7, 0.85, 1.0, 1.25, 1.5]
+const TURN_AT: Array[float] = [
+	0.0, 0.06, 0.12, 0.18, 0.23, 0.27, 0.31, 0.35, 0.39, 0.43, 0.48, 0.58, 0.7, 1.0, 1.25, 1.5]
+## Two moves he goes from one to the other of, and is filmed between.
+const BETWEEN: Array[Array] = [
+	[Player.State.IDLE, Player.State.JUMP], [Player.State.JUMP, Player.State.FALL],
+	[Player.State.FALL, Player.State.LAND], [Player.State.LAND, Player.State.IDLE],
+	[Player.State.IDLE, Player.State.CROUCH],
+]
 
 const FIELDS: Array[StringName] = [&"_hip", &"_waist", &"_chest", &"_shoulder", &"_head",
 	&"_hand_front", &"_hand_back", &"_foot_front", &"_foot_back", &"_knee_front",
@@ -54,8 +63,6 @@ func _prince_clips() -> Array[Array]:
 	var run := Vector2(Tuning.RUN_SPEED, 0.0)
 	return [
 		["idle", Player.State.IDLE, [0.0], Vector2.ZERO],
-		["walk", Player.State.WALK, _cycle(11.0, 8), Vector2(40.0, 0.0)],
-		["run", Player.State.RUN, _cycle(19.0, 10), run],
 		["turn", Player.State.TURN, [0.03, 0.08], run],
 		["crouch", Player.State.CROUCH, [0.3], Vector2.ZERO],
 		["crawl", Player.State.CRAWL, _cycle(9.0, 6), Vector2(20.0, 0.0)],
@@ -83,14 +90,13 @@ func _prince_clips() -> Array[Array]:
 
 func _guard_clips() -> Array[Array]:
 	return [
-		["walk", Patrol.State.WALK, _cycle(7.5, 8)],
 		["look", Patrol.State.LOOK, [0.1, Patrol.LOOK_TIME * 0.9]],
-		["windup", Patrol.State.WINDUP, [0.0, 0.12, 0.24, 0.36, 0.5]],
-		["strike", Patrol.State.STRIKE, _span(Patrol.STRIKE_TIME, 5)],
-		["recover", Patrol.State.RECOVER, _span(Patrol.RECOVER_TIME, 6)],
-		["stagger", Patrol.State.STAGGER, [0.02, 0.25, 0.5]],
+		["windup", Patrol.State.WINDUP, _span(0.5, 8)],
+		["strike", Patrol.State.STRIKE, _span(Patrol.STRIKE_TIME, 9)],
+		["recover", Patrol.State.RECOVER, _span(Patrol.RECOVER_TIME, 10)],
+		["stagger", Patrol.State.STAGGER, [0.02, 0.08, 0.16, 0.25, 0.37, 0.5]],
 		["prod", Patrol.State.PROD, [0.2, Patrol.PROD_AT[0]]],
-		["dying", Patrol.State.DYING, _span(Patrol.DEATH_TIME, 11)],
+		["dying", Patrol.State.DYING, _span(Patrol.DEATH_TIME, 18)],
 	]
 
 
@@ -132,13 +138,24 @@ func _prince() -> Array[Dictionary]:
 	# On his feet with the sword still up: standing, walking and running.
 	player.state = Player.State.IDLE
 	out.append(_posed(art, ["guard"], 0.0, art._pose(StrokePoses.GUARD)))
-	for i: int in 6:
-		var c := TAU * float(i) / 6.0
-		out.append(_posed(art, ["guard_walk"], c, _in_guard(art._walk(c / 11.0))))
+	for share: float in [3.25, 3.5, 3.75]:
+		out.append(_posed(art, ["lowering"], share, art._pose(StrokePoses.over(art._idle(),
+			StrokePoses.Kind.CUT, share * Tuning.ATTACK_TIME, true))))
+	for pair: Array in BETWEEN:
+		var ends: Array[Dictionary] = []
+		for state: Player.State in pair:
+			player.state = state
+			player.state_time = 0.1
+			ends.append(art._state_pose())
+		for w: float in [0.33, 0.67]:
+			out.append(_posed(art, ["between"], w, PoseBlend.eased(ends[0], ends[1], w, true)))
 	player.velocity.x = Tuning.RUN_SPEED
-	for i: int in 8:
-		var c := TAU * float(i) / 8.0
-		out.append(_posed(art, ["guard_run"], c, _in_guard(art._run(c / 19.0))))
+	out.append_array(_steps(art, "walk", LakeGait.Kind.WALK, 16, art._walk(0.0), true))
+	out.append_array(_steps(art, "run", LakeGait.Kind.RUN, 20, art._run(0.0), true))
+	out.append_array(_steps(art, "guard_walk", LakeGait.Kind.WALK, 10, _in_guard(art._walk(0.0)),
+		false))
+	out.append_array(_steps(art, "guard_run", LakeGait.Kind.RUN, 14, _in_guard(art._run(0.0)),
+		false))
 	# The way into three moves that are over before their one pose is reached.
 	for clip: Array in [["kick_in", Player.State.DIVE_KICK, [0.0, 0.07, 0.14, 0.22]],
 			["parry_in", Player.State.PARRY, [0.04, 0.07]],
@@ -148,6 +165,23 @@ func _prince() -> Array[Dictionary]:
 			player.state = clip[1]
 			player.state_time = t
 			out.append(_posed(art, clip, t, art._posture()))
+	return out
+
+
+## Once round a step (LakeGait), and what only the camera needs to know of it: how far the
+## toes point down.
+func _steps(art: Node2D, called: String, kind: LakeGait.Kind, many: int, pose: Dictionary,
+		arms: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in many:
+		var at := float(i) / float(many)
+		art.call(&"_rig", pose)
+		LakeGait.put(art, 1.0, kind, at, 1.0, arms)
+		var row := _row(art, GUARD_FIELDS if art is PatrolArt else FIELDS, [called], at, pose)
+		row["pitch_front"] = LakeGait.pitch(kind, at)
+		row["pitch_back"] = LakeGait.pitch(kind, fposmod(at + 0.5, 1.0))
+		row["yaw"] = 0.0
+		out.append(row)
 	return out
 
 
@@ -176,7 +210,8 @@ func _guard() -> Array[Dictionary]:
 	var art := PatrolArt.new()
 	guard.add_child(art)
 	art.set_process(false)
-	var out: Array[Dictionary] = []
+	guard.state = Patrol.State.WALK
+	var out := _steps(art, "walk", LakeGait.Kind.MARCH, 16, art._walk(0.0), true)
 	for clip: Array in _guard_clips():
 		guard.state = clip[1]
 		for t: float in clip[2]:

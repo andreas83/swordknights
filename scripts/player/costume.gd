@@ -69,6 +69,13 @@ func sword_brush() -> SwordBrush:
 	return SwordBrush.plain()
 
 
+## Draws one grain of what he kicks up or strikes off (PlayerFx), and says so. False leaves
+## it a square of the game's own.
+func draw_grain(_on: CanvasItem, _at: Vector2, _v: Vector2, _size: float, _age: float,
+		_kind: PlayerFx.Kind) -> bool:
+	return false
+
+
 ## Whether the figure has hands of its own that are seen to hold things: a ledge, on which
 ## PlayerArt draws knuckles for one that has not, and the sword, which is then on the near
 ## side of the body whenever the hand is.

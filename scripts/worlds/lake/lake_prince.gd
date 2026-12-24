@@ -1,6 +1,7 @@
 class_name LakePrince
 extends Costume
-## The prince at the Lake: a picture of a man in a red coat, for whatever PlayerArt has posed.
+## The prince at the Lake: a picture of a man in a monk's brown habit, for whatever PlayerArt
+## has posed. Only his step is his own (LakeGait).
 ##
 ## The rig is asked for once more without its flip and its pirouette. A flip turns the
 ## picture; a pirouette was filmed, because a man seen from behind is no picture turned.
@@ -13,6 +14,12 @@ const POINTS: Array[StringName] = [
 ]
 ## A hit is the light on him for a moment, not paint over him.
 const FLASH := 0.55
+## How much taller he is with his breath in, and breaths a second.
+const BREATH := 0.007
+const BREATHS := 0.3
+## Seconds until the first step is a whole one, and the speed under which it is not.
+const INTO_STEP := 0.09
+const FULL_STEP := 24.0
 
 var film := LakeFilm.of("red")
 ## The picture on show.
@@ -39,6 +46,7 @@ func draw_back(art: PlayerArt, pose: Dictionary) -> void:
 		still["spin"] = 0.0
 		still["yaw"] = 0.0
 		art._rig(still)
+	_step(art)
 	var points := PackedVector2Array()
 	for field: StringName in POINTS:
 		var at: Vector2 = art.get(field)
@@ -49,8 +57,22 @@ func draw_back(art: PlayerArt, pose: Dictionary) -> void:
 	index = film.nearest(points, yaw, index)
 	_way = Transform2D(spin * art._f, about) * Transform2D(0.0, -about) \
 		* Transform2D(Vector2(art._f, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	if art._player != null and art._player.state == Player.State.IDLE:
+		_way = _way.scaled(Vector2(1.0, 1.0 + BREATH * sin(art._time * TAU * BREATHS)))
 	art._hand_front = _way * film.hands[index]
 	art._head = _way * film.heads[index]
+
+
+## His own step in place of the game's, while his feet are taking him somewhere.
+func _step(art: PlayerArt) -> void:
+	var him := art._player
+	if him == null or not him.state in [Player.State.WALK, Player.State.RUN]:
+		return
+	var kind := LakeGait.Kind.RUN if him.state == Player.State.RUN else LakeGait.Kind.WALK
+	var much := smoothstep(0.0, INTO_STEP, him.state_time) \
+		* smoothstep(0.0, FULL_STEP, absf(him.velocity.x))
+	LakeGait.put(art, art._f, kind, LakeGait.phase(kind, him.position.x, art._f), much,
+		him.strokes.clock > Tuning.ATTACK_TIME * 2.2)
 
 
 func draw_body(art: PlayerArt, _pose: Dictionary) -> void:
@@ -102,6 +124,20 @@ func sword_brush() -> SwordBrush:
 	brush.casing = 0.0
 	brush.girth = 0.6
 	return brush
+
+
+## A spark is a hot thread along its own way, and dust is a breath of it.
+func draw_grain(on: CanvasItem, at: Vector2, v: Vector2, size: float, age: float,
+		kind: PlayerFx.Kind) -> bool:
+	if kind == PlayerFx.Kind.SPARK:
+		var tail := at - v * 0.022 * (1.0 - age)
+		on.draw_line(tail, at, Palette.with_alpha(Palette.light_warm, 0.45 * (1.0 - age)), 0.5, true)
+		on.draw_line(tail.lerp(at, 0.5), at, Palette.with_alpha(Palette.paper, 1.0 - age), 0.25, true)
+	else:
+		for ring: int in 3:
+			on.draw_circle(at, size * (1.0 + age * 1.6) * (1.0 - ring * 0.3),
+				Palette.with_alpha(Palette.light_soft, 0.07 * (1.0 - age)))
+	return true
 
 
 ## What a lens keeps of a blade that fast: the steel, smeared thin.

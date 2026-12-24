@@ -63,6 +63,10 @@ func _draw() -> void:
 
 func _posed_as(pose: Dictionary) -> int:
 	_rig(pose)
+	if _guard != null and _guard.state == Patrol.State.WALK and not _guard.on_strike \
+			and only == Severed.Part.NONE:
+		LakeGait.put(self, _f, LakeGait.Kind.MARCH,
+			LakeGait.phase(LakeGait.Kind.MARCH, _guard.position.x, _f), 1.0, true)
 	var points := PackedVector2Array()
 	for field: StringName in POINTS:
 		var at: Vector2 = get(field)

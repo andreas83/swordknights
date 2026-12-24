@@ -301,6 +301,9 @@ func _draw_particles() -> void:
 		var size: float = _p[o + P_SIZE] * (1.0 - age * (0.75 if kind == Kind.SPARK else 0.4))
 		if size <= 0.1:
 			continue
+		if _art != null and _art.costume.draw_grain(self, Vector2(_p[o + P_X], _p[o + P_Y]),
+				Vector2(_p[o + P_VX], _p[o + P_VY]), size, age, kind as Kind):
+			continue
 		draw_rect(Rect2(_p[o + P_X] - size * 0.5, _p[o + P_Y] - size * 0.5, size, size), color)
 
 

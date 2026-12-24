@@ -20,15 +20,27 @@ def body(r):
     K = hip0 * .965 / (9 * U if NAME == 'red' else 8 * U); z = low * U + (hip[1] - low) * U * K; z = max(z, .13)
     pitch = math.degrees(math.atan2(sh[0] - hip[0], sh[1] - hip[1])); tilt = math.degrees(r['tilt'])
     P = dict(at=(hip[0] * U, 0, z - hip0), hips=(tilt + (pitch - tilt) * .45, 0, -14), chest=(pitch * 1.12, 0, -20), headr=(tilt * .85 + (pitch - tilt) * .35 + 4, 0, -12 if r['face'] > 0 else -70))
+    # a cut is made with the hips and the shoulders, and the arm comes last; a step turns them against each other
+    reach = f('hand_front')[0] - sh[0]; step = (f('foot_front')[0] - f('foot_back')[0]) / 9 if 'pitch_front' in r else 0
+    if r['clip'].startswith(('stroke', 'windup', 'strike', 'recover', 'guard', 'parry', 'throw')): P['chest'] = (P['chest'][0], 0, -20 + 5 * reach); P['hips'] = (P['hips'][0], 0, -14 + 2 * reach)
+    elif step: P['chest'] = (P['chest'][0], 0, -20 - 13 * step)
+    if step: P['hips'] = (P['hips'][0], 0, P['hips'][2] + 9 * step)
     lying = abs(tilt) > 45
     for s, k, side in (('R', 'foot_front', -1), ('L', 'foot_back', 1)):
         x, y = f(k); rel = (x - hip[0]) * U; kx, ky = f('knee_front' if s == 'R' else 'knee_back')
         up = tilt * .9 if abs(tilt) > 20 else (max(0, -rel - .16) * 130 if y < 2 else 30 if rel < .1 else 0) - (12 if rel > .22 and r['clip'] in ('run', 'walk') and y < .5 else 0)
         if y < -1: up = 48
+        up = r.get('pitch' + k[4:], up)
         P['foot' + s] = (x * U * 1.12, side * .085, max(0 if y > -1 else y * U, y * U) + (.03 if lying else 0), -side * -9 if False else side * 9, min(62, max(-70, up)))
         mx, my = (hip[0] + x) / 2, (hip[1] + y) / 2; d = (kx - mx + 2.2, ky - my + .6); 
         if lying: d = (math.cos(math.radians(tilt)) * .3, 1.)
         P['knee' + s] = (d[0], side * .35, d[1])
+    if low == 0 and not lying:      # a long stance is a low one: he goes down until both feet reach the ground
+        leg = (hip0 - .075) * .985
+        for s in 'RL':
+            q = P['foot' + s]; dx = abs(q[0] - P['at'][0]) - (.05 if q[4] > 20 else 0)
+            if q[2] < .02: z = min(z, .075 + .13 * math.sin(math.radians(max(0, q[4]))) + math.sqrt(max(.04, leg * leg - dx * dx)))
+        P['at'] = (P['at'][0], 0, z - hip0)
     b_ = r['blade']; arm = {}
     for s, k, side in (('R', 'hand_front', -1), ('L', 'hand_back', 1)):
         x, y = f(k); fw = (x - sh[0]) * U
@@ -44,6 +56,10 @@ def body(r):
         bl = Vector((math.cos(b_), 0, -math.sin(b_))); q = a.dot(bl); hd = a
         if abs(q) > .55: hd = ((a - bl * q).normalized() if (a - bl * q).length > .15 else Vector((bl.z, 0, -bl.x))) * .835 + bl * (.55 if q > 0 else -.55)
         P['grips'] = 'R'; P['sword'] = dict(at=tuple(pos), blade=tuple(bl), handR=tuple(hd))
+        gone = math.dist(f('hand_front'), f('hand_back'))
+        if gone < 2.4 and r['clip'].startswith('stroke'):      # both hands on it: the left one under the right
+            a = arm['L'][1]; q = a.dot(bl); side_ = a - bl * q; hl = (side_.normalized() if side_.length > .15 else Vector((bl.z, 0, -bl.x))) * .835 + bl * (.55 if q > 0 else -.55)
+            P['grips'] = 'RL'; P['sword'].update(handL=tuple(hl), gapL=.095); P['curlL'] = (70, 86, 54); P['thumbL'] = (-35, 28, 32); P['elbowL'] = (-.35, .8, -.6)
     else: P['handR'] = (tuple(pos), tuple(a), (.55 if a.z < .2 else -.3, -.1, .8)); P['curlR'] = (28, 34, 20) if r['clip'] not in ('hang', 'ladder', 'mantle') else (50, 40, 20); P['thumbR'] = (-12, 14, 14)
     return P
 
@@ -60,7 +76,10 @@ for p in c['ready']:
     if p[2] == 'Pants':
         g = o.vertex_groups.new(name='SHOWN'); g.add([v.index for v in o.data.vertices if v.co.z > TUCK], 1, 'REPLACE'); m = o.modifiers.new('Tuck', 'MASK'); m.vertex_group = 'SHOWN'
 wz = h.head['spine05'].z + .045
-parts['Belt'] = band(h, 'Belt', wz, .042, .017); keep_rest(parts['Belt'])
+o = band(h, 'Belt', wz, .042, .022 if c.get('rope') else .017)
+if c.get('rope'): parts['Rope'] = rope(h, 'Rope', wz, o); bpy.data.objects.remove(o); o = parts['Rope']
+else: parts['Belt'] = o
+keep_rest(o)
 kw = dict(c['tunic']); kw['cuts'] = 1; t = tunic(h, 'Tunic', **kw)
 W = weights_from(h, [v.co for v in t.data.vertices]); pin = np.zeros(len(t.data.vertices)); nz = h.head['neck01'].z
 for i, v in enumerate(t.data.vertices):

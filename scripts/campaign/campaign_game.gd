@@ -127,6 +127,8 @@ func _pick_up_or_forget(resuming: bool) -> void:
 			torch["latched"], float(torch["time"])):
 		return
 	_start_over()
+	if _game.world != null:
+		_game.world.begin()
 
 
 func _on_torch(cell: Vector2i, latched: PackedStringArray) -> void:

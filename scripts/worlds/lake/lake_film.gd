@@ -24,7 +24,7 @@ const WEIGHTS: Array[float] = [
 const YAW_WEIGHT := 9.0
 ## The picture on show is kept until another is nearer by this much, or a figure at rest
 ## would flicker between two that are equally near.
-const KEEP := 0.8
+const KEEP := 0.4
 ## Half as wide as a fist, in units.
 const GLOVE := 0.75
 
@@ -84,7 +84,15 @@ func nearest(points: PackedVector2Array, yaw: float, now: int) -> int:
 	var best := maxi(now, 0)
 	var least := maxf(0.0, sqrt(_apart(best, wanted, way, INF)) - KEEP) if now >= 0 else INF
 	least = least * least
+	var front := wanted[0]
+	var foot := wanted[4]
 	for i: int in cuts.size():
+		# Most are dismissed by where the sword hand and the front foot are, without a call.
+		var base := i * RIG_SIZE
+		var hand := _rigs[base] - front
+		var step := _rigs[base + 4] - foot
+		if hand * hand + step * step >= least:
+			continue
 		var off := _apart(i, wanted, way, least)
 		if off < least:
 			least = off

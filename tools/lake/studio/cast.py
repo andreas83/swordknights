@@ -105,7 +105,7 @@ def helmet(name, centre, rx, ry):
     return e
 
 
-TONES = {'red': dict(tunic=('caban', (.23, .016, .013), 2.1), hood=('poly_wool_herringbone', (.10, .020, .016), 2.4), pants=('caban', (.045, .038, .034), 2.4)),
+TONES = {'red': dict(tunic=('caban', (.140, .080, .046), 1.7), hood=('caban', (.092, .053, .032), 1.9), pants=('caban', (.045, .038, .034), 2.4)),
          'blue': dict(quilt=7., tunic=('caban', (.085, .110, .145), 2.1), cloak=('poly_wool_herringbone', (.050, .052, .050), 1.6), pants=('caban', (.050, .042, .034), 2.4))}
 
 
@@ -114,7 +114,13 @@ def material(name, k):
     T = TONES[name]
     def cl(w): return cloth_mat(name + w, T[w][0], T[w][1], T[w][2], mode='TINT', value=.30, quilt=T.get('quilt', 0.) if w == 'tunic' else 0.)
     return (bpy.data.materials.get('SkinM') or skin_mat()) if 'Skin' in k else cl('tunic') if 'Tunic' in k else cl('hood') if 'Hood' in k else cl('cloak') if 'Cloak' in k else cl('pants') if 'Pants' in k else \
-        leather(name + 'Boots', (.060, .036, .022)) if 'Boots' in k else leather(name + 'Gloves', (.055, .034, .022), 4.) if 'Gloves' in k else mail(name + 'MailM') if 'Mail' in k else eye() if 'Eyes' in k else leather(name + 'Belt', (.045, .026, .016), 4., .42)
+        leather(name + 'Boots', (.060, .036, .022)) if 'Boots' in k else leather(name + 'Gloves', (.055, .034, .022), 4.) if 'Gloves' in k else mail(name + 'MailM') if 'Mail' in k else hemp() if 'Rope' in k else eye() if 'Eyes' in k else leather(name + 'Belt', (.045, .026, .016), 4., .42)
+
+
+def hemp():
+    m = bpy.data.materials.get('Hemp')
+    if m: return m
+    m = Mat('Hemp'); nz = m.n('TexNoise', i_Scale=240., i_Detail=4.); m.l(m.coords(1., 'rest'), nz.inputs['Vector']); m.l(m.mul((.34, .26, .16), (.55, .45, .31), nz.outputs[0], 'MIX'), m.b.inputs['Base Color']); m.set(Roughness=.9, Sheen_Weight=.2); m.l(m.bump(nz.outputs[0], .6, .002), m.b.inputs['Normal']); return m.m
 
 
 def wear(name, k, o):

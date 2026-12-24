@@ -900,3 +900,15 @@ parts.
 **Checked.** The machine player clears every page without a death, 40 to 82 seconds each.
 
 **Not verified.** A phone, touch, how hard the last fight is for a person, and the sound.
+
+## The Lake's camera and its monk (2026-12-24)
+
+**Built.** The camera comes near in a fight, goes far back on the ice, and blurred branches
+pass before it. He is a monk now: filmed again in 321 poses instead of 176, with a step whose
+foot stays where it is put, cuts that come from the hips, both hands on the heavy ones, and
+sparks that are threads. The guards were filmed again with him, 60 poses.
+
+**Checked.** Sixteen new tests, each seen to fail.
+
+**Not verified.** A phone, and play by hand (`playtest.md`). The opening's film is still being
+made; without it the chapter starts at once.

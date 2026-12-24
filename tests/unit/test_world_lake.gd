@@ -66,7 +66,12 @@ func test_the_panorama_fills_the_view_everywhere() -> void:
 	var place := (game.world as LakeDesign).place
 	await wait_process_frames(2)
 	var size := game.level.world_size()
-	var view := Vector2(180.0 * 21.0 / 9.0, 180.0) / LakeDesign.ZOOM
+	for zoom: float in [LakeLook.FAR, LakeLook.HOME, LakeLook.NEAREST]:
+		place.low = LakeLook.FIGHT_LOW if zoom > LakeLook.HOME else 0.0
+		_check_panorama(place, Vector2(180.0 * 21.0 / 9.0, 180.0) / zoom, size)
+
+
+func _check_panorama(place: LakePlace, view: Vector2, size: Vector2) -> void:
 	for x: float in [0.0, 0.5, 1.0]:
 		for y: float in [0.0, 0.4, 0.75]:
 			var seen := Rect2((size - view) * Vector2(x, y), view)
@@ -137,27 +142,36 @@ func test_he_holds_what_he_swings_whichever_way_he_faces() -> void:
 		game.player.facing = way
 		await wait_process_frames(3)
 		var hand := costume.film.hands[costume.index]
-		assert_almost_eq(art._hand_front, Vector2(hand.x * way, hand.y), Vector2.ONE * 0.01)
+		assert_almost_eq(art._hand_front, Vector2(hand.x * way, hand.y), Vector2(0.01, 0.15),
+			"his breath moves it a little")
 		assert_lt(art._hand_front.distance_to(art._shoulder), 13.0)
 	assert_gt(costume.frames_drawn, 5)
 
 
-## The glove is dark leather and the coat is red: a hand filmed inside the coat is a sword
-## that hangs beside him. Asked of him standing, which is where it had happened and where a
-## player has the time to see it.
-func test_the_hand_on_the_sword_is_outside_the_coat() -> void:
+## The glove is darker than the habit: a hand filmed inside the cloth is a sword that hangs
+## beside him. Asked of him standing, which is where it had happened and where a player has the
+## time to see it.
+func test_the_hand_on_the_sword_is_outside_the_habit() -> void:
 	var film := LakeFilm.of("red")
 	var sheet := film.sheet.get_image()
 	if sheet.is_compressed():
 		sheet.decompress()
 	var i := film.clips.find("idle")
-	var hand := Vector2i(film.cuts[i].position + (film.hands[i] - film.corners[i]) * film.ppu)
-	var coat := 0
+	var hand := _light_at(film, sheet, i, film.hands[i])
+	var habit := _light_at(film, sheet, i, film.waists[i].lerp(film.heads[i], 0.5))
+	assert_gt(habit, 0.1, "there is a habit to compare with")
+	assert_lt(hand, habit * 0.7, "his grip is a glove and not cloth")
+
+
+## The middle one of the pixels round a point of picture `i`: the cord crosses some of them.
+func _light_at(film: LakeFilm, sheet: Image, i: int, at: Vector2) -> float:
+	var middle := Vector2i(film.cuts[i].position + (at - film.corners[i]) * film.ppu)
+	var lights: Array[float] = []
 	for x: int in range(-3, 4):
 		for y: int in range(-3, 4):
-			var seen := sheet.get_pixelv(hand + Vector2i(x, y))
-			coat += int(seen.r > seen.g * 2.2 + 0.024)
-	assert_lt(coat, 16, "of 49 pixels round his grip, this many are coat")
+			lights.append(sheet.get_pixelv(middle + Vector2i(x, y)).get_luminance())
+	lights.sort()
+	return lights[lights.size() / 2]
 
 
 ## A roll ends in the very pose he stands in, with his coat still in the air.

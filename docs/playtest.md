@@ -236,3 +236,19 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
   the Double's second cut fair the first time?
 - [ ] Page 6: does anybody find out alone that a word brings the hand down? Is the fight too long
   or too hard? Is the hand visible enough on a small screen?
+
+## The Lake's monk
+
+- Run along the shore and watch one foot: does it stay where it is put?
+- Press SWORD three times in front of a guard. Do the shoulders go with the blade, and does each
+  cut look like a different one?
+- Stop from a run, land from a jump, turn round: does anything jump from one picture to another?
+- Can you tell him from the wood on a phone, now that he is brown and no longer red?
+
+## The Lake's camera and opening (2026-12-24)
+
+- [ ] The opening: did you take the first second for real mountains? Is the turn too much for the
+  stomach? Would you want it every time, or only the first?
+- [ ] A fight: does the camera come near soon enough, and does it ever move while you aim a parry?
+- [ ] On the ice: is he too small on a phone to see which plate cracks?
+- [ ] The dark branches in the wood: depth, or in the way?

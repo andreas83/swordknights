@@ -27,7 +27,7 @@ def weights_from(h, pts, faces_group=('helper-tights', 'body')):
     return W
 
 
-def tunic(h, name, hem=.62, ease=.012, flare=.20, sleeve=1., waist=None, cuts=2, split=True, neck=0., nobody_behind=False):
+def tunic(h, name, hem=.62, ease=.012, flare=.20, sleeve=1., waist=None, cuts=2, split=True, neck=0., nobody_behind=False, bell=0.):
     """Torso and sleeves of the tights, and a skirt drawn down from the hips."""
     _, _, f, _, g = base()
     H = h.head
@@ -70,6 +70,13 @@ def tunic(h, name, hem=.62, ease=.012, flare=.20, sleeve=1., waist=None, cuts=2,
     wz = H['spine05'].z + .045      # drawn in where the belt goes
     for v in bm.verts:
         q = min(1, max(0, (abs(v.co.z - wz) - .015) / .09)) if abs(v.co.x) < .26 else 1; v.co += v.normal * (.012 + (ease - .012) * q * q * (3 - 2 * q))
+    if bell:            # a habit's sleeves are cut wide, and hang from the arm
+        for s in 'LR':
+            a, e = H['upperarm01.' + s], H['wrist.' + s]; ax = e - a; side = 1 if s == 'L' else -1
+            for v in bm.verts:
+                if v.co.x * side < abs(a.x) + .02: continue
+                t = (v.co - a).dot(ax) / ax.length_squared; q = min(1, max(0, (t - .25) / .75)); at = a + ax * t; d = v.co - at
+                if d.length > 1e-4: v.co += d.normalized() * bell * q ** 1.4 + Vector((0, 0, -bell * .9 * q ** 1.4))
     if cuts: bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=cuts, use_grid_fill=True, smooth=0.)
     if nobody_behind:   # what a cloak hides would only push through it
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < hipz + .04 and f.calc_center_median().y > c.y + .03], context='FACES')
@@ -82,7 +89,7 @@ def tunic(h, name, hem=.62, ease=.012, flare=.20, sleeve=1., waist=None, cuts=2,
     return o
 
 
-def hood(h, name, cape=.17, n=96, wide=.30, deep=.215):
+def hood(h, name, cape=.17, n=96, wide=.30, deep=.215, peak=.0):
     """A hood that runs down over the shoulders. Rings from the crown to the hem, open in front."""
     H = h.head; top = max(p[2] for p in h.bv[:13000]); nk = H['neck01']; hd = H['head']
     body = h.bv[sorted({i for f, g in zip(base()[2], base()[4]) if g == 'body' for i in f})]
@@ -125,14 +132,16 @@ def hood(h, name, cape=.17, n=96, wide=.30, deep=.215):
     for d in (.016, .016, .010):
         ex = bmesh.ops.extrude_edge_only(bm, edges=rim)['geom']; vs = {x for x in ex if isinstance(x, bmesh.types.BMVert)}
         rim = [x for x in ex if isinstance(x, bmesh.types.BMEdge) and x.verts[0] in vs and x.verts[1] in vs]
-        for v in vs: q = min(1, max(0, (face_hi + .01 - v.co.z) / .10)); v.co.y -= d * (.25 + .75 * q); v.co.z -= d * (1 - q) * .8; v.co.x *= .985
+        for v in vs: q = min(1, max(0, (face_hi + .01 - v.co.z) / .10)); v.co.y -= d * (.25 + (.75 - peak * 25) * q); v.co.z -= d * (1 - q) * .8; v.co.x *= .985
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
     # it is cut too large: folds across the neck, a slack crown that hangs to the back
     for v in bm.verts:
         q = v.co; low = min(1, max(0, (zc - .02 - q.z) / .10)); an = math.atan2(q.x, q.y - cy)
         f = noise.noise(Vector((an * 1.3, q.z * 30 + math.cos(an) * 1.5, 1.7))) * .013 * low + noise.noise(q * 16) * .009
         v.co = q + v.normal * f
-        back = min(1, max(0, (q.y - cy) / .10)) * min(1, max(0, (q.z - zc + .06) / .10)); v.co.y += .030 * back; v.co.z -= .012 * back
+        back = min(1, max(0, (q.y - cy) / .10)) * min(1, max(0, (q.z - zc + .06) / .10)); v.co.y += (.030 + peak) * back; v.co.z -= (.012 + peak * .6) * back      # a cowl runs out to a point behind
+        if peak:        # a monk's falls from the crown to the shoulders in one line, with nothing drawn in at the nape
+            t = min(1, max(0, (q.z - nk.z + .06) / (zc + .06 - nk.z + .06))); behind = min(1, max(0, (q.y - nk.y + .05) / .10)); v.co.y += .075 * math.sin(math.pi * t) ** .8 * behind; v.co.x *= 1 + .16 * math.sin(math.pi * t) * behind
     bm.to_mesh(o.data); bm.free()
     for p in o.data.polygons: p.use_smooth = True
     return o
@@ -199,6 +208,34 @@ def band(h, name, z, height, ease, around=None, n=96, dip=0.):
         k = (j + 1) % n
         for i in range(m): F.append((j * m + i, k * m + i, k * m + (i + 1) % m, j * m + (i + 1) % m))
     o = mesh(name, V, F); h.bind(o, weights_from(h, [Vector(v) for v in V])); return o
+
+
+def rope(h, name, z, around, ends=((-.055, .40), (.0, .46))):
+    """A cord twice round the waist, knotted on his left in front, with two ends hanging."""
+    V, F = [], []; P = [v.co.copy() for v in around.data.vertices][::6]; c = sum(P, Vector()) / len(P)
+    def cord(pts, r, twist=26., closed=False):
+        m = 10; o0 = len(V); n = len(pts); run = 0.
+        for i, p in enumerate(pts):
+            q = pts[(i + 1) % n] if closed or i < n - 1 else p + (p - pts[i - 1]); k = pts[i - 1] if closed or i else p - (q - p); d = (q - k).normalized()
+            u = d.cross(Vector((0, 0, 1)) if abs(d.z) < .8 else Vector((0, 1, 0))).normalized(); w = d.cross(u); run += (p - pts[i - 1]).length if i else 0
+            for j in range(m):
+                a = 2 * math.pi * j / m; rr = r * (1 + .20 * math.cos(3 * (a - run * twist * 2))); V.append(tuple(p + u * math.cos(a) * rr + w * math.sin(a) * rr))
+        for i in range(n if closed else n - 1):
+            for j in range(m): a, b_ = o0 + i * m, o0 + ((i + 1) % n) * m; F.append((a + j, a + (j + 1) % m, b_ + (j + 1) % m, b_ + j))
+    def knot(p, r):
+        o0 = len(V)
+        for i in range(9):
+            for j in range(12): a, b_ = math.pi * i / 8, 2 * math.pi * j / 12; V.append((p.x + r * math.sin(a) * math.cos(b_) * 1.1, p.y + r * math.sin(a) * math.sin(b_), p.z + r * math.cos(a) * .9))
+        for i in range(8):
+            for j in range(12): F.append((o0 + i * 12 + j, o0 + i * 12 + (j + 1) % 12, o0 + i * 12 + 12 + (j + 1) % 12, o0 + i * 12 + 12 + j))
+    fine = lambda pts, k=4: [pts[i].lerp(pts[(i + 1) % len(pts)], j / k) for i in range(len(pts)) for j in range(k)]
+    for dz, tip in ((.012, .012), (-.012, -.012)): cord(fine([Vector((p.x, p.y, z + dz + tip * p.x * 2)) + Vector((p.x - c.x, p.y - c.y, 0)).normalized() * .006 for p in P]), .0105, closed=True)
+    tie = min(P, key=lambda p: (Vector((p.x, p.y, 0)) - Vector((c.x - .085, c.y - .20, 0))).length); tie = Vector((tie.x, tie.y - .016, z)); knot(tie, .024)
+    for x, long in ends:
+        pts = [tie + Vector((x * (i / 24) ** .7 - .006 * math.sin(i * .5), -.010 - .055 * math.sin(min(1, i / 24 * 1.4) * math.pi / 2), -long * i / 24)) for i in range(25)]; cord(pts, .0095); knot(pts[-1], .016)
+        if long > .43: knot(pts[-7], .016); knot(pts[-13], .016)
+    o = mesh(name, V, F); W = {k: np.zeros(len(V)) for k in h.w}; low = 'spine05' if 'spine05' in h.w else 'root'; W[low][:] = 1.
+    h.bind(o, W); return o
 
 
 def lathe(name, prof, n=64, sx=1., sy=1.):
