@@ -45,7 +45,7 @@ off, and it rolls), STANDARD and OFF. The first start asks, after the year you
 were born, which decides how much of it is on offer and never leaves the device.
 
 How a theme is built is in [`docs/roadmap.md`](docs/roadmap.md); what comes next,
-something to earn, a second journey through seven worlds that each look like a
+something to earn, a second journey through six worlds that each look like a
 game from another year, and a server for duels between strangers, is planned in
 [`docs/loop.md`](docs/loop.md), [`docs/journey.md`](docs/journey.md) and
 [`docs/server.md`](docs/server.md).

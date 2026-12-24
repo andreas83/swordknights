@@ -364,6 +364,6 @@ players on old builds.
 5. **Ranked play, ever?** It is the only thing that would justify an
    authoritative server.
 6. *Answered 2026-12-23:* **"realm"** is the code's word for a theme with its own
-   physics. Two are wanted: Underwater and the Moon.
+   physics. The Moon is the only one: Underwater was dropped.
 7. Still open from before: parry, backstep, air slash and plunge; the roll's
    height; a kick-specific hit burst.

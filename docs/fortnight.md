@@ -127,8 +127,7 @@ Neither is listed in the controls. *Done when:* both are in the snapshot, the CP
 | 26–29 | Egypt |
 | 30–34 | The Lake |
 | 35–37 | City Night (ramp, atlas and skyline exist) |
-| 38 | Floating, and its proofs |
-| 39–42 | Underwater |
+| 38–42 | *Free:* Underwater and its floating were dropped on 2026-12-24 |
 | 43–46 | The Moon and both endings |
 | 47 | All side by side, in colour and in grey; mend the two weakest; the README's pictures, and the public page's if it has been redone by then |
 | 48 on | **The duel** takes the finished designs, a world at a time. Layouts and rules are proved again there, with snapshot, protocol and CPU. Floating uses a second `DuelTuning` |

@@ -261,7 +261,7 @@ each other.
 - **To solve:** the camera at a slant is the look of the year, and distances for a fight are
   read from the side. It may only swing where nobody fights.
 
-### Underwater, 2010
+### Underwater, 2010 (dropped on 2026-12-24)
 
 ![Underwater](worlds/6_underwater.png)
 

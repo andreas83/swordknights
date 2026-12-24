@@ -1,8 +1,10 @@
 # The second journey
 
-The bible for seven worlds that each look and feel like a different game. The Comic,
-China and the Moon are built (2026-12-24); what each settled is at the end. How each world is to look is in [`art-direction.md`](art-direction.md), a picture
-each, waiting for the owner's word. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
+The bible for six worlds that each look and feel like a different game. The Comic,
+China and the Moon are built (2026-12-24); what each settled is at the end. There were
+seven: the owner dropped Underwater on 2026-12-24, and what is written of it below stays
+only as a record. How each world is to look is in [`art-direction.md`](art-direction.md),
+a picture each. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
 what a kill earns in all of them is in [`loop.md`](loop.md).
 
 Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
@@ -11,7 +13,7 @@ Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
 
 | Question | Decision |
 | --- | --- |
-| Line-up | the Comic, China, Egypt, a photorealistic world, City Night, Underwater, the Moon |
+| Line-up | the Comic, China, Egypt, a photorealistic world, City Night, the Moon (Underwater was dropped on 2026-12-24) |
 | Physics | fighters float on the Moon and underwater; everywhere else they move as today |
 | Where | the Adventure first, the duel afterwards |
 | Shape | a second journey beside The Last Light, one chapter per world; The Last Light stays as it is |
@@ -35,7 +37,7 @@ journey can be played after each. It is open from the start.
 | 3 | **Egypt**, a tomb | flat wall painting: figures in profile, rows of signs, no cast shadow | the wall paintings act out your last kill; a chamber fills with sand and lifts you | a painted guard who steps out of the wall |
 | 4 | **The Lake**: forest, mountain and lake at dawn in late autumn | computed like a film still: bark, wet rock, mist, breath, everything mirrored in the water | the first thin ice: it cracks under a hard landing or a falling body, and whoever stands there goes in | a hunter you hear before you see: branches crack, birds go up |
 | 5 | **City Night** | black shapes, neon, wet reflections | a train on a timetable; lit windows go dark when somebody screams | a rooftop thrower |
-| 6 | **Underwater**, a sunken city | near darkness, lit by jellyfish and glowing plants | **you float**; currents carry you and thrown swords; blood hangs in clouds and draws the shark | the shark, which eats anyone |
+| 6 | *Dropped:* **Underwater**, a sunken city | near darkness, lit by jellyfish and glowing plants | **you float**; currents carry you and thrown swords; blood hangs in clouds and draws the shark | the shark, which eats anyone |
 | 7 | **The Moon** | pure black and white, no air, Earth in the sky | **you float**; near silence but for your breath; heads go very far | an astronaut who has been alone too long |
 
 **Gerald** waits at each exit, says at most four short lines about the world, and rolls
@@ -67,7 +69,7 @@ different, like a game from the 90s, from 2000, 2014, 2026 and the year 3000.* 2
 | Egypt | **1992** | few colours, big pixels, flat tiles, figures drawn in few steps | the screen flips from room to room; score and lives on top; chip music; a "GET READY" |
 | City Night | **2000** | early 3D: few polygons, coarse textures, fog hiding the distance | a camera that swings round corners; a chunky health bar; drum loops; a loading screen with a tip |
 | The Comic | **2006** | thick outlines, flat shading, loud colour | a combo counter, big words, freeze frames, everything exaggerated |
-| Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
+| *Dropped:* Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
 | China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off |
 | The Lake | **2026** | a film | a camera on the shoulder, breath, weight, sound from every side |
 | The Moon | **3000** | nobody knows, so nothing from the list above: pure black and white, shapes that build themselves as you come near | no menu and no display; the world answers what you do; the game speaks to you, politely, and is wrong about humans |
@@ -164,7 +166,7 @@ the Alcázar. The THEME setting stays until the duel has designs of its own.
 **Old looks** draw the world into a small picture and enlarge it. City Night's early 3D is
 a new way of drawing; its look is tried on day 15 and may cost a fourth day.
 
-**Floating** comes only when Underwater is due. A *realm* ([`roadmap.md`](roadmap.md))
+**Floating** went with Underwater; the Moon has its own gravity and was built without it. A *realm* ([`roadmap.md`](roadmap.md))
 holds gravity, fall speed, air control and fatal height, with today's `Tuning` as the
 default, and a level names it in its header. `Tuning`'s derived functions stay the only
 derivation and read the realm. So must everything that reads gravity itself:
