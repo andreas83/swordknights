@@ -281,5 +281,5 @@ each other.
   same, or half of him would be nowhere.
 - **Ground:** things build themselves as you come near, out of cubes that are still arriving.
 - **Blood:** round drops that do not fall, and not red.
-- **Display:** none. The game speaks, politely, and is wrong.
+- **Display:** none. A voice says how many hearts are left, and little else.
 - **Never:** a grey, a menu, a curve that is not a ball.

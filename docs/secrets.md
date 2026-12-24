@@ -8,12 +8,12 @@ Each is recorded in `scripts/core/deeds.gd` and has an object in the cabinet
 (`scripts/ui/cabinet_shelf.gd`). `tests/unit/test_cabinet.gd` fails for a secret
 that has none.
 
-![The cat, the door, the shelf, the obituaries, and tea](cabinet.png)
+![The cat, the door, the shelf, the deaths, and tea](cabinet.png)
 
 | Object | The secret | How |
 |---|---|---|
-| A key | **The cabinet** | On the title screen, hold LEFT until SWORDKNIGHTS has slid aside. JUMP turns the cabinet round: OBITUARIES, every way you have died, counted. |
-| A helmet | **Gerald, home** | Chapter I, BLOOD at BRUTAL: kill the talkative guard on the high terrace with a plunge, and kick his head back to his body, over the spikes and the cistern. He is a hat afterwards, and sees you off in later chapters. |
+| A key | **The cabinet** | On the title screen, hold LEFT until SWORDKNIGHTS has slid aside. JUMP turns the cabinet round: DEATHS, every way you have died, counted. |
+| A helmet | **Gerald, home** | Chapter I, BLOOD at BRUTAL: kill the guard on the high terrace with a plunge, and kick his head back to his body, over the spikes and the cistern. He is a hat afterwards, and sees you off in later chapters. |
 | A bucket | **Gerald, down the well** | The same head, into the cistern. |
 | An egg | **The goose** | About one ruin in nine of ENDLESS has a plain door. UP goes through it. Beat what is inside, and it is a hat. |
 | A sign | **The strike** | Finish a chapter without killing a guard. The next chapter's guards sit down until you hit one. |

@@ -6,8 +6,8 @@ in the spirit of *Prince of Persia*: deliberate, weighty movement and ledge
 grabs. Made for phones first.
 
 **It is for adults.** People bleed in it, a lot, and come apart; how much is a
-setting. It does not take itself entirely seriously, and there are things in it
-that nobody will tell you about, this page included.
+setting. There are things in it that nobody will tell you about, this page
+included.
 
 Built with **Godot 4.8**. There are no hand-drawn assets — terrain, skyline,
 characters and effects are all generated or drawn from one small palette.

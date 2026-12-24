@@ -45,20 +45,21 @@ goose 8, the King 20. A boss's summons pay nothing, or he would be worth farming
 
 ## Different ways to kill
 
-What U2 settled. `KillWays` hears every death, names it, and says over the body what it
-paid and why.
+What U2 settled. `KillWays` hears every death, knows what it was, and pays for it. It writes
+nothing: the owner wants no text at a kill (2026-12-24, [`ui.md`](ui.md)).
 
 | The kill | pays | for a guard, worth 3 |
 | --- | --- | --- |
-| a way not used for the last two | half as much again: NEW WAY | 5 |
+| a way not used for the last two | half as much again | 5 |
 | the first, or the one before last | what he is worth | 3 |
-| the same as the last one | a third less: AGAIN | 2 |
+| the same as the last one | a third less | 2 |
 | an execution | double | 6 |
 
 - The ways: a cut, a cut from the air, a plunge, a stomp, his own shot, a thrown sword; a
   cut within 1.6 seconds of a parry, of a kick or of being hit by a head; and falling off
   the level, which only a cat does.
-- Three different ones in a row make **FURY**. The blade burns, and the next blow that
+- Three different ones in a row make **FURY**, a name the player never reads. The blade burns,
+  a small lit blade stands in the corner, and the next blow that
   wounds somebody finishes him. A blow that a shield turns does not spend it.
 - The King and the goose cannot be finished that way (`Foe.kneels`). They pay what they
   are worth and are no part of the row.
@@ -81,11 +82,11 @@ the page between two ruins. Three are offered, one is taken, or none.
 | Gift | What it does |
 | --- | --- |
 | Skipping Blade | a throw comes back once off whoever or whatever it meets; standing in its way he catches it, and has not been unarmed for long |
-| Short Temper | two different ways in a row are FURY, not three |
+| Tempered Blade | two different ways in a row are FURY, not three |
 | Biting Parry | turning a cut wounds him, a shot sent back wounds twice; he is knocked away, so the riposte is harder |
 | Sharp Heel | the dive kick wounds, as well as rocking |
-| Second Opinion | the first death in each ruin takes neither the gifts nor the teeth in the hand |
-| Good Appetite | an execution (FURY) heals a heart |
+| Second Life | the first death in each ruin takes neither the gifts nor the teeth in the hand |
+| Blood Harvest | an execution (FURY) heals a heart |
 
 - **A gift has to be good against one foe at a time.** In 60 ruins with 284 foes no two
   were posted within 40 pixels of each other, and four within 96. "Heads explode" was built
@@ -102,20 +103,20 @@ the page between two ruins. Three are offered, one is taken, or none.
 
 | Gift | What it does |
 | --- | --- |
-| Sweet Tooth | teeth within 120 pixels fly to him, through stone and out of pits |
-| Hush Money | a hit takes five of the teeth he carries and no heart; with fewer than five it hurts as usual |
-| Last Straw | the hit that leaves him one heart gives him FURY |
+| Lodestone | teeth within 120 pixels fly to him, through stone and out of pits |
+| Blood Price | a hit takes five of the teeth he carries and no heart; with fewer than five it hurts as usual |
+| Last Stand | the hit that leaves him one heart gives him FURY |
 | **Cursed Crown** | every kill pays double; he has one heart |
 | **Cursed Edge** | every wound kills, a parry's and a kick's too if he has those gifts; he has one heart |
 | **Cursed Purse** | every kill pays double; a torch keeps nothing, only the door does |
 
 - One curse at a time, so nothing pays more than double.
 - A gift that would do nothing beside what he holds is not offered: no healing and no Last
-  Straw with one heart, nothing about FURY when every hit kills (`Gifts.quarrels()`).
+  Stand with one heart, nothing about FURY when every hit kills (`Gifts.quarrels()`).
 - A curse goes with the other gifts, at the death that takes them.
 - With the Edge a kill still counts as what it was, a plunge or a riposte. It is not an
   execution.
-- Hush Money pays for a hit, not for a fall or for spikes.
+- Blood Price pays for a hit, not for a fall or for spikes.
 - More gifts in the list means that a seed offers other things than it did before. A seed
   replays within one version of the game.
 - A bot plays each of the 58 pairs that can be held at once (`test_gift_pairs.gd`). It
@@ -190,7 +191,7 @@ each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 | Session | Work | Done when |
 | --- | --- | --- |
 | U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
-| U2, *built* | kill variety and FURY | a player can see why one kill paid more |
+| U2, *built* | kill variety and FURY | a new way pays more, and the row is seen |
 | U3, *built* | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4, *built* | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
 | U5, *built* | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
