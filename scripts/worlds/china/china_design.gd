@@ -41,6 +41,8 @@ func furnish() -> void:
 	game.camera.zoom = Vector2.ONE * FAR
 	game.camera.rise = scroll.rise
 	game.camera.setup(game.player, level.world_size())
+	scroll.frame(game.camera)
+	game.camera.reset_smoothing()
 	game.hud.skin = ChinaHud.new()
 
 
@@ -89,6 +91,8 @@ func dress_prop(node: Node) -> void:
 		RopeBridge.over(node as CrumblingStone)
 	elif node is BendingStem:
 		(node as BendingStem).ribbon = scroll.accent
+	elif node is SealStone:
+		(node as SealStone).red = scroll.accent
 	elif node is Gust:
 		gusts.append(node as Gust)
 	elif node is Torch or node is Relic:
@@ -122,6 +126,7 @@ func _process(delta: float) -> void:
 	if absf(now - goal) < 0.002:
 		now = goal
 	game.camera.zoom = Vector2.ONE * now
+	scroll.frame(game.camera)
 
 
 func _is_fighting() -> bool:

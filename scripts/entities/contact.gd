@@ -69,7 +69,7 @@ var secret_revealed := Callable()
 var gone_through := Callable()
 ## `(dx: float) -> void`: the air he stands in moved, and he with it (Player.drift()).
 var blown := Callable()
-## `(by: Vector2) -> void`: what he stands on moved, and he with it (Player.carry()).
+## `(by: Vector2) -> void`: what he stands on moved, and he with it (Game._carry()).
 var carried := Callable()
 
 

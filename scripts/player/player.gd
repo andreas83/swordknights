@@ -825,14 +825,6 @@ func drift(dx: float) -> void:
 	move_and_collide(Vector2(dx, 0.0))
 
 
-## Taken along `by` units by what he stands on (Contact.carried): a displacement for the
-## reason drift() is one, so a jump off something that moves is the jump it always is.
-func carry(by: Vector2) -> void:
-	if is_alive():
-		move_and_collide(by)
-		_fall_top = position.y
-
-
 ## Thrown back at `push` -- x away from `from_x` -- and staggered for
 ## `seconds`: a shield's shove, a wall that pushes back. Not damage: no heart,
 ## no grace after it, no `hurt`, so nothing on the HUD and nothing that lets

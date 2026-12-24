@@ -87,6 +87,10 @@ static func kinds() -> Dictionary:
 		"gust": Gust,
 		"raft": Raft,
 		"stem": BendingStem,
+		"seal": SealStone,
+		"painted": PaintedFloor,
+		"roller": ScrollRoller,
+		"upward": DryFloor,
 		"lurker": Lurker,
 		"astronaut": Astronaut,
 	}

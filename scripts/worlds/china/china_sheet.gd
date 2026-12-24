@@ -41,6 +41,8 @@ static func of(level: AsciiLevel) -> ChinaSheet:
 			return RiverSheet.new()
 		"bamboo":
 			return BambooSheet.new()
+		"scroll":
+			return HangingSheet.new()
 	return ChinaScroll.new()
 
 
@@ -59,6 +61,12 @@ func paint() -> void:
 
 ## Something fell, over there.
 func startle(_at: Vector2) -> void:
+	pass
+
+
+## Where the frame may go, asked every drawn frame: anywhere in the level, unless a sheet
+## has edges of its own.
+func frame(_camera: GameCamera) -> void:
 	pass
 
 

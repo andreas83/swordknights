@@ -22,6 +22,9 @@ var _left: Dictionary = {}
 var _air := 0
 var _made_for := -1
 var _move: Dictionary = {}
+## The stand he is taking a run at, and whether he is still going back for it.
+var _run_at := Vector2i(-1, -1)
+var _going_back := false
 
 
 func _init(for_game: Game) -> void:
@@ -67,6 +70,9 @@ func on_the_ground(at: Vector2) -> int:
 	_air = 0
 	_solver.use_mask(_mask())
 	var here := Vector2i(floori(at.x / TILE), roundi(at.y / TILE) - 1)
+	if _run_at.x >= 0 and _run_at.y == here.y and absi(_run_at.x - here.x) <= 1:
+		return _take_a_run(at)
+	_run_at = Vector2i(-1, -1)
 	if not _solver.is_stand(here.x, here.y):
 		# Off the edge of what holds him: the nearest cell that does.
 		for side: int in [-1, 1]:
@@ -119,14 +125,27 @@ func _go(at: Vector2, here: Vector2i) -> int:
 	if bool(_move["through"]):
 		return PlayerInput.BIT_DOWN | PlayerInput.BIT_JUMP
 	if bool(_move["run"]):
-		var speed: float = game.player.velocity.x * way
-		if speed > 80.0 and (at.x - from) * way >= -1.5:
-			return toward | (PlayerInput.BIT_JUMP if bool(_move["jump"]) else 0)
-		if speed <= 80.0 and (at.x - from) * way > -9.0:
-			return LEFT if way > 0 else RIGHT
-		return toward
+		if _run_at != here:
+			_run_at = here
+			_going_back = game.player.velocity.x * way < 80.0
+		return _take_a_run(at)
 	if absf(at.x - from) > 2.5 or absf(game.player.velocity.x) > 12.0:
 		return _walk(at, from)
+	return toward | (PlayerInput.BIT_JUMP if bool(_move["jump"]) else 0)
+
+
+## A tile back, and then at it; -1 once he is off, or will not be.
+func _take_a_run(at: Vector2) -> int:
+	var way := int(_move["way"])
+	var toward := RIGHT if way > 0 else LEFT
+	var past := (at.x - (_run_at.x + 0.5) * TILE - float(_move["lip"])) * way
+	if _going_back:
+		if past > -13.0:
+			return LEFT if way > 0 else RIGHT
+		_going_back = false
+	if past < -1.5:
+		return toward
+	_run_at = Vector2i(-1, -1)
 	return toward | (PlayerInput.BIT_JUMP if bool(_move["jump"]) else 0)
 
 
