@@ -1,7 +1,7 @@
 class_name CabinetPage
 extends Control
 ## The cabinet behind the title: a shelf with one object for every secret
-## (CabinetShelf), and on its back OBITUARIES, every way the player has died
+## (CabinetShelf), and on its back DEATHS, every way the player has died
 ## (Obituaries).
 ##
 ## No row of the title screen leads here, and nothing says so. The word
@@ -142,7 +142,7 @@ func _draw() -> void:
 	var column := UiLayout.column(view, COLUMN_WIDTH)
 	var cx := column.position.x + column.size.x * 0.5
 	var top := content.position.y + 2.0
-	UiFont.draw_text(self, "OBITUARIES" if showing_obituaries else "THE CABINET",
+	UiFont.draw_text(self, "DEATHS" if showing_obituaries else "THE CABINET",
 		Vector2(cx, top), UiFont.Cut.DISPLAY, Palette.paper, UiFont.Align.CENTER, 0.8)
 	if showing_obituaries:
 		_draw_obituaries(column, top)
@@ -177,11 +177,11 @@ func _draw_shelf(column: Rect2, top: float) -> void:
 		Palette.light_soft, UiFont.Align.CENTER, 0.6)
 
 
-## The list, scrolled so that the chosen line is on it, and that line's epitaph.
+## The list, scrolled so that the chosen line is on it.
 func _draw_obituaries(column: Rect2, top: float) -> void:
 	var cx := column.position.x + column.size.x * 0.5
 	if _deaths.is_empty():
-		UiFont.draw_text(self, "NOBODY YET", Vector2(cx, top + 60.0), UiFont.Cut.TEXT,
+		UiFont.draw_text(self, "NONE YET", Vector2(cx, top + 60.0), UiFont.Cut.TEXT,
 			Palette.paper, UiFont.Align.CENTER, 0.7)
 		return
 	var first := clampi(_row - LIST_ROWS + 1, 0, maxi(0, _deaths.size() - LIST_ROWS))
@@ -193,19 +193,16 @@ func _draw_obituaries(column: Rect2, top: float) -> void:
 			draw_rect(Rect2(column.position.x, y - 2.0, column.size.x, LIST_PITCH),
 				Palette.with_alpha(Palette.light_soft, 0.2))
 		var ink := Palette.paper if picked else Palette.with_alpha(Palette.paper, 0.74)
-		UiFont.draw_text(self, String(Obituaries.CAUSES[cause]["name"]),
+		UiFont.draw_text(self, String(Obituaries.CAUSES[cause]),
 			Vector2(column.position.x + 8.0, y), UiFont.Cut.MICRO, ink, UiFont.Align.LEFT, 0.6)
 		UiFont.draw_text(self, str(Obituaries.count(cause)),
 			Vector2(column.end.x - 8.0, y), UiFont.Cut.MICRO, ink, UiFont.Align.RIGHT, 0.6)
-	UiFont.draw_text(self, Obituaries.epitaph(_deaths[_row]),
-		Vector2(cx, top + SHELF_TOP + SHELF_PITCH + 12.0), UiFont.Cut.MICRO,
-		Palette.light_soft, UiFont.Align.CENTER, 0.6)
 
 
 func _draw_hint(content: Rect2, cx: float, view: Vector2) -> void:
 	var surface := get_parent().get_node_or_null(^"TouchControls/Surface") as Control
 	var thumbs := surface != null and surface.visible
-	var other := "THE SHELF" if showing_obituaries else "WHO DIED"
+	var other := "THE SHELF" if showing_obituaries else "DEATHS"
 	var hint := UiFont.fit(PackedStringArray([
 		"JUMP FOR %s   ·   SWORD TO GO BACK" % other, "JUMP: %s" % other,
 	]), content.size.x * (0.5 if thumbs else 1.0), UiFont.Cut.MICRO)

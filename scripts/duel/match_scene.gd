@@ -40,9 +40,6 @@ const TITLE_SCENE := "res://scenes/menu.tscn"
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/fighter.tscn")
 ## The persistent hint while the match is played, and once it is over.
 const PLAY_FOOTER := "PAUSE FOR THE MENU"
-const ONE_DOWN := "%s DOWN"
-const YOU_DOWN := "YOU ARE DOWN"
-const BOTH_DOWN := "BOTH DOWN"
 const OVER_FOOTER := "JUMP FOR A REMATCH  ·  SWORD TO LEAVE"
 ## How the LOW guard and the duck are held, for the round's plate (MatchHud,
 ## THE ROUND): on one keyboard both seats' keys, on the shared actions a
@@ -97,8 +94,6 @@ var _away := false
 var _glide := MatchGlide.new()
 ## How each of them went down, and what slow motion sounds like.
 var _deaths := DuelDeaths.new()
-## Who came back last, and on which frame: two on one frame are said as two.
-var _returned := Vector2i(-1, -1)
 var _slow_sound := SlowSound.new()
 var _tea := TeaBreak.new()
 
@@ -163,7 +158,6 @@ func _ready() -> void:
 	fight.fighter_died.connect(_on_fighter_died)
 	fight.death_recorded.connect(_on_death_recorded)
 	fight.death_retracted.connect(_on_death_retracted)
-	fight.initiative_changed.connect(_on_initiative_changed)
 	fight.fighter_respawned.connect(_on_fighter_respawned)
 	fight.leader_consumed.connect(_on_leader_consumed)
 	fight.match_over.connect(_on_match_over)
@@ -530,10 +524,11 @@ func _to_title() -> void:
 ## against an echo. The one reaction that is a record rather than a beat, the
 ## blood, has its own pair of signals, because a correction can take it back.
 
-func _on_fighter_died(victim: int, _killer: int, at: Vector2) -> void:
+## No word for it, nor for the initiative it hands over or the return that ends it: the
+## body, the arrow on the rope and the column of light say all three (docs/ui.md).
+func _on_fighter_died(_victim: int, _killer: int, at: Vector2) -> void:
 	camera.kill_beat(at)
 	camera.shake(3.6, 0.42)
-	hud.flash(_down(victim))
 
 
 ## The blood, and it stays for the match -- unless the host
@@ -546,22 +541,11 @@ func _on_death_recorded(victim: int, at: Vector2, frame: int, blow: int,
 
 
 ## A kill the host never had. The shake and the sound are spent; the blood
-## comes off the floor and the word off the band, because both would go on
-## saying something untrue.
+## comes off the floor, because it would go on saying something untrue.
 func _on_death_retracted(victim: int, frame: int) -> void:
 	gore.wipe(victim, frame)
 	remains.give_back(fight.seats[victim].node as Fighter, victim, frame)
 	_deaths.give_back(victim)
-	hud.withdraw(_said(victim, ONE_DOWN, YOU_DOWN))
-	hud.withdraw(BOTH_DOWN)
-
-
-## What the word is for a death: both, when the other one is down as well. Said
-## one after the other, a double kill read as the second one's alone.
-func _down(victim: int) -> String:
-	if not fight.is_fighter_alive(1 - victim):
-		return BOTH_DOWN
-	return _said(victim, ONE_DOWN, YOU_DOWN)
 
 
 ## What a seat is called in the band: ONE and TWO on one keyboard. A scene
@@ -583,24 +567,10 @@ func _on_round_started(number: int) -> void:
 	camera.shake(0.8, 0.14)
 
 
-func _on_initiative_changed(leader: int) -> void:
-	if leader < 0:
-		return
-	hud.flash(_said(leader, "%s HAS THE INITIATIVE", "YOU HAVE THE INITIATIVE"),
-		_said(leader, "%s LEADS", "YOU LEAD"))
-
-
-## A fighter back on their feet: the column at the spot flares, the word goes
-## up in the band -- ONE DOWN had it two seconds ago -- and a small beat.
+## A fighter back on their feet: the column at the spot flares, and a small beat.
 func _on_fighter_respawned(slot: int, at: Vector2, _facing: int) -> void:
 	camera.shake(1.0, 0.16)
 	beacon.burst(slot, at)
-	var together := _returned.x == 1 - slot and _returned.y == fight.frame
-	_returned = Vector2i(slot, fight.frame)
-	if together:
-		hud.flash("BOTH RETURN", "BOTH BACK")
-		return
-	hud.flash(_said(slot, "%s RETURNS", "YOU RETURN"), _said(slot, "%s BACK", "YOU'RE BACK"))
 
 
 func _on_leader_consumed(winner: int, _at: Vector2) -> void:
@@ -628,14 +598,13 @@ func _on_execution_turned(_by: int, _at: Vector2) -> void:
 	hud.flash("TURNED")
 
 
-## A pommel in the face, a pommel off a blade, or feet on a head (DuelTricks). The
-## first has a word of its own. Nobody has told them the move exists.
+## A pommel in the face, a pommel off a blade, or feet on a head (DuelTricks):
+## heard and felt. Nobody has told them the move exists.
 func _on_trick_played(kind: StringName, _at: Vector2) -> void:
 	match kind:
 		&"bonk":
 			camera.shake(1.4, 0.12)
 			GameAudio.cue(&"bonk")
-			hud.flash("BONK")
 		&"tink":
 			GameAudio.cue(&"disarm", {"pitch": 1.8, "volume_db": -8.0})
 		&"hop":

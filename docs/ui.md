@@ -175,7 +175,7 @@ them. Persistent duel hints now sit at the top centre, under the network line,
 for the same reason.
 
 What is said while a fight goes on is the exception, and is said at the top. The
-duel's words (ONE DOWN, YOU HAVE THE INITIATIVE) stand under the rope and its
+duel's words (CAUGHT, TURNED, YOU REACH THE GATE) stand under the rope and its
 hint. `UiLayout.lesson(view)` is the adventure's: a strip under the health marks,
 for what a boss's phase says while the fight goes on (`Hud.show_lesson`). Across
 the middle it covered the eyes it was telling the player to watch.
@@ -332,14 +332,20 @@ them only when the level paid something, and its band opens by twelve units to
 hold a third line. The first tooth of all is explained, once, in the lesson's
 place: SAFE AT A TORCH OR A DOOR.
 
-### The word for a kill
+### No word for a kill
 
-Over the body, for 1.1 seconds: what it was, and under it why it paid what it did
-(`KillWays`). Bright for a new way, paper for an ordinary one, steel for the same again. It
-is drawn in the screen's units although it stands in the level, because the adventure's
-camera is closer than the HUD, and on a plate, because it is said over blood and lit
-windows. It keeps out from under a lesson. After the teeth in the corner come two or three
-small squares while there is a row, and FURY in their place when it is complete.
+Nothing is written at a kill or because of one: no name for it, no praise, no number over
+the body (the owner, 2026-12-24). What it paid flies out as teeth and is counted in the
+corner. After that count come two or three small squares while there is a row of different
+kills (`KillWays`), and a small lit blade in their place when the next blow is an execution;
+the prince's own blade burns as long. The one exception is the Comic, whose words are part of
+its picture. `tests/unit/test_kill_is_silent.gd` listens to every line drawn while people die
+(`UiFont.listener`) and fails for one with a letter in it.
+
+### The tone
+
+Sober and short, in every text outside the Comic: a caption says what a thing does, a hint is
+true, a count is a count. No jokes.
 
 ### Between two ruins
 
@@ -423,14 +429,13 @@ on a phone; the second line is how the longest level, MEDIUM, still fits
 inside them at 320 units. With tags up the line under the rope says only who
 leads — `YOU LEAD`, `CPU LEADS` — since the arrow now points at the leader's
 own tag, and a longer line runs into the tags' second lines. The band and the
-result speak to the player: `YOU ARE DOWN`, `YOU HAVE THE INITIATIVE`,
-`YOU WIN`; the computer is `CPU`. The one-keyboard duel sets no tags and reads
+result speak to the player: `YOU REACH THE GATE`, `YOU WIN`; the computer is `CPU`. The one-keyboard duel sets no tags and reads
 as before.
 
-Everything an event throws up — a death, the initiative changing hands, the
-gate — is set under the rope at the text cut. It used to go in the band at the
-display cut; one is up for a third of a match, and it lay across the two
-fighters while they fought. `MatchHud.flash(text, terse)` takes a second, shorter
+What an event throws up — a catch, a turned sword, the gate — is set under the rope
+at the text cut, never across the two fighters. A death throws up nothing, nor does
+the initiative or the return that follows from it: the body, the arrow on the rope
+and the column of light say those. `MatchHud.flash(text, terse)` takes a second, shorter
 phrasing for the narrow screen. The result is the band plate with title, rule, how the
 match was won and the hint. A desync takes the band over. The only things
 drawn at the bottom are the two respawn rings, which are marks, not words.

@@ -26,7 +26,7 @@ static func make(offered: Array[StringName], has: Array[StringName],
 	page._rows = []
 	for gift: StringName in offered:
 		page._rows.append({"id": gift, "title": Gifts.NAMES[gift], "enabled": true})
-	page._rows.append({"id": NONE, "title": "NOTHING, THANKS", "enabled": true})
+	page._rows.append({"id": NONE, "title": "NOTHING", "enabled": true})
 	return page
 
 

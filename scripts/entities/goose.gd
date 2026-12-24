@@ -222,7 +222,7 @@ func hit(from_x: float) -> bool:
 		velocity = Vector2.ZERO
 		_enter(State.YIELD)
 		if Deeds.record(Deeds.GOOSE):
-			said.emit("THE GOOSE HAS DECIDED TO LIKE YOU", "IT WILL BE IN THE WARDROBE")
+			said.emit("THE GOOSE YIELDS", "IT IS IN THE WARDROBE NOW")
 		defeated.emit()
 		return true
 	velocity = Vector2(-facing * FLAP_SPEED, -130.0)

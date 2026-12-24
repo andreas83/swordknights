@@ -1,7 +1,6 @@
 class_name Gerald
 extends Node2D
-## One guard's head goes on talking after he is killed. He is calm about it, and
-## mildly disappointed.
+## One guard's head goes on living after he is killed, and would like to go home.
 ##
 ## He is the first guard of the first chapter and until he dies he is only that:
 ## nothing marks him. Then his body, which has not understood, goes home without
@@ -28,10 +27,11 @@ extends Node2D
 ## It is the one amount of blood at which heads come off (Gore). At the others he
 ## dies like anybody and the player is not told what they are missing.
 ##
-## Twelve lines are all he has. He says them near the prince and to nobody else,
-## in the smallest cut, over his own head rather than on the HUD: it is not the
-## game talking. Stepped by Game once a playing frame, so a pause and a held
-## frame hold him too.
+## Seven lines are all he has, each to be understood by. He is silent at his death and
+## until a foot first moves him: no word anywhere answers a kill. He says them near the
+## prince and to nobody else, in the smallest cut, over his own head rather than on the
+## HUD: it is not the game talking. Stepped by Game once a playing frame, so a pause and
+## a held frame hold him too.
 
 const TITLE := "The Sun Terrace"
 const POST := "patrol@38,11"
@@ -50,21 +50,15 @@ const WAY: Array[Vector2] = [
 ]
 const HOPS: Array[bool] = [false, true, false, true, false]
 
-const UNNECESSARY := "THAT WAS UNNECESSARY."
-const THERE_IT_GOES := "THERE GOES MY BODY."
-const ASKS := "KICK ME AFTER IT. LEFT."
-const NAME := "GERALD. HOW DO YOU DO."
-const FELL := "I SAW THAT COMING."
-const SPIKES := "SPIKES. OF COURSE."
+const NAME := "MY NAME IS GERALD."
+const ASKS := "KICK ME HOME. LEFT."
 const MIND_THE_WELL := "THE WELL. KICK HARDER."
 const WRONG_WAY := "MY BODY WENT LEFT."
-const BACK := "NOT A WORD OF THIS."
 const IN_THE_WELL := "IT IS QUIET. LEAVE ME."
-const AT_HOME := "BACKWARDS. IT WILL DO."
-const CONNECTED := "IT ALL CONNECTS."
+const AT_HOME := "I AM HOME. THANK YOU."
+const CONNECTED := "THE WATER RUNS HERE."
 const LINES: Array[String] = [
-	UNNECESSARY, THERE_IT_GOES, ASKS, NAME, FELL, SPIKES, WRONG_WAY, BACK, MIND_THE_WELL,
-	IN_THE_WELL, AT_HOME, CONNECTED,
+	NAME, ASKS, MIND_THE_WELL, WRONG_WAY, IN_THE_WELL, AT_HOME, CONNECTED,
 ]
 
 ## Where he stands to see the prince off: pixels from the spawn, by level.
@@ -83,8 +77,6 @@ const BREATH := 0.35
 const EARSHOT := 170.0
 ## How long he stays where he cannot be fetched from.
 const SULK := 2.4
-## A fall worth remarking on.
-const FALL := 40.0
 ## How far over his mouth the words stand: head and shoulders over the prince.
 const STALK := 20.0
 ## How near the cistern he brings it up.
@@ -198,7 +190,6 @@ func _on_killed(guard: Patrol) -> void:
 	_embody(guard.position, guard.facing)
 	body.send_home(WAY.duplicate(), HOPS.duplicate())
 	guard.visible = false
-	_queue.assign([UNNECESSARY, THERE_IT_GOES, ASKS])
 
 
 func _on_kicked(what: Severed) -> void:
@@ -209,7 +200,7 @@ func _on_kicked(what: Severed) -> void:
 	_sulk = 0.0
 	if not _met:
 		_met = true
-		_queue.push_front(NAME)
+		_queue.assign([NAME, ASKS])
 
 
 func step(delta: float) -> void:
@@ -240,27 +231,21 @@ func _mind_the_head(delta: float) -> void:
 	match place_of(head):
 		Place.WELL:
 			_say(IN_THE_WELL)
-			_end(Deeds.GERALD_WELL, "GERALD LIVES DOWN THE WELL NOW", "")
-		Place.SPIKES:
-			_say(SPIKES)
-			_sulk = SULK
-		Place.ASTRAY:
+			_end(Deeds.GERALD_WELL, "GERALD STAYS IN THE WELL", "")
+		Place.SPIKES, Place.ASTRAY:
 			_say(WRONG_WAY)
 			_sulk = SULK
 		_:
-			_remark()
+			_warn()
 
 
-## Somewhere he can be kicked from. A fall is worth a word once, and so is the
-## cistern: only a dive kick or a sweep sends him over it (LooseHeads.BOOT), and
-## only from near its lip.
-func _remark() -> void:
+## Somewhere he can be kicked from. The cistern is worth a word once: only a dive kick
+## or a sweep sends him over it (LooseHeads.BOOT), and only from near its lip.
+func _warn() -> void:
 	var beyond := head.position.x - (WELL.y + 1) * Level.TILE
-	if head.position.y - _last.y > FALL and not _said.has(FELL):
-		_say(FELL)
-	elif _said.has(MIND_THE_WELL) or beyond < 0.0 or beyond > WELL_NEAR:
+	if _said.has(MIND_THE_WELL) or beyond < 0.0 or beyond > WELL_NEAR:
 		return
-	elif head.position.y > (GROUND_ROW - 1) * Level.TILE:
+	if head.position.y > (GROUND_ROW - 1) * Level.TILE:
 		_say(MIND_THE_WELL)
 
 
@@ -294,7 +279,6 @@ func _come_back() -> void:
 		return stone.call(at) if (at.x - to.x) * way > -12.0 else Tiles.Kind.EMPTY
 	_game.blood.send(head, Vector2((to.x - from.x) / time, -up), through)
 	_settled = false
-	_say(BACK)
 
 
 ## `at`, or the nearest place west of it with a foot's width of its own floor on
@@ -339,8 +323,7 @@ func _fit() -> void:
 		if body.since >= GeraldBody.FIT_TIME:
 			_say(AT_HOME)
 			body.salute()
-			_end(Deeds.GERALD_HOME, "GERALD IS HIMSELF AGAIN",
-				"HE LEFT A HELMET IN THE WARDROBE")
+			_end(Deeds.GERALD_HOME, "GERALD IS HOME", "HIS HELMET IS IN THE WARDROBE")
 	elif body.since >= GeraldBody.PICKED_AT:
 		_game.blood.remains().take_out(head)
 		body.wear_head()

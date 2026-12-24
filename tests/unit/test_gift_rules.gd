@@ -97,11 +97,14 @@ func test_a_dive_kick_wounds_only_with_the_gift() -> void:
 		await _meet(foe, Vector2(-6.0, -8.0), Player.State.DIVE_KICK)
 		assert_eq(foe.get("health"), Patrol.MAX_HEALTH - (1 if held else 0))
 	_foes()[0].set("health", 1)
+	var told: Array[KillWays.Way] = []
+	_game.ways.told.connect(func(_foe: Foe, way: KillWays.Way, _teeth: int) -> void:
+		told.append(way))
 	_game.player.state = Player.State.DIVE_KICK
 	_game.rules.kicked(_foes()[0])
-	assert_eq(_game.ways.words().back()["word"], "KICKED")
+	assert_eq(told.back(), KillWays.Way.HEEL)
 	_foes()[0].finish(0.0)
-	assert_eq(_game.ways.words().back()["word"], "CUT", "and the next is a cut again")
+	assert_eq(told.back(), KillWays.Way.CUT, "and the next is a cut again")
 
 
 func test_two_ways_are_fury_only_with_the_gift() -> void:
@@ -228,12 +231,12 @@ func test_the_last_heart_is_fury_only_with_the_gift() -> void:
 		_game.harm(1, 0.0)
 		assert_eq(_game.ways.is_furious(), held)
 		if held:
-			assert_eq(_game.hud.lesson_line(), "THE LAST STRAW.")
+			assert_eq(_game.hud.lesson_line(), "", "shown, not said")
 			_game.ways.land(_foes()[0], Foe.Blow.SWORD, 0.0)
-			assert_eq(_game.hud.lesson_line(), "", "spent, so no longer explained")
+			assert_false(_game.ways.is_furious(), "spent")
 
 
-func test_a_paid_hit_at_one_heart_is_not_another_last_straw() -> void:
+func test_a_paid_hit_at_one_heart_is_not_another_last_stand() -> void:
 	await _play([Gifts.STRAW, Gifts.HUSH])
 	_game.player.health = 1
 	_game.teeth.carried = 5
@@ -328,7 +331,7 @@ func test_one_death_a_ruin_is_forgiven() -> void:
 	_game._respawn()
 	_game.gifts.enter_ruin()
 	_game.player.kill()
-	assert_true(_game.gifts.has(Gifts.HEEL), "another ruin, another opinion")
+	assert_true(_game.gifts.has(Gifts.HEEL), "another ruin, another life")
 	_game._respawn()
 	_game.player.kill()
 	assert_eq(_game.gifts.held().size(), 0)

@@ -1,48 +1,26 @@
 class_name MoonVoice
 extends HudSkin
-## The Moon's display: somebody who watches, tells what they see, and is polite and wrong.
+## The Moon's display: a voice that says what the picture does not show, and nothing else.
 ##
-## There are no hearts in the corner, so the one thing a player must know is said in plain
-## words, and at once: how many are left. Everything else is a guess about humans. One line
-## stays until it is over or until something more important happens; being hurt, dying and a
-## torch are, a kill is not.
+## There are no hearts in the corner and no count, so what a player has to know is said in
+## plain words, and at once: where he is, how many hearts are left, how many relics he has.
+## It does not remark on anything, on a kill least of all. One line stays until it is over
+## or until something more important happens; being hurt is.
 
 const HOLD := 3.4
 const TYPE := 0.028
-const IDLE_AFTER := 6.0
 
-const START: Array[String] = ["WELCOME. THIS IS THE MOON.", "BREATHING IS OPTIONAL HERE."]
+const START: Array[String] = ["THIS IS THE MOON.", "YOU WEIGH LESS HERE."]
 const HURT := {
-	2: ["HE HAS TWO HEARTS LEFT.", "MOST HUMANS START WITH ONE."],
-	1: ["HE HAS ONE HEART LEFT.", "THIS IS THE USUAL NUMBER."],
+	2: ["TWO HEARTS LEFT."],
+	1: ["ONE HEART LEFT."],
 }
-const HURT_MANY: Array[String] = ["HE IS LEAKING A LITTLE.", "THERE IS PLENTY LEFT."]
-const DEAD: Array[Array] = [
-	["HE HAS STOPPED MOVING.", "WE ASSUME THAT HE IS HAPPY NOW."],
-	["HE IS LYING DOWN AGAIN.", "HUMANS NEED A LOT OF SLEEP."],
-	["WE HAVE SEEN THIS PART.", "HE SEEMS TO LIKE IT."],
-]
-const KILLS: Array[Array] = [
-	["THE OTHER ONE IS RESTING.", "WE WILL NOT WAKE HIM."],
-	["THEY HAVE FINISHED TALKING.", "WE THINK HE WON."],
-	["HE GAVE THE OTHER ONE A HOLE.", "IT WAS PROBABLY A GIFT."],
-	["THAT IS NOT WHERE HEADS GO.", "WE LOOKED IT UP."],
-]
-const IDLE: Array[Array] = [
-	["HE IS THINKING.", "WE WILL WAIT. WE HAVE THE TIME."],
-	["HE MAY BE BROKEN.", "HAVE YOU TRIED THE BUTTONS?"],
-]
-const LAMP: Array[String] = ["HE HAS SHOWN HIS TEETH TO A LAMP.", "IT WILL REMEMBER HIM."]
-const STONE: Array[String] = ["HE FOUND A STONE.", "WE HAVE MANY. WE SAID NOTHING."]
-const HOME: Array[String] = ["THE HEAD IS GOING HOME.", "IT WILL ARRIVE IN NINE YEARS."]
+const HOME: Array[String] = ["HE IS ON HIS WAY HOME."]
 
 var said: Array[String] = []
 
 var _age := 0.0
 var _weight := 0
-var _deaths := 0
-var _kills := 0
-var _idles := 0
 
 
 ## Puts `lines` on the sky. Nothing lighter interrupts something heavier.
@@ -65,23 +43,17 @@ func is_moving() -> bool:
 
 
 func hurt(left: int) -> void:
-	say(HURT.get(left, HURT_MANY), 2)
+	if HURT.has(left):
+		say(HURT[left], 2)
 
 
+## His death needs no words, and the count of his hearts is over with it.
 func died() -> void:
-	say(DEAD[_deaths % DEAD.size()], 3)
-	_deaths += 1
+	said.clear()
 
 
-func killed() -> void:
-	say(KILLS[_kills % KILLS.size()], 0)
-	_kills += 1
-
-
-func idle() -> void:
-	if not is_talking():
-		say(IDLE[_idles % IDLE.size()], 0)
-		_idles += 1
+func found(relics: int, of: int) -> void:
+	say(["RELIC %d OF %d." % [relics, of]], 1)
 
 
 func step(delta: float) -> void:

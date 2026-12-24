@@ -177,34 +177,11 @@ func test_no_column_stands_in_front_of_a_fighter() -> void:
 	assert_gt(columns, 0, "and there are columns")
 
 
-func _said(hud: MatchHud) -> String:
-	var options: PackedStringArray = hud.get("_flash_options")
-	return options[0] if not options.is_empty() and float(hud.get("_flash")) > 0.0 else ""
-
-
-func test_two_who_fall_together_are_said_as_two() -> void:
-	var scene := _scene()
-	var hud := scene.get_node(^"HudLayer/Hud") as MatchHud
-	var fight := scene.get("fight") as DuelMatch
-	(fight.seats[0].node as Fighter).kill(1)
-	fight.fighter_died.emit(0, 1, Vector2.ZERO)
-	assert_eq(_said(hud), "ONE DOWN", "one is one")
-	(fight.seats[1].node as Fighter).kill(0)
-	fight.fighter_died.emit(1, 0, Vector2.ZERO)
-	assert_eq(_said(hud), "BOTH DOWN", "and two are two")
-	fight.death_retracted.emit(1, fight.frame)
-	assert_eq(_said(hud), "", "until the host says there was no such thing")
-	fight.fighter_respawned.emit(0, Vector2.ZERO, 1)
-	assert_eq(_said(hud), "ONE RETURNS")
-	fight.fighter_respawned.emit(1, Vector2.ZERO, -1)
-	assert_eq(_said(hud), "BOTH RETURN")
-
-
 func test_a_word_is_said_over_the_fight_and_not_across_it() -> void:
 	var scene := _scene()
 	var hud := scene.get_node(^"HudLayer/Hud") as MatchHud
 	hud.announce_round(0)
-	hud.flash("ONE HAS THE INITIATIVE", "ONE LEADS")
+	hud.flash("ONE REACHES THE GATE", "ONE AT THE GATE")
 	await wait_process_frames(3)
 	assert_gt(hud.word_bottom, 0.0, "the word was drawn")
 	assert_lt(hud.word_bottom, UiLayout.banner(hud.size).position.y,

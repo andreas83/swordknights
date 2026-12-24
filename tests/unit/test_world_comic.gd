@@ -241,6 +241,20 @@ func test_every_way_to_die_has_a_word() -> void:
 		assert_true(ComicDesign.WORDS.has(way), "%s" % KillWays.Way.keys()[way])
 
 
+func test_the_narrator_explains_fury_once_and_after_the_word() -> void:
+	var game := await _play(ROOM)
+	game.ways.enrage()
+	await wait_physics_frames(10)
+	assert_false(game.hud.lesson_showing(), "after the word of the kill, not over it")
+	await wait_physics_frames(80)
+	assert_eq(game.hud.lesson_line(), ComicDesign.FURY_LINE)
+	game.ways.clear_row()
+	assert_eq(game.hud.lesson_line(), "", "spent, so there is nothing to explain")
+	game.ways.enrage()
+	await wait_physics_frames(90)
+	assert_eq(game.hud.lesson_line(), "", "and it is said once")
+
+
 func test_the_mirror_is_reached_past_gerald() -> void:
 	var game := await _play(ROOM.replace("      p\n", "\n").replace("     #####", "##########"))
 	var gerald := game.world.gerald

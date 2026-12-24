@@ -3,7 +3,7 @@ extends GutTest
 ## MatchHud._draw_respawns()): while a fighter is down their column stands on
 ## the very spot the match will put them -- DuelMatch.respawn_plan(), not a
 ## guess of the beacon's own -- and the HUD's pointer aims at the same spot;
-## when they come back the column flares and the band says so; and a fighter
+## when they come back the column flares and no word is said; and a fighter
 ## who is back but out of the view still has an arrow at the screen's edge.
 ##
 ## The owner found the respawn unclear; these hold the three things that made
@@ -57,7 +57,7 @@ func test_the_column_stands_on_the_spot_the_match_will_use() -> void:
 		"on the spot the match will put them")
 
 
-func test_a_return_flares_the_column_and_says_so() -> void:
+func test_a_return_flares_the_column_and_needs_no_word() -> void:
 	var scene := _scene()
 	var beacon := scene.get("beacon") as RespawnBeacon
 	var hud := scene.get_node(^"HudLayer/Hud") as MatchHud
@@ -70,8 +70,7 @@ func test_a_return_flares_the_column_and_says_so() -> void:
 	fight.fighter_respawned.emit(1, Vector2(200.0, 100.0), -1)
 	assert_gt(beacon.burst_left(1), 0.0, "the column flares where they stand")
 	var said: PackedStringArray = hud.get("_flash_options")
-	assert_true(said.size() > 0 and String(said[0]).contains("RETURN"),
-		"and the band says they are back: %s" % [said])
+	assert_eq(said, PackedStringArray(), "which says it")
 
 
 func test_a_spot_off_the_screen_is_pointed_at_from_its_edge() -> void:

@@ -570,12 +570,12 @@ seat can be apart, since a fallen fighter is down for two seconds.
 **The rule: the beat rings once, when the screen first shows the event; the
 record follows the history.**
 
-| The correction...                               | Beat (shake, sound, word) | Blood                         |
+| The correction...                               | Beat (shake, sound)       | Blood                         |
 | ----------------------------------------------- | ------------------------- | ----------------------------- |
 | changed nothing                                 | nothing                   | nothing                       |
 | moved a kill a few frames, or a few pixels      | nothing                   | moved to the host's frame and place |
 | found a kill the prediction did not have        | rung now, late, once      | spilled at the host's frame and place |
-| took away a kill the prediction had             | already spent; the **DOWN** word is withdrawn if still up | wiped, once the history has run 30 frames past it without it |
+| took away a kill the prediction had             | already spent | wiped, once the history has run 30 frames past it without it |
 
 Why each, against the alternatives:
 

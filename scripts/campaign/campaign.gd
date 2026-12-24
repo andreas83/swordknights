@@ -118,7 +118,7 @@ static func _worlds() -> Array[Dictionary]:
 		_world("egypt", "III", "Egypt", "", "1992"),
 		_world("lake", "IV", "The Lake", "", "2026"),
 		_world("city_night_2000", "V", "City Night", "", "2000"),
-		_world("moon", "VI", "The Moon", "Bring your own air", "3000",
+		_world("moon", "VI", "The Moon", "The last mirror", "3000",
 			"res://levels/world_moon.txt"),
 	]
 

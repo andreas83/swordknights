@@ -1,7 +1,7 @@
 class_name WorldGerald
 extends Node2D
-## Gerald's head, waiting beside the way out of a world. He says what he thinks of
-## the place, at most four short lines, and rolls on through the glass.
+## Gerald's head, waiting beside the way out of a world. He says at most four
+## short lines and rolls on through the glass.
 ##
 ## In every one of them he is a head: that is how the second journey starts
 ## (docs/journey.md), at every amount of blood. Nothing here bleeds.

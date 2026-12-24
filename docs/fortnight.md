@@ -787,3 +787,18 @@ drawing work instead of 54. A test fails when dry ink is drawn again.
 piece by piece, up to 160 balls, so it can cost more than it should.
 
 **Try on the phone.** China, and kill everybody.
+
+## No words at a kill, and no jokes (2026-12-24)
+
+**Asked for by the owner:** the humour is not to their taste, and text at a kill can go;
+the Comic keeps its own.
+
+**Built.** Outside the Comic no kill writes anything, in the adventure, Endless or the
+duel. Jokes are gone from Gerald, the Moon's voice, gifts, cabinet, signs and the first
+questions. DEATHS is names and counts.
+
+**Checked.** `test_kill_is_silent.gd` kills in every way it can and fails on any letter;
+the Comic is its control. Eight breaks on purpose, all seen.
+
+**Not verified.** FURY is only a lit blade now, and nothing explains it. The pictures in
+`world.md` and `secrets.md` still show old words.

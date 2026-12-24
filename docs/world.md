@@ -658,12 +658,13 @@ guard it hits is rocked as by a sweep, never wounded
 
 ![His body, the well, home, and the next chapter](gerald.png)
 
-The first guard of the Sun Terrace goes on talking when his head is off, and his
+The first guard of the Sun Terrace lives on when his head is off, and his
 body goes home without him (`scripts/world/gerald.gd`, `gerald_body.gd`). Kicked
 after it, over the spikes and the cistern to the first torch, he is put back on
 the wrong way round, salutes, and does so again at the start of the next four
 chapters; his helmet is then a HAT in the wardrobe. Down the cistern he stays.
-Both endings are kept (`Deeds`, `user://deeds.cfg`) and neither is on any list.
+He says nothing at his death; the first kick makes him
+ask for the way. Both endings are kept (`Deeds`, `user://deeds.cfg`) and neither is on any list.
 
 - **Nothing needs him.** The level file is untouched and the proof is not told.
   He happens at BRUTAL only, where heads come off.
@@ -683,7 +684,7 @@ Behind a plain door in some ruins of Endless there is a goose
 (`scripts/entities/goose.gd`, `plain_door.gd`). Up goes through the door. The
 music stops. It turns every blade until it makes a mistake, bites, beats its
 wings, and takes the sword out of your hand and runs with it. Beaten seven times
-over it decides to like you, and is a HAT in the wardrobe.
+over it yields, and is a HAT in the wardrobe.
 
 - **It can be read.** Three attacks, three tells of 27 frames, three outlines:
   the neck along the floor, the wings open, the neck straight up. The scripted

@@ -51,6 +51,8 @@ static func pixels(on: CanvasItem) -> float:
 ## `text` with its baseline's left end at `at`, over an outline `edge` units wide.
 static func write(on: CanvasItem, text: String, at: Vector2, cut: Cut, size: int,
 		fill: Color, edge: float = 0.0, ink: Color = Color.TRANSPARENT) -> void:
+	if UiFont.listener.is_valid():
+		UiFont.listener.call(text)
 	var scale := pixels(on)
 	if edge > 0.0:
 		on.draw_string_outline(face(cut), at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size,

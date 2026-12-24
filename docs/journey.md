@@ -17,7 +17,7 @@ Working title: THE LONG WAY HOME. It spoils a secret of the first journey.
 | Physics | fighters float on the Moon and underwater; everywhere else they move as today |
 | Where | the Adventure first, the duel afterwards |
 | Shape | a second journey beside The Last Light, one chapter per world; The Last Light stays as it is |
-| Story | Gerald's head goes through a broken mirror; you chase it from world to world and he complains |
+| Story | Gerald's head goes through a broken mirror; you chase it from world to world. Told in earnest since 2026-12-24: only the Comic jokes |
 | Look and feel | each world like a game from a different year: the 90s, 2000, 2014, 2026, 3000 |
 | The realistic world | not a hall but forest, mountain and lake ("maybe") |
 | Order | Comic, China, Egypt, the Lake, then the rest; the realistic one is tried early for speed on the phone |
@@ -40,8 +40,8 @@ journey can be played after each. It is open from the start.
 | 6 | *Dropped:* **Underwater**, a sunken city | near darkness, lit by jellyfish and glowing plants | **you float**; currents carry you and thrown swords; blood hangs in clouds and draws the shark | the shark, which eats anyone |
 | 7 | **The Moon** | pure black and white, no air, Earth in the sky | **you float**; near silence but for your breath; heads go very far | an astronaut who has been alone too long |
 
-**Gerald** waits at each exit, says at most four short lines about the world, and rolls
-on through the next mirror. On the Moon you choose: kick him home to Earth, or let him
+**Gerald** waits at each exit, says at most four short lines, and rolls on through the next
+mirror. Outside the Comic the lines are plain: where he is, and where he has to go. On the Moon you choose: kick him home to Earth, or let him
 orbit. Both endings are kept in `Deeds`. At blood OFF and STANDARD, where heads stay on,
 he is already a head when the journey starts, and nothing bleeds.
 
@@ -54,7 +54,7 @@ A world that shares one of these with another is not finished.
 3. **Drawing:** line, shade and light; how a thing is drawn and not only its colour.
 4. **One rule** that changes how a fight there goes, and one thing to do nowhere else.
 5. **People:** what the fighters wear there, who watches, and which foes.
-6. **Display:** lettering, plates, transitions and the word for a kill.
+6. **Display:** lettering, plates and transitions. No word for a kill, except in the Comic.
 7. **Sound:** ambience, footsteps, music.
 8. **Its year**, below.
 
@@ -72,7 +72,7 @@ different, like a game from the 90s, from 2000, 2014, 2026 and the year 3000.* 2
 | *Dropped:* Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
 | China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off |
 | The Lake | **2026** | a film | a camera on the shoulder, breath, weight, sound from every side |
-| The Moon | **3000** | nobody knows, so nothing from the list above: pure black and white, shapes that build themselves as you come near | no menu and no display; the world answers what you do; the game speaks to you, politely, and is wrong about humans |
+| The Moon | **3000** | nobody knows, so nothing from the list above: pure black and white, shapes that build themselves as you come near | no menu and no display; the world answers what you do; a voice in the sky says the little that has to be said |
 
 The Alcázar stays what it is: the game's own look.
 
@@ -91,8 +91,11 @@ the pause page and the death screen.
 - Nothing is copied from a real game: the year is imitated, never a title, a logo, a
   figure or a tune.
 
-**The joke:** Gerald notices. In 1992 he has only one facial expression; in 2010 he asks
-why everything glows; in 2026 he sees his own neck for the first time.
+**No jokes, and no words at a kill** (the owner, 2026-12-24: "The humor is not my taste. Text
+while killing someone can be removed. In the comic version the text and splash is good."). The
+Comic keeps its sound words, star, captions and balloons. Every other world, and the rest of
+the game, tells what it has to tell briefly and in earnest, and answers a kill with blood,
+sound and what it pays, never with lettering. `tests/unit/test_kill_is_silent.gd` listens for it.
 
 **The test:** show somebody a still and ten seconds of play from each. They put the worlds
 in the order of their years without being told, and believe they are different games.
@@ -214,7 +217,9 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
   A hop is three tiles, a ledge grab five, a running jump eight.
 - **White is solid, an outline is not.** That is how a platform differs from an arch.
 - **What builds itself is stone the whole time** and whole before he can reach it.
-- **The voice says how many hearts are left**, in words, and nothing talks over that.
+- **The voice says what the picture does not show**: where he is, how many hearts are left, how
+  many relics he has, and that Gerald is on his way. It remarks on nothing. Nothing talks over
+  the count of hearts.
 - **The astronaut leaps** at whoever is far off, warns for longer than a guard, never jumps
   into a hole, and kneels afterwards.
 - **Gerald's two last endings** are a blow and no blow. Both stand in the cabinet.

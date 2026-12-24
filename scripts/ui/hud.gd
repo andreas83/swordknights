@@ -353,11 +353,18 @@ func _draw_teeth(x: float, middle: float) -> void:
 		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.6)
 
 
-## From the second different kill on: one is not a row. FURY takes the marks' place.
+## From the second different kill on: one is not a row. With FURY a lit blade takes the
+## marks' place, as the prince's own burns, and no word says what it is.
 func _draw_row(x: float, middle: float) -> void:
 	if _fury:
-		UiFont.draw_text(self, "FURY", Vector2(x, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
-			UiFont.Cut.TEXT, Palette.light_soft, UiFont.Align.LEFT, 0.6)
+		var hilt := Vector2(roundf(x), roundf(middle))
+		for cast: bool in [true, false]:
+			var at := hilt + (Vector2.ONE if cast else Vector2.ZERO)
+			var tone := Palette.with_alpha(Palette.ink, 0.6) if cast else Palette.light_soft
+			draw_rect(Rect2(at + Vector2(0.0, -1.0), Vector2(3.0, 2.0)), tone)
+			draw_rect(Rect2(at + Vector2(3.0, -4.0), Vector2(2.0, 8.0)), tone)
+			draw_rect(Rect2(at + Vector2(5.0, -2.0), Vector2(11.0, 4.0)), tone)
+			draw_rect(Rect2(at + Vector2(16.0, -1.0), Vector2(2.0, 2.0)), tone)
 		return
 	if _row < 2:
 		return

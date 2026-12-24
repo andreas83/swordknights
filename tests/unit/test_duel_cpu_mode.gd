@@ -72,8 +72,8 @@ func test_the_scene_seats_the_player_and_the_computer() -> void:
 	assert_eq(hud.seat_tags, [PackedStringArray(["YOU"]),
 		PackedStringArray(["CPU", "HARD"])] as Array[PackedStringArray], "who is who")
 	assert_eq(hud.seat_name(1), "CPU")
-	assert_eq(scene.call("_down", 0), "YOU ARE DOWN", "the band speaks to the player")
-	assert_eq(scene.call("_down", 1), "CPU DOWN")
+	assert_eq(scene.call("_said", 0, "%s", "TO YOU"), "TO YOU", "the scene speaks to the player")
+	assert_eq(scene.call("_said", 1, "%s", "TO YOU"), "CPU")
 
 	var controls := scene.get_node_or_null(^"TouchControls") as TouchControls
 	assert_not_null(controls, "the stick, JUMP and SWORD")

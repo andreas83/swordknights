@@ -57,7 +57,6 @@ func _clear_the_stage() -> void:
 	(game.sky.get_parent() as CanvasLayer).visible = false
 	# Its drops and pools, not what has come off somebody: that is a child.
 	game.blood.self_modulate.a = 0.0
-	game.ways.self_modulate.a = 0.0
 
 
 ## --- for a world to override ------------------------------------------------

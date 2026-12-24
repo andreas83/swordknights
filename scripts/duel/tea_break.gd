@@ -127,9 +127,6 @@ func _draw() -> void:
 	for side: float in [-1.0, 1.0]:
 		var fly := Vector2(side * 46.0 * tipped, -95.0 * tipped + 190.0 * tipped * tipped)
 		_draw_cup(at + Vector2(side * 5.0, -9.0) + fly, side, tipped)
-	if served and _spill < 0.0:
-		UiFont.draw_text(self, "TEA.", at + Vector2(0.0, -34.0), UiFont.Cut.MICRO,
-			Palette.paper, UiFont.Align.CENTER, 0.9)
 
 
 func _draw_cup(at: Vector2, side: float, tipped: float) -> void:

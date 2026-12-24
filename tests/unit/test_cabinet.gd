@@ -7,8 +7,8 @@ extends GutTest
 ## and every line fits the narrowest screen; the word on the title opens when it
 ## is held and not when it is tapped; the code and nothing like it makes blows
 ## honk; the cat comes on a Friday the 13th and on no other day; every foe there
-## is has an obituary and every way to die is counted under its own; and two
-## fighters who do nothing for thirty seconds are brought tea, once, without the
+## is has a name on the page of deaths and every way to die is counted under its
+## own; and two fighters who do nothing for thirty seconds are brought tea, once, without the
 ## match being any different for it.
 
 const DeathWatch := preload("res://tests/death_watch.gd")
@@ -87,9 +87,7 @@ func test_every_line_fits_the_narrowest_screen() -> void:
 			var text: String = CabinetShelf.CARDS[deed][line]
 			assert_lte(UiFont.width(text, UiFont.Cut.MICRO), NARROW, text)
 	for cause: String in Obituaries.CAUSES:
-		assert_eq((Obituaries.CAUSES[cause]["says"] as Array).size(), 3, cause)
-		for text: String in Obituaries.CAUSES[cause]["says"]:
-			assert_lte(UiFont.width(text, UiFont.Cut.MICRO), NARROW, text)
+		assert_lte(UiFont.width(Obituaries.CAUSES[cause], UiFont.Cut.MICRO), NARROW, cause)
 
 
 func test_a_card_is_a_hint_until_the_secret_is_found() -> void:
@@ -191,27 +189,23 @@ func test_the_cat_comes_on_an_unlucky_day() -> void:
 		assert_eq(Deeds.has(Deeds.FRIDAY), date == FRIDAY)
 
 
-## --- the obituaries ----------------------------------------------------------
+## --- the deaths ----------------------------------------------------------
 
-func test_every_foe_has_an_obituary() -> void:
+func test_every_foe_has_a_name_there() -> void:
 	for kind: String in EntityRegistry.kinds():
 		var made := EntityRegistry.make(kind)
 		if made is Foe:
-			assert_true(Obituaries.CAUSES.has(kind), "%s has a line" % kind)
+			assert_true(Obituaries.CAUSES.has(kind), "%s has a name" % kind)
 		made.free()
 
 
-func test_they_are_counted_and_read_out_by_how_often() -> void:
+func test_they_are_counted_and_the_worst_is_first() -> void:
 	assert_eq(Obituaries.known(), [] as Array[String])
 	Obituaries.add("water")
-	assert_eq(Obituaries.epitaph("water"), "COULD NOT SWIM.")
 	for _time: int in 2:
 		Obituaries.add("spikes")
-	assert_eq(Obituaries.epitaph("spikes"), "SPIKES. AGAIN.")
 	assert_eq(Obituaries.known(), ["spikes", "water"] as Array[String], "the worst first")
-	for _time: int in 8:
-		Obituaries.add("spikes")
-	assert_eq(Obituaries.epitaph("spikes"), Obituaries.CAUSES["spikes"]["says"][2])
+	assert_eq(Obituaries.count("spikes"), 2)
 	Obituaries.add("a new kind of foe")
 	assert_eq(Obituaries.count(Obituaries.OTHER), 1, "and nobody is left out")
 
@@ -227,7 +221,7 @@ func _game(text: String) -> Game:
 	return game
 
 
-func test_every_way_to_die_has_its_own_line() -> void:
+func test_every_way_to_die_is_counted_as_itself() -> void:
 	DeathWatch.expect_deaths(6)
 	var game := await _game(ROOM.replace("  @    ", "  @  ^^"))
 	game.player.put_at(Vector2(5.5 * 16.0, game.player.position.y))

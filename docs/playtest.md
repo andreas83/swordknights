@@ -51,7 +51,7 @@ Godot 4.8.
       while he prods you.
 - [ ] **Gerald** (day 10): chapter I, kill the guard on the high terrace with a
       plunge, wait. Does anybody find out how to get him over the water?
-- [ ] **His muttering** (day 10): funny, or tiring after the fourth line?
+- [ ] **Gerald**: did you find out that his head can be kicked?
 
 ## The goose (day 11)
 
@@ -91,9 +91,7 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] On the title screen hold the stick left. Would you ever have found it? Once
       something is found, the word stands a little open: did you notice?
 - [ ] Do the ten hints help without giving it away?
-- [ ] OBITUARIES after an evening's play: funny, or a scolding?
 - [ ] LEFT RIGHT LEFT LEFT RIGHT with a thumb on the stick: does it get it?
-- [ ] Honking: for how long is it funny?
 - [ ] Two people, one duel, thirty seconds of nothing. (Two phones, or a keyboard.)
 - [ ] The next Friday the 13th is in August 2027. Set the phone's date to it, start
       the game and wait.
@@ -127,8 +125,9 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 
 - [ ] Would you ever take a curse? Which one, and how deep in the descent?
 - [ ] Cursed Edge: is one heart each tense, or just short?
-- [ ] Hush Money: did you notice that teeth were paid and not a heart?
-- [ ] Sweet Tooth: does it take the fun out of going back for them?
+- [ ] Blood Price: did you notice that teeth were paid and not a heart?
+- [ ] Lodestone: does it take the fun out of going back for them?
+- [ ] FURY without a word: do you notice the lit blade in the corner?
 - [ ] Five gifts in: do you still know what you hold? Does the pause menu help?
 
 ## The Comic (second journey)

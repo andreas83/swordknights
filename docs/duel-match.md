@@ -160,14 +160,13 @@ and a half ahead. Now it is shown where it happens (`RespawnBeacon`,
   inside the ring's own twelve-unit inset, and the camera holds two fighters a
   whole view apart with six pixels beside each, so each stood in plain view
   with a dot stamped over them.
-- **The arrival** flares the column and runs a ring along the floor, and the
-  word under the rope says it -- ONE RETURNS, YOU RETURN -- two seconds after ONE
-  DOWN. Two who fell together are BOTH DOWN, and BOTH RETURN.
+- **The arrival** flares the column and runs a ring along the floor. No word says
+  it, as none says the death two seconds before (`docs/ui.md`, *No word for a kill*).
 
 All of it reads the match and writes nothing; the flare is started by the
 `fighter_respawned` event, which a rewinding client does not re-fire.
 `tests/unit/test_respawn_marks.gd` holds the column on the plan's spot, the
-wiring, the flare and the word, the edge pointer, and no pointer at a fighter
+wiring, the flare without a word, the edge pointer, and no pointer at a fighter
 the view holds at its edge.
 
 ### The rules
@@ -743,8 +742,8 @@ twenty-four at most. `tests/unit/test_severed.gd` holds it.
 
 **Blood is blood, for both seats.** Seat two used to bleed teal. Teal is
 water's, and a teal pool beside a gate zone's water read as a puddle, not a
-death; who died is already said by the body and by the HUD's flash in the
-seat's colour; and an accent that means "someone died here" should not also
+death; who died is already said by the body in the seat's cloth and by the
+respawn ring in its colour; and an accent that means "someone died here" should not also
 mean "which seat". The HUD's seat colours are now its own (`MatchHud.seat_colours`)
 rather than borrowed from the blood.
 
