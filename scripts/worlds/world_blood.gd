@@ -20,22 +20,24 @@ enum Style { COMIC, INK, BALLS }
 
 const MAX_DROPS := 160
 const MAX_MARKS := 220
-const MAX_STROKES := 150
+## Kills whose strokes stay on the paper.
+const MAX_PAINTINGS := 9
 const GRAVITY := 300.0
 const STAR_TIME := 0.42
 const STROKE_TIME := 0.22
 ## How long a stroke is in the brush before it is on the paper, one after another.
 const STROKE_STEP := 0.018
+const STROKE_STEPS := 16
 
 var style := Style.COMIC
 var design: WorldDesign
 
 ## {at, v, r}
 var _drops: Array[Dictionary] = []
-## {at, r, wall}: where a drop landed.
-var _marks: Array[Dictionary] = []
-## {at, points, width, age}
-var _strokes: Array[Dictionary] = []
+## Where the drops landed.
+var _marks := Daub.new()
+## {daub, age, times}: a kill's strokes, and when each piece of them is there.
+var _paintings: Array[Dictionary] = []
 ## {at, dir, age, size}
 var _stars: Array[Dictionary] = []
 var _random := RandomNumberGenerator.new()
@@ -54,22 +56,31 @@ static func install(for_design: WorldDesign, with: Style) -> WorldBlood:
 
 
 func _ready() -> void:
+	_lay(_marks)
 	var prince := design.game.player
 	prince.hurt.connect(func(_left: int) -> void: _bleed_prince(0.35))
 	prince.died.connect(func() -> void: _bleed_prince(0.8))
 
 
+## What is dry lies under what still flies.
+func _lay(daub: Daub) -> void:
+	daub.show_behind_parent = true
+	add_child(daub)
+
+
 func clear() -> void:
 	_drops.clear()
-	_marks.clear()
-	_strokes.clear()
+	_marks.forget(_marks.shapes())
+	for painting: Dictionary in _paintings:
+		(painting["daub"] as Daub).queue_free()
+	_paintings.clear()
 	_stars.clear()
 	queue_redraw()
 
 
 ## How many marks there are of anything, for a test.
 func count() -> int:
-	return _drops.size() + _marks.size() + _strokes.size() + _stars.size()
+	return _drops.size() + _marks.shapes() + _paintings.size() + _stars.size()
 
 
 func _on_told(foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
@@ -116,20 +127,52 @@ func _throw(at: Vector2, way: float, how_many: int, across: Vector2, up: Vector2
 
 ## Strokes that start in the wound, fly up together and fall apart.
 func _paint(at: Vector2, way: float, how_many: int, many: float) -> void:
+	var pieces: Array[Dictionary] = []
 	for i: int in how_many:
 		var reach := _random.randf_range(34.0, 118.0) * (0.55 + 0.45 * many)
 		var rise := _random.randf_range(4.0, 40.0)
 		var fall := _random.randf_range(-8.0, 26.0)
 		var points := PackedVector2Array()
 		var wobble := _random.randf_range(0.0, TAU)
-		for step: int in 17:
-			var t := float(step) / 16.0
+		for step: int in STROKE_STEPS + 1:
+			var t := float(step) / STROKE_STEPS
 			points.append(Vector2(way * reach * t,
 				-rise * sin(t * PI * 0.72) + fall * t * t + sin(wobble + t * 9.0) * 0.7))
-		_strokes.append({"at": at, "points": points, "age": -STROKE_STEP * i,
-			"width": _random.randf_range(0.7, 3.6), "dry": _random.randf_range(0.55, 1.0)})
-	while _strokes.size() > MAX_STROKES:
-		_strokes.pop_front()
+		_stroke(pieces, points, _random.randf_range(0.7, 3.6), _random.randf_range(0.55, 1.0),
+			STROKE_STEP * i)
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["time"] < b["time"])
+	var daub := Daub.new()
+	daub.position = at
+	var times := PackedFloat32Array()
+	for piece: Dictionary in pieces:
+		var c: PackedVector2Array = piece["corners"]
+		daub.piece(c[0], c[1], c[2], c[3], piece["tone"])
+		times.append(piece["time"])
+	daub.reveal(0)
+	_lay(daub)
+	_paintings.append({"daub": daub, "age": 0.0, "times": times})
+	if _paintings.size() > MAX_PAINTINGS:
+		(_paintings.pop_front()["daub"] as Daub).queue_free()
+
+
+## A stroke swells after it starts and runs dry before it ends. `late` is when it starts.
+func _stroke(into: Array[Dictionary], points: PackedVector2Array, width: float, dry: float,
+		late: float) -> void:
+	var across := PackedVector2Array()
+	for i: int in points.size():
+		var along := points[mini(i + 1, STROKE_STEPS)] - points[maxi(i - 1, 0)]
+		var t := float(i) / STROKE_STEPS
+		var thick := width * sin(PI * pow(minf(t * 0.94 + 0.06, 1.0), 0.6))
+		across.append(along.orthogonal().normalized() * maxf(0.35, thick) * 0.5)
+	for i: int in STROKE_STEPS:
+		if float(i) / STROKE_STEPS > dry and i % 2 == 0:
+			continue
+		into.append({
+			"time": late + STROKE_TIME * (float(i) + 0.5) / STROKE_STEPS,
+			"tone": Palette.blood if i % 5 != 3 else Palette.blood.lerp(Palette.blood_wet, 0.3),
+			"corners": PackedVector2Array([points[i] - across[i], points[i] + across[i],
+				points[i + 1] + across[i + 1], points[i + 1] - across[i + 1]]),
+		})
 
 
 func _physics_process(delta: float) -> void:
@@ -139,10 +182,8 @@ func _physics_process(delta: float) -> void:
 	for star: Dictionary in _stars:
 		star["age"] += delta
 	_stars = _stars.filter(func(star: Dictionary) -> bool: return star["age"] < STAR_TIME)
-	for stroke: Dictionary in _strokes:
-		if stroke["age"] < STROKE_TIME:
-			stroke["age"] += delta
-			moving = true
+	for painting: Dictionary in _paintings:
+		_grow(painting, delta)
 	var left: Array[Dictionary] = []
 	for drop: Dictionary in _drops:
 		if _fly(drop, delta):
@@ -150,6 +191,15 @@ func _physics_process(delta: float) -> void:
 	_drops = left
 	if moving:
 		queue_redraw()
+
+
+## Lays down the pieces whose time has come.
+func _grow(painting: Dictionary, delta: float) -> void:
+	var times: PackedFloat32Array = painting["times"]
+	if times.is_empty() or painting["age"] > times[-1]:
+		return
+	painting["age"] += delta
+	(painting["daub"] as Daub).reveal(times.bsearch(painting["age"], false))
 
 
 ## One drop's step. False when it has landed, or left.
@@ -169,19 +219,24 @@ func _fly(drop: Dictionary, delta: float) -> bool:
 		var wall := design.level.is_solid_at(Vector2(now.x, was.y))
 		if not wall:
 			now.y = floorf(now.y / Level.TILE) * Level.TILE
-		_marks.append({"at": now, "r": drop["r"], "wall": wall})
-		if _marks.size() > MAX_MARKS:
-			_marks.pop_front()
+		_stain(now, drop["r"], wall)
 		return false
 	drop["at"] = now
 	return now.y < design.level.world_size().y + 60.0
 
 
+## Flat on a floor, long on a wall. In the Comic it has a line round it, which is a shape too.
+func _stain(at: Vector2, r: float, wall: bool) -> void:
+	var flat := Vector2(0.5, 1.5) if wall else Vector2(1.7, 0.5)
+	var each := 1
+	if style == Style.COMIC:
+		_marks.dab(at, flat * (r + 0.8), Palette.ink)
+		each = 2
+	_marks.dab(at, flat * r, Palette.blood)
+	_marks.forget(_marks.shapes() - MAX_MARKS * each)
+
+
 func _draw() -> void:
-	for mark: Dictionary in _marks:
-		_draw_mark(mark)
-	for stroke: Dictionary in _strokes:
-		_draw_stroke(stroke)
 	for drop: Dictionary in _drops:
 		var r: float = drop["r"]
 		match style:
@@ -197,35 +252,6 @@ func _draw() -> void:
 					draw_circle(drop["at"] - Vector2(r, r) * 0.35, r * 0.28, Palette.blood_wet)
 	for star: Dictionary in _stars:
 		_draw_star(star)
-
-
-func _draw_mark(mark: Dictionary) -> void:
-	var r: float = mark["r"]
-	var flat := Vector2(0.5, 1.5) if mark["wall"] else Vector2(1.7, 0.5)
-	draw_set_transform(mark["at"], 0.0, flat)
-	if style == Style.COMIC:
-		draw_circle(Vector2.ZERO, r + 0.8, Palette.ink)
-	draw_circle(Vector2.ZERO, r, Palette.blood)
-	draw_set_transform(Vector2.ZERO)
-
-
-## A stroke swells after it starts and runs dry before it ends.
-func _draw_stroke(stroke: Dictionary) -> void:
-	if float(stroke["age"]) <= 0.0:
-		return
-	var shown := clampf(float(stroke["age"]) / STROKE_TIME, 0.0, 1.0)
-	var points: PackedVector2Array = stroke["points"]
-	var last := maxi(1, roundi(shown * (points.size() - 1)))
-	draw_set_transform(stroke["at"])
-	for i: int in last:
-		var t := float(i) / float(points.size() - 1)
-		var thick := float(stroke["width"]) * sin(PI * pow(t * 0.94 + 0.06, 0.6))
-		var tone := Palette.blood if i % 5 != 3 else Palette.blood.lerp(Palette.blood_wet, 0.3)
-		if t > float(stroke["dry"]) and i % 2 == 0:
-			continue
-		draw_line(points[i], points[i + 1], tone, maxf(0.35, thick))
-		draw_circle(points[i + 1], maxf(0.18, thick * 0.5), tone)
-	draw_set_transform(Vector2.ZERO)
 
 
 ## Spikes of three lengths, the longest the way the blow went.

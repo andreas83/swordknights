@@ -770,3 +770,20 @@ four, without a death. Twelve tests, ten breaks on purpose; one got through at f
 no sword touches. Prices are guesses. His page does not open between ruins yet.
 
 **Try on the phone.** THE DENTIST. You need 40 teeth for the first one.
+
+## China without the stutter, and 0.4.0 (2026-12-24)
+
+**Found by the owner on the phone.** China stuttered at every kill. Each kill's ink stayed
+on the paper as five hundred lines and circles, and all of it was drawn again in every
+frame while the next blood flew.
+
+**Built.** `Daub`: what has dried is one shape for the renderer. Strokes in China and the
+stains on the floor of the Comic and China use it. It looks as it did.
+
+**Checked.** After nine kills on this desktop: 372 draw calls instead of 4,957, and 5 ms of
+drawing work instead of 54. A test fails when dry ink is drawn again.
+
+**Not verified.** The phone. The Moon's blood hangs in the air for good and is still drawn
+piece by piece, up to 160 balls, so it can cost more than it should.
+
+**Try on the phone.** China, and kill everybody.
