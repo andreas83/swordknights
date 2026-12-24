@@ -240,7 +240,8 @@ func _find_places() -> Dictionary:
 			worlds.append(String(entry["id"]))
 	return {
 		"duel": MenuPictures.strips(DuelChoice.open().strip),
-		"adventure": worlds, "endless": [MenuPictures.ENDLESS] as Array[String],
+		"adventure": worlds,
+		"endless": [MenuPictures.ENDLESS, "china", "comic"] as Array[String],
 	}
 
 

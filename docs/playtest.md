@@ -258,3 +258,10 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] A fight: does the camera come near soon enough, and does it ever move while you aim a parry?
 - [ ] On the ice: is he too small on a phone to see which plate cracks?
 - [ ] The dark branches in the wood: depth, or in the way?
+
+## Endless in China and the Comic
+
+- On a phone: is there a wait between two levels? Does a kill stutter in China?
+- Is level 1 easy enough, and level 8 hard enough?
+- Do the levels differ enough after ten of them?
+- Is it clear on the page that the ruins, China and the Comic each keep a record?

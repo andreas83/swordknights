@@ -921,3 +921,14 @@ line for it. Saves stay in the two files they are in; CONTINUE remembers the wor
 **Checked.** Thirteen new tests, with files as 0.6.0 writes them.
 
 **Not verified.** An update over a real save on a phone.
+
+## Endless in China and the Comic (2026-12-24)
+
+**Built.** ENDLESS asks where: the ruins, China or the Comic, each with its record. The levels
+are made of the world's own things and foes, three kinds of page to a world, and more of them
+come in with depth. The ruins are what they were, seed for seed.
+
+**Checked.** 500 levels proved; the machine player clears 18 of 18 without a death. On a
+desktop a level takes 0.05 to 0.3 seconds to make, 0.7 at worst.
+
+**Not verified.** A phone, and play by hand.

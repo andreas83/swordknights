@@ -167,7 +167,10 @@ static func ink_round(item: CanvasItem) -> void:
 		RenderingServer.CANVAS_GROUP_MODE_TRANSPARENT, FoeRim.MARGIN, true, FoeRim.MARGIN)
 
 
+## On a page made up for Endless nobody waits: there is always another after it.
 func geralds_lines() -> Array[String]:
+	if WorldGrammar.number_of(level.data) > 0:
+		return []
 	return ["I HAVE AN OUTLINE NOW.", "IT IS SLIMMING.", "THEY FORGOT TO DRAW THE REST.",
 		"AFTER YOU. NO, AFTER ME."]
 

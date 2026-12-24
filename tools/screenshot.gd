@@ -212,6 +212,8 @@ func _game() -> Game:
 	var target: Variant = root.get_meta("screenshot_target", null)
 	if target is CampaignGame:
 		return (target as CampaignGame).game()
+	if target is GeneratedGame:
+		return (target as GeneratedGame).game()
 	return target as Game
 
 

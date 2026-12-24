@@ -238,7 +238,9 @@ way to the door, and none can trap you.
 step harder, from a gentle first ruin up to the generator's hardest. The ruin
 number, the deepest you have got and the seed sit bottom-left, and the first seed
 replays the whole run. Deeper ruins bring the campaign's own foes and mechanisms:
-crumbling stone, plates and gates, the Bastion, the Caracal.
+crumbling stone, plates and gates, the Bastion, the Caracal. It is played in China and
+in the Comic too, on levels made of what those worlds are made of, and each place keeps
+its own record.
 
 The local duel is a tug of war in the spirit of *Nidhogg*: one hit kills, and
 every kill sends the world scrolling toward the killer's gate. Both players

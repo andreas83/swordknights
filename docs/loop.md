@@ -100,11 +100,26 @@ the page between two ruins. Three are offered, one is taken, or none.
   as a burst that wounds whoever stands beside the dead, and taken out again: it would never
   have hit anybody. The same goes for "a body knocks over whoever it lands on". Both need
   ruins with foes in company, or a world after The Last Light.
-- Endless has no foe that shoots, so half of Biting Parry waits for one.
+- The ruins have no foe that shoots, so half of Biting Parry waits for one there. In the
+  Comic there is the Crier.
 - The offer is drawn from the first seed and the depth. What he holds is passed over, so
   the same seed with the same choices is the same descent.
 - A death takes them all, in the middle of a ruin too. Restarting a ruin does not.
 - A shield turns a gift's wound like any other, and a gift's kill never spends FURY.
+
+### Three places
+
+Endless is played in the ruins, in China or in the Comic (`EndlessPlace`), chosen on a page
+between the title screen and the run (`EndlessSelect`). It opens on the place played last.
+What the levels are made of is in docs/level-generation.md, "Endless in a world".
+
+- **Everything of the loop is the same in all three:** the offer between two levels, coins,
+  ways to kill, what a death takes. The offer follows from the first seed and the depth, in
+  every place alike.
+- **A record for each place.** They share `user://endless.cfg`, a section each; the ruins'
+  is still `[endless]`, so a record from before is theirs.
+- A level is a RUIN, a PART or a PAGE on the display. Nobody waits at the end of a made-up
+  part or page: Gerald's lines belong to the six made by hand.
 
 ### What U4 settled
 

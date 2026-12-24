@@ -75,8 +75,8 @@ static func _catalogue() -> Array[Dictionary]:
 		{
 			"id": "endless",
 			"title": "Endless",
-			"subtitle": "A new ruin every run",
-			"scene": "res://scenes/generated_game.tscn",
+			"subtitle": "A new level every time",
+			"scene": "res://scenes/endless_select.tscn",
 			"available": true,
 		},
 		{

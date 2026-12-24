@@ -285,7 +285,7 @@ route, round it yourself.
 
 The name, one line about the chosen row, the list, and on the wall the place the row
 leads to: the strip DUEL is set to, the built worlds of the ADVENTURE side by side, The
-Last Light first, a ruin for ENDLESS. A row that is no place -- the
+Last Light first, a ruin, China and the Comic for ENDLESS. A row that is no place -- the
 wardrobe, the settings -- keeps the last one in less light, and a small gap sets those
 rows apart from the ways to play.
 

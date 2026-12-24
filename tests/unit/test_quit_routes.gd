@@ -25,6 +25,7 @@ const ROUTES := {
 	"res://scenes/campaign_game.tscn": "test_a_chapter_is_left_for_the_chapters",
 	"res://scenes/generated_game.tscn": "test_endless_is_left_from_its_pause_menu",
 	"res://scenes/chapter_select.tscn": "test_the_pages_go_back_on_sword",
+	"res://scenes/endless_select.tscn": "test_the_pages_go_back_on_sword",
 	"res://scenes/duel_select.tscn": "test_the_pages_go_back_on_sword",
 	"res://scenes/wardrobe.tscn": "test_the_pages_go_back_on_sword",
 	"res://scenes/duel_match.tscn": "test_a_duel_is_left_from_its_menu",
@@ -176,7 +177,7 @@ func test_the_pages_go_back_on_sword() -> void:
 	# Its first page: from a world's parts the way back is to the worlds.
 	Campaign.journey = Campaign.LONG_WAY
 	for path: String in ["res://scenes/chapter_select.tscn", "res://scenes/duel_select.tscn",
-			"res://scenes/wardrobe.tscn"]:
+			"res://scenes/wardrobe.tscn", "res://scenes/endless_select.tscn"]:
 		_left = 0
 		var page := (load(path) as PackedScene).instantiate()
 		page.set("store_path", _store)

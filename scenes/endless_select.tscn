@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+; Where Endless is played, reached from the title screen's ENDLESS row. The same frame
+; and touch controls as the chapter select; drawn by scripts/ui/endless_select.gd.
+
+[ext_resource type="Script" path="res://scripts/ui/endless_select.gd" id="1_places"]
+[ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="3_touch"]
+
+[node name="EndlessSelect" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_places")
+
+[node name="TouchControls" parent="." instance=ExtResource("3_touch")]

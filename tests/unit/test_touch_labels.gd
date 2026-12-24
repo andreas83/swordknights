@@ -34,6 +34,7 @@ const VISITED := {
 	"res://scenes/feel_lab.tscn": "test_the_feel_lab_is_the_game",
 	"res://scenes/menu.tscn": "test_the_title_screen_and_settings",
 	"res://scenes/chapter_select.tscn": "test_the_pages",
+	"res://scenes/endless_select.tscn": "test_the_pages",
 	"res://scenes/duel_select.tscn": "test_the_pages",
 	"res://scenes/wardrobe.tscn": "test_the_pages",
 	"res://scenes/duel_match_cpu.tscn": "test_the_duel_letters_its_menu_and_its_end",
@@ -167,6 +168,8 @@ func test_the_pages() -> void:
 		{"id": "beta", "numeral": "II", "title": "Beta", "epigraph": "", "time": "afternoon",
 			"file": "res://levels/level_01.txt", "finale": false},
 	])
+	var places := await _page("res://scenes/endless_select.tscn")
+	_says(TouchControls.of(places), "PLAY", "BACK", "where Endless is played")
 	var chapters := await _page(CHAPTERS)
 	_says(TouchControls.of(chapters), "PLAY", "BACK", "the chapter select, on an open chapter")
 	chapters.move(1)

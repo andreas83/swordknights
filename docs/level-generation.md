@@ -509,8 +509,8 @@ regression.
 
 ## Playing one
 
-**Endless** in the main menu (`scripts/core/mode_registry.gd`) runs
-`scenes/generated_game.tscn`. It does not duplicate the game scene — it
+**Endless** in the main menu (`scripts/core/mode_registry.gd`) asks where
+(`scenes/endless_select.tscn`) and runs `scenes/generated_game.tscn`. It does not duplicate the game scene — it
 instantiates `res://scenes/game.tscn` and hands the generated level over
 through `Game.level_source`, which must be set **before** `add_child()`
 because `Game._ready()` is what reads it. Endless and Adventure therefore
@@ -557,6 +557,84 @@ Some seeds worth looking at, all at length 170 and without `--full`:
 The same seed at two difficulties is the clearest way to see the dial work:
 51759241 is the same chain of ideas at 0.55 and 0.90, built out of different
 beats.
+
+## Endless in a world
+
+Endless is played in three places (`EndlessPlace`): the ruins, China and the Comic. The
+place is chosen on a page of its own (`scripts/ui/endless_select.gd`, docs/loop.md). All of
+the above is the ruins', and the ruins are untouched by the other two: seed for seed they
+are what they were (`tests/unit/test_world_generator.gd` pins their texts).
+
+A world is not the ruins in other colours. Its levels are made of beats of its own, each
+page of it (`;! sheet river`, `;! page cutout`) of others again, and its design draws them
+as it draws the levels made by hand.
+
+| File, in `scripts/levels/worlds/` | Responsibility |
+|---|---|
+| `level_scribe.gd` | what a level is written with: cells that hold words, given letters when it is done |
+| `world_grammar.gd` | composing, and the proof of one beat |
+| `china_beats.gd`, `river_beats.gd`, `bamboo_beats.gd` | China's cliffs, river and bamboo |
+| `strip_beats.gd`, `cutout_beats.gd`, `plates_beats.gd` | the Comic's strip, cut-out page and two inks |
+| `world_generator.gd` | which page comes when, retries, the proof of the whole |
+
+| Page | What it is about | Comes in deeper |
+|---|---|---|
+| cliffs | bridges that fall in threes behind him, ravines, pines | wind, pillars, the monk |
+| river | rafts, low bridges to duck, moored boats | rafts the current takes, wind, the monk |
+| bamboo | stems that let him down over a ravine, scaffolds | whoever sits in the leaves |
+| strip | gutters, panels to tip over, pens | the Inker, the Crier |
+| cutout | scissors: walls, lids and floors to cut; paper that is cut from under him | the heavy offer, the Inker, a third row |
+| plates | floors and walls of two inks that take turns; read to the left | the Double, the Crier, longer runs |
+
+A run begins with the world's three pages in that order; after that each three levels have
+every page once, shuffled by the first seed, and never one page twice in a row
+(`WorldGenerator.page_for()`). The first level is asked for 0.20 and the curve is the
+ruins'.
+
+### Proved a beat at a time
+
+The ruins' generator proves a finished level and throws it away when it fails. Here a beat
+is proved before it is laid: `alone()` puts it between two pieces of plain ground, and
+`audit()` asks the reachability proof whether it leads across, whether any state in it is a
+dead end, and whether its ring can be had. Then it asks what the proof does not know by
+itself, because a mechanism it takes for a floor has to be one:
+
+What stands over or under a beat is not in that proof. `suits()` is asked for it: on the
+cut-out page the pins of one row reach into the air of the next, and nothing that can be
+climbed is laid under them. `tools/prove_worlds.gd` surveys whole levels, and is how that was
+found: run it with many seeds after touching a beat.
+
+- **Wind** is left out of the proof, so between two blows there has to be half as much time
+  again as it takes to run across (`calm_enough()`).
+- **A raft and a stem** are floors along the whole of their way to the proof. So it is asked
+  again with the thing standing at its near end, which has to be reached and may not be
+  enough, and at its far end, which has to lead on (`carries()`).
+- **Ink** is stone to the proof, so no run of one ink is longer than `InkPlate.LONGEST`.
+- **Floor that falls** is played in every order it can fall in (`CrumbleAudit`). That takes
+  seconds, and there are six shapes of it, so a test plays them and the game does not
+  (`falling()`). A bridge has needles of rock under it for this: without them, whoever
+  turned back over a fallen one had nowhere to go.
+
+A shape is remembered once it is proved. Between two beats there is always plain ground, so
+what holds for each holds for the chain; the whole level is walked once more all the same
+(`LevelReachability.verify()`) and only then played. A torch stands on the ground between
+beats and is good for that reason, so the level lists its torches (`;! torches`) and the
+game does not prove them again at the door.
+
+```
+godot --headless --path . --script tools/prove_worlds.gd -- --seeds 200
+godot --path . res://scenes/generated_game.tscn -- --place comic --seed 11 --depth 5
+```
+
+The first generates and proves that many levels of every page and prints how long they took.
+`tests/unit/test_endless_played.gd` has a machine play some to the end.
+
+### Adding a beat
+
+Add a row to the page's `beats()` with the difficulty it comes in at, its numbers to
+`roll()`, and what it looks like to `lay()`. Everything random belongs in `roll()`: `lay()`
+is what is proved, and it is proved once for each set of numbers. If it holds something the
+proof takes on trust, say what it promises in `promises()`, and break it in a test.
 
 ## Running the tests
 

@@ -93,7 +93,8 @@ func _think() -> int:
 	if _route != null:
 		var way: int = _route.on_the_ground(him.position)
 		if way >= 0:
-			return way
+			# A key that was held through a blow is no new press: he would stand there with it.
+			return way & ~BIT_JUMP if _before & BIT_JUMP else way
 	var ahead := him.position + Vector2(7.0, 0.0)
 	# At the very lip: the widest gap takes all of the floor there is.
 	var over := _drop(him.position + Vector2(1.0, 0.0))

@@ -228,20 +228,27 @@ func _draw_paper(on: Node2D) -> void:
 			on.draw_line(Vector2(x, box.position.y - 26.0), Vector2(x + 2.0, box.end.y + 60.0),
 				pencil, 0.6)
 			on.draw_arc(Vector2(x, box.end.y + 18.0), 4.0, 0.0, TAU, 16, pencil, 0.6)
-	Lettering.write(on, "PAGE 1 OF 6", Vector2(size.x - 100.0, size.y - 10.0),
+	Lettering.write(on, number("PAGE 1 OF 6"), Vector2(size.x - 100.0, size.y - 10.0),
 		Lettering.Cut.SPEECH, 7, Palette.steel_dark)
 
 
-func _draw_ground(on: Node2D) -> void:
-	for panel: Frame in panels:
-		var closed := panel.outline.duplicate()
-		closed.append(panel.outline[0])
-		on.draw_polyline(closed, Palette.ink, LINE)
-		for point: Vector2 in panel.outline:
-			on.draw_circle(point, LINE * 0.5, Palette.ink)
+## What is printed at the foot of the page: `of_six` on one of the six, and on one made up
+## for Endless how many it is the last of.
+func number(of_six: String) -> String:
+	var no := WorldGrammar.number_of(design.level.data)
+	return "PAGE %d" % no if no > 0 else of_six
+
+
+## Printed on sheets (InkSheet): a level of this page is as long as any there is, and drawn
+## a line at a time its ground was nine hundred draw calls a frame.
+func _draw_ground(_on: Node2D) -> void:
 	var data := design.level.data
+	var sheets := InkSheet.for_columns(design, "Sheet", WorldDesign.TERRAIN_Z, data.cols)
+	for panel: Frame in panels:
+		sheets[panel.cells.position.x / InkSheet.WIDE].outline(panel.outline, Palette.ink, LINE)
 	for y: int in data.rows:
 		for x: int in data.cols:
+			var on := sheets[x / InkSheet.WIDE]
 			match data.kind_at(x, y):
 				Tiles.Kind.SOLID:
 					_draw_stone(on, data, x, y)
@@ -252,14 +259,14 @@ func _draw_ground(on: Node2D) -> void:
 	for y: int in data.rows:
 		for x: int in data.cols:
 			if data.is_solid(x, y):
-				_draw_edges(on, data, x, y)
+				_draw_edges(sheets[x / InkSheet.WIDE], data, x, y)
 
 
 ## One flat colour, the shade under it, and the hatching a lazy inker gives a floor.
-func _draw_stone(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+func _draw_stone(on: InkSheet, data: AsciiLevel, x: int, y: int) -> void:
 	var at := Vector2(x, y) * TILE
 	var tones := look_of(panel_at(at + Vector2(8.0, 8.0)))
-	on.draw_rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["ground"])
+	on.rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["ground"])
 	var depth := 0
 	while depth < 3 and data.is_solid(x, y - depth - 1):
 		depth += 1
@@ -268,56 +275,54 @@ func _draw_stone(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
 		var teeth := PackedVector2Array([at + Vector2(0.0, TILE), at + Vector2(TILE, TILE)])
 		for i: int in range(4, -1, -1):
 			teeth.append(at + Vector2(TILE * 0.25 * i, 8.0 + 4.0 * float((i + x) % 2)))
-		on.draw_colored_polygon(teeth, tones["under"])
+		on.poly(teeth, tones["under"])
 	elif depth > 1:
-		on.draw_rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["under"])
+		on.rect(Rect2(at, Vector2(TILE + 0.1, TILE + 0.1)), tones["under"])
 	if depth == 0 and (x * 7 + y) % 5 != 0:
 		var from := at + Vector2(5.0 + float((x * 5) % 6), 4.0)
-		on.draw_line(from, from + Vector2(-3.6, 6.4), Palette.ink, 0.9)
+		on.line(from, from + Vector2(-3.6, 6.4), Palette.ink, 0.9)
 
 
-func _draw_edges(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+func _draw_edges(on: InkSheet, data: AsciiLevel, x: int, y: int) -> void:
 	var at := Vector2(x, y) * TILE
 	var out := LINE * 0.5
 	if not data.is_solid(x, y - 1):
-		on.draw_line(at + Vector2(-out, 0.0), at + Vector2(TILE + out, 0.0), Palette.ink, LINE)
+		on.line(at + Vector2(-out, 0.0), at + Vector2(TILE + out, 0.0), Palette.ink, LINE)
 	if not data.is_solid(x, y + 1):
-		on.draw_line(at + Vector2(-out, TILE), at + Vector2(TILE + out, TILE), Palette.ink, LINE)
+		on.line(at + Vector2(-out, TILE), at + Vector2(TILE + out, TILE), Palette.ink, LINE)
 	if not data.is_solid(x - 1, y):
-		on.draw_line(at, at + Vector2(0.0, TILE), Palette.ink, LINE)
+		on.line(at, at + Vector2(0.0, TILE), Palette.ink, LINE)
 	if not data.is_solid(x + 1, y):
-		on.draw_line(at + Vector2(TILE, 0.0), at + Vector2(TILE, TILE), Palette.ink, LINE)
+		on.line(at + Vector2(TILE, 0.0), at + Vector2(TILE, TILE), Palette.ink, LINE)
 
 
 ## A one-way floor is the strip a caption is set on.
-func _draw_strip(on: Node2D, data: AsciiLevel, x: int, y: int) -> void:
+func _draw_strip(on: InkSheet, data: AsciiLevel, x: int, y: int) -> void:
 	var at := Vector2(x, y) * TILE
 	var from := data.kind_at(x - 1, y) != Tiles.Kind.PLATFORM
 	var to := data.kind_at(x + 1, y) != Tiles.Kind.PLATFORM
-	on.draw_rect(Rect2(at + Vector2(2.0, 3.0), Vector2(TILE, 6.0)), Palette.ink)
-	on.draw_rect(Rect2(at, Vector2(TILE + 0.1, 6.0)), Palette.light_soft)
-	on.draw_line(at + Vector2(-1.0, 0.0), at + Vector2(TILE + 1.0, 0.0), Palette.ink, LINE)
-	on.draw_line(at + Vector2(-1.0, 6.0), at + Vector2(TILE + 1.0, 6.0), Palette.ink, LINE * 0.7)
+	on.rect(Rect2(at + Vector2(2.0, 3.0), Vector2(TILE, 6.0)), Palette.ink)
+	on.rect(Rect2(at, Vector2(TILE + 0.1, 6.0)), Palette.light_soft)
+	on.line(at + Vector2(-1.0, 0.0), at + Vector2(TILE + 1.0, 0.0), Palette.ink, LINE)
+	on.line(at + Vector2(-1.0, 6.0), at + Vector2(TILE + 1.0, 6.0), Palette.ink, LINE * 0.7)
 	if from:
-		on.draw_line(at, at + Vector2(0.0, 6.0), Palette.ink, LINE)
+		on.line(at, at + Vector2(0.0, 6.0), Palette.ink, LINE)
 	if to:
-		on.draw_line(at + Vector2(TILE, 0.0), at + Vector2(TILE, 6.0), Palette.ink, LINE)
+		on.line(at + Vector2(TILE, 0.0), at + Vector2(TILE, 6.0), Palette.ink, LINE)
 	for i: int in 3:
-		on.draw_line(at + Vector2(2.5 + 5.0 * i, 3.0), at + Vector2(5.5 + 5.0 * i, 3.0),
+		on.line(at + Vector2(2.5 + 5.0 * i, 3.0), at + Vector2(5.5 + 5.0 * i, 3.0),
 			Palette.ink, 0.8)
 
 
 ## What is sharp here is what it was drawn with: pens, points up.
-func _draw_nibs(on: Node2D, x: int, y: int) -> void:
+func _draw_nibs(on: InkSheet, x: int, y: int) -> void:
 	for i: int in 2:
 		var foot := Vector2(x, y) * TILE + Vector2(4.0 + 8.0 * i, TILE)
 		var points := PackedVector2Array([foot + Vector2(-2.6, 0.0), foot + Vector2(-3.0, -5.0),
 			foot + Vector2(0.0, -15.0), foot + Vector2(3.0, -5.0), foot + Vector2(2.6, 0.0)])
-		on.draw_colored_polygon(points, Palette.steel)
-		points.append(points[0])
-		on.draw_polyline(points, Palette.ink, 1.4)
-		on.draw_line(foot + Vector2(0.0, -13.0), foot + Vector2(0.0, -6.0), Palette.ink, 0.8)
-		on.draw_circle(foot + Vector2(0.0, -5.4), 0.9, Palette.ink)
+		on.shape(points, Palette.steel, Palette.ink, 1.4)
+		on.line(foot + Vector2(0.0, -13.0), foot + Vector2(0.0, -6.0), Palette.ink, 0.8)
+		on.dab(foot + Vector2(0.0, -5.4), Vector2.ONE * 0.9, Palette.ink)
 
 
 ## Set into the ground, where nobody stands, nothing flies and no display lies over it.
