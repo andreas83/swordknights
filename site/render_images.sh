@@ -71,6 +71,22 @@ shoot city-duel res://scenes/duel_match.tscn 2.0 --demo --theme city_night
 shoot city-roofs res://scenes/game.tscn 3.5 --theme city_night \
 	--level res://levels/roofs_01.txt --hold move_right
 
+# The worlds of the second journey, from the middle of a run: the machine player of
+# tests/world_runner.gd plays each, and these are the seconds worth stopping at.
+world() {
+	local name="$1" chapter="$2" at="$3"
+	xvfb-run -a -s "-screen 0 2520x1080x24" "$GODOT" --path . --fixed-fps 60 \
+		--rendering-driver opengl3 --resolution 2520x1080 --script tools/screenshot.gd -- \
+		--journey long_way --chapter "$chapter" --drive res://tests/world_runner.gd \
+		--out "$work/$name" --shots "$at" >"$work/$name.log" 2>&1 ||
+		{ cat "$work/$name.log"; exit 1; }
+	test -s "$work/$name/00.png" || { echo "no frame for $name" >&2; exit 1; }
+	mv "$work/$name/00.png" "$work/world-$name.png"
+}
+world comic 0 36.0
+world china 1 23.0
+world moon 5 21.0
+
 mkdir -p "$OUT"
 python3 - "$work" "$OUT" <<'PY'
 import sys
@@ -107,6 +123,19 @@ for theme in ("city_night", "alcazar"):
         frame = Image.open(work / f"{name}-{theme}.png").convert("RGB")
         save(frame, f"{name}-{theme}-1920")
         save(frame.reduce(2), f"{name}-{theme}-960")
+
+for name in ("comic", "china", "moon"):
+    frame = Image.open(work / f"world-{name}.png").convert("RGB")
+    small = frame.reduce(2)
+    small.save(f"docs/worlds/in_game_{name}.png", optimize=True)
+    if name == "comic":  # down to above its caption: the page puts one of its own there
+        frame = frame.crop((0, 0, 2520, 150 * 6))
+        small = frame.reduce(2)
+    for size, image in ((2520, frame), (1260, small)):
+        if name == "china":  # a wash, not flat colour: lossless would be six times as big
+            image.save(out / f"world-{name}-{size}.webp", quality=86, method=6)
+        else:
+            save(image, f"world-{name}-{size}")
 
 half = {
     name: Image.open(work / f"{name}.png").convert("RGB").reduce(2)

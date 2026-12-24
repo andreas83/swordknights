@@ -38,6 +38,28 @@ choice is saved. Or look at one without choosing it:
 godot --path . -- --theme city_night
 ```
 
+## The second journey
+
+Behind a mirror at the end of the first journey there are other worlds, and each
+looks and plays like a different game. Three are built; which come next is in
+[`docs/journey.md`](docs/journey.md).
+
+**The Comic** — run from panel to panel, over the gaps between them.
+
+![The Comic: a fight in front of the word SPLUTCH](docs/worlds/in_game_comic.png)
+
+**China** — ink on paper, bridges that fall behind you, and a wind that carries
+whoever is in the air.
+
+![China: a swordsman at a rope bridge, in ink](docs/worlds/in_game_china.png)
+
+**The Moon** — black and white, a third of the weight, and a floor that puts
+itself together as you come near.
+
+![The Moon: two astronauts under an arch of squares](docs/worlds/in_game_moon.png)
+
+These are frames of the game itself, not paintings of it.
+
 ## Blood
 
 **Settings → Game → Blood** offers BRUTAL (the default: a kill takes something
