@@ -36,7 +36,7 @@ static func drive(for_game: Game) -> PlayerInput:
 
 static func _is_climbed(level: Level) -> bool:
 	for mark: Dictionary in level.data.entities:
-		if String(mark["kind"]) == "stem":
+		if String(mark["kind"]) in ["stem", "washed"]:
 			return true
 	return level.data.directive("checkpoints").size() > 0
 
@@ -76,6 +76,8 @@ func _think() -> int:
 		return ride
 	if _under_a_lurker(him.position):
 		return 0
+	if _route != null and _rain_comes_first(him.position):
+		return 0
 	if _route != null:
 		var way: int = _route.on_the_ground(him.position)
 		if way >= 0:
@@ -108,6 +110,8 @@ func _in_the_way() -> Foe:
 		var foe := node as Foe
 		if foe == null or foe.level != game.level or not foe.is_alive():
 			continue
+		if foe is Blot and (foe as Blot).is_puddle():
+			continue
 		var off := foe.global_position - game.player.position
 		# Somebody wounded is thrown up, and where little pulls he stays up a while.
 		var level_with := 12.0 if foe.is_on_floor() else 50.0
@@ -131,6 +135,10 @@ func _fight(foe: Foe) -> int:
 		if _before & BIT_JUMP == 0:
 			_hold = _long()
 		return toward | BIT_JUMP
+	var blot := foe as Blot
+	if blot != null and blot.form == Blot.Form.RISES:
+		return toward ^ (BIT_LEFT | BIT_RIGHT) if gap < 22.0 and not _drop(
+			him.position - Vector2(signf(off) * 14.0, 0.0)) else 0
 	var guard := foe as Patrol
 	if guard != null and guard.state == Patrol.State.WINDUP:
 		return BIT_UP | BIT_ATTACK if guard.windup_time() - guard.state_time < 0.06 else 0
@@ -182,6 +190,26 @@ func _wind_at(at: Vector2) -> bool:
 		var gust := node as Gust
 		if gust != null and gust.air == Gust.Air.BLOW and gust.area().has_point(at):
 			return true
+	return false
+
+
+## At the edge of a wet floor, with less dry time than it takes to cross.
+func _rain_comes_first(at: Vector2) -> bool:
+	var rain := Rain.over(game.level)
+	if rain == null:
+		return false
+	for node: Node in game.entities().get_children():
+		var washed := node as WashedFloor
+		if washed == null:
+			continue
+		var from := washed.cells[0].x * TILE
+		var wide := washed.cells.size() * TILE
+		if absf(washed.cells[0].y * TILE - at.y) < 40.0 and at.x < from and at.x > from - 14.0:
+			return rain.dry_left() < ceili(wide / Tuning.RUN_SPEED * 60.0) + 24
+		var cell: Vector2i = _route.next
+		if washed.cells.has(cell + Vector2i.DOWN) and not washed.cells.has(
+				Vector2i(floori(at.x / TILE), roundi(at.y / TILE))):
+			return rain.dry_left() < 50
 	return false
 
 

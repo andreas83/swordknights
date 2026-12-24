@@ -166,6 +166,7 @@ static func _parts() -> Dictionary:
 			["The River", "It does not wait", "res://levels/world_china_2.txt"],
 			["The Bamboo", "What bends will carry you", "res://levels/world_china_3.txt"],
 			["The Hanging Scroll", "Follow the brush", "res://levels/world_china_4.txt"],
+			["The Rain", "What is dry will hold", "res://levels/world_china_5.txt"],
 		],
 	}
 

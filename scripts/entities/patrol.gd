@@ -360,7 +360,8 @@ func _beat_ends(grounded: bool) -> bool:
 	var ground := ground_kind == Tiles.Kind.SOLID or ground_kind == Tiles.Kind.PLATFORM
 	# Crumbling stone is the end of a beat, not more of it: a sentinel is
 	# too heavy to trust a cracked slab (docs/campaign.md, "Crumbling stone").
-	if ground and CrumblingStone.gives_way(level, Vector2(ahead_x, global_position.y + 2.0)):
+	var ahead := Vector2(ahead_x, global_position.y + 2.0)
+	if ground and (CrumblingStone.gives_way(level, ahead) or WashedFloor.gives_way(level, ahead)):
 		ground = false
 	return wall or not ground
 

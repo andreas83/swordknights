@@ -35,6 +35,7 @@ const CAUSES: Dictionary = {
 	"inker": "THE INKER",
 	"monk": "MONKS",
 	"lurker": "LURKERS",
+	"blot": "BLOTS",
 	"astronaut": "ASTRONAUTS",
 	"eclipse": "THE KING",
 	CPU: "THE COMPUTER",

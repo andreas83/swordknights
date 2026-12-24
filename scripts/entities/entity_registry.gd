@@ -92,6 +92,10 @@ static func kinds() -> Dictionary:
 		"roller": ScrollRoller,
 		"upward": DryFloor,
 		"lurker": Lurker,
+		"rain": Rain,
+		"washed": WashedFloor,
+		"washed_wall": WashedWall,
+		"blot": Blot,
 		"astronaut": Astronaut,
 	}
 	out.merge(_for_tests)

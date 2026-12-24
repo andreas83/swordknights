@@ -1,0 +1,45 @@
+; The Rain
+;
+; The fifth part of China: over the roofs of a town, in rain that comes and goes in beats.
+; Ink that has not dried runs in it. Tile has a red lantern at its eaves, and holds.
+; docs/journey.md, "What China settled"; scripts/worlds/china/rain.gd has the beat,
+; washed_floor.gd, washed_wall.gd and blot.gd what it does, rain_sheet.gd the picture.
+;
+; Beats, left to right (columns):
+;   1. A wet line over an alley (15), a swordsman, and a longer one (34).
+;   2. A wall nobody gets over (51): this one wants the rain.
+;   3. The first of those who run (62), then two lines with a roof three wide between.
+;   4. A swordsman; a wall, a line and a wall (99, 101, 111): one wants the
+;      rain, one the dry, one the rain again.
+;   5. Up a tall house by four short lines (114), one of those who run on top of it, and
+;      down by two (123).
+;   6. A pair of them (152), and the longest line of all (160), with a wall at its end.
+;   7. One of them, one swordsman, and the way out.
+;
+;! sheet rain
+;! mark R rain channel=w dry=4.4 wet=2.6
+;! mark N washed channel=w
+;! mark M washed_wall channel=w
+;! mark X blot
+ 
+      R
+                                                                                                                                 *
+ 
+                                                                                                                                ===
+ 
+                                                                                                                              ==
+                                                                                                                            t      X
+                                                                                                                    *   NNN#############
+                                                   M                                               M           M           #############                                      M
+                                                   M                                               M           M   NNN     #############NNNN                                  M
+                                                   M                                               M           M           #############                                      M
+                                                   M          X                                    M           M      NNN  #############    NNNN                      *       M
+                                                   M    ############NNNNNNNN###NNNNNNNN            M           M           #############                                      M
+   @                         p              t      M    ############        ###         t     p    M           M  NNN      #############           t    X    X                M                X   p       D
+###############NNNNNNN############NNNNNNNNN#########################        ###        ##############NNNNNNNN###########################        ################NNNNNNNNNNNNN###NNNNNNNNNN####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################

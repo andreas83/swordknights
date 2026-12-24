@@ -97,6 +97,16 @@ func test_the_brush_comes_from_the_seal_and_holds_where_it_has_been() -> void:
 	assert_almost_eq(game.player.position.y, 8.0 * TILE, 1.0, "it holds him")
 
 
+func test_nobody_gets_up_there_without_the_seals() -> void:
+	var data := AsciiLevel.from_file(LEVEL)
+	assert_true(bool(LevelReachability.verify(data)["ok"]))
+	for post: Dictionary in data.entities:
+		if String(post["kind"]) == "seal":
+			# The stone still lies there and holds him; it is on no wire.
+			(post["params"] as Dictionary)["channel"] = "nowhere"
+	assert_false(bool(LevelReachability.verify(data)["ok"]))
+
+
 func test_what_is_not_painted_yet_holds_nobody() -> void:
 	var game := await _play(ROOM)
 	game.player.position = Vector2(20.5 * TILE, 6.0 * TILE)

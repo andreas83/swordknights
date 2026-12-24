@@ -8,7 +8,8 @@ extends GutTest
 ## it, or the mechanism would be scenery.
 
 const FIRST := "res://levels/world_china.txt"
-const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted"}
+const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
+	"rain": "washed"}
 
 
 func _parts() -> Array[AsciiLevel]:

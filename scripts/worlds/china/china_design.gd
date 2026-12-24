@@ -82,6 +82,11 @@ func foe_art(foe: Foe) -> FoeArt:
 		art = MonkArt.new()
 	elif foe is Lurker:
 		art = LurkerArt.new()
+	elif foe is Blot:
+		style.hat = FigureStyle.Hat.NONE
+		style.body = Palette.ink
+		style.body_shade = Palette.ink
+		art = BlotArt.new()
 	art.style = style
 	return art
 

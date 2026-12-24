@@ -85,6 +85,13 @@ const TABLE := {
 		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["windup_time"],
 	},
+	# Read dry. What the rain makes of him is in test_china_rain.gd.
+	"blot": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
 	"eclipse": {
 		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
 			"KICK": false, "SWEEP": false},
@@ -167,7 +174,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 66, "eleven foes, six blows")
+	assert_eq(cells, 72, "twelve foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a
