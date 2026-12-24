@@ -107,6 +107,43 @@ func test_nobody_gets_up_there_without_the_seals() -> void:
 	assert_false(bool(LevelReachability.verify(data)["ok"]))
 
 
+## A gap no jump crosses, and a line over it that only the seal has painted.
+func test_the_proof_waits_for_the_seal() -> void:
+	for wire: String in ["a", "b"]:
+		var data := AsciiLevel.new()
+		data.parse(""";! channel a latch
+;! channel b latch
+;! mark a seal channel=%s
+;! mark P painted channel=a
+; Gap
+
+
+
+ @ =aa=                 D
+#######PPPPPPPPPPPP########
+#######            ########
+""" % wire)
+		assert_eq(bool(LevelReachability.verify(data)["ok"]), wire == "a", wire)
+
+
+func test_every_line_starts_on_the_side_of_its_seal() -> void:
+	GameTheme.use(&"china")
+	var game := GAME.instantiate() as Game
+	game.level_source = AsciiLevel.from_file(LEVEL)
+	add_child_autofree(game)
+	await wait_physics_frames(3)
+	var from_right := 0
+	for node: Node in game.entities().get_children():
+		var line := node as PaintedFloor
+		if line == null:
+			continue
+		var stone := line._seal()
+		var first := absi(line._order[0].x - stone.x)
+		assert_lte(first, absi(line._order[-1].x - stone.x), "at %s" % line.cells[0])
+		from_right += int(line._order[0] != line.cells[0])
+	assert_gt(from_right, 0, "and some of them from the right")
+
+
 func test_what_is_not_painted_yet_holds_nobody() -> void:
 	var game := await _play(ROOM)
 	game.player.position = Vector2(20.5 * TILE, 6.0 * TILE)

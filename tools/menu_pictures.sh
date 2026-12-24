@@ -69,6 +69,11 @@ world() { # NAME NUMBER SECONDS
 	take "$1" "$3" --journey long_way --chapter "$2" --drive res://tests/world_runner.gd
 }
 
+part_of() { # WORLD PART SECONDS, the part counted from 1
+	wanted "$1_$2" || return 0
+	take "$1_$2" "$3" --journey "$1" --chapter "$(($2 - 1))" --drive res://tests/world_runner.gd
+}
+
 strip() { # NAME SECONDS
 	wanted "strip_$1" || return 0
 	for theme in $themes; do
@@ -92,6 +97,11 @@ chapter eclipse 5 4.0
 # Above the caption that is lettered on its ground.
 part="110 0 1177 600" world comic 0 12.0
 world china 1 5.0
+part_of china 2 6.0
+part_of china 3 12.0
+part_of china 4 30.0
+part_of china 5 14.8
+part_of china 6 36.2
 world moon 5 22.0
 # Clear of the HUD they were drawn with, and of what lies beside the fight.
 concept egypt 3_egypt.png 400 412 947 720

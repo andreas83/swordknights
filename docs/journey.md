@@ -210,6 +210,46 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
 - **No display.** Hearts lost are red marks on the prince. The camera stands far off and comes
   closer when somebody is near enough to fight.
 
+### Its six parts
+
+The first part stays as it is. Each of the others is a sheet of its own (`;! sheet river` and so
+on, `ChinaSheet.of()`), lays its paper another way, and has one thing nothing else in the game
+has. No part can be finished with that thing taken out; a test takes it out.
+
+1. **The Cliffs.** Tall paper, wind in three beats, bridges in threes.
+2. **The River** (`carrier.gd`, `raft.gd`, `river_sheet.gd`). A wide, low sheet, half of it water
+   that holds the picture upside down, and a red sun. A raft sets off when he steps on it and
+   does not wait; it carries feet and never speed, so a jump from it is the jump it always is.
+   Low awnings and the wind are both answered by keeping down. Guards ride too. A raft that is
+   missed comes back.
+3. **The Bamboo** (`bending_stem.gd`, `lurker.gd`, `bamboo_sheet.gd`). Uprights from edge to edge
+   and no horizon. A stem bends under him, slowly, and leans him over to the next one; the path
+   goes up. Somebody hangs in the leaves: they fall for twenty-seven frames before he does, and
+   then he is a guard like any other.
+4. **The Hanging Scroll** (`seal_stone.gd`, `painted_floor.gd`, `scroll_roller.gd`, `dry_floor.gd`,
+   `hanging_sheet.gd`). A narrow scroll that is climbed, with the wall it hangs on either side.
+   A seal pressed underfoot has the brush paint the next floors. **This is the rest**: two
+   guards, and nobody can fall far enough to die.
+5. **The Rain** (`rain.gd`, `washed_floor.gd`, `washed_wall.gd`, `blot.gd`, `rain_sheet.gd`). Dark
+   above, roofs below, lanterns. Rain on a beat, told for a second. Floors drawn in wet ink hold
+   while it is dry, walls of it are open while it rains. The one who runs lies flat in the rain,
+   where nobody reaches him, and gets up under whoever stands there when it stops.
+6. **The Snow** (`snow_load.gd`, `master.gd`, `snow_sheet.gd`). The sky is painted and the paper
+   left bare is the snow. Snow on a bough falls on whoever stays under it, wounds a guard, takes
+   a monk off his stand, and is a step up a wall that is a tile too high. Then the Master.
+
+- **The Master asks for the way once more**: the monk's blade, the wind with three strokes on it,
+  the ink that comes up from below, and a last stroke that is turned and not stepped away from.
+  Seven wounds in four parts. A part that is won is in his post's memory and stays won. He has
+  no bar and no name on the screen; his wounds are on him.
+- **A mechanism that takes a floor away is a floor to the proof** only if a test measures the
+  time: the longest wet line is crossed in two thirds of the dry time.
+- **One accent.** The red of a sun, a ribbon, a seal, a lantern or a sash comes from
+  `themes/china/accent.json`, and blood is still redder.
+- **What has dried is one triangle array.** Sheets are painted once into a `Daub` for every
+  thirty-two columns, as the blood is, because five hundred strokes are five hundred draw calls.
+- **Nobody talks while somebody keeps the door.** Gerald waits until it is open.
+
 ## What the Moon settled
 
 - **A realm is one line in the level** (`;! realm moon`) and four numbers: pull, jump, top

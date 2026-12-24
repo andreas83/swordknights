@@ -168,19 +168,19 @@ func _build_hall() -> void:
 
 ## Snow on top, dark under the eaves, and both ends turned up.
 func _temple_roof(on: Daub, eave: Vector2, half: float, tall: float) -> void:
-	var before := Vector2.ZERO
-	var under := Vector2.ZERO
+	var top := PackedVector2Array()
+	var low := PackedVector2Array()
 	for i: int in 25:
 		var t := i / 12.0 - 1.0
 		var slope := pow(1.0 - absf(t), 1.5) * tall + 9.0 * pow(absf(t), 7.0)
-		var top := eave + Vector2(t * half, -slope - 3.0)
-		var low := eave + Vector2(t * half * 0.98, 5.0 - 9.0 * pow(absf(t), 7.0))
-		if i > 0:
-			on.piece(before, top, low, under, Palette.shadow_deep)
-			on.piece(before + Vector2(0.0, -1.0), top + Vector2(0.0, -1.0), top.lerp(low, 0.66),
-				before.lerp(under, 0.66), Palette.paper)
-		before = top
-		under = low
+		top.append(eave + Vector2(t * half, -slope - 3.0))
+		low.append(eave + Vector2(t * half * 0.98, 5.0 - 9.0 * pow(absf(t), 7.0)))
+	for i: int in 24:
+		on.piece(top[i], top[i + 1], low[i + 1], low[i], Palette.shadow_deep)
+	var up := Vector2(0.0, -1.0)
+	for i: int in 24:
+		on.piece(top[i] + up, top[i + 1] + up, top[i + 1].lerp(low[i + 1], 0.66),
+			top[i].lerp(low[i], 0.66), Palette.paper)
 
 
 ## The one red thing there is, until somebody bleeds.

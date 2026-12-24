@@ -58,7 +58,7 @@ func _draw_wounds(master: Master) -> void:
 	for i: int in many:
 		var at := _hip.lerp(_shoulder, 0.1 + 0.8 * ChinaSheet.die(i * 2.7 + 1.0)) \
 			+ Vector2(3.6 * ChinaSheet.die(i * 5.3) - 1.8, 0.0)
-		draw_line(at + Vector2(-1.8, -1.0), at + Vector2(1.8, 1.2), Palette.blood, 1.3)
+		Severed.stump(self, at)
 
 
 ## On his heels, the sword across his knees. He has been there for some time.
