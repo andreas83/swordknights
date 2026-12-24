@@ -280,19 +280,32 @@ func test_they_are_coins_whatever_he_wants_of_blood() -> void:
 		assert_eq(Coins.noun(2), "COINS")
 
 
-## The rim, the face and the hole: three tones on the face of a coin, or it is a dot. Asked
-## of every ramp there is, since the Moon has two tones for all of them.
+## The rim, the face and the hole, looked for where a player sees them, or it is a dot.
+## Asked of every ramp there is, since the Moon has two tones for all of them.
 func test_a_coin_shows_its_hole_and_its_rim_in_every_ramp() -> void:
 	for id: StringName in [&"", &"comic", &"china", &"moon", &"city_night"] as Array[StringName]:
 		GameTheme.reset()
 		if id != &"":
 			assert_true(GameTheme.use(id), String(id))
-		var face: PackedColorArray = Coins._minted(0)["colours"]
-		var lit := Palette.light.get_luminance()
-		assert_true(face.has(Palette.light) and face.has(Palette.ink), String(id))
-		assert_gt(lit - Palette.ink.get_luminance(), 0.45, "%s: the hole reads" % id)
-		assert_ne(Coins._minted(0)["points"], Coins._minted(2)["points"], "and it turns")
+		assert_gt(Palette.light.get_luminance() - Palette.ink.get_luminance(), 0.45, String(id))
+		var middle := Vector2(0.0, -Coins.RADIUS - Coins.RIM)
+		assert_eq(_tone_at(middle + Vector2(0.4, 0.2)), Palette.ink, "%s: a hole" % id)
+		assert_eq(_tone_at(middle + Vector2(1.6, 0.0)), Palette.light, "%s: a face" % id)
+		assert_eq(_tone_at(middle + Vector2(Coins.RADIUS + 0.4, 0.0)), Palette.ink,
+			"%s: a rim" % id)
+	assert_ne(Coins._minted(0)["points"], Coins._minted(2)["points"], "and it turns")
 	GameTheme.reset()
+
+
+## What is on top there, on a coin that shows its face.
+func _tone_at(at: Vector2) -> Color:
+	var coin := Coins._minted(0)
+	var points: PackedVector2Array = coin["points"]
+	var out := Color.TRANSPARENT
+	for i: int in range(0, points.size(), 3):
+		if Geometry2D.point_is_inside_triangle(at, points[i], points[i + 1], points[i + 2]):
+			out = coin["colours"][i]
+	return out
 
 
 func test_a_broken_purse_is_an_empty_one() -> void:
