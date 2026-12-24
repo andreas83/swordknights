@@ -196,6 +196,39 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
 - **Every world is finished by the same machine player** (`tests/world_runner.gd`), which reads
   the floor and the guards and nothing else.
 
+### Six pages
+
+The Comic is a journey of its own, about as long as the Adventure. No page is another in
+other colours: each is another *kind* of printed page, with a layout, a rule that only that
+kind could have, and a use for the people on it. The level names its page with `;! page`, and
+each is a script over the first (`ComicPage.PAGES`).
+
+| | Page | Laid out as | New | Who, and what for |
+| --- | --- | --- | --- | --- |
+| 1 | Mind the Gutters | a strip, left to right | panels, gutters, words, tipping panels | guards; the Inker |
+| 2 | Cut Along the Line | a page of advertisements, read back and forth, on a cutting mat | scissors: what is inside a dotted line falls, with whoever is on it | nobody walks off a strip by himself, so the cut is a weapon |
+| 3 | Keep It Down | a house front at night, bottom to top | speech balloons lift, and burst when they hit something | the Crier, whose shout is a thing that flies and sticks |
+| 4 | To Be Inked | a pencil drawing | ink makes ground of it; the colour runs after | guards in pencil, until the ink reaches them |
+| 5 | Out of Register | a book from the other side, right to left | floors in two inks that take turns | the Double, whose cut comes twice |
+| 6 | The Last Page | one picture, no frame | the hand that drew the others | men it draws, for the words they leave |
+
+- **The fourth is the rest.** It has no pit, no point and no clock, and one can be hurt on it
+  only by a guard one has woken. It lies between the two loudest.
+- **What a mechanism says to the proof is what it is if one waits.** A floor of ink that comes
+  and goes is stone to the proof. That one can get off it in time is measured by a test: no
+  run of one ink is longer than he runs in half of what it lasts.
+- **No guard walks onto a floor that goes.** He asks the crumbling stone before every step,
+  and anything in its `FLEETING` group answers too.
+- **The hand fights with the Comic's own rule.** In its second part it is out of reach, and
+  what it cannot leave alone is a word: somebody has to die in the right place. A word is
+  still never needed by any way through a level, only by a fight that makes new ones.
+- **Won parts of that fight stay won** through a death, as the King's do, and it holds the way
+  out shut. The letters of THE END come down on nobody and are climbed from either side.
+- **A page printed once costs little.** Pages 2 to 6 draw their ground on `InkSheet`s, a
+  quarter of the first page's draw calls.
+- **The machine player reads arrows.** The pages that are not read to the right say so
+  (`;! arrow`), and `tests/comic_runner.gd` goes where they point.
+
 ## What China settled
 
 - **The wind has three beats**: still, a warning, and a blow. The grass lies down a second

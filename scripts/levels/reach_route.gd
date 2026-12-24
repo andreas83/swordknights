@@ -26,6 +26,27 @@ extends RefCounted
 ## along a ledge is one move however long.
 
 
+## The torches a level lists itself, `;! torches 33,6 37,13 ...`, in the order they are met,
+## or none. A page of many wires read to and fro takes this proof seconds on a phone, every
+## time it is opened, to say what is as true today as when it was written; so it is
+## said in the level and proved by its test (tests/unit/test_comic_pages.gd) instead.
+static func listed(level: AsciiLevel) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for word: String in level.directive("torches").get("args", PackedStringArray()):
+		var at := word.split(",")
+		out.append(Vector2i(int(at[0]), int(at[-1])))
+	return out
+
+
+## What remaining() is to a level that lists its torches: how many are still to come.
+static func remaining_listed(level: AsciiLevel) -> Dictionary:
+	var torches := listed(level)
+	var out := {level.spawn_point: torches.size() + 1}
+	for i: int in torches.size():
+		out[torches[i]] = torches.size() - i
+	return out
+
+
 ## cell -> the tiles from standing there to the door along the shortest
 ## route, for every cell the flood from the spawn stands in that leads to the
 ## door at all. Empty for a level with no door, or one too big for the proof's

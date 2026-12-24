@@ -96,6 +96,11 @@ chapter eclipse 5 4.0
 
 # Above the caption that is lettered on its ground.
 part="110 0 1177 600" world comic 0 12.0
+part_of comic 2 2.0
+part_of comic 3 2.0
+part_of comic 4 4.0
+part_of comic 5 24.5
+part_of comic 6 27.5
 world china 1 5.0
 part_of china 2 6.0
 part_of china 3 12.0

@@ -1,0 +1,57 @@
+; The Last Page
+;
+; The sixth and last, one picture without a frame. scripts/worlds/comic/last_page.gd draws it.
+;
+; New: the man who drew the others (PenHand), from outside the page. First, once more, what
+; he has tried so far: two inks, a pencil and a bottle, somebody loud, somebody with a
+; hammer. Then down onto his page, where there is a torch at the edge and no way back up.
+;   PEN      the hand stabs and rules, and is cut while the nib sticks.
+;   PENCIL   he draws men. Each leaves a word, and he comes to rub it out.
+;   INK      the page is black, and what is spilled runs along the floor.
+;   THE END  he writes it. It can be stood on, and the full stop is not down yet.
+; The way out is held shut until the pen is broken.
+;
+;! page last
+;! torches 27,11 58,11
+;! channel a latch
+;! mark a plate_ink ink=c
+;! mark u plate_ink ink=m
+;! mark C inkwell channel=a
+;! mark e pencil channel=a from=32,12
+;! mark q sketch
+;! mark X double
+;! mark G crier
+;! mark P inker
+;! mark k pen_hand
+;! mark J letter text=E turn=0
+;! mark M letter text=N turn=1
+;! mark N letter text=D turn=2
+;! mark R letter text=T turn=3
+;! mark U letter text=H turn=4
+;! mark W letter text=E turn=5
+;! note at=3,13 PREVIOUSLY...
+;! note at=25,13 HE HAD AN IDEA.
+;! note at=42,13 HE HAD BETTER ONES.
+;! note at=53,13 MIND THE STEP.
+.
+.
+.
+.
+.
+.
+.
+                                                  *
+                                                  ==
+                   *
+                  ===                          ==
+   @      X                t  C     q         G      P    t
+##############aaaaauuuuu########eeeeeeee#####################
+##############          ########        #####################            RRUUWW
+##############          ########        #####################            RRUUWW
+##############          ########        #####################         JJJJMMMMNNNN
+##############          ########        #####################         JJJJMMMMNNNN
+##############          ########        ##################### *   k   JJJJMMMMNNNN       D
+##############          ########        ####################################################
+##############          ########        ####################################################
+##############          ########        ####################################################
+##############          ########        ####################################################

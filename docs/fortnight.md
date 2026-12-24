@@ -890,3 +890,13 @@ and shown as pictures, looked up by the game's own poses; 5.8 MB in the app
 **Checked.** Ten tests of its own, each seen to fail; the machine player finishes it in 42 s.
 
 **Not verified.** Speed and memory on a phone, the sound, and play by hand.
+
+## The Comic in six pages (2026-12-24)
+
+**Built.** A strip, a page to cut up, a house front, a pencil drawing, a misprint, and one
+picture with the man who drew them. Each has a rule of its own; the last is a fight in four
+parts.
+
+**Checked.** The machine player clears every page without a death, 40 to 82 seconds each.
+
+**Not verified.** A phone, touch, how hard the last fight is for a person, and the sound.

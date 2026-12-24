@@ -15,6 +15,8 @@ const STAR_TIME := 1.7
 ## How long the page holds its breath over a kill, in frames.
 const FREEZE := 6
 const BALLOON_TIME := 1.6
+## How long a shout stands where it stuck.
+const SHOUT_STAYS := 7.0
 ## What the last thing sounded like that somebody heard.
 const WORDS := {
 	KillWays.Way.CUT: "SPLUTCH", KillWays.Way.AIR: "SHWIPP", KillWays.Way.PLUNGE: "KRONCH",
@@ -48,7 +50,7 @@ var _explained := false
 
 
 func set_the_stage() -> void:
-	page = ComicPage.new()
+	page = ComicPage.for_level(level.data)
 	page.name = "Page"
 	add_child(page)
 	page.setup(self)
@@ -66,6 +68,20 @@ func furnish() -> void:
 	game.ways.fury_changed.connect(_on_fury)
 	if mirror != null:
 		mirror.line = 2.2
+		_turn_the_mirror()
+
+
+## Where the last row is read to the left, he comes from the other side: Gerald waits
+## there, and rolls the other way.
+func _turn_the_mirror() -> void:
+	var door := mirror.get_parent() as Node2D
+	if gerald is ComicGerald and page.order.way_at(level.cell_of(door.global_position
+			- Vector2(0.0, 4.0))).x < 0:
+		(gerald as ComicGerald).wait_on_the_right()
+
+
+func wait_at_the_mirror() -> WorldGerald:
+	return ComicGerald.new()
 
 
 ## --- people -------------------------------------------------------------------
@@ -111,6 +127,16 @@ func foe_art(foe: Foe) -> FoeArt:
 		style.hat_tone = Palette.paper
 		style.casing = 1.3
 		art = InkerArt.new()
+	elif foe is Crier:
+		style.body = Palette.light_warm
+		style.body_shade = Palette.light_warm.darkened(0.35)
+		style.hat = FigureStyle.Hat.NONE
+		art = CrierArt.new()
+	elif foe is Double:
+		art = DoubleArt.new()
+	elif foe is Sketch:
+		art = SketchArt.new()
+	page.dress(foe, style)
 	art.style = style
 	return art
 
@@ -118,6 +144,17 @@ func foe_art(foe: Foe) -> FoeArt:
 func dress_prop(node: Node) -> void:
 	if node is Relic or node is Torch:
 		ink_round(node as CanvasItem)
+	page.meet_prop(node)
+	var shout := node as ShoutedWord
+	if shout != null:
+		shout.stuck.connect(_on_stuck)
+
+
+## A shout has met a wall: it is a word on the page, for a while.
+func _on_stuck(text: String, at: Vector2) -> void:
+	var word := ComicWord.write(self, text, at + Vector2(0.0, Crier.MOUTH))
+	if word != null:
+		word.fade_after(SHOUT_STAYS)
 
 
 ## One line round something the city draws.
@@ -143,6 +180,9 @@ func on_kill(foe: Foe, way: KillWays.Way, _coins: int) -> void:
 	star_left = STAR_TIME if combo > 1 else 0.0
 	page.shout(foe.bounds().get_center())
 	game.hold(FREEZE)
+	if foe is PenHand:
+		# Two words are standing there already, and they are the last.
+		return
 	var word := ComicWord.write(self, String(WORDS[way]), foe.global_position)
 	if word != null:
 		words.append(word)
@@ -151,9 +191,11 @@ func on_kill(foe: Foe, way: KillWays.Way, _coins: int) -> void:
 
 func on_restart() -> void:
 	super()
-	for word: ComicWord in words:
-		word.erase()
+	for node: Node in get_children():
+		if node is ComicWord:
+			(node as ComicWord).erase()
 	words.clear()
+	page.start_over()
 	combo = 0
 	star_left = 0.0
 	_since_kill = INF
@@ -206,8 +248,9 @@ func _notice() -> void:
 		if absf(off.x) > 110.0 or absf(off.x) < 40.0 or absf(off.y) > 40.0:
 			continue
 		_spoke[foe.post] = true
+		var lines := page.on_sight() if not page.on_sight().is_empty() else ON_SIGHT
 		_balloons.append({"foe": foe, "left": BALLOON_TIME,
-			"words": ON_SIGHT[(_spoke.size() - 1) % ON_SIGHT.size()]})
+			"words": lines[(_spoke.size() - 1) % lines.size()]})
 		return
 
 

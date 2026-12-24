@@ -1,0 +1,125 @@
+; Keep It Down
+;
+; The third page: one picture, a house at night in the rain, read from the street up.
+; scripts/worlds/comic/tower_page.gd draws it.
+;
+; New: what somebody says out of a window hangs there, and is lighter than air
+; (SpeechBalloon). Step on it and it carries him up while it lasts; then it bursts, and
+; they say it again. And the Crier, who has been told to keep the noise up: his word flies
+; down a corridor at the height of a head and sticks to the wall behind, where it is a step.
+;   Street. One guard, one balloon.
+;   1. Railings, and three voices over them, each going up under his feet.
+;   2. The Crier, down a corridor with a wall to hide behind. His own word is the step to
+;      what hangs over it.
+;   3. The Inker on the landing; a whisper in an alcove, for a relic.
+;   4. Railings, voices, and a Crier at the end of them: up is out of his line.
+;   5. A hall two storeys high, by two balloons.
+;   6. A guard, and a Crier behind him.
+;   Roof. The Inker, and the mirror.
+; There is no pit in the house: whoever misses falls one floor.
+;
+;! page tower
+;! torches 5,51 22,37 22,23 17,16
+;! mark P inker
+;! mark C crier
+;! panel x=0-29 y=0-61 look=noir
+;! mark a balloon says=UP_HERE!
+;! mark e balloon says=BLAH
+;! mark k balloon says=BLAH
+;! mark l balloon says=BLAH!
+;! mark m balloon says=SHUT_UP!
+;! mark u balloon says=QUIET!
+;! mark y balloon says=PSST
+;! mark + balloon says=TAXI!
+;! mark - balloon says=AND_SO
+;! mark / balloon says=I_SAID
+;! mark < balloon says=TO_HER
+;! mark ) balloon says=GO_AWAY
+;! mark ? balloon says=WHO,_ME?
+;! mark $ balloon says=YES,_YOU
+;! mark ( balloon says=ENCORE!
+;! arrow x=22-24 y=52-58 way=up at=20,54
+;! arrow x=2-4 y=45-51 way=up at=6,47
+;! arrow x=25-27 y=38-44 way=up
+;! arrow x=2-4 y=31-37 way=up at=6,33
+;! arrow x=25-27 y=24-30 way=up
+;! arrow x=2-4 y=20-23 way=up
+;! arrow x=7-9 y=17-20 way=up at=5,14
+;! arrow x=25-27 y=10-16 way=up at=23,12
+;! arrow x=2-27 y=53-58 way=right at=9,54
+;! arrow x=2-27 y=46-51 way=left
+;! arrow x=2-27 y=39-44 way=right
+;! arrow x=2-27 y=32-37 way=left
+;! arrow x=2-27 y=25-30 way=right
+;! arrow x=2-27 y=20-23 way=left
+;! arrow x=2-27 y=11-19 way=right
+;! arrow x=2-27 y=0-9 way=left
+;! note at=3,60 IT WAS RAINING. IT WAS CHEAPER TO DRAW.
+;! note at=8,46 THE WALLS WERE THIN.
+;! note at=5,39 THIRD FLOOR. COMPLAINTS.
+;! note at=20,32 NOBODY SLEPT.
+;! note at=9,25 EVERYBODY HAD A POINT.
+;! note at=14,18 THE GOOD ROOMS WERE UPSTAIRS.
+;! note at=17,5 AND THEN, FOR ONCE, QUIET.
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##                          ##
+##    D         P           ##
+#########################(((##
+##                       (((##
+##                       (((##
+##                       (((##
+##                       (((##
+##                       (((##
+##            p  t    C  (((##
+##     $$$  ##################
+##     $$$                  ##
+##     $$$                  ##
+##???  $$$   *              ##
+##???       ===             ##
+##???                       ##
+##???           p     t     ##
+#########################)))##
+##                       )))##
+##      ---  ///  <<<    )))##
+##      ---  ///  <<<    )))##
+##      ---  ///  <<<    )))##
+##      ---  ///  <<<    )))##
+##     #^^^^^^^^^^^^^^# C)))##
+##+++#########################
+##+++      *                ##
+##+++     yyy               ##
+##+++     yyy               ##
+##+++     yyy               ##
+##+++     yyy               ##
+##+++ p   yyy    P    t     ##
+#########################uuu##
+##                       uuu##
+##                *      uuu##
+##               ===     uuu##
+##          ##           uuu##
+##          ##           uuu##
+##      p   ##         C uuu##
+##mmm#########################
+##mmm                       ##
+##mmm  lll  kkk  eee        ##
+##mmm  lll  kkk  eee        ##
+##mmm  lll  kkk  eee        ##
+##mmm  lll  kkk  eee        ##
+##mmmt #^^^^^^^^^^^^#       ##
+######################aaa#####
+##                    aaa   ##
+##                    aaa   ##
+##                    aaa   ##
+##                    aaa   ##
+##                    aaa   ##
+##  @         p       aaa   ##
+##############################
+##############################
+##############################

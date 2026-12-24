@@ -6,7 +6,8 @@ extends GutTest
 ## somebody who reads the floor and the guards gets through it, dying on the way no more
 ## than a careless player may; the city's own drawing is hidden and its tiles still hold;
 ## a world is not on the player's list of themes; and it comes off again behind the last
-## door, so the chapter select is the player's own.
+## door, so the chapter select is the player's own. A world of several parts owes it for
+## every one of them (Campaign.parts_of()).
 ##
 ## What a world does that no other does is in a test of its own name.
 
@@ -38,9 +39,11 @@ func _built() -> Array[Dictionary]:
 	for index: int in Campaign.count():
 		if Campaign.is_built(index):
 			out.append(Campaign.entry(index))
+			var opens := Campaign.opens(index)
+			if opens != &"":
+				# The first is what the world's own entry is.
+				out.append_array(Campaign.entries_of(opens).slice(1))
 	assert_gt(out.size(), 0, "a world is built")
-	# And every part of a world that has several; the first of them is the world's own.
-	out.append_array(Campaign.entries_of(&"china").slice(1))
 	return out
 
 
@@ -113,9 +116,9 @@ func test_somebody_who_can_play_gets_through_every_world() -> void:
 
 
 func test_a_world_comes_off_when_its_chapter_is_left() -> void:
-	for index: int in Campaign.count():
-		if not Campaign.is_built(index):
-			continue
+	for at: Array in _places():
+		Campaign.journey = at[0]
+		var index: int = at[1]
 		Campaign.selected = index
 		var left := [0]
 		var campaign := CAMPAIGN.instantiate() as CampaignGame
@@ -126,3 +129,19 @@ func test_a_world_comes_off_when_its_chapter_is_left() -> void:
 		assert_eq(GameTheme.current, StringName(Campaign.entry(index)["design"]))
 		campaign.free()
 		assert_true(GameTheme.is_reference(), "the player's own theme is back")
+
+
+## [journey, index] of everything that can be entered.
+func _places() -> Array[Array]:
+	var out: Array[Array] = []
+	for index: int in Campaign.count():
+		if not Campaign.is_built(index):
+			continue
+		var opens := Campaign.opens(index)
+		if opens == &"":
+			out.append([Campaign.LONG_WAY, index])
+			continue
+		for part: int in Campaign.entries_of(opens).size():
+			out.append([opens, part])
+	assert_gt(out.size(), 0, "there is somewhere to go")
+	return out

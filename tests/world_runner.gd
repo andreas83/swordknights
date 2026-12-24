@@ -27,8 +27,12 @@ var _last := Vector2.ZERO
 var _route: RefCounted
 
 
+## A page of the Comic that is not the first gets the player who can read those.
 static func drive(for_game: Game) -> PlayerInput:
-	var made: PlayerInput = (load("res://tests/world_runner.gd") as GDScript).new()
+	var comic := for_game.world as ComicDesign
+	var turns := comic != null and not for_game.level.data.directive("page").is_empty()
+	var made: PlayerInput = (load("res://tests/comic_runner.gd" if turns
+		else "res://tests/world_runner.gd") as GDScript).new()
 	made.set(&"game", for_game)
 	made.set(&"_route", ROUTE.new(for_game) if _is_climbed(for_game.level) else null)
 	return made

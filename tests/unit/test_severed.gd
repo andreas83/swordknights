@@ -112,8 +112,8 @@ func test_every_foe_there_is_loses_something() -> void:
 		var art := (dead[0] as Foe).get_node_or_null("Art") as FoeArt
 		assert_not_null(art, "%s is drawn by a FoeArt" % kind)
 		var pieces := (dead[1] as Bloodshed).remains().pieces()
-		if kind == "goose":
-			assert_eq(pieces.size(), 0, "a goose keeps all of itself")
+		if kind in ["goose", "pen_hand"]:
+			assert_eq(pieces.size(), 0, "%s keeps all of itself" % kind)
 			continue
 		assert_eq(pieces.size(), 1, "%s: one piece" % kind)
 		if art != null and pieces.size() == 1:

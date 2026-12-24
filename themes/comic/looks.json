@@ -4,5 +4,17 @@
   "night": {"top": "3b1269", "dot": "6b2aa0", "far": "7a3bb0", "near": "250e44", "pane": "1fe0e0", "disc": "fff39a", "ground": "13d6c6", "under": "0c8f94", "line": "ffee66"},
   "candy": {"top": "ff5c93", "dot": "cc1a5e", "far": "ff9dbd", "near": "9a1452", "pane": "ffe45c", "disc": "ffe9b0", "ground": "ffc42e", "under": "d9791f", "line": "fffdf4"},
   "lime": {"top": "c8e63c", "dot": "7fc22e", "far": "5fae3a", "near": "1f6b45", "pane": "fff39a", "disc": "fffdf4", "ground": "ff9a3c", "under": "c9591f", "line": "14121f"},
-  "alarm": {"top": "ff8a2b", "dot": "e0442a", "far": "b32a3f", "near": "3b1040", "pane": "ffee66", "disc": "ffe45c", "ground": "fffdf4", "under": "ffc42e", "line": "ffee66"}
+  "alarm": {"top": "ff8a2b", "dot": "e0442a", "far": "b32a3f", "near": "3b1040", "pane": "ffee66", "disc": "ffe45c", "ground": "fffdf4", "under": "ffc42e", "line": "ffee66"},
+  "ad_red": {"top": "fbeccb", "dot": "e6b98f", "far": "f2907a", "near": "c8323c", "pane": "fbeccb", "disc": "fffdf4", "ground": "f7e6c2", "under": "d9bd8c", "line": "ec2a3f"},
+  "ad_teal": {"top": "f4e8c8", "dot": "a9bd9c", "far": "7fc4bd", "near": "1c7f86", "pane": "f4e8c8", "disc": "fffdf4", "ground": "f7e6c2", "under": "d9bd8c", "line": "1c7f86"},
+  "ad_plain": {"top": "f7e6c2", "dot": "dcc394", "far": "ecd7a8", "near": "8a6a44", "pane": "f7e6c2", "disc": "fffdf4", "ground": "f7e6c2", "under": "d9bd8c", "line": "14121f"},
+  "mat": {"mat": "145c4f", "grid": "2a8570", "bold": "6bbd94"},
+  "noir": {"night": "0d0b1c", "wall": "343a70", "brick": "272b58", "pane": "ffd83f", "pale": "f4f1ff", "far": "3d3b78"},
+  "pencil": {"paper": "fcfbf6", "line": "9fc3e6", "note": "5f8fc4", "sky_high": "8fd0ee", "sky_low": "ffe2b0", "sun": "ffb43c", "hill_far": "b7d8c8", "hill_mid": "7fc08a", "hill_near": "4f9f64", "grass": "5fbf5a", "earth": "d99a5b", "deep": "a9683d", "wood": "b5793f", "leaf": "3f8f55", "roof": "e2574c"},
+  "rainbow": {"a": "ee4540", "b": "ff9a3c", "c": "ffd83f", "d": "5fc45a", "e": "3f9ee0", "f": "8a5fd0"},
+  "plates": {"paper": "f6f4ee", "ink": "16131f", "grey": "b9b6bd", "cyan": "19b8e6", "magenta": "f0308f"},
+  "last_pen": {"base": "ffd23a", "ray": "ffb92a", "dot": "f78f1f", "him": "d8641c", "line": "3a1430"},
+  "last_pencil": {"base": "9fe0ee", "ray": "82d0e4", "dot": "4fb0d2", "him": "2c84b4", "line": "0e2c4a"},
+  "last_ink": {"base": "14101f", "ray": "1e182e", "dot": "2c2442", "him": "3a2f58", "line": "f4f1ff"},
+  "last_end": {"base": "fdf8ea", "ray": "f8eed2", "dot": "ecd9a8", "him": "dcc290", "line": "5a4630"}
 }

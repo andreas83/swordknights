@@ -166,7 +166,11 @@ func _ready() -> void:
 
 	Realm.enter(Realm.of(data))
 	level.build(data)
-	_checkpoint_cells = checkpoint_cells(data)
+	_checkpoint_cells = ReachRoute.listed(data)
+	if _checkpoint_cells.is_empty():
+		_checkpoint_cells = checkpoint_cells(data)
+	else:
+		_route = ReachRoute.remaining_listed(data)
 	var order: PackedStringArray = data.directive("checkpoints").get("args", PackedStringArray())
 	if order.size() == 1 and order[0] == "route":
 		_route = ReachRoute.remaining(data)

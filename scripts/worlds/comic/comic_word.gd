@@ -8,10 +8,15 @@ extends Node2D
 ## makes a kill worth placing. The word stays where it is for as long as the dead
 ## stay dead: through a respawn, until the level starts over.
 ##
+## A shout that stuck to a wall (Crier) is one too, but nobody died of it: it fades, and
+## shakes for the length of a warning first.
+##
 ## The proof does not know of it (docs/level-generation.md): no way through a level
 ## may need a word, because a word is wherever he happened to fall. What is up there
 ## may be a relic, and the level's own test says how high.
 
+## Every one that is on the page.
+const WORDS := &"comic_words"
 const TALL := 2
 const TILE := 16.0
 const POP := 0.16
@@ -20,9 +25,16 @@ const DROP := 5
 
 var word := ""
 var cells: Array[Vector2i] = []
+## How much of it somebody has rubbed out, 0 to 1 (PenHand).
+var rubbed := 0.0:
+	set(value):
+		rubbed = value
+		modulate.a = 1.0 - 0.75 * value
 
 var _level: Level
 var _age := 0.0
+## Seconds it has left, or INF.
+var _left := INF
 
 
 ## Puts `text` where a body stood at `feet`. Null when there is no floor for it, or
@@ -72,6 +84,7 @@ static func _room(level: Level, column: int, top: int, wide: int) -> int:
 
 func _ready() -> void:
 	z_index = -1
+	add_to_group(WORDS)
 	var body := StaticBody2D.new()
 	body.collision_layer = Tiles.MASK_ONE_WAY
 	body.collision_mask = 0
@@ -98,7 +111,31 @@ func erase() -> void:
 	queue_free()
 
 
+## The middle of what one stands on.
+func middle() -> Vector2:
+	return position + Vector2(cells.size() * TILE * 0.5, 0.0)
+
+
+func fade_after(seconds: float) -> void:
+	_left = seconds
+
+
+## Shaking: on its way out.
+func is_going() -> bool:
+	return _left <= Patrol.WINDUP_TIME * Assist.warning_scale()
+
+
+func _physics_process(delta: float) -> void:
+	if (get_parent() as WorldDesign).game.phase == Game.Phase.PAUSED:
+		return
+	_left -= delta
+	if _left <= 0.0:
+		erase()
+
+
 func _process(delta: float) -> void:
+	if is_going():
+		queue_redraw()
 	if _age < POP:
 		_age += delta
 		queue_redraw()
@@ -116,6 +153,7 @@ func _draw() -> void:
 	var caps := SIZE * 0.72
 	var fit := Vector2(room.x / natural, room.y / caps)
 	var pop := 1.0 + 0.35 * sin(clampf(_age / POP, 0.0, 1.0) * PI)
+	var shake := Vector2(sin(_left * 70.0) * 1.4, 0.0) if is_going() else Vector2.ZERO
 	var sharp := Lettering.pixels(self) * maxf(fit.x, fit.y)
 	for layer: int in 4:
 		var pen := 0.0
@@ -126,7 +164,7 @@ func _draw() -> void:
 			pen += wide
 			for step: int in (4 if layer < 2 else 1):
 				var off := SIDE * (float(step) / 3.0) if layer < 2 else Vector2.ZERO
-				draw_set_transform(at + off, tilt, fit * pop)
+				draw_set_transform(at + off + shake, tilt, fit * pop)
 				var from := Vector2(-wide * 0.5, 0.0)
 				match layer:
 					0:

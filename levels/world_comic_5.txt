@@ -1,0 +1,51 @@
+; Out of Register
+;
+; The fifth page, read from right to left. scripts/worlds/comic/plates_page.gd draws it.
+;
+; New: the press has slipped, and what is printed in one ink is there while that ink is
+; (InkPlate). Cyan and magenta take turns on one beat, and overlap; a floor shakes before it
+; goes. And the Double, whose two inks have come apart, so that his cut comes twice.
+; From the right:
+;   1. One cyan floor. A cyan and a magenta one, side by side.
+;   2. The Double, on ground that stays.
+;   3. Two doors on the beat, and a guard between them.
+;   4. Steps, by turns, up to a Crier who is looking down them.
+;   5. A cave that is read backwards, for a relic; the second Double.
+;   6. Three floors in a row, and a Crier at the end of them.
+;
+;! page plates
+;! torches 78,14 43,8 35,14
+;! mark a plate_ink ink=c
+;! mark u plate_ink ink=m
+;! mark m plate_ink ink=m as=wall
+;! mark e plate_ink ink=c as=wall
+;! mark X double
+;! mark G crier
+;! arrow x=0-115 y=0-19 way=left at=107,8
+;! panel x=99-115 y=2-17 look=ad_plain YES. FROM THIS SIDE.
+;! panel x=80-98 y=2-17 look=ad_plain NOW IN TWO COLOURS!
+;! panel x=58-79 y=2-17 look=ad_plain SOMETIMES AT ONCE.
+;! panel x=46-57 y=2-17 look=ad_plain
+;! panel x=26-45 y=2-17 look=ad_plain SOME PAGES HAVE ONE DRAWING TOO MANY.
+;! panel x=12-25 y=2-17 look=ad_plain
+;! panel x=0-11 y=2-17 look=ad_plain THE BEGINNING.
+                                                           ###   ###
+                                                           ###   ###
+                                                           ###   ###
+                                                           ###   ###
+                                                           ###   ###
+                                                           ###   ###
+                                                           ###   ###
+                                               *           ###   ###
+                                       G   t   ==          ###   ###
+                                      ########             ###   ###
+                                      ########aaaa          e     m
+                                                            e     m
+                  *                               uuuu      e     m
+                  ==                                        e     m
+   D     G                     X   t       *          aaaa  e p   m     X     t              p                 @
+############uuuuaaaaauuuuu####################            ######################uuuuuaaaaa#########aaaaa############
+############              ####################            ######################          #########     ############
+############              ####################            ######################          #########     ############
+############              ####################            ######################          #########     ############
+############              ####################            ######################          #########     ############

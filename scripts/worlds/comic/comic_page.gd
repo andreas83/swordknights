@@ -13,9 +13,23 @@ extends Node2D
 ##
 ## One line round everything, `LINE` wide, and one flat shade, no third
 ## (docs/art-direction.md, "The Comic, 2006").
+##
+## This is the first of six pages. The others are made otherwise -- a sheet to be cut up,
+## a tower, a pencil drawing -- and each is a script of its own over this one, which the
+## level asks for with `;! page cutout` (PAGES). What a page does not say, it takes from
+## here.
 
 const LOOKS := "res://themes/comic/looks.json"
 const SHADER := preload("res://themes/comic/panel.gdshader")
+## The pages there are, by the word after `;! page`.
+const PAGES := {
+	"strip": "res://scripts/worlds/comic/comic_page.gd",
+	"cutout": "res://scripts/worlds/comic/cutout_page.gd",
+	"tower": "res://scripts/worlds/comic/tower_page.gd",
+	"pencil": "res://scripts/worlds/comic/pencil_page.gd",
+	"plates": "res://scripts/worlds/comic/plates_page.gd",
+	"last": "res://scripts/worlds/comic/last_page.gd",
+}
 const TILE := 16.0
 const LINE := 2.4
 const BURST_TIME := 0.55
@@ -26,19 +40,31 @@ class Frame:
 	var cells := Rect2i()
 	var look := "dawn"
 	var caption := ""
+	## Printed large in it, and what of: for a page that does that.
+	var head := ""
+	var picture := ""
 	var outline := PackedVector2Array()
 	var sky: Node2D
 	var material: ShaderMaterial
 	var burst := 0.0
 
 var design: WorldDesign
+## Which way the page is read, where it is not to the right.
+var order: ReadingOrder
 var panels: Array[Frame] = []
 var _looks: Dictionary = {}
 var _seconds := 0.0
 
 
+static func for_level(data: AsciiLevel) -> ComicPage:
+	var args: PackedStringArray = data.directive("page").get("args", PackedStringArray())
+	var called := args[0] if args.size() == 1 else "strip"
+	return (load(String(PAGES.get(called, PAGES["strip"]))) as GDScript).new() as ComicPage
+
+
 func setup(for_design: WorldDesign) -> void:
 	design = for_design
+	order = ReadingOrder.of(design.level.data)
 	_looks = Worlds.tones(LOOKS)
 	for directive: Dictionary in design.level.data.directives:
 		if String(directive["name"]) == "panel":
@@ -51,17 +77,60 @@ func setup(for_design: WorldDesign) -> void:
 	design.painter("Captions", WorldDesign.TERRAIN_Z + 1, _draw_captions)
 
 
+## Something the level has put down that this page may want to dress, or to hear from:
+## a piece of the page that comes down, a balloon that bursts.
+func meet_prop(node: Node) -> void:
+	if node.has_signal(&"took"):
+		node.connect(&"took", _on_took)
+
+
+## The level starts over: the page is as it was printed.
+func start_over() -> void:
+	pass
+
+
+## Whoever stood on it, or under it. All his hearts, whatever he is.
+func _on_took(foe: Foe, way: KillWays.Way) -> void:
+	for _heart: int in 8:
+		if foe.is_alive():
+			design.game.ways.strike_as(way, foe, foe.global_position.x + 4.0)
+
+
+## Somebody on this page, in the clothes it is printed in.
+func dress(_foe: Foe, _style: FigureStyle) -> void:
+	pass
+
+
+## What a guard says here the first time he sees him, or nothing for what they all say.
+func on_sight() -> Array[String]:
+	return []
+
+
+## How far the upper corners of panel `i` lean.
+func _lean(i: int) -> float:
+	return LEAN * (1.0 if i % 2 == 0 else -1.0)
+
+
+## What is printed in a panel of this page.
+func _shader() -> Shader:
+	return SHADER
+
+
+## A panel's rectangle in world units.
+static func box_of(panel: Frame) -> Rect2:
+	return Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
+
+
 func _add(directive: Dictionary) -> void:
 	var params: Dictionary = directive["params"]
-	var x := String(params.get("x", "0-0")).split("-")
-	var y := String(params.get("y", "0-0")).split("-")
 	var panel := Frame.new()
-	panel.cells = Rect2i(int(x[0]), int(y[0]), int(x[-1]) - int(x[0]) + 1, int(y[-1]) - int(y[0]) + 1)
+	panel.cells = ReadingOrder.span(params)
+	panel.head = String(params.get("head", "")).replace("_", " ")
+	panel.picture = String(params.get("art", ""))
 	panel.look = String(params.get("look", "dawn"))
 	panel.caption = " ".join(directive["args"] as PackedStringArray)
-	var box := Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
-	var i := panels.size()
-	var lean := LEAN * (1.0 if i % 2 == 0 else -1.0)
+	var box := box_of(panel)
+	var lean := _lean(panels.size())
 	panel.outline = PackedVector2Array([
 		box.position + Vector2(1.0 + maxf(lean, 0.0) * 0.4, 3.0 - lean * 0.5),
 		Vector2(box.end.x - 1.0 + minf(lean, 0.0) * 0.4, box.position.y + 3.0 + lean * 0.5),
@@ -73,7 +142,7 @@ func _add(directive: Dictionary) -> void:
 func _make_sky(panel: Frame) -> void:
 	var tones := look_of(panel)
 	panel.material = ShaderMaterial.new()
-	panel.material.shader = SHADER
+	panel.material.shader = _shader()
 	for key: Array in [["top", "top"], ["dot_tone", "dot"], ["far", "far"], ["near", "near"],
 			["pane", "pane"], ["disc", "disc"], ["line_tone", "line"]]:
 		panel.material.set_shader_parameter(String(key[0]), tones[key[1]])
@@ -159,7 +228,7 @@ func _draw_paper(on: Node2D) -> void:
 			on.draw_line(Vector2(x, box.position.y - 26.0), Vector2(x + 2.0, box.end.y + 60.0),
 				pencil, 0.6)
 			on.draw_arc(Vector2(x, box.end.y + 18.0), 4.0, 0.0, TAU, 16, pencil, 0.6)
-	Lettering.write(on, "PAGE 1 OF 1", Vector2(size.x - 100.0, size.y - 10.0),
+	Lettering.write(on, "PAGE 1 OF 6", Vector2(size.x - 100.0, size.y - 10.0),
 		Lettering.Cut.SPEECH, 7, Palette.steel_dark)
 
 

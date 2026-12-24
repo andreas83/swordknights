@@ -162,6 +162,14 @@ static func parts_of(id: StringName) -> Array[Dictionary]:
 ## The worlds of more than one level: title, epigraph and level of each part.
 static func _parts() -> Dictionary:
 	return {
+		&"comic": [
+			["Mind the Gutters", "The white is a long way down", "res://levels/world_comic.txt"],
+			["Cut Along the Line", "The white holds. The line does not", "res://levels/world_comic_2.txt"],
+			["Keep It Down", "Read it from the street up", "res://levels/world_comic_3.txt"],
+			["To Be Inked", "Nobody has finished it", "res://levels/world_comic_4.txt"],
+			["Out of Register", "Right to left, on the beat", "res://levels/world_comic_5.txt"],
+			["The Last Page", "He drew the way out, too", "res://levels/world_comic_6.txt"],
+		],
 		&"china": [
 			["The Cliffs", "Wait for the wind", "res://levels/world_china.txt"],
 			["The River", "It does not wait", "res://levels/world_china_2.txt"],

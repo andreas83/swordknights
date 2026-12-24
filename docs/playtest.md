@@ -226,3 +226,13 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] Without hearts on the screen: did you know how badly off you were?
 - [ ] Does he feel as quick as in the other worlds, or heavier because he looks real?
 - [ ] The sound: nobody has heard it.
+
+## The Comic, pages 2 to 6 (2026-12-24)
+
+- [ ] Page 2: is it clear that the scissors cut, and what will fall?
+- [ ] Page 3: does riding a balloon feel fair when it bursts?
+- [ ] Page 4: is it a rest, or is it dull?
+- [ ] Page 5: can the beat be read on a phone, and by somebody who confuses the two colours? Is
+  the Double's second cut fair the first time?
+- [ ] Page 6: does anybody find out alone that a word brings the hand down? Is the fight too long
+  or too hard? Is the hand visible enough on a small screen?

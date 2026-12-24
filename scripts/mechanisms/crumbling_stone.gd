@@ -79,6 +79,8 @@ const DUST_TIME := 0.5
 static var crack: Color:
 	get:
 		return Palette.ink
+## Floors that come and go (gives_way()).
+const FLEETING := &"fleeting_floor"
 const GROUP := &"crumbling_stone"
 
 enum Slab { WHOLE, LIT, FALLING, GONE }
@@ -172,10 +174,21 @@ func slab_at(at: Vector2) -> int:
 ## --- for foes ------------------------------------------------------------------
 
 ## Whether the point `at` is crumbling stone that still holds: the end of a
-## walker's beat. Sentinels and Glassbearers ask before every step.
+## walker's beat. Sentinels and Glassbearers ask before every step. So is any other
+## floor that does not stay, whoever's it is: a mechanism in the group FLEETING, every
+## cell of it.
 static func gives_way(level_node: Level, at: Vector2) -> bool:
 	var found := _find(level_node, at)
-	return found != null and found.holds(found.slab_at(at))
+	if found != null:
+		return found.holds(found.slab_at(at))
+	if level_node == null or not level_node.is_inside_tree():
+		return false
+	var cell := level_node.cell_of(at)
+	for node: Node in level_node.get_tree().get_nodes_in_group(FLEETING):
+		var fleeting := node as Mechanism
+		if fleeting != null and fleeting.level == level_node and fleeting.cells.has(cell):
+			return true
+	return false
 
 
 ## A body too heavy for it came down on, or pushed off, the slab under `at`:

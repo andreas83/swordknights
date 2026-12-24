@@ -65,6 +65,30 @@ const TABLE := {
 		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["windup_time"],
 	},
+	"sketch": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
+	"double": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
+	"pen_hand": {
+		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
+			"KICK": false, "SWEEP": false},
+		"live": "STAB", "parry": false, "backstep": true, "roll": false,
+		"lesson": "SWORD", "tells": ["aim_time", "rule_time"],
+	},
+	"crier": {
+		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
+			"KICK": false, "SWEEP": false},
+		"live": "", "parry": true, "backstep": false, "roll": false,
+		"lesson": "SHOT", "tells": ["windup_time"],
+	},
 	"astronaut": {
 		"blows": {"SWORD": true, "PLUNGE": true, "STOMP": true, "THROWN": true,
 			"KICK": false, "SWEEP": false},
@@ -183,7 +207,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 78, "thirteen foes, six blows")
+	assert_eq(cells, 102, "seventeen foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a
@@ -219,6 +243,11 @@ func test_every_foe_says_so_when_it_is_beaten() -> void:
 			var king := foe as Eclipse
 			king.phase = Eclipse.Phase.FINALE
 			king.call(&"_enter", Eclipse.State.POUR)
+		if kind == "pen_hand":
+			# Only the full stop ends it.
+			var hand := foe as PenHand
+			hand.phase = PenHand.Phase.THE_END
+			hand.open = true
 		if kind == "master":
 			var master := foe as Master
 			master.phase = Master.Phase.LAST

@@ -67,7 +67,8 @@ nothing: the owner wants no text at a kill (2026-12-24, [`ui.md`](ui.md)).
 - Three different ones in a row make **FURY**, a name the player never reads. The blade burns,
   a small lit blade stands in the corner, and the next blow that
   wounds somebody finishes him. A blow that a shield turns does not spend it.
-- The King, the Master at the end of China and the goose cannot be finished that way (`Foe.kneels`). They pay what they
+- The King, the Master at the end of China, the hand at the end of the Comic and the goose
+  cannot be finished that way (`Foe.kneels`). They pay what they
   are worth and are no part of the row.
 - One that has already paid, or a King's helper, still counts for the row.
 - A death or an execution empties the row. It is not saved and does not go from one ruin

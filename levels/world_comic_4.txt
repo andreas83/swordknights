@@ -1,0 +1,75 @@
+; To Be Inked
+;
+; The fourth page, which nobody has finished. scripts/worlds/comic/pencil_page.gd draws it.
+;
+; The rest: no pit, no point and no clock. New: what is only pencil holds nobody, until a
+; bottle of ink is knocked over (InkWell) and the ink runs along the line, a little faster
+; than he does (PencilLine). The colour comes after it. A guard in pencil is nobody either,
+; until it reaches him (Sketch).
+;   1. A hollow, and the bridge that was meant to go over it.
+;   2. The same, with somebody on it.
+;   3. Stones, one after the other, and a field with a crowd on it.
+;   4. Steps up a hill.
+;   5. Two roads. The well on the shelf draws the high one, with two guards and a relic; he
+;      who goes down instead finds a well of his own, a relic, and nobody.
+;   6. What goes over the last hollow is a rainbow. There is a relic on top of it.
+;
+;! page pencil
+;! torches 43,14 77,14 91,8 123,8
+;! mark X sketch
+;! channel a latch
+;! mark C inkwell channel=a
+;! mark a pencil channel=a from=14,15
+;! channel b latch
+;! mark G inkwell channel=b
+;! mark e pencil channel=b from=32,15
+;! channel c latch
+;! mark J inkwell channel=c
+;! mark k pencil channel=c from=80,13
+;! channel g latch
+;! mark T inkwell channel=g
+;! mark y pencil channel=g from=49,15
+;! channel d latch
+;! mark M inkwell channel=d
+;! mark l pencil channel=d from=102,9
+;! channel e latch
+;! mark N inkwell channel=e
+;! mark m pencil channel=e from=114,13
+;! channel f latch
+;! mark R inkwell channel=f
+;! mark u pencil channel=f from=134,8 as=rainbow
+;! note at=50,11 STONES. MIND THE WET ONES
+;! note at=67,12 A CROWD (TWO WILL DO)
+;! note at=1,12 PAGE 4. START HERE
+;! note at=8,11 (INK. DO NOT RUN)
+;! note at=16,13 BRIDGE
+;! note at=34,12 GUARD? ASK HIM
+;! note at=79,16 STEPS, MORE OR LESS
+;! note at=91,4 HIGH ROAD? (INK UP HERE)
+;! note at=105,12 LOW ROAD. NOBODY HOME
+;! note at=124,5 OUT OF BLUE. USE EVERYTHING
+;! note at=147,6 GOOD ENOUGH
+.
+.
+.
+                                                                                                                                           *
+                                                                                                                                           ==
+.
+                                                                                                  M           *                          uuuuuu
+                                                                                                 ===          ==                       uuuuuuuuuu
+                                                                                           t               X      X        t       R  uuu      uuu       D
+                                                                                      kkk#############llllllllllllllllll##############u          u##########
+                                                                                         #############               mmm##############            ##########
+                                                                                   kkk   ###############             mmm###############           ##########
+                                                                                         ###############          mmmmmm###############           ##########
+                                                           yy                   kkk      ############### *   N    mmmmmm################          ##########
+   @       C                G        X     t  T        yy      yy    X  X    tJ          ###################################################################
+###############aaaaaaaaa########eeeeeeeeee#######  yy              yyyyyyy  ################################################################################
+###############         ########          #######                           ################################################################################
+###############         #########         ########                         #################################################################################
+################        #########         ########                        ##################################################################################
+################        #########         ########                        ##################################################################################
+############################################################################################################################################################
+############################################################################################################################################################
+############################################################################################################################################################
+############################################################################################################################################################
