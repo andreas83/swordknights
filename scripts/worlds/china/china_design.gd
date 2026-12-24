@@ -19,6 +19,8 @@ var gusts: Array[Gust] = []
 
 var _costume: WorldCostume
 var _linger := 0.0
+## Who waits at the end of the last part, once he is there.
+var _master: Master
 
 
 func blood_style() -> WorldBlood.Style:
@@ -82,6 +84,16 @@ func foe_art(foe: Foe) -> FoeArt:
 		art = MonkArt.new()
 	elif foe is Lurker:
 		art = LurkerArt.new()
+	elif foe is Master:
+		# White on white: he is the only one here with a line round him.
+		style.hat = FigureStyle.Hat.NONE
+		style.body = Palette.paper
+		style.body_shade = Palette.paper
+		style.casing = 0.9
+		style.robe = true
+		art = MasterArt.new()
+		(art as MasterArt).red = scroll.accent
+		_master = foe as Master
 	elif foe is Blot:
 		style.hat = FigureStyle.Hat.NONE
 		style.body = Palette.ink
@@ -124,8 +136,12 @@ func _process(delta: float) -> void:
 	for gust: Gust in gusts:
 		if is_instance_valid(gust) and gust.area().grow(80.0).has_point(here):
 			lean = gust.strength() * gust.way
+	var with_him := is_instance_valid(_master) and _master.is_engaged()
+	if with_him:
+		lean = _master.wind() * _master.facing
 	scroll.lean = lerpf(scroll.lean, lean, 1.0 - exp(-7.0 * delta))
-	_linger = LINGER if _is_fighting() else maxf(0.0, _linger - delta)
+	# The whole court is his, so the frame does not come closer.
+	_linger = LINGER if _is_fighting() and not with_him else maxf(0.0, _linger - delta)
 	var goal := NEAR if _linger > 0.0 else FAR
 	var now := lerpf(game.camera.zoom.x, goal, 1.0 - exp(-CAMERA_PACE * delta))
 	if absf(now - goal) < 0.002:

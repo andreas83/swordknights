@@ -92,6 +92,13 @@ const TABLE := {
 		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["windup_time"],
 	},
+	# Read sitting down, where nothing reaches him. His parts are in test_china_master.gd.
+	"master": {
+		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time"],
+	},
 	"eclipse": {
 		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
 			"KICK": false, "SWEEP": false},
@@ -141,6 +148,8 @@ func _danger(kind: String) -> FoeDanger:
 		autofree(bolt)
 		return bolt.danger()
 	var foe := _foe(kind)
+	if foe is Master:
+		(foe as Master).act = Master.Act.FENCES
 	foe.call(&"_enter", _state(foe, String(row["live"])))
 	var dangers: Array[FoeDanger] = foe.dangers()
 	return dangers[0] if not dangers.is_empty() else null
@@ -174,7 +183,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 72, "twelve foes, six blows")
+	assert_eq(cells, 78, "thirteen foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a
@@ -210,6 +219,10 @@ func test_every_foe_says_so_when_it_is_beaten() -> void:
 			var king := foe as Eclipse
 			king.phase = Eclipse.Phase.FINALE
 			king.call(&"_enter", Eclipse.State.POUR)
+		if kind == "master":
+			var master := foe as Master
+			master.phase = Master.Phase.LAST
+			master.act = Master.Act.KNEELS
 		var fell := [false]
 		foe.defeated.connect(func() -> void: fell[0] = true)
 		for _blow: int in 8:

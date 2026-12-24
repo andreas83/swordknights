@@ -96,6 +96,8 @@ static func kinds() -> Dictionary:
 		"washed": WashedFloor,
 		"washed_wall": WashedWall,
 		"blot": Blot,
+		"snow": SnowLoad,
+		"master": Master,
 		"astronaut": Astronaut,
 	}
 	out.merge(_for_tests)

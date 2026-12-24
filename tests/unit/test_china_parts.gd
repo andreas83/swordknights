@@ -9,7 +9,7 @@ extends GutTest
 
 const FIRST := "res://levels/world_china.txt"
 const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
-	"rain": "washed"}
+	"rain": "washed", "snow": "snow"}
 
 
 func _parts() -> Array[AsciiLevel]:

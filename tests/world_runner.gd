@@ -66,6 +66,14 @@ func _think() -> int:
 		if _hold <= 0 and _is_over_the_last_of_it(him.position):
 			return BIT_LEFT if him.velocity.x > 4.0 else 0
 		return BIT_RIGHT | (BIT_JUMP if _hold > 0 else 0)
+	var court := _before_the_master()
+	if court >= 0:
+		_stuck = 0
+		return court
+	var snow := _under_snow(him.position)
+	if snow >= 0:
+		_stuck = 0
+		return snow
 	var foe := _in_the_way()
 	if foe != null and not peaceful:
 		_stuck = 0
@@ -151,6 +159,68 @@ func _fight(foe: Foe) -> int:
 	if gap < him.sword.reach - 2.0:
 		return BIT_ATTACK
 	return toward | (BIT_WALK if gap < 24.0 else 0)
+
+
+## --- the Master -------------------------------------------------------------------------
+
+## What his body says is the answer to it: down in the wind, away from where the blade comes
+## up, a parry for the last stroke, and to him whenever he has no breath. -1 without him, and
+## while he fences, which is a fight like any.
+func _before_the_master() -> int:
+	var master: Master = null
+	for node: Node in game.get_tree().get_nodes_in_group(ExitDoor.HELD_SHUT):
+		if node is Master and (node as Master).level == game.level:
+			master = node as Master
+	if master == null or not master.is_engaged():
+		return -1
+	var at := game.player.position
+	var off := master.global_position.x - at.x
+	var toward := BIT_RIGHT if off > 0.0 else BIT_LEFT
+	for node: Node in game.entities().get_children():
+		var stroke := node as InkStroke
+		if stroke != null and absf(stroke.position.x - at.x) < 90.0 \
+				and signf(at.x - stroke.position.x) == signf(stroke.velocity.x):
+			return BIT_DOWN
+	match master.act:
+		Master.Act.FENCES:
+			return -1 if absf(off) < NEAR else toward
+		Master.Act.BLOWS:
+			return BIT_DOWN
+		Master.Act.LEAPS, Master.Act.GATHERS:
+			return toward if absf(off) > 50.0 and master.phase == Master.Phase.WIND else 0
+		Master.Act.MARKS, Master.Act.RISES:
+			var middle := (master.court.x + master.court.y) * 0.5
+			if absf(off) < 26.0:
+				return BIT_RIGHT if at.x < middle else BIT_LEFT
+			return 0
+		Master.Act.DASHES:
+			return BIT_UP | BIT_ATTACK if absf(off) < 62.0 else 0
+		Master.Act.WINDED, Master.Act.KNEELS:
+			if int(signf(off)) != game.player.facing:
+				return toward | BIT_WALK
+			return BIT_ATTACK if absf(off) - 9.5 < game.player.sword.reach - 2.0 else toward
+		Master.Act.STANDS, Master.Act.DRAWS:
+			return toward | BIT_WALK if int(signf(off)) != game.player.facing else 0
+	return 0
+
+
+## --- things that come down --------------------------------------------------------------
+
+## Out from under what shivers: back, where a wall or somebody is in the way on, and no further
+## until it lies; -1 where nothing does, and where the way on is open.
+func _under_snow(at: Vector2) -> int:
+	for node: Node in game.entities().get_children():
+		var snow := node as SnowLoad
+		if snow == null or not snow.lies in [SnowLoad.Lies.TOLD, SnowLoad.Lies.FALLS]:
+			continue
+		var over := snow.body()
+		if at.y < over.end.y or at.x < over.position.x - 12.0 or at.x > over.end.x + 12.0:
+			continue
+		if _in_the_way() == null and not _wall(at + Vector2(24.0, 0.0)) \
+				and not _wall(at + Vector2(56.0, 0.0)):
+			continue
+		return BIT_LEFT if at.x > over.position.x - 9.0 else 0
+	return -1
 
 
 ## --- things that take one along (Carrier) ------------------------------------------

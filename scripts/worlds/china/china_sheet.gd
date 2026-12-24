@@ -45,6 +45,8 @@ static func of(level: AsciiLevel) -> ChinaSheet:
 			return HangingSheet.new()
 		"rain":
 			return RainSheet.new()
+		"snow":
+			return SnowSheet.new()
 	return ChinaScroll.new()
 
 

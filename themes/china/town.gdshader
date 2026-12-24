@@ -63,15 +63,17 @@ void fragment() {
 	float x = p.x + cam.x * 0.06;
 
 	// The wash: down to a ragged edge that sinks as the rain gathers, and runs in it.
-	float edge = 74.0 - 24.0 * gathered + 30.0 * (noise(vec2(x * 0.011, 3.0)) - 0.5)
+	// He can climb, and the dark keeps its distance from him.
+	float climbed = max(0.0, home - cam.y - 25.0);
+	float edge = 74.0 + climbed * 0.92 - 24.0 * gathered + 30.0 * (noise(vec2(x * 0.011, 3.0)) - 0.5)
 		+ 9.0 * (noise(vec2(x * 0.05, 8.0)) - 0.5);
 	float runs = pow(noise(vec2(x * 0.42, 1.0 + seconds * 0.05)), 2.0) * 90.0 * rain;
 	float dark = smoothstep(edge - 16.0 - runs, edge + 62.0, up);
 	float cloud = 0.76 + 0.24 * noise(vec2(x * 0.013 + seconds * 0.02, up * 0.022));
 	tone = mix(tone, mix(wash.rgb, ink.rgb, 0.45 + 0.35 * dark), dark * cloud * 0.86);
 
-	tone = mix(tone, wash.rgb, 0.26 * town(p.x + cam.x * 0.16, up + 26.0, 62.0, 40.0, 2.0));
-	tone = mix(tone, mix(wash.rgb, ink.rgb, 0.35), 0.46 * town(p.x + cam.x * 0.36, up + 46.0, 104.0, 52.0, 6.0));
+	tone = mix(tone, wash.rgb, 0.26 * town(p.x + cam.x * 0.16, up + 26.0 - climbed * 0.6, 62.0, 40.0, 2.0));
+	tone = mix(tone, mix(wash.rgb, ink.rgb, 0.35), 0.46 * town(p.x + cam.x * 0.36, up + 46.0 - climbed * 0.4, 104.0, 52.0, 6.0));
 	// It is all one grey once it rains.
 	tone = mix(tone, wash.rgb * 1.25, 0.20 * rain);
 	COLOR = vec4(tone, 1.0);
