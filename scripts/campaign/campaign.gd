@@ -87,9 +87,15 @@ static var _for_tests: Array[Dictionary] = []
 
 ## Every entry, in the order they are played. One line each.
 static func entries() -> Array[Dictionary]:
+	return entries_of(journey)
+
+
+## The entries of `which` journey, whichever is chosen now: the title screen shows
+## both.
+static func entries_of(which: StringName) -> Array[Dictionary]:
 	if not _for_tests.is_empty():
 		return _for_tests.duplicate(true)
-	if journey == LONG_WAY:
+	if which == LONG_WAY:
 		return _worlds()
 	return [
 		_entry("sun_terrace", "I", "The Sun Terrace", "The last hour of light",
