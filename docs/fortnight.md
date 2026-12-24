@@ -910,8 +910,10 @@ sparks that are threads. The guards were filmed again with him, 60 poses.
 
 **Checked.** Sixteen new tests, each seen to fail.
 
-**Not verified.** A phone, and play by hand (`playtest.md`). The opening's film is still being
-made; without it the chapter starts at once.
+The opening is five and a half seconds of film: mountains that turn out to be their mirror, and
+the way through the mist to him. It is in an exported build, and any press ends it.
+
+**Not verified.** A phone, and play by hand (`playtest.md`).
 
 ## One journey (2026-12-24)
 

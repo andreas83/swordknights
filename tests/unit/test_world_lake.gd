@@ -254,6 +254,10 @@ func test_the_pictures_are_worth_their_download() -> void:
 		assert_not_null(made, "%s is imported" % file)
 		bytes += made.get_length()
 		many += 1
-	gut.p("%d pictures, %.1f MB" % [many, bytes / 1048576.0])
+	# A film is not imported: the file is what is shipped.
+	var film := FileAccess.open(LakeOpening.FILM, FileAccess.READ)
+	assert_not_null(film, "the opening is there")
+	bytes += film.get_length()
+	gut.p("%d pictures and a film, %.1f MB" % [many, bytes / 1048576.0])
 	assert_gt(many, 10)
 	assert_lt(bytes / 1048576.0, MOST_MEGABYTES)

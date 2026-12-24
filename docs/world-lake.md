@@ -109,7 +109,7 @@ Sparks are hot threads along their own way (`Costume.draw_grain()`), and dust is
 
 | | |
 | --- | --- |
-| In the app | 6 MB, of the 20 that `journey.md` allows |
+| In the app | 8.6 MB, 2.1 of it the opening, of the 20 that `journey.md` allows |
 | Picture memory | 90 MB while the level is loaded, uncompressed: 64 of it the ground |
 | A frame | the panorama, the ground, two sheets of mist, the lens, and the water with its one copy of the screen |
 | Finding a picture | 0.09 ms a figure on a desktop, in GDScript |
