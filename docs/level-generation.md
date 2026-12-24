@@ -599,6 +599,11 @@ is proved before it is laid: `alone()` puts it between two pieces of plain groun
 dead end, and whether its ring can be had. Then it asks what the proof does not know by
 itself, because a mechanism it takes for a floor has to be one:
 
+What stands over or under a beat is not in that proof. `suits()` is asked for it: on the
+cut-out page the pins of one row reach into the air of the next, and nothing that can be
+climbed is laid under them. `tools/prove_worlds.gd` surveys whole levels, and is how that was
+found: run it with many seeds after touching a beat.
+
 - **Wind** is left out of the proof, so between two blows there has to be half as much time
   again as it takes to run across (`calm_enough()`).
 - **A raft and a stem** are floors along the whole of their way to the proof. So it is asked
