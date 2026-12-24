@@ -194,6 +194,7 @@ func _ready() -> void:
 		return secrets.open_at(cell, at)
 	_contact.gone_through = _go_through
 	_contact.blown = player.drift
+	_contact.carried = player.carry
 	_bus = ChannelBus.for_level(data)
 	_spawn_entities(data)
 

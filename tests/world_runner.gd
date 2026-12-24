@@ -56,6 +56,10 @@ func _think() -> int:
 	if foe != null and not peaceful:
 		_stuck = 0
 		return _fight(foe)
+	var ride := _ride()
+	if ride >= 0:
+		_stuck = 0
+		return ride
 	var ahead := him.position + Vector2(7.0, 0.0)
 	# At the very lip: the widest gap takes all of the floor there is.
 	var over := _drop(him.position + Vector2(1.0, 0.0))
@@ -117,6 +121,46 @@ func _fight(foe: Foe) -> int:
 	if gap < him.sword.reach - 2.0:
 		return BIT_ATTACK
 	return toward | (BIT_WALK if gap < 24.0 else 0)
+
+
+## --- things that take one along (Carrier) ------------------------------------------
+
+## What to press on something that is on its way, or in front of the way of something that
+## is not here yet; -1 for neither. Down is under whatever hangs low, and against the wind.
+func _ride() -> int:
+	var at := game.player.position
+	for node: Node in game.entities().get_children():
+		var carrier := node as Carrier
+		if carrier == null:
+			continue
+		if carrier.is_under_way() and carrier.plank().grow(2.0).has_point(at):
+			var off := carrier.plank().get_center().x - at.x
+			if _low_ahead(at) or _wind_at(at):
+				return BIT_DOWN
+			if absf(off) > 6.0:
+				return (BIT_RIGHT if off > 0.0 else BIT_LEFT) | BIT_WALK
+			return 0
+		var way := carrier.path()
+		var gap := way.position.x - at.x
+		if gap > 0.0 and gap < 60.0 and absf(way.position.y - at.y) < 4.0 \
+				and carrier.plank().position.x > way.position.x + 4.0:
+			return 0 if _drop(at + Vector2(9.0, 0.0)) else BIT_RIGHT
+	return -1
+
+
+func _low_ahead(at: Vector2) -> bool:
+	for ahead: int in range(-10, 34, 8):
+		if game.level.is_solid_at(at + Vector2(ahead, -18.0)):
+			return true
+	return false
+
+
+func _wind_at(at: Vector2) -> bool:
+	for node: Node in game.entities().get_children():
+		var gust := node as Gust
+		if gust != null and gust.air == Gust.Air.BLOW and gust.area().has_point(at):
+			return true
+	return false
 
 
 func _over_a_monk() -> bool:

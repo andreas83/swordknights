@@ -12,10 +12,9 @@ const NEAR := 1.6
 const FIGHT := 74.0
 const LINGER := 1.1
 const CAMERA_PACE := 2.2
-const RISE := 24.0
 const CARD_FADE := 0.8
 
-var scroll: ChinaScroll
+var scroll: ChinaSheet
 var gusts: Array[Gust] = []
 
 var _costume: WorldCostume
@@ -27,7 +26,7 @@ func blood_style() -> WorldBlood.Style:
 
 
 func set_the_stage() -> void:
-	scroll = ChinaScroll.new()
+	scroll = ChinaSheet.of(level.data)
 	scroll.name = "Scroll"
 	add_child(scroll)
 	scroll.setup(self)
@@ -40,7 +39,7 @@ func furnish() -> void:
 	robe.robe = true
 	_costume = WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, robe)
 	game.camera.zoom = Vector2.ONE * FAR
-	game.camera.rise = RISE
+	game.camera.rise = scroll.rise
 	game.camera.setup(game.player, level.world_size())
 	game.hud.skin = ChinaHud.new()
 
@@ -100,7 +99,7 @@ func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 
 
 func geralds_lines() -> Array[String]:
-	return ["IT IS QUIET HERE.", "THIS IS NOT MY HOME.", "I GO ON. FOLLOW ME."]
+	return scroll.farewell
 
 
 func _process(delta: float) -> void:

@@ -1,5 +1,5 @@
 class_name ChinaScroll
-extends Node2D
+extends ChinaSheet
 ## The scroll: paper, mountains, cliffs, pines, grass and birds.
 ##
 ## Two thirds of it is nothing, and that is the picture (docs/art-direction.md, "China,
@@ -8,36 +8,20 @@ extends Node2D
 
 const SCROLL := preload("res://themes/china/scroll.gdshader")
 const CLIFF := preload("res://themes/china/cliff.gdshader")
-const TILE := 16.0
 const REACH := 4096.0
 const FLARE := 14.0
 const BLADE_STEP := 4.6
 
-var design: WorldDesign
-## How the grass leans: -1 to 1, set by the gusts of the level.
-var lean := 0.0
-
-var _paper: Node2D
-var _sheet: ShaderMaterial
 var _grass: Node2D
 var _birds: Node2D
-## Runs of floor: {x0, x1, y} in cells, x1 the last.
-var _runs: Array[Dictionary] = []
-var _seconds := 0.0
 ## {at, phase, scared}
 var _flock: Array[Dictionary] = []
 
 
-func setup(for_design: WorldDesign) -> void:
-	design = for_design
-	_runs = _find_runs()
-	_sheet = _material(SCROLL)
-	_sheet.set_shader_parameter("home", (float(design.level.data.spawn_point.y) + 1.0) * TILE)
-	_paper = design.painter("Paper", WorldDesign.BACKDROP_Z, func(on: Node2D) -> void:
-		on.draw_rect(Rect2(-600.0, -500.0, 1200.0, 1000.0), Color.WHITE))
-	_paper.material = _sheet
+func paint() -> void:
+	cover(SCROLL)
 	var cliffs := design.painter("Cliffs", WorldDesign.TERRAIN_Z, _draw_cliffs)
-	cliffs.material = _material(CLIFF)
+	cliffs.material = material_of(CLIFF)
 	design.painter("Pines", WorldDesign.TERRAIN_Z - 1, _draw_pines)
 	_grass = design.painter("Grass", WorldDesign.TERRAIN_Z + 1, _draw_grass)
 	_birds = design.painter("Birds", WorldDesign.BACKDROP_Z + 1, _draw_birds)
@@ -45,30 +29,6 @@ func setup(for_design: WorldDesign) -> void:
 	for i: int in 9:
 		_flock.append({"at": from + Vector2(70.0 + 17.0 * i + 9.0 * (i % 3),
 			-58.0 - 9.0 * float((i * 5) % 4)), "phase": float(i) * 1.7, "scared": 0.0})
-
-
-func _material(shader: Shader) -> ShaderMaterial:
-	var out := ShaderMaterial.new()
-	out.shader = shader
-	out.set_shader_parameter("paper", Palette.paper)
-	out.set_shader_parameter("ink", Palette.ink)
-	out.set_shader_parameter("wash", Palette.shadow_warm)
-	return out
-
-
-func _find_runs() -> Array[Dictionary]:
-	var data := design.level.data
-	var out: Array[Dictionary] = []
-	for y: int in data.rows:
-		var from := -1
-		for x: int in data.cols + 1:
-			var top := x < data.cols and data.is_solid(x, y) and not data.is_solid(x, y - 1)
-			if top and from < 0:
-				from = x
-			elif not top and from >= 0:
-				out.append({"x0": from, "x1": x - 1, "y": y})
-				from = -1
-	return out
 
 
 ## Something fell, over there.
@@ -79,15 +39,11 @@ func startle(at: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	_seconds += delta
+	super(delta)
 	var seen := design.shown(0.0)
-	_paper.position = seen.get_center()
-	_sheet.set_shader_parameter("cam", seen.get_center())
-	_sheet.set_shader_parameter("view", seen.size)
-	_sheet.set_shader_parameter("seconds", _seconds)
 	for bird: Dictionary in _flock:
 		var scared: float = bird["scared"]
-		bird["at"] += Vector2(5.0 + 95.0 * scared, sin(_seconds * 0.7 + bird["phase"]) * 1.5
+		bird["at"] += Vector2(5.0 + 95.0 * scared, sin(seconds * 0.7 + bird["phase"]) * 1.5
 			- 34.0 * scared) * delta
 		bird["scared"] = maxf(0.0, scared - delta * 0.3)
 		# There are always birds, a little ahead of him.
@@ -101,7 +57,7 @@ func _process(delta: float) -> void:
 ## --- drawing -----------------------------------------------------------------
 
 func _draw_cliffs(on: Node2D) -> void:
-	for run: Dictionary in _runs:
+	for run: Dictionary in runs:
 		var x0 := float(run["x0"]) * TILE - FLARE
 		var x1 := float(run["x1"] + 1) * TILE + FLARE
 		var y := float(run["y"]) * TILE
@@ -118,7 +74,7 @@ func _draw_cliffs(on: Node2D) -> void:
 ## Dark near, pale behind: a tree on every long enough piece of ground, and a branch of one
 ## wherever the level has a one-way floor.
 func _draw_pines(on: Node2D) -> void:
-	for run: Dictionary in _runs:
+	for run: Dictionary in runs:
 		var wide: int = run["x1"] - run["x0"] + 1
 		if wide < 9:
 			continue
@@ -152,16 +108,6 @@ func _branch(on: Node2D, x0: int, x1: int, y: int) -> void:
 		_needles(on, from.lerp(to, 0.18 + 0.32 * i), 9.0, Palette.ink, x0 + i)
 
 
-## One stroke, thick where the brush was pressed.
-static func brush(on: CanvasItem, points: PackedVector2Array, wide: float, tone: Color,
-		taper: float) -> void:
-	for i: int in points.size() - 1:
-		var t := float(i) / float(points.size() - 1)
-		var r := wide * (1.0 - taper * t) * (0.9 + 0.2 * sin(float(i) * 2.3))
-		on.draw_line(points[i], points[i + 1], tone, maxf(r, 0.4))
-		on.draw_circle(points[i], maxf(r * 0.5, 0.2), tone)
-
-
 static func pine(on: CanvasItem, foot: Vector2, size: float, side: float, dark: float,
 		seed_value: int) -> void:
 	var tone := Palette.paper.lerp(Palette.ink, dark)
@@ -193,7 +139,7 @@ static func _needles(on: CanvasItem, at: Vector2, size: float, tone: Color,
 
 func _draw_grass(on: Node2D) -> void:
 	var seen := design.shown()
-	for run: Dictionary in _runs:
+	for run: Dictionary in runs:
 		var y := float(run["y"]) * TILE
 		var from := maxf(float(run["x0"]) * TILE, seen.position.x)
 		var to := minf(float(run["x1"] + 1) * TILE, seen.end.x)
@@ -205,8 +151,8 @@ func _draw_grass(on: Node2D) -> void:
 				continue
 			var x := float(i) * BLADE_STEP + die * 3.0
 			var tall := 3.0 + 5.0 * die
-			var sway := 0.22 * sin(_seconds * 1.4 + x * 0.05) + lean * (1.15 + 0.2 * sin(
-				_seconds * 17.0 + x * 0.3))
+			var sway := 0.22 * sin(seconds * 1.4 + x * 0.05) + lean * (1.15 + 0.2 * sin(
+				seconds * 17.0 + x * 0.3))
 			var tip := Vector2(x + tall * (0.35 + sway), y - tall * (1.0 - 0.42 * absf(lean)))
 			on.draw_polyline(PackedVector2Array([Vector2(x, y + 1.0),
 				Vector2(x + tall * sway * 0.3, y - tall * 0.55), tip]),
@@ -216,6 +162,6 @@ func _draw_grass(on: Node2D) -> void:
 func _draw_birds(on: Node2D) -> void:
 	for bird: Dictionary in _flock:
 		var at: Vector2 = bird["at"]
-		var up := 1.6 + 1.7 * sin(_seconds * (3.0 + 9.0 * float(bird["scared"])) + bird["phase"])
+		var up := 1.6 + 1.7 * sin(seconds * (3.0 + 9.0 * float(bird["scared"])) + bird["phase"])
 		on.draw_polyline(PackedVector2Array([at + Vector2(-4.0, -up), at + Vector2(-1.4, -up * 0.5),
 			at, at + Vector2(1.4, -up * 0.5), at + Vector2(4.0, -up)]), Palette.shadow_deep, 0.8)
