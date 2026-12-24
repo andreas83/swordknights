@@ -83,3 +83,15 @@ func test_the_rows_are_clear_of_the_thumbs() -> void:
 		var last := _lobby._buttons[-1]
 		assert_lte(last.get_global_rect().end.y, UiLayout.rail(_lobby.size) - 2.0 - 11.0,
 			"and '%s' ends above the line that explains it" % last.title)
+
+
+## What the app dials unless told otherwise: a browser refuses anything unencrypted from a
+## secure page, and Android anything in the clear.
+func test_the_public_relay_is_the_default_and_encrypted() -> void:
+	assert_true(DuelLobby.DEFAULT_RELAY.begins_with("wss://"), "encrypted")
+	assert_lte(DuelLobby.DEFAULT_RELAY.length(), 64, "it fits the field it is typed in")
+	assert_eq(_lobby.relay_url, DuelLobby.DEFAULT_RELAY)
+	var shown := PackedStringArray()
+	for row: DuelLobby.Row in _lobby._buttons:
+		shown.append(row.value)
+	assert_has(shown, "PUBLIC", "said as a word, not as an address cut short")

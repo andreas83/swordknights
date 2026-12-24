@@ -201,3 +201,10 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
       PLAY too?
 - [ ] Is it clear that CONTINUE and START OVER are two choices?
 - [ ] Are the small lines readable at arm's length?
+
+## Online, for real (2026-12-24)
+
+- [ ] Two phones on two different mobile networks: DUEL, ONLINE, FIND A DUEL on both. Do
+      they find each other, and does a whole match hold?
+- [ ] The same with HOST A ROOM and JOIN A ROOM.
+- [ ] Does a parry against somebody far away feel fair?

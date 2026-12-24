@@ -427,7 +427,8 @@ direct link and two web players could never meet at all. The relay solves that,
 and removes port forwarding and NAT from the picture for native players too:
 both sides dial *out*.
 
-Start the relay anywhere both players can reach — a cheap VPS, or your own
+The game has a relay of its own ([`server.md`](server.md)), and the lobby starts with it.
+To run another, start it anywhere both players can reach — a cheap VPS, or your own
 machine with one forwarded port:
 
 ```bash
@@ -684,10 +685,10 @@ placeholder fighter, which is not a physics body.
 
 Honestly, and in roughly the order I would fix them.
 
-- **No public relay.** You have to run your own, and the default address in the
-  lobby is `127.0.0.1`. There is no relay discovery, no TLS termination built in,
-  and no authentication: anyone who can reach the port can open a room. The plan
-  for one is [`server.md`](server.md).
+- **One public relay, and no second.** The lobby's default is the one in
+  [`server.md`](server.md); when it is down, there is a relay of your own or the same
+  Wi-Fi. No relay discovery, no TLS in the relay itself (the web server before it has
+  that), and no authentication: anyone may open a room.
 - **No rollback.** The client replays from the host's last snapshot, which is
   correct but means a correction can visibly snap the opponent. The simulation
   is already a pure function of its inputs, so rollback is a change to

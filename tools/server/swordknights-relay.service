@@ -1,0 +1,53 @@
+# The duel relay (docs/server.md), behind the web server on the same machine.
+#
+# It passes bytes between two players and needs nothing else, so it is given nothing
+# else: a user made for the run and gone after it, no view of anybody's home, no way to
+# write, and no network but this machine's own. The ceilings are over what 120 duels use.
+[Unit]
+Description=Swordknights duel relay
+After=network.target
+
+[Service]
+ExecStart=/opt/swordknights-relay/godot --headless --path /opt/swordknights-relay/game res://scenes/rendezvous.tscn -- --port 45679 --bind 127.0.0.1
+Restart=always
+RestartSec=5
+
+DynamicUser=yes
+StateDirectory=swordknights-relay
+Environment=HOME=/var/lib/swordknights-relay
+
+MemoryMax=512M
+MemorySwapMax=0
+CPUQuota=100%
+CPUWeight=20
+TasksMax=64
+LimitNOFILE=1024
+
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

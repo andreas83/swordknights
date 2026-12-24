@@ -54,7 +54,9 @@ These are answers the code supports; whoever submits them signs for them.
 - **Ads:** no. **App access:** everything is open, no login.
 - **Data safety:** no data collected, none shared. The year of birth never
   leaves the device; an online duel sends inputs straight to the opponent, or
-  to a relay the player names.
+  encrypted through our relay, which holds the IP address in memory while
+  connected and keeps nothing (docs/server.md). Whoever submits the form decides
+  whether that has to be named there as processed for a moment only.
 - **Target audience:** 18 and over only. Ticking a younger group brings in
   Google's Families rules, which this game would fail.
 - **Content rating (IARC):** violence against human-like characters, with

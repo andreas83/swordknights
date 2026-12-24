@@ -1,6 +1,6 @@
 # A server to meet on
 
-**S1 and S2 are built; nothing is running.** Asked for by the owner on
+**S1, S2 and S3 are built, and a relay is running since 2026-12-24.** Asked for by the owner on
 2026-12-23: a server other players can connect to, and duel somebody, one against
 one. How a duel travels between two machines is [`netplay.md`](netplay.md); this
 page is about the third machine.
@@ -85,7 +85,8 @@ Two things came out other than planned. The number shown is everybody on the rel
 not who is waiting, because two who wait are paired at once: that number would always
 have been nought. And the computer is offered at once, not after 20 seconds.
 
-**S3 — Put it up.** *Only after the owner has said yes to the questions below.* A
+**S3 — Put it up.** *Put up on 2026-12-24, at the owner's word; two phones on two networks
+have still to play.* A
 service with a user of its own, no rights, a ceiling on memory and processor, and
 no access to anything else on the machine; the name and certificate; a page with
 how to start, stop, update and remove it. Then the address goes into the app as the
@@ -104,7 +105,45 @@ Updating: **a new protocol version cuts old apps off from new ones.** They are
 told so in a room, and never paired by FIND A DUEL. The relay reads its own messages in any version, answers in the
 same one and passes everything else on, so it need not change with the game.
 
-## Privacy, before S3 goes live
+## Running it
+
+`wss://swordknight.moving-bytes.at/duel` is the app's default (`DuelLobby.DEFAULT_RELAY`).
+Three files in `tools/server/`:
+
+- `swordknights-relay.service`: a user that exists only while it runs, no writing, no network
+  beyond this machine, at most 512 MB and one processor core.
+- `nginx.conf`: the certificate, 20 connections and 30 new ones a minute to an address (an
+  IPv6 line counts as one), no access log. `NAME` is the host name.
+- `install.sh`: lays a commit under `/opt/swordknights-relay` and restarts the service.
+
+```bash
+GODOT_BIN=godot tools/server/install.sh        # install, or update to HEAD
+journalctl -u swordknights-relay -f            # one line of counts a minute, if any
+systemctl stop swordknights-relay              # off until the next boot
+systemctl disable --now swordknights-relay     # off for good
+```
+
+The first time only, for the name and the certificate:
+
+```bash
+certbot certonly --webroot -w /var/www/html -d NAME --renew-hook "systemctl reload nginx"
+sed "s/NAME/$name/g" tools/server/nginx.conf > /etc/nginx/sites-available/$name
+ln -s ../sites-available/$name /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx
+```
+
+An nginx that listens on one IPv6 address by name for its other sites needs that `listen`
+line here too, or its default site answers instead. To remove everything: disable the
+service, delete its unit, the site's two files and `/opt/swordknights-relay`, reload both,
+and `certbot delete --cert-name NAME`.
+
+The relay need not follow the game: it reads its own messages in any version. Update it
+when `scripts/net/rendezvous.gd`, `relay_guard.gd` or `waiting_line.gd` change, or the engine.
+
+**Seen on the day:** two copies of the game found each other through the public address and
+fought 900 frames without a desync; the 21st connection from one address was refused, and
+one that said nothing was cut off after 15 seconds.
+
+## Privacy, kept with S3
 
 - The server necessarily sees addresses. It keeps none: counts only in its own
   log, and the web server's log for this name switched off or cut short.
