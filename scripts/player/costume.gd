@@ -63,12 +63,10 @@ func draw_leg(_art: PlayerArt, _knee: Vector2, _foot: Vector2, _back: bool) -> v
 	pass
 
 
-## The sword, from `hilt` along `dir`; `hot` in a swing, `furious` with FURY on it.
-## True when this costume has drawn it. How long it is, where it is and which way
-## it points are PlayerArt's: a costume may only say what it is made of.
-func draw_blade(_art: PlayerArt, _hilt: Vector2, _dir: Vector2, _length: float,
-		_hot: bool, _furious: bool) -> bool:
-	return false
+## What his sword is painted with. Which one it is, how long, where, and which way it
+## points are PlayerArt's: a costume may only say what it is made of.
+func sword_brush() -> SwordBrush:
+	return SwordBrush.plain()
 
 
 ## One arm, shoulder to `hand`; `back` is the far one.

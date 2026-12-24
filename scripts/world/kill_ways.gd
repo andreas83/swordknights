@@ -23,8 +23,8 @@ extends Node2D
 ##
 ## A death empties the row. So does an execution: it is spent, and starts from nothing.
 
-## `foe` died as `way` and left `teeth`: for a world with words of its own.
-signal told(foe: Foe, way: Way, teeth: int)
+## `foe` died as `way` and left `coins`: for a world with words of its own.
+signal told(foe: Foe, way: Way, coins: int)
 
 enum Way { CUT, AIR, PLUNGE, STOMP, SHOT, THROW, RIPOSTE, KICK, HEAD, FALL, EXECUTION, HEEL }
 
@@ -156,7 +156,7 @@ func judge(foe: Foe) -> void:
 	var way := _way_of(foe)
 	_openings.erase(foe.get_instance_id())
 	if not foe.kneels:
-		told.emit(foe, way, _game.teeth.spill(foe, foe.worth))
+		told.emit(foe, way, _game.coins.spill(foe, foe.worth))
 		return
 	var again: bool = not _row.is_empty() and _row.back() == way
 	var fresh: bool = not _row.is_empty() and not _row.slice(-LOOKS_BACK).has(way)
@@ -167,7 +167,7 @@ func judge(foe: Foe) -> void:
 		pays = ceilf(pays * NEW_PAYS)
 	elif again:
 		pays = maxf(1.0, floorf(pays * AGAIN_PAYS))
-	var thrown := _game.teeth.spill(foe, int(pays))
+	var thrown := _game.coins.spill(foe, int(pays))
 	told.emit(foe, way, thrown)
 	_say(foe, way, thrown, fresh or way == Way.EXECUTION, again)
 	if way == Way.EXECUTION:
@@ -310,7 +310,7 @@ func _draw() -> void:
 
 
 ## One of them, its first line's top at the origin. On a plate: they are said over lit
-## windows, blood and flying teeth.
+## windows, blood and flying coins.
 func _draw_word(each: Dictionary, half: float, alpha: float) -> void:
 	var colour := Palette.with_alpha(each["colour"], alpha)
 	var tall := 21.0 if each["note"] != "" else 13.0

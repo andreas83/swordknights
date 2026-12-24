@@ -126,8 +126,8 @@ var secrets := SecretKeeper.new()
 # --- blood --- every foe's death, and the prince's wounds, as blood that
 # stays for the life of the level. See scripts/world/bloodshed.gd.
 var blood: Bloodshed
-# What the foes leave behind, and what of it is safe (Teeth).
-var teeth: Teeth
+# What the foes leave behind, and what of it is safe (Coins).
+var coins: Coins
 # How each of them died, and FURY (KillWays).
 var ways: KillWays
 ## What an Endless descent has given him, set before _ready; none anywhere else.
@@ -174,7 +174,7 @@ func _ready() -> void:
 	_entities.name = "Entities"
 	add_child(_entities)
 	blood = Bloodshed.install(self, _entities) # --- blood ---
-	teeth = Teeth.install(self)
+	coins = Coins.install(self)
 	ways = KillWays.install(self, _entities)
 	rules.begin()
 	_gerald = Gerald.install(self, _entities, _heads)
@@ -184,7 +184,7 @@ func _ready() -> void:
 	world = WorldDesign.install(self, _entities)
 	_contact.exit_reached = func() -> void: _completing = true
 	_contact.checkpoint_offered = _offer_checkpoint
-	_contact.torch_reached = teeth.bank
+	_contact.torch_reached = coins.bank
 	_contact.foe_met = _referee.resolve_foe
 	_contact.shot_met = _referee.resolve_shot
 	_contact.harmed = func(hearts: int, from_x: float) -> bool:
@@ -390,8 +390,8 @@ func _overlay_subtitle() -> String:
 			if secrets.total > 0:
 				tally = "%d/%d RELICS  ·  SECRETS %d/%d  ·  %.1fs" % [
 					relics, relics_total, secrets.count, secrets.total, elapsed]
-			if teeth.tally() != "":
-				tally += "\n" + teeth.tally()
+			if coins.tally() != "":
+				tally += "\n" + coins.tally()
 			return "%s\nJUMP TO %s  ·  SWORD TO QUIT" % [tally, next]
 		_:
 			return ""
@@ -556,7 +556,7 @@ func _go_through(to: Vector2, doorstep: Vector2) -> bool:
 
 func _complete() -> void:
 	GameAudio.cue("level_complete")
-	teeth.leave() # before the words that count them
+	coins.leave() # before the words that count them
 	_set_phase(Phase.COMPLETE)
 	level_completed.emit(elapsed, relics, relics_total)
 
@@ -593,7 +593,7 @@ func _restart() -> void:
 	_doorstep = Vector2.INF
 	_bus = ChannelBus.for_level(level.data)
 	secrets.reseal() # --- secrets --- behind the wipe, like the rest
-	teeth.clear()
+	coins.clear()
 	ways.clear_row()
 	blood.clear() # --- blood --- a restart is the level starting over
 	_spawn_entities(level.data)
@@ -627,7 +627,7 @@ func _on_secret_found(_index: int, kind: String, at: Vector2) -> void:
 
 ## A relic is a heart as well as a shard: the level's optional objective pays
 ## for itself in the one currency the prince runs short of. At full health it
-## is only a shard, and at the door it is worth a few teeth (Teeth.leave()). The
+## is only a shard, and at the door it is worth a few coins (Coins.leave()). The
 ## heart itself is never stored: a heal you could keep would turn every relic into
 ## a reason to stand still in front of a guard.
 func _on_relic_collected() -> void:
@@ -681,7 +681,7 @@ func _on_hurt(_remaining: int) -> void:
 func _on_died() -> void:
 	Obituaries.add("fall" if player.is_fallen() else _referee.culprit)
 	if not rules.died():
-		teeth.lose()
+		coins.lose()
 	ways.clear_row()
 	camera.shake(3.0, 0.4)
 	deaths += 1

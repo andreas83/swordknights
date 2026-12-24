@@ -128,7 +128,7 @@ func geralds_lines() -> Array[String]:
 
 ## --- a kill -------------------------------------------------------------------
 
-func on_kill(foe: Foe, way: KillWays.Way, _teeth: int) -> void:
+func on_kill(foe: Foe, way: KillWays.Way, _coins: int) -> void:
 	combo = combo + 1 if _since_kill <= COMBO_TIME else 1
 	_since_kill = 0.0
 	star_left = STAR_TIME if combo > 1 else 0.0

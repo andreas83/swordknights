@@ -595,22 +595,13 @@ func _draw_juggle(t: float) -> void:
 	_draw_sword(_art._hand_front + _fwd(offset) + dir * 1.2, angle)
 
 
-## The prince's sword, drawn from its hilt along `angle` in forward space: the
-## same planes and colours as PlayerArt._draw_weapon(), without the hand.
+## The prince's own sword, drawn from its hilt along `angle` in forward space: as
+## PlayerArt._draw_weapon() draws it, without the hand.
 func _draw_sword(hilt: Vector2, angle: float) -> void:
 	var dir := Vector2(cos(angle) * _art._f, sin(angle))
-	var side := Vector2(-dir.y, dir.x)
-	var tip := hilt + dir * 9.0
-	draw_colored_polygon(PackedVector2Array([
-		hilt + side * 0.9, tip + side * 0.25, tip - side * 0.25, hilt - side * 0.9,
-	]), Palette.steel)
-	draw_colored_polygon(PackedVector2Array([
-		hilt + side * 0.9, tip + side * 0.25, tip, hilt + side * 0.1,
-	]), Palette.steel_dark)
-	draw_colored_polygon(PackedVector2Array([
-		hilt + side * 2.0 - dir * 0.5, hilt + side * 2.0 + dir * 0.5,
-		hilt - side * 2.0 + dir * 0.5, hilt - side * 2.0 - dir * 0.5,
-	]), Palette.light_warm)
+	var sword := _art._player.sword
+	SwordArt.draw(self, sword.id, hilt, dir, Vector2(-dir.y, dir.x) * _art._f,
+		9.0 * sword.length, _art.costume.sword_brush())
 
 
 ## Where the fly is, from the centre of the head, in forward space. In front of

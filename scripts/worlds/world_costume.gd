@@ -69,10 +69,8 @@ func draw_head(art: PlayerArt, pose: Dictionary) -> void:
 	style.draw_head(art, at, float(pose["face"]) * art._f, float(pose["glint"]) > 0.0, _white(art))
 
 
-func draw_blade(art: PlayerArt, hilt: Vector2, dir: Vector2, length: float, hot: bool,
-		furious: bool) -> bool:
-	style.draw_sword(art, hilt, dir, length, hot, Palette.light if furious else Color.TRANSPARENT)
-	return true
+func sword_brush() -> SwordBrush:
+	return style.sword_brush()
 
 
 static func _white(art: PlayerArt) -> float:

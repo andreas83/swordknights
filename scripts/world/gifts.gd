@@ -27,7 +27,7 @@ const BITE := &"bite"
 const HEEL := &"heel"
 const MERCY := &"mercy"
 const FEAST := &"feast"
-const SWEET := &"sweet"
+const LODE := &"lode"
 const HUSH := &"hush"
 const STRAW := &"straw"
 const CROWN := &"crown"
@@ -35,7 +35,7 @@ const EDGE := &"edge"
 const PURSE := &"purse"
 
 ## In no order a player sees. Another one in it changes what every seed offers.
-const ALL: Array[StringName] = [SKIP, TEMPER, BITE, HEEL, MERCY, FEAST, SWEET, HUSH, STRAW,
+const ALL: Array[StringName] = [SKIP, TEMPER, BITE, HEEL, MERCY, FEAST, LODE, HUSH, STRAW,
 	CROWN, EDGE, PURSE]
 const CURSED: Array[StringName] = [CROWN, EDGE, PURSE]
 ## Of no use with one heart and no second one; and of none when every hit kills.
@@ -46,7 +46,7 @@ const OFFERED := 3
 const NAMES := {
 	SKIP: "SKIPPING BLADE", TEMPER: "SHORT TEMPER", BITE: "BITING PARRY",
 	HEEL: "SHARP HEEL", MERCY: "SECOND OPINION", FEAST: "GOOD APPETITE",
-	SWEET: "SWEET TOOTH", HUSH: "HUSH MONEY", STRAW: "LAST STRAW",
+	LODE: "LODESTONE", HUSH: "HUSH MONEY", STRAW: "LAST STRAW",
 	CROWN: "CURSED CROWN", EDGE: "CURSED EDGE", PURSE: "CURSED PURSE",
 }
 const WORDS := {
@@ -56,12 +56,12 @@ const WORDS := {
 	HEEL: "THE DIVE KICK WOUNDS",
 	MERCY: "ONE FREE DEATH A RUIN",
 	FEAST: "EXECUTIONS HEAL",
-	SWEET: "TEETH COME TO YOU",
-	HUSH: "5 TEETH PAY FOR A HIT",
+	LODE: "COINS COME TO YOU",
+	HUSH: "5 COINS PAY FOR A HIT",
 	STRAW: "FURY AT ONE HEART",
-	CROWN: "DOUBLE TEETH, 1 HEART",
+	CROWN: "DOUBLE COINS, 1 HEART",
 	EDGE: "A HIT KILLS, YOU TOO",
-	PURSE: "TEETH X2, NO TORCHES",
+	PURSE: "COINS X2, NO TORCHES",
 }
 ## Nine by nine, `#` lit: beside the name on the page, and in a corner of the ruin.
 const MARKS := {
@@ -77,8 +77,8 @@ const MARKS := {
 		".#######.", ".#######.", "........."],
 	FEAST: [".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..",
 		"...###...", "....#....", "........."],
-	SWEET: [".#######.", "#########", "#########", "#########", ".#######.", ".###.###.",
-		".##...##.", ".##...##.", "..#...#.."],
+	LODE: ["###...###", "###...###", ".........", "###...###", "###...###", "###...###",
+		"####.####", ".#######.", "..#####.."],
 	HUSH: ["...###...", "..#####..", "..#####..", "...###...", ".........", "#########",
 		"#########", ".........", "#########"],
 	STRAW: ["....#....", "...##....", "...###...", "..#####..", ".###.###.", ".##...##.",
@@ -127,9 +127,9 @@ func suits(gift: StringName) -> bool:
 	return true
 
 
-## What it does, in the money of the blood he has chosen (Teeth.noun()).
+## What it does, in 21 letters.
 static func words(gift: StringName) -> String:
-	return String(WORDS[gift]).replace("TEETH", Teeth.noun(2))
+	return String(WORDS[gift])
 
 
 ## What is offered on the way down to ruin `depth`: at most three, none he has

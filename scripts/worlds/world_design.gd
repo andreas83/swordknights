@@ -86,8 +86,8 @@ func dress_prop(_node: Node) -> void:
 	pass
 
 
-## `foe` died as `way`, and paid `teeth`.
-func on_kill(_foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
+## `foe` died as `way`, and paid `coins`.
+func on_kill(_foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	pass
 
 

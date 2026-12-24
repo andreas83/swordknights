@@ -87,7 +87,7 @@ func wait_at_the_mirror() -> WorldGerald:
 	return MoonGerald.new()
 
 
-func on_kill(_foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
+func on_kill(_foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	voice.killed()
 
 

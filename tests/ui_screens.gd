@@ -27,6 +27,7 @@ var _duel_store := UserData.at("user://ui_screens_duel.cfg")
 
 var _out_dir := UserData.at("user://ui")
 var _only := ""
+var _sword := 2
 
 var _shots: Array[Dictionary] = []
 var _index := 0
@@ -85,6 +86,9 @@ func _catalogue() -> Array[Dictionary]:
 			"thumbs": true},
 		{"name": "credits", "scene": "res://scenes/menu.tscn", "pose": "credits"},
 		{"name": "credits_touch", "scene": "res://scenes/menu.tscn", "pose": "credits",
+			"thumbs": true},
+		{"name": "armoury", "scene": "res://scenes/menu.tscn", "pose": "armoury"},
+		{"name": "armoury_touch", "scene": "res://scenes/menu.tscn", "pose": "armoury",
 			"thumbs": true},
 		{"name": "hud_title", "scene": "res://scenes/game.tscn", "pose": "title"},
 		{"name": "hud_hurt", "scene": "res://scenes/game.tscn", "pose": "hurt"},
@@ -201,6 +205,8 @@ func _pose(shot: Dictionary) -> void:
 				panel.queue_redraw()
 		"credits":
 			(_stage.get_node(^"CreditsPage") as CreditsPage).open()
+		"armoury":
+			_open_the_armoury()
 		"age":
 			(_stage.get_node(^"AgeNote") as AgeNote).visible = true
 		"note":
@@ -259,6 +265,23 @@ func _pose(shot: Dictionary) -> void:
 			pass
 
 
+## With one sword worn, one paid for and one that is too dear, looked at from SWORD on
+## (--sword 0 to 6).
+func _open_the_armoury() -> void:
+	var page := _stage.get_node(^"ArmouryPage") as ArmouryPage
+	if page.visible:
+		return
+	UserData.sandbox_for_tests() # never the real purse
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(UserData.at(Purse.PATH)))
+	Purse.add(230)
+	for sword: StringName in [Swords.RAPIER, Swords.CHAIN] as Array[StringName]:
+		Purse.buy(sword, Swords.price(sword))
+	Purse.wear(Swords.RAPIER)
+	page.open()
+	page.move(_sword - page._index)
+	page._since_chosen = 0.75 # with the light on its way along the blade
+
+
 ## Writes the looks a wardrobe shot opens on: the stick for both players, one
 ## in the crimson seat and one in the sea-green seat. Player two's shot gives
 ## them a skin, the one thing of theirs a duel draws, so the page is seen
@@ -305,6 +328,9 @@ func _parse_args() -> void:
 				i += 2
 			"--only":
 				_only = value
+				i += 2
+			"--sword":
+				_sword = int(value)
 				i += 2
 			"--window":
 				var parts := value.split("x", false)

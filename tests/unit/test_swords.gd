@@ -1,11 +1,11 @@
 extends GutTest
-## The dentist's five swords (scripts/core/swords.gd), what they cost and what they do.
+## The armoury's seven swords (scripts/core/swords.gd), what they cost and what they do.
 ##
 ## Held here: the plain one is Tuning, number for number, and is what somebody wears who
-## never bought anything; each of the others gives something and takes something; teeth
-## leave the purse once and only for what is got; no sword changes a frame of how he moves;
-## each does what its card says in a real game; and with every one of them the chapters of
-## the second journey are still finished.
+## never bought anything; each of the others gives something and takes something; coins
+## leave the purse once and only for what is got; a purse from before keeps all of it; no
+## sword changes a frame of how he moves; each does what its card says in a real game; and
+## with every one of them the chapters of the second journey are still finished.
 
 const GAME := preload("res://scenes/game.tscn")
 const Runner := preload("res://tests/world_runner.gd")
@@ -76,14 +76,14 @@ func test_each_of_the_others_gives_and_takes() -> void:
 			continue
 		var sword := Swords.make(id)
 		var gives := sword.reach > Tuning.ATTACK_REACH or sword.breaks or sword.home \
-			or sword.parry > 1.0
+			or sword.parry > 1.0 or sword.recover < 0.0
 		var takes := sword.reach < Tuning.ATTACK_REACH or sword.recover > 0.0 \
-			or sword.throw_range < Tuning.THROW_RANGE
+			or sword.throw_range < Tuning.THROW_RANGE or sword.parry < 1.0
 		assert_true(gives and takes, String(id))
 
 
 func test_his_page_sells_wears_and_fits() -> void:
-	var page := DentistPage.new()
+	var page := ArmouryPage.new()
 	add_child_autofree(page)
 	page.open()
 	assert_eq(page.chosen(), Swords.PLAIN)
@@ -97,17 +97,46 @@ func test_his_page_sells_wears_and_fits() -> void:
 	page.move(-1)
 	assert_true(page.take(), "the old one is still his")
 	assert_eq(Purse.balance(), 5, "and costs nothing")
-	var room := DentistPage.COLUMN_WIDTH - DentistPage.WALL_WIDTH - 16.0
-	var lines: Array = DentistPage.SAYS.duplicate()
 	for id: StringName in Swords.ALL:
-		lines.append_array([Swords.ALL[id]["gives"], Swords.ALL[id]["takes"]])
-	for line: String in lines:
-		assert_lte(UiFont.width(line, UiFont.Cut.MICRO), room, line)
+		for line: String in [Swords.ALL[id]["gives"], Swords.ALL[id]["takes"]]:
+			assert_lte(UiFont.width(line, UiFont.Cut.MICRO),
+				ArmouryPage.WORDS_WIDTH - ArmouryPage.LABEL_WIDTH, line)
+	assert_lte(ArmouryPage.WORDS_WIDTH, 240.0 - 2.0 * UiLayout.GUTTER, "on the narrowest screen")
+
+
+func test_a_finger_on_the_rack_chooses_and_then_takes() -> void:
+	var page := ArmouryPage.new()
+	add_child_autofree(page)
+	page.open()
+	page.queue_redraw()
+	await wait_process_frames(2)
+	assert_eq(page._rects.size(), Swords.ALL.size())
+	Purse.add(60)
+	var falchion := page._rects[2].get_center()
+	assert_true(page.tap(falchion))
+	assert_eq(page.chosen(), Swords.FALCHION)
+	assert_eq(Purse.balance(), 60, "looking costs nothing")
+	page.tap(falchion)
+	assert_eq(Purse.worn(), Swords.FALCHION)
+	assert_eq(Purse.balance(), 0)
+
+
+## Every outline has to be one the renderer can fill, at the hand's size and large, or the
+## blade is an error in the log and a gap in his hand.
+func test_every_blade_is_one_whole_shape() -> void:
+	var seen := {}
+	for id: StringName in Swords.ALL:
+		for steps: int in [SwordArt.STEPS, SwordArt.STEPS_LARGE]:
+			var points := SwordArt.outline(id, steps)
+			assert_false(Geometry2D.triangulate_polygon(Transform2D(0.0, Vector2(11.0, 1.0), 0.0,
+				Vector2.ZERO) * points).is_empty(), "%s in %d steps" % [id, steps])
+			seen[points] = true
+	assert_eq(seen.size(), 2 * Swords.ALL.size(), "and no two are the same")
 
 
 ## --- the purse ------------------------------------------------------------------
 
-func test_teeth_are_paid_once_and_only_for_what_is_got() -> void:
+func test_coins_are_paid_once_and_only_for_what_is_got() -> void:
 	Purse.add(50)
 	assert_false(Purse.buy(Swords.CHAIN, 90), "not enough")
 	assert_eq(Purse.balance(), 50, "and nothing is taken for nothing")
@@ -115,19 +144,66 @@ func test_teeth_are_paid_once_and_only_for_what_is_got() -> void:
 	assert_eq(Purse.balance(), 10)
 	assert_false(Purse.buy(Swords.RAPIER, 5), "it is his already")
 	assert_eq(Purse.balance(), 10)
-	Purse.wear(Swords.UMBRELLA)
+	Purse.wear(Swords.BREAKER)
 	assert_eq(Purse.worn(), Swords.PLAIN, "nobody wears what is not his")
 	Purse.wear(Swords.RAPIER)
 	assert_eq(Purse.worn(), Swords.RAPIER)
-	Purse.wear(Swords.UMBRELLA)
+	Purse.wear(Swords.BREAKER)
 	assert_eq(Purse.worn(), Swords.RAPIER, "nor loses the one he wears by asking")
 	Purse.add(5, "chapter", PackedStringArray(["p@1"]))
 	assert_eq(Purse.worn(), Swords.RAPIER, "the next torch does not take it off him")
 
 
+## Written by hand as the game wrote it when the money was teeth: [purse] teeth, and two
+## swords that have another name now.
+func test_a_purse_from_before_keeps_its_balance_and_its_swords() -> void:
+	var file := FileAccess.open(UserData.at(Purse.PATH), FileAccess.WRITE)
+	file.store_string("""[purse]
+
+teeth=137
+swords=PackedStringArray("cleaver", "umbrella", "chain")
+worn="umbrella"
+
+[paid]
+
+sun_terrace=PackedStringArray("patrol@12,5")
+""")
+	file.close()
+	assert_eq(Purse.balance(), 137)
+	assert_false(Purse.is_new())
+	assert_eq(Purse.worn(), Swords.BREAKER)
+	for sword: StringName in [Swords.FALCHION, Swords.BREAKER, Swords.CHAIN] as Array[StringName]:
+		assert_true(Purse.owns(sword), String(sword))
+	assert_false(Purse.owns(Swords.RAPIER), "nor is he given what he never bought")
+	assert_eq(Purse.paid("sun_terrace"), PackedStringArray(["patrol@12,5"]))
+	Purse.add(3)
+	assert_true(Purse.buy(Swords.RAPIER, 40), "and it can be spent")
+	assert_eq(Purse.balance(), 100)
+	assert_eq(Purse.worn(), Swords.BREAKER)
+	assert_true(Purse.owns(Swords.FALCHION), "once it is written the new way, too")
+
+
+func test_the_old_swords_do_what_they_did() -> void:
+	assert_true(Swords.make(Swords.now_called(&"cleaver")).breaks)
+	assert_eq(Swords.make(Swords.now_called(&"cleaver")).reach, 11.0)
+	assert_eq(Swords.make(Swords.now_called(&"umbrella")).parry, 1.5)
+	assert_eq(Swords.make(Swords.now_called(&"umbrella")).reach, 11.0)
+
+
+## An older version, played for an evening in between, counts teeth again beside the coins.
+func test_teeth_beside_coins_are_added_once() -> void:
+	var file := ConfigFile.new()
+	file.set_value("purse", "coins", 50)
+	file.set_value("purse", "teeth", 7)
+	file.save(UserData.at(Purse.PATH))
+	assert_eq(Purse.balance(), 57)
+	Purse.add(1)
+	assert_eq(Purse.balance(), 58)
+
+
 func test_a_purse_somebody_wrote_in_is_not_trusted() -> void:
 	var file := ConfigFile.new()
-	file.set_value("purse", "worn", "cleaver")
+	file.set_value("purse", "worn", "falchion")
 	file.set_value("purse", "swords", 7)
 	file.save(UserData.at(Purse.PATH))
 	assert_eq(Purse.worn(), Swords.PLAIN)
@@ -182,8 +258,31 @@ func test_the_rapier_reaches_further_and_comes_back_later() -> void:
 	assert_gt(rapier.x, plain.x + 5.0)
 
 
-func test_the_cleaver_opens_a_shield_and_the_plain_one_does_not() -> void:
-	for id: StringName in [Swords.PLAIN, Swords.CLEAVER] as Array[StringName]:
+func test_the_katana_is_ready_again_sooner() -> void:
+	var plain := await _swing(await _play(Swords.PLAIN))
+	var katana := await _swing(await _play(Swords.KATANA))
+	assert_eq(katana.y, plain.y)
+	assert_lt(katana.x, plain.x - 1.0)
+	assert_gt(Tuning.ATTACK_TIME + Swords.make(Swords.KATANA).recover, Tuning.ATTACK_TIME * 0.8,
+		"the live part of the swing is whole")
+
+
+func test_the_flamberge_reaches_furthest_and_parries_least() -> void:
+	var rapier := await _swing(await _play(Swords.RAPIER))
+	var flamberge := await _swing(await _play(Swords.FLAMBERGE))
+	assert_gt(flamberge.y, rapier.y)
+	var game := await _play(Swords.FLAMBERGE)
+	_hand.bits = PlayerInput.BIT_UP | PlayerInput.BIT_ATTACK
+	var up := 0
+	for _frame: int in 40:
+		await get_tree().physics_frame
+		_hand.bits = 0
+		up += int(game.player.is_parrying())
+	assert_between(up, 5, 9, "twelve frames with any other")
+
+
+func test_the_falchion_opens_a_shield_and_the_plain_one_does_not() -> void:
+	for id: StringName in [Swords.PLAIN, Swords.FALCHION] as Array[StringName]:
 		var game := await _play(id, "w")
 		var wall := _foe(game) as Bastion
 		assert_not_null(wall)
@@ -227,10 +326,10 @@ func test_the_chain_sword_is_back_without_being_fetched() -> void:
 	assert_lt(far[Swords.CHAIN], far[Swords.PLAIN] * 0.7)
 
 
-func test_the_umbrella_parries_longer_and_is_down_longer() -> void:
+func test_the_swordbreaker_parries_longer_and_is_down_longer() -> void:
 	var up := {}
 	var down := {}
-	for id: StringName in [Swords.PLAIN, Swords.UMBRELLA] as Array[StringName]:
+	for id: StringName in [Swords.PLAIN, Swords.BREAKER] as Array[StringName]:
 		var game := await _play(id)
 		_hand.bits = PlayerInput.BIT_UP | PlayerInput.BIT_ATTACK
 		up[id] = 0
@@ -241,18 +340,18 @@ func test_the_umbrella_parries_longer_and_is_down_longer() -> void:
 			up[id] += int(game.player.is_parrying())
 			down[id] += int(game.player.state == Player.State.PARRY)
 		game.free()
-	assert_gt(up[Swords.UMBRELLA], int(up[Swords.PLAIN]) + 4)
-	assert_gt(down[Swords.UMBRELLA], int(down[Swords.PLAIN]) + 8)
+	assert_gt(up[Swords.BREAKER], int(up[Swords.PLAIN]) + 4)
+	assert_gt(down[Swords.BREAKER], int(down[Swords.PLAIN]) + 8)
 
 
 ## --- the whole way -----------------------------------------------------------------
 
-## The machine player, with one chapter for each sword it can buy. All twelve pairs were
-## played on 2026-12-24 without a death; that takes nine minutes, which is too long for
-## every gate. TOUR says which are left.
+## The machine player, with one chapter for each sword it can buy. The first
+## five were played through all three worlds on 2026-12-24 without a death; that takes nine
+## minutes, which is too long for every gate. TOUR says which are left.
 const TOUR := {
-	Swords.RAPIER: &"china", Swords.CLEAVER: &"comic", Swords.CHAIN: &"moon",
-	Swords.UMBRELLA: &"china",
+	Swords.RAPIER: &"china", Swords.FALCHION: &"comic", Swords.CHAIN: &"moon",
+	Swords.BREAKER: &"china", Swords.KATANA: &"moon", Swords.FLAMBERGE: &"comic",
 }
 
 

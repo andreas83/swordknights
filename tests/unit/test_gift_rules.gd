@@ -185,35 +185,35 @@ func test_it_skips_off_stone_once_and_only_once() -> void:
 	assert_true(blade.is_loose(), "and then it falls")
 
 
-func test_teeth_come_to_him_only_with_the_gift() -> void:
+func test_coins_come_to_him_only_with_the_gift() -> void:
 	for held: bool in [false, true]:
-		await _play([Gifts.SWEET] if held else [])
+		await _play([Gifts.LODE] if held else [])
 		var foe := _foes()[1]
 		_game.player.put_at(foe.position - Vector2(60.0, 0.0))
 		foe.finish(foe.position.x - 5.0)
 		await _frames(100)
-		assert_eq(_game.teeth.carried, foe.worth if held else 0)
+		assert_eq(_game.coins.carried, foe.worth if held else 0)
 
 
 func test_they_do_not_come_from_the_other_end_of_the_ruin() -> void:
-	await _play([Gifts.SWEET])
+	await _play([Gifts.LODE])
 	var foe := _foes()[3]
 	_game.player.put_at(foe.position - Vector2(220.0, 0.0))
 	foe.finish(foe.position.x - 5.0)
 	await _frames(100)
-	assert_eq(_game.teeth.carried, 0)
-	assert_eq(_game.teeth.on_the_floor(), foe.worth)
+	assert_eq(_game.coins.carried, 0)
+	assert_eq(_game.coins.on_the_floor(), foe.worth)
 
 
-func test_five_teeth_pay_for_a_hit_and_four_do_not() -> void:
+func test_five_coins_pay_for_a_hit_and_four_do_not() -> void:
 	for held: bool in [false, true]:
 		await _play([Gifts.HUSH] if held else [])
-		_game.teeth.carried = 9
+		_game.coins.carried = 9
 		assert_true(_game.harm(1, 0.0), "it still lands")
 		assert_eq(_game.player.health, 3 if held else 2)
-		assert_eq(_game.teeth.carried, 4 if held else 9)
+		assert_eq(_game.coins.carried, 4 if held else 9)
 		assert_false(_game.harm(1, 0.0), "not twice in the same moment")
-		assert_eq(_game.teeth.carried, 4 if held else 9, "and not paid for twice")
+		assert_eq(_game.coins.carried, 4 if held else 9, "and not paid for twice")
 		_game.player.invulnerable = 0.0
 		_game.harm(1, 0.0)
 		assert_eq(_game.player.health, 2 if held else 1)
@@ -236,7 +236,7 @@ func test_the_last_heart_is_fury_only_with_the_gift() -> void:
 func test_a_paid_hit_at_one_heart_is_not_another_last_straw() -> void:
 	await _play([Gifts.STRAW, Gifts.HUSH])
 	_game.player.health = 1
-	_game.teeth.carried = 5
+	_game.coins.carried = 5
 	_game.harm(1, 0.0)
 	assert_eq(_game.player.health, 1)
 	assert_false(_game.ways.is_furious())
@@ -256,7 +256,7 @@ func test_the_crown_pays_double_and_leaves_one_heart() -> void:
 			assert_eq(_game.player.health, 3, "and never more than he can have")
 		var foe := _foes()[0]
 		foe.finish(foe.position.x - 5.0)
-		assert_eq(_game.teeth.on_the_floor(), foe.worth * (2 if held else 1))
+		assert_eq(_game.coins.on_the_floor(), foe.worth * (2 if held else 1))
 
 
 func test_one_hit_kills_with_the_edge_and_is_still_that_way_to_die() -> void:
@@ -279,12 +279,12 @@ func test_the_purse_opens_at_the_door_and_not_at_a_torch() -> void:
 		var safe := Purse.balance()
 		var foe := _foes()[0]
 		foe.finish(foe.position.x - 5.0)
-		assert_eq(_game.teeth.on_the_floor(), foe.worth * (2 if held else 1))
-		_game.teeth.carried = 7
-		_game.teeth.bank()
-		assert_eq(_game.teeth.carried, 7 if held else 0)
+		assert_eq(_game.coins.on_the_floor(), foe.worth * (2 if held else 1))
+		_game.coins.carried = 7
+		_game.coins.bank()
+		assert_eq(_game.coins.carried, 7 if held else 0)
 		assert_eq(Purse.balance(), safe + (0 if held else 7))
-		_game.teeth.leave()
+		_game.coins.leave()
 		assert_eq(Purse.balance(), safe + 7)
 
 
@@ -310,10 +310,10 @@ func test_a_death_takes_them_all() -> void:
 	DeathWatch.expect_deaths(1)
 	await _play([Gifts.SKIP, Gifts.HEEL])
 	assert_eq(_game.player.moves.blade.skips, 1)
-	_game.teeth.carried = 4
+	_game.coins.carried = 4
 	_game.player.kill()
 	assert_eq(_game.gifts.held().size(), 0)
-	assert_eq(_game.teeth.carried, 0)
+	assert_eq(_game.coins.carried, 0)
 	assert_eq(_game.player.moves.blade.skips, 0)
 	assert_eq(_game.hud.lesson_line(), "YOUR GIFTS ARE GONE")
 
@@ -321,10 +321,10 @@ func test_a_death_takes_them_all() -> void:
 func test_one_death_a_ruin_is_forgiven() -> void:
 	DeathWatch.expect_deaths(3)
 	await _play([Gifts.MERCY, Gifts.HEEL])
-	_game.teeth.carried = 4
+	_game.coins.carried = 4
 	_game.player.kill()
 	assert_true(_game.gifts.has(Gifts.HEEL))
-	assert_eq(_game.teeth.carried, 4, "and what he carried with them")
+	assert_eq(_game.coins.carried, 4, "and what he carried with them")
 	_game._respawn()
 	_game.gifts.enter_ruin()
 	_game.player.kill()

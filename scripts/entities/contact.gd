@@ -21,7 +21,7 @@ extends RefCounted
 ##
 ## `harm(hearts, from_x)` is a mechanism's way to hurt him without being a
 ## foe. `reach_exit()` and `offer_checkpoint(at)` are the level's two goals, and
-## `reach_torch()` is any torch at all, where what he carries is safe (Teeth).
+## `reach_torch()` is any torch at all, where what he carries is safe (Coins).
 ## `reveal_secret(cell, at)` finds a secret for him, for a seal his body and
 ## blade cannot open -- the sun seal, which light opens. A
 ## relic's tally and heal ride on its own `collected` signal, which its

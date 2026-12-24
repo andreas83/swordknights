@@ -9,13 +9,13 @@ extends RefCounted
 ## A wound given here is a blow like another: it goes through the foe's own contract,
 ## so a shield still turns it, and never through FURY, which is for the prince's hand.
 
-## What a hit costs him with HUSH, in teeth he carries.
+## What a hit costs him with HUSH, in coins he carries.
 const HUSH_PRICE := 5
 ## How much more a kill pays with a curse that says so.
 const CURSE_PAYS := 2
 
 var _game: Game
-## A torch has been asked to keep teeth it will not keep: said once a ruin.
+## A torch has been asked to keep coins it will not keep: said once a ruin.
 var _refused := false
 
 
@@ -45,17 +45,17 @@ func every_hit_kills() -> bool:
 	return _has(Gifts.EDGE)
 
 
-## How many times over a kill pays (Teeth.spill()).
+## How many times over a kill pays (Coins.spill()).
 func pays() -> int:
 	return CURSE_PAYS if _has(Gifts.CROWN) or _has(Gifts.PURSE) else 1
 
 
-## Whether teeth lying about come to him (Teeth).
-func draws_teeth() -> bool:
-	return _has(Gifts.SWEET)
+## Whether coins lying about come to him (Coins).
+func draws_coins() -> bool:
+	return _has(Gifts.LODE)
 
 
-## Whether a torch makes teeth safe. The door always does.
+## Whether a torch makes coins safe. The door always does.
 func torch_banks() -> bool:
 	if not _has(Gifts.PURSE):
 		return true
@@ -68,8 +68,8 @@ func torch_banks() -> bool:
 ## What a hit of `hearts` takes from him (Game.harm()): nothing when he can pay for it.
 ## Asked only of a hit that will land.
 func cost_of(hearts: int) -> int:
-	if _has(Gifts.HUSH) and _game.teeth.carried >= HUSH_PRICE:
-		_game.teeth.pay(HUSH_PRICE)
+	if _has(Gifts.HUSH) and _game.coins.carried >= HUSH_PRICE:
+		_game.coins.pay(HUSH_PRICE)
 		return 0
 	return hearts
 

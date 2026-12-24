@@ -129,7 +129,7 @@ var on_strike := false
 var lying_rect := Rect2()
 ## The last blow the referee landed on it.
 var struck_by := Blow.SWORD
-## How many teeth it leaves (Teeth): what a kind sets when it is made. Every kind
+## How many coins it leaves (Coins): what a kind sets when it is made. Every kind
 ## leaves some.
 var worth := 3
 ## Whether FURY can finish it in one blow (KillWays): not a foe whose fight has parts.
