@@ -107,7 +107,7 @@ part_of china 3 12.0
 part_of china 4 30.0
 part_of china 5 14.8
 part_of china 6 36.2
-world lake 4 22.3
+world lake 4 28.7
 world moon 6 22.0
 # Clear of the HUD they were drawn with, and of what lies beside the fight.
 concept egypt 3_egypt.png 400 412 947 720

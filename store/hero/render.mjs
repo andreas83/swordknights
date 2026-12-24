@@ -29,7 +29,7 @@ function chrome() {
 
 const title = JSON.parse(execFileSync(python, ['-c', `
 import json, sys
-sys.path.insert(0, 'site')
+sys.path.insert(0, 'tools')
 import wordmark
 lit = wordmark.lit_pixels('SWORDKNIGHTS')[0]
 left, top = min(x for x, _ in lit), min(y for _, y in lit)

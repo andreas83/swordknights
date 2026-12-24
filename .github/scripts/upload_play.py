@@ -2,10 +2,13 @@
 """Hand a bundle from build_play.sh to Google Play.
 
     upload_play.py --check                    may this key reach the app?
-    upload_play.py BUNDLE.aab [--track internal] [--status draft]
+    upload_play.py BUNDLE.aab [--track internal] [--status draft] [--notes NOTES.json]
 
 PLAY_SERVICE_ACCOUNT names the service account's JSON key. It is a password to
 a Play account: it stays outside this repository, which is public.
+
+NOTES.json is what is new, by language: {"de-DE": "...", "en-US": "..."}, 500
+characters each at most.
 
 The default is the internal track, as a draft: it reaches nobody until a person
 presses the button in the Console. Google takes nothing but drafts by this road
@@ -83,12 +86,21 @@ def main():
     ask.add_argument("--check", action="store_true")
     ask.add_argument("--track", default="internal")
     ask.add_argument("--status", default="draft", choices=["draft", "completed"])
+    ask.add_argument("--notes")
     args = ask.parse_args()
     if bool(args.bundle) == args.check:
         ask.error("give a bundle, or --check")
     path = os.environ.get("PLAY_SERVICE_ACCOUNT")
     if not path:
         ask.error("PLAY_SERVICE_ACCOUNT is not set")
+
+    notes = {}
+    if args.notes:
+        with open(args.notes, encoding="utf-8") as file:
+            notes = json.load(file)
+        for language, text in notes.items():
+            if len(text) > 500:
+                ask.error(f"the notes in {language} are {len(text)} characters, 500 are allowed")
 
     token = log_in(path)
     print("logged in")
@@ -103,6 +115,9 @@ def main():
             code = call("POST", f"{ROOT}/upload{APP}/{edit}/bundles?uploadType=media", token,
                         file.read(), "application/octet-stream")["versionCode"]
         release = {"versionCodes": [str(code)], "status": args.status}
+        if notes:
+            release["releaseNotes"] = [{"language": language, "text": text}
+                                       for language, text in notes.items()]
         call("PUT", f"{here}/tracks/{args.track}", token,
              json.dumps({"track": args.track, "releases": [release]}).encode())
         call("POST", f"{here}:commit", token, b"")

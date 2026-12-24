@@ -16,36 +16,76 @@ this directory.
 
 ## Short description (80)
 
-One sword each. One hit kills. Duel across the rooftops of a city at night.
+One sword each. One hit kills. A duel and a journey through five worlds.
 
 ## Full description
 
 One hit. That is all it takes, and it goes for both of you.
 
-Swordknights is a sword duel fought as a tug of war. Kill your opponent and the way forward is yours. Run for it, before they are back on their feet and in front of you. Hold your blade high, middle or low, parry, disarm, throw your sword, and fight on with your fists when it is gone.
+Swordknights is a sword duel fought as a tug of war, and a journey through five worlds, no two of them drawn alike.
 
 DUEL
 • Against the computer on three levels, or online against a friend
+• Kill your opponent and the way forward is yours, until they are back on their feet
+• Hold your blade high, middle or low, parry, disarm, throw your sword, and fight on with your fists
 • Five arenas, each with its own traps
-• Every way to die has its own death
 
 ADVENTURE
-• The Last Light: chapters of leaping, climbing and sword fights
-• Guards, beasts and a king who has swallowed the sun
-• Weighty, deliberate movement: look first, then leap
+• The Last Light: five chapters of leaping and climbing, and a king who has swallowed the sun
+• The Comic: fight from panel to panel, and mind the gap between them
+• China: ink on paper, bamboo, rain on the roofs
+• The Lake: a monk, thin ice and his own reflection
+• The Moon: black, white, and everybody falls slowly
 
 ENDLESS
-• A new ruin every run, and always one that can be finished
+• A new level every time, in the ruins, in China or in the Comic, and always one that can be finished
 
 ALSO
+• Collect coins and choose your blade in the armoury
 • No ads, no purchases, no account
-• Two places to play in: City Night and the Alcázar
 • Made for touch
 • Free software: the source is open
 
 This game shows violence and blood. How much is up to you: BRUTAL, STANDARD or OFF, depending on your age.
 
 A game by moving-bytes.at, made with Claude.
+
+## In German: short description
+
+Ein Schwert, ein Treffer. Ein Duell und eine Reise durch fünf Welten.
+
+## In German: full description
+
+Ein Treffer. Mehr braucht es nicht, und das gilt für euch beide.
+
+Swordknights ist ein Schwertduell, ausgetragen wie ein Tauziehen, und eine Reise durch fünf Welten, von denen keine aussieht wie die andere.
+
+DUELL
+• Gegen den Computer in drei Stufen oder online gegen Freunde
+• Besiege dein Gegenüber, und der Weg nach vorn gehört dir, bis es wieder auf den Beinen ist
+• Halte die Klinge hoch, mittig oder tief, pariere, entwaffne, wirf dein Schwert und kämpfe mit den Fäusten weiter
+• Fünf Arenen, jede mit eigenen Fallen
+
+ABENTEUER
+• Das letzte Licht: fünf Kapitel voller Sprünge und Kletterei und ein König, der die Sonne verschluckt hat
+• Der Comic: Kämpfe von Bild zu Bild, und achte auf die Lücken dazwischen
+• China: Tusche auf Papier, Bambus, Regen auf den Dächern
+• Der See: ein Mönch, dünnes Eis und sein eigenes Spiegelbild
+• Der Mond: schwarz und weiß, und alle fallen langsam
+
+ENDLOS
+• Jedes Mal ein neues Level, in den Ruinen, in China oder im Comic, und immer eines, das zu schaffen ist
+
+AUSSERDEM
+• Sammle Münzen und wähle deine Klinge in der Waffenkammer
+• Keine Werbung, keine Käufe, kein Konto
+• Für Touch gemacht
+• Freie Software: Der Quellcode ist offen
+• Die Texte im Spiel sind auf Englisch
+
+Dieses Spiel zeigt Gewalt und Blut. Wie viel, bestimmst du: BRUTAL, STANDARD oder OFF, je nach Alter.
+
+Ein Spiel von moving-bytes.at, gemacht mit Claude.
 
 ## Questionnaires
 
@@ -67,5 +107,6 @@ These are answers the code supports; whoever submits them signs for them.
 
 ## Making the pictures again
 
-    cd store/hero && npm install && npm run render     # the feature graphic
+    xvfb-run -a -s "-screen 0 3840x2160x24" tools/store_pictures.sh   # screenshots, feature graphic
+    cd store/hero && npm install && npm run render -- /tmp/hero.png   # the duel, the old graphic
     python3 tools/generate_icon.py                     # the icon
