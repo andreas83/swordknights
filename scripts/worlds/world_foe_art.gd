@@ -90,6 +90,10 @@ func _sabre(hand: Vector2, angle: float, hot: float, glint: float) -> void:
 			2.0 + 3.0 * sin(clampf(glint, 0.0, 1.0) * PI))
 
 
+func _paint_swoosh(outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	style.draw_swoosh(self, outer, inner)
+
+
 ## The light that runs up a blade about to come down.
 func star(at: Vector2, reach: float) -> void:
 	var points := PackedVector2Array()

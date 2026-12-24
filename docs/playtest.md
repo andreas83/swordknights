@@ -185,3 +185,11 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] Is the katana's quicker recovery felt at all?
 - [ ] Does the flamberge make the rapier pointless?
 - [ ] Swordbreaker: does the longer parry feel like cheating?
+
+## The strokes (2026-12-24)
+
+- [ ] Press SWORD three times in a row: does each stroke grow out of the last? Then once
+      from a run, crouched, out of a roll, in the air, and straight after a parry.
+- [ ] Let a guard raise his sword twice: can you see in time that the second cut comes from
+      low behind him, and does the parry feel the same?
+- [ ] In the duel, can you tell HIGH, MID and LOW thrusts apart by the body?

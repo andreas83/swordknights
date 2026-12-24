@@ -12,7 +12,7 @@ func _sabre(hand: Vector2, angle: float, hot: float, glint: float) -> void:
 	var tool := inker.tool if inker != null else Inker.Tool.PEN
 	var dir := Vector2(cos(angle) * _f, sin(angle))
 	var side := Vector2(-dir.y, dir.x)
-	var length := BLADE_LEN + (inker.reach() - Patrol.REACH if inker != null else 0.0)
+	var length := _blade_reach()
 	# What is being drawn is not there yet: it grows out of the pen, dashed.
 	var done := 1.0
 	if inker != null and inker.is_drawing():
@@ -39,6 +39,10 @@ func _sabre(hand: Vector2, angle: float, hot: float, glint: float) -> void:
 	if glint > 0.0:
 		star(hand + dir * length * clampf(glint, 0.0, 1.0),
 			2.4 + 3.4 * sin(clampf(glint, 0.0, 1.0) * PI))
+
+
+func _blade_reach() -> float:
+	return BLADE_LEN + (_inker().reach() - Patrol.REACH if _inker() != null else 0.0)
 
 
 func _draw_plan(hand: Vector2, dir: Vector2, side: Vector2, length: float, done: float) -> void:

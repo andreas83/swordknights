@@ -36,7 +36,7 @@ const GUARD_PREFIX := "GUARD "
 
 ## The curated moments, as tests/character_poses.gd has always rendered them:
 ## `name` (the frame's file name), `state`, `t` (seconds into it) and what else
-## the moment needs -- `velocity`, `offset` from the feet, `impact`, the
+## the moment needs -- `stroke`, `velocity`, `offset` from the feet, `impact`, the
 ## signals to `emit` for the dust, `unarmed`, `fell`, `health`.
 static func prince_table() -> Array[Dictionary]:
 	return [
@@ -59,12 +59,64 @@ static func prince_table() -> Array[Dictionary]:
 			"emit": [["grabbed_ledge"]]},
 		{"name": "mantle", "state": Player.State.CLIMB_UP, "t": 0.17},
 		{"name": "ladder", "state": Player.State.LADDER, "t": 0.22},
-		{"name": "attack-wind", "state": Player.State.ATTACK, "t": 0.05},
-		{"name": "attack-strike", "state": Player.State.ATTACK, "t": 0.15},
-		{"name": "air-slash-wind", "state": Player.State.AIR_SLASH, "t": 0.05,
-			"velocity": Vector2(60.0, -120.0), "offset": Vector2(0.0, -4.0)},
-		{"name": "air-slash-cut", "state": Player.State.AIR_SLASH, "t": 0.15,
-			"velocity": Vector2(60.0, 40.0), "offset": Vector2(0.0, -12.0)},
+		{"name": "cut-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.CUT},
+		{"name": "cut-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.CUT},
+		{"name": "backhand-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.BACKHAND},
+		{"name": "backhand-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.BACKHAND},
+		{"name": "turn-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.TURN},
+		{"name": "turn-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.TURN},
+		{"name": "thrust-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.THRUST},
+		{"name": "thrust-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.THRUST},
+		{"name": "pass-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.PASS},
+		{"name": "pass-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.PASS},
+		{"name": "low-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.LOW},
+		{"name": "low-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.LOW},
+		{"name": "low-back-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.LOW_BACK},
+		{"name": "low-back-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.LOW_BACK},
+		{"name": "riposte-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.RIPOSTE},
+		{"name": "riposte-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.RIPOSTE},
+		{"name": "rise-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.RISE},
+		{"name": "rise-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.RISE},
+		{"name": "chop-wind", "state": Player.State.ATTACK, "t": 0.05,
+			"stroke": StrokePoses.Kind.CHOP},
+		{"name": "chop-cut", "state": Player.State.ATTACK, "t": 0.11,
+			"stroke": StrokePoses.Kind.CHOP},
+		{"name": "air-wheel-wind", "state": Player.State.AIR_SLASH, "t": 0.05,
+			"stroke": StrokePoses.Kind.AIR_WHEEL, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
+		{"name": "air-wheel-cut", "state": Player.State.AIR_SLASH, "t": 0.11,
+			"stroke": StrokePoses.Kind.AIR_WHEEL, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
+		{"name": "air-cleave-wind", "state": Player.State.AIR_SLASH, "t": 0.05,
+			"stroke": StrokePoses.Kind.AIR_CLEAVE, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
+		{"name": "air-cleave-cut", "state": Player.State.AIR_SLASH, "t": 0.11,
+			"stroke": StrokePoses.Kind.AIR_CLEAVE, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
+		{"name": "air-rise-wind", "state": Player.State.AIR_SLASH, "t": 0.05,
+			"stroke": StrokePoses.Kind.AIR_RISE, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
+		{"name": "air-rise-cut", "state": Player.State.AIR_SLASH, "t": 0.11,
+			"stroke": StrokePoses.Kind.AIR_RISE, "velocity": Vector2(60.0, 40.0),
+			"offset": Vector2(0.0, -12.0)},
 		{"name": "plunge", "state": Player.State.PLUNGE, "t": 0.12,
 			"velocity": Vector2(0.0, Tuning.MAX_FALL_SPEED), "offset": Vector2(0.0, -8.0)},
 		{"name": "plunge-land", "state": Player.State.PLUNGE_LAND, "t": 0.06,
@@ -138,6 +190,8 @@ static func prince() -> Array[Dictionary]:
 static func pin_player(player: Player, pose: Dictionary, feet: Vector2, t: float) -> bool:
 	player.state = pose["state"]
 	player.state_time = t
+	player.strokes.kind = pose.get("stroke", StrokePoses.Kind.CUT)
+	player.strokes.clock = INF
 	player.facing = pose.get("facing", 1)
 	player.invulnerable = pose.get("invulnerable", 0.0)
 	player.last_impact = pose.get("impact", 0.0)

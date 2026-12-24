@@ -30,6 +30,8 @@ godot --path . -- --theme city_night                             # play in a the
 godot --headless --path . --script tools/build_tileset.gd        # assets/tiles.tres
 xvfb-run -a godot --path . --rendering-driver opengl3 \
   --script tools/screenshot.gd -- --scene res://scenes/game.tscn --out /tmp/shots --shots 1,3,6
+godot --path . --fixed-fps 60 --script tools/stroke_strip.gd -- \
+  --keys "40:A,54:A,68:A" --from 38 --to 100 --out /tmp/strokes  # film sword strokes
 ```
 
 `tools/screenshot.gd` is how a visual change gets judged on rendered pixels

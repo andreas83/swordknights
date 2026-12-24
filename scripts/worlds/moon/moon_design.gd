@@ -53,6 +53,7 @@ static func _suit(his: bool) -> FigureStyle:
 	style.pack = true
 	style.hat = FigureStyle.Hat.BUBBLE
 	style.blade = 1.9
+	style.trail = FigureStyle.Trail.LINED
 	var lit := Palette.paper if his else Palette.ink
 	style.ink = Palette.ink if his else Palette.paper
 	style.body = lit

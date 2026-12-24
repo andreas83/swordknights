@@ -818,3 +818,18 @@ its balance and its swords.
 dozen breaks on purpose; the first test of the coin's hole saw nothing and was mended.
 
 **Not verified.** Prices, and how the new swords feel. The duel's swords are the old ones.
+
+## Thirteen strokes (2026-12-24)
+
+**Asked for by the owner:** the sword should be more elegant and versatile; it always felt
+like one move.
+
+**Built.** Thirteen strokes for the prince: a phrase of cut, backhand and turn when SWORD is
+pressed again, and others from a run, crouched, after a parry, out of a roll and in the air.
+The guards have a second cut under the same warning. The duel's three thrusts have a body
+each.
+
+**Checked.** No number of the fight changed: time, reach, damage and warning are what they
+were, and the machine player's runs are the same to the kill. Eleven breaks on purpose.
+
+**Not verified.** By hand, on a phone. The turn is only three or four frames long.

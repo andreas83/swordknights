@@ -107,6 +107,9 @@ const SAME_FLOOR := 10.0
 
 var facing: int = -1
 var health: int = MAX_HEALTH
+## Raises so far. He has two cuts and uses them by turns, the one over his head first;
+## the time, the reach and the answer are the same for both, so only PatrolArt asks.
+var raises := 0
 var state: State = State.WALK
 var state_time: float = 0.0
 ## How long the current STAGGER lasts: STAGGER_TIME for a wound, PARRIED_TIME
@@ -362,6 +365,14 @@ func _beat_ends(grounded: bool) -> bool:
 	return wall or not ground
 
 
+## Whether this raise is the second of his two cuts: drawn back level behind him, and
+## brought up across the chest, where the first comes down from over his helm.
+func cuts_across() -> bool:
+	return raises > 0 and raises % 2 == 0
+
+
 func _enter(next: State) -> void:
+	if next == State.WINDUP:
+		raises += 1
 	state = next
 	state_time = 0.0

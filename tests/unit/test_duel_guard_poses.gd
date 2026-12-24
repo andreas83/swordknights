@@ -109,3 +109,20 @@ func test_a_parry_sparks_at_the_blade() -> void:
 		art._spark_at, rect])
 	await wait_seconds(FighterArt.SPARK_TIME + 0.1)
 	assert_eq(art._spark, 0.0, "and burns out")
+
+
+## The thrust has the same rect at three heights, and three bodies behind it.
+func test_each_thrust_has_its_own_body() -> void:
+	var art := _fighter(FIGURES[0], 0)
+	var f := art.get_parent() as Fighter
+	var heads: Array[float] = []
+	for stance: int in [DuelTuning.Stance.LOW, DuelTuning.Stance.MID, DuelTuning.Stance.HIGH]:
+		f.state = Fighter.State.THRUSTING
+		f.state_frame = 2
+		f.stance = stance
+		art._rig(art._posture())
+		heads.append(-art._head.y)
+		var line := art._blade_line(art._blade_local())
+		assert_true(art._blade_local().grow(0.01).has_point(line[1]), "the point is in the rect")
+	assert_gt(heads[1], heads[0] + 1.0, "LOW goes down behind it")
+	assert_gt(heads[2], heads[1] + 1.0, "HIGH comes up")

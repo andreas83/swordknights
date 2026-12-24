@@ -59,6 +59,7 @@ static func _hand() -> FigureStyle:
 	style.steel_shade = Palette.steel_ink
 	style.sleeves = true
 	style.blade = 1.4
+	style.trail = FigureStyle.Trail.BRUSHED
 	return style
 
 

@@ -63,6 +63,9 @@ does not care:
 | `arm_a` / `arm_b` (+ `_len`) | front and back arm |
 | `blade` / `blade_len` / `blade_hot` | the sword; `INF` hides it |
 | `spin` | a turn of the whole body about the waist: the flips (`Acrobatics`, below) |
+| `yaw` | a turn of the whole body about its own height, seen from the side: a pirouette |
+| `hips` | the weight: hips ahead of the feet in a lunge, behind them in a wind-up |
+| `skim` | above zero, a blade that would go through the floor is drawn along it |
 | `shadow_spread` | how much wider the contact shadow lies under a pose that plants itself wide: a crouch, a turn, a landing |
 
 ### What each state is supposed to read as
@@ -80,8 +83,8 @@ does not care:
 | `HANG` | two hands on the lip above one straight hanging line. Nothing else in the game has that shape |
 | `CLIMB_UP` | a knee driven onto the ledge, then standing up over it, interpolated by the climb's own progress |
 | `LADDER` | both arms up the rails, hands and feet alternating; JUMP leaves it as a `JUMP` |
-| `ATTACK` | wind up back, lunge through, recover; the blade's arc matches `Player.attack_rect()`'s active window |
-| `AIR_SLASH` | the opposite of `ATTACK` on both counts the eye uses: knees drawn up off the floor instead of planted wide, and the blade coming *down* from overhead past the feet instead of *across* |
+| `ATTACK` | one of ten strokes ([The strokes](#the-strokes)): wound up behind him, across the front, spent; whichever it is, the blade crosses `Player.attack_rect()` while that is live |
+| `AIR_SLASH` | one of three, knees drawn up off the floor instead of planted wide: the somersault at a run, the two-handed cleave from a standing jump, the rising cut at somebody overhead |
 | `PLUNGE` | the only vertical line in the moveset: both hands at the hip, point straight down past the tucked feet |
 | `PLUNGE_LAND` | down on one knee over a blade bitten into the stone, drawn short because the buried part is not there to see, then dragged free |
 | `PARRY` | the high guard: weight on the back foot, both hands over the head and the blade across above it, where the sentinel's cut comes down; the edge gleams only while the parry can still turn a cut |
@@ -96,6 +99,46 @@ does not care:
 | `FEIGN` | `DEAD`, the backwards one, on purpose: anything that gave it away to the player would give it away to the guard |
 | `HURT` | thrown back and tilted, head knocked away, whole figure burned white for 0.14 s |
 | `DEAD` | toppled, full length on the floor. Over *backwards* off a wound's knockback, head and blade behind; from a fatal fall (`Player.is_fallen()`), folded at the knees on the frame it lands and then *face down* in a fifth of a second, arms flung ahead and the blade knocked flat beyond them, with no hop — so a fall never shares a silhouette with a cut |
+
+## The strokes
+
+The owner: "The sword movements should be more elegant, versatile. At the moment it
+feels always like one move." It was one move. `ATTACK` was a formula with two curves in
+it, drawn alike for every press: and on its first frames the blade went to its wind-up
+*through the front*, because an angle was eased as a number and not the short way round,
+so each cut was a wave, a cut, and a drift back up to where the wave began.
+
+![the strokes, one after another](strokes.png)
+
+Now a press is one of thirteen strokes. `PrinceStrokes` says which, `StrokePoses` holds
+them as keys on a timeline, and **the fight does not know**: `ATTACK_TIME`, the live
+window, the rect, the reach and the wound are the same for all of them, and nothing in
+the state machine reads the kind (`tests/unit/test_strokes.gd` holds the table to it).
+
+| When | The stroke |
+| --- | --- |
+| standing, first press | by turns the **cut**, from over the shoulder down, and the **thrust**, a lunge off the rear foot |
+| pressed again within `CHAIN` (0.4 s) of the end | the next in the phrase, from where the blade is: the **backhand** back up on a passing step, the **turn**, once round into a long stance, and on |
+| out of a run | the **pass**: the blade trailing, flat by the front, up |
+| crouching | **low** along the floor, and **back** over it. The body stays down, as the hitbox always did |
+| after a parry that turned a cut | the **riposte**: the hand stays high and the point drops |
+| out of a roll, or at somebody overhead | the **rise**, both hands, from the knees |
+| at somebody small | the **chop**, both hands, straight down |
+| out of a backstep | the thrust |
+| in the air | the **wheel** at a run (the somersault), the **cleave** from a standing jump, the **rise** at somebody above; a second press alternates |
+
+After the last one he holds the fencer's guard for about half a second and lowers the
+blade. That is drawing over `IDLE`, and over `WALK` and `RUN` for the arms alone: he can
+already do anything.
+
+**The trail is the arc.** `PlayerArt._draw_swoosh()` poses the last 75 ms of the stroke
+again, twenty times, and joins the blades; joined from the frames it was a slab with two
+corners, since a cut is over in four of them. What it is made of is the world's: a
+white shape with a line round it in the Comic, a brush that runs dry in China, an outline
+on the Moon (`FigureStyle.Trail`).
+
+`tools/stroke_strip.gd` films any list of keys a frame at a time, which is how a stroke is
+judged: a pose sheet cannot show whether the end of one is the start of the next.
 
 ## The sword in the air
 
@@ -548,10 +591,11 @@ no cloth: nothing trails on purpose -- a line from the neck read as hair
 ## Effects
 
 `scripts/player/player_fx.gd` draws landing dust, run scuffs, a ledge-grab
-puff, a sword trail and hit sparks. It is driven entirely off `Player`'s
+puff, the plunge's trail and hit sparks. It is driven entirely off `Player`'s
 existing signals — `landed`, `grabbed_ledge`, `hurt`, `died` — plus the two
-public fields `PlayerArt.blade_tip` / `blade_hot` for the trail, so the trail
-cannot drift away from the sword it is following.
+public fields `PlayerArt.blade_tip` / `blade_hot` for that trail, so it
+cannot drift away from the sword it is following. A stroke's trail is the art's
+own ([The strokes](#the-strokes)).
 
 It **attaches itself**: `PlayerArt._ready()` calls `PlayerFx.attach()`, which
 adds the node beside the art if it is not already there. Nothing has to be
@@ -972,6 +1016,12 @@ takes it for something the game draws:
   that kind.
 
 ## The sentinel
+
+He has two cuts and uses them by turns. The first comes down from over his helm, as it
+always did. For the second he draws the sabre out level behind him, low, and brings it up
+across the chest. The raise is as long, the eye burns and the star runs up the blade on the
+same frames, the rect is the same and so are the answers: only `PatrolArt` asks which it is
+(`Patrol.cuts_across()`). Every guard drawn on his rig has both, in the worlds too.
 
 The guards on the terraces are drawn by `scripts/entities/patrol_art.gd`, a
 rig of the same kind as the prince's — a pose dictionary from
