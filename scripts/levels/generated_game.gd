@@ -33,7 +33,14 @@ extends Node2D
 ## (LevelGenerator.build(), `full`): its foes, more of them the deeper it is, and
 ## one family of its mechanisms -- crumbling stone or gates -- a ruin. The
 ## deepest descent is kept (EndlessRecord) and stands beside the depth.
-
+##
+## ## Not only ruins
+##
+## Endless is played in one of three places (EndlessPlace), chosen before it starts. In
+## China and the Comic the levels are WorldGenerator's instead of LevelGenerator's and
+## the world is worn while they are played, as a chapter wears one (CampaignGame): put on
+## before the first game is made and taken off behind the wipe that leaves. Seeds, the
+## curve, gifts and the record are one and the same for all three.
 ##
 ## Between two ruins the prince is offered three gifts and takes one, or none (Gifts,
 ## GiftPage). The offer follows from the first seed too.
@@ -54,6 +61,8 @@ const MAX_DIFFICULTY := 0.95
 @export_range(0.0, 1.0, 0.05) var difficulty: float = 0.4
 ## Non-zero replays one particular descent instead of rolling a fresh one.
 @export var seed_override: int = 0
+## Where it is played (EndlessPlace); left empty, where the page or `--place` says.
+@export var place: StringName = &""
 
 ## The ruin being played, and how many doors down it is.
 var seed_value: int = 0
@@ -72,6 +81,8 @@ var gifts := Gifts.new()
 var page: GiftPage
 
 var _first_seed: int = 0
+## The player's own theme, for when the place's comes off.
+var _home: StringName = GameTheme.current
 var _stranded := false
 var _game: Game
 var _readout: Readout
@@ -93,13 +104,26 @@ func current_difficulty() -> float:
 	return difficulty_at(depth, difficulty)
 
 
+## The level being played, or null between two.
+func game() -> Game:
+	return _game
+
+
 func _ready() -> void:
 	_first_seed = seed_override if seed_override != 0 else _asked_seed()
 	if _first_seed == 0:
 		_first_seed = _fresh_seed()
-	seed_value = _first_seed
-	record = EndlessRecord.open(record_path)
+	if place == &"":
+		place = StringName(_asked("--place", String(EndlessPlace.chosen)))
+	place = EndlessPlace.named(place)["id"]
+	if WorldGenerator.has(place):
+		difficulty = WorldGenerator.START
+		_wear(place)
+	depth = maxi(1, int(_asked("--depth", "1")))
+	seed_value = next_seed(_first_seed, depth)
+	record = EndlessRecord.open(record_path, place)
 	_readout = Readout.new()
+	_readout.place = place
 	_mount_readout()
 	_build()
 
@@ -147,7 +171,7 @@ func _on_gift_chosen(gift: StringName) -> void:
 func _build() -> void:
 	gifts.enter_ruin()
 	_readout.gifts = gifts
-	var result := LevelGenerator.build(seed_value, length, current_difficulty(), true)
+	var result := _generate()
 	_readout.seed_value = seed_value
 	_readout.difficulty = current_difficulty()
 	_readout.depth = depth
@@ -176,15 +200,19 @@ func _build() -> void:
 	_game.advance = _descend
 	# The pause menu starts this ruin over, never a new one: a roll is
 	# reported by its seed, and the seed on screen must stay the one played.
-	_game.restart_label = "RESTART RUIN"
-	if leave.is_valid():
+	_game.restart_label = String(EndlessPlace.named(place)["restart"])
+	if GameTheme.current != _home:
+		# Behind the wipe the world comes off, and only then is the next scene made: it
+		# would read its first colours in this one's.
+		_game.leave = func() -> void: Flow.wipe(self, _go_back)
+	elif leave.is_valid():
 		_game.leave = leave
 	_game.level_completed.connect(_on_escaped)
 	add_child(_game)
 	_game.player.died.connect(_readout.queue_redraw) # they may be gone
 
 	_readout.level_name = level.name
-	_readout.beats = int((result["beats"] as Array).size())
+	_readout.beats = (result.get("beats", []) as Array).size()
 	_readout.columns = level.cols
 	_readout.queue_redraw()
 
@@ -192,6 +220,24 @@ func _build() -> void:
 		seed_value, level.cols, _readout.beats, int(result["attempts"]),
 		String((result["report"] as Dictionary).get("reason", "")),
 	])
+
+
+## The level at this depth, or why there is none.
+func _generate() -> Dictionary:
+	if not WorldGenerator.has(place):
+		return LevelGenerator.build(seed_value, length, current_difficulty(), true)
+	return WorldGenerator.build(WorldGenerator.page_for(place, _first_seed, depth), seed_value,
+		current_difficulty(), depth)
+
+
+## Draws what is built from here on as `theme` does.
+func _wear(theme: StringName) -> void:
+	if GameTheme.current != theme and not GameTheme.use(theme):
+		push_error("GeneratedGame: no design '%s'" % theme)
+
+
+func _exit_tree() -> void:
+	_wear(_home)
 
 
 ## The door reached: the descent is this deep now, whatever is pressed next.
@@ -250,10 +296,11 @@ func _notification(what: int) -> void:
 
 func _go_back() -> void:
 	_stranded = false
+	_wear(_home)
 	if leave.is_valid():
 		leave.call()
-	else:
-		get_tree().change_scene_to_file(MENU_SCENE)
+	elif is_inside_tree():
+		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 
 
 func _mount_readout() -> void:
@@ -267,9 +314,14 @@ func _mount_readout() -> void:
 
 ## The seed asked for on the command line, or 0.
 static func _asked_seed() -> int:
+	return maxi(0, int(_asked("--seed", "0")))
+
+
+## What stands after `word` on the command line.
+static func _asked(word: String, otherwise: String) -> String:
 	var args := OS.get_cmdline_user_args()
-	var at := args.find("--seed")
-	return maxi(0, int(args[at + 1])) if at >= 0 and at + 1 < args.size() else 0
+	var at := args.find(word)
+	return args[at + 1] if at >= 0 and at + 1 < args.size() else otherwise
 
 
 ## Deliberately its own RandomNumberGenerator: the generator is seeded and
@@ -284,6 +336,11 @@ static func _fresh_seed() -> int:
 ## The seed, top right, drawn in the game's own palette rather than with a
 ## stock Label so it sits in the picture instead of on top of it.
 class Readout extends Control:
+	## A world's page is no place for the city's typeface: there it is written as the
+	## world writes, in ink with the page's own paper round it.
+	const HANDS := {&"china": Lettering.Cut.THIN, &"comic": Lettering.Cut.SPEECH}
+
+	var place := EndlessPlace.RUINS
 	var seed_value: int = 0
 	var difficulty: float = 0.0
 	var depth: int = 1
@@ -324,27 +381,42 @@ class Readout extends Control:
 		var bottom := content.end.y
 
 		if failure != "":
-			UiFont.draw_text(self, failure, Vector2(left, bottom - 15.0),
-				UiFont.Cut.TEXT, Palette.paper, UiFont.Align.LEFT, 0.7)
-			UiFont.draw_text(self, "SEED %d" % seed_value, Vector2(left, bottom - 5.0),
-				UiFont.Cut.MICRO, Palette.light_soft, UiFont.Align.LEFT, 0.7)
+			_say(failure, Vector2(left, bottom - 15.0), UiFont.Cut.TEXT, Palette.paper)
+			_say("SEED %d" % seed_value, Vector2(left, bottom - 5.0), UiFont.Cut.MICRO,
+				Palette.light_soft)
 			if failure_hint != "":
-				UiFont.draw_text(self, failure_hint, Vector2(left, bottom - 25.0),
-					UiFont.Cut.MICRO, Palette.paper, UiFont.Align.LEFT, 0.7)
+				_say(failure_hint, Vector2(left, bottom - 25.0), UiFont.Cut.MICRO, Palette.paper)
 			return
 
-		UiFont.draw_text(self, headline(), Vector2(left, bottom - 14.0),
-			UiFont.Cut.TEXT, Palette.paper, UiFont.Align.LEFT, 0.7)
-		UiFont.draw_text(self, small_print(), Vector2(left, bottom - 5.0),
-			UiFont.Cut.MICRO, Palette.with_alpha(Palette.light_soft, 0.75),
-			UiFont.Align.LEFT, 0.7)
+		if place == &"comic":
+			_box(Rect2(left - 3.0, bottom - 17.0, 0.0, 20.0))
+		_say(headline(), Vector2(left, bottom - 14.0), UiFont.Cut.TEXT, Palette.paper)
+		_say(small_print(), Vector2(left, bottom - 5.0), UiFont.Cut.MICRO,
+			Palette.with_alpha(Palette.light_soft, 0.75))
 		if gifts != null:
 			for i: int in gifts.held().size():
 				Gifts.draw_mark(self, gifts.held()[i], Vector2(left + i * 13.0, bottom - 27.0),
-					Palette.light_soft)
+					Palette.ink if HANDS.has(place) else Palette.light_soft)
+
+	## `words` with their top left at `at`; `tone` is the ruins'.
+	func _say(words: String, at: Vector2, cut: UiFont.Cut, tone: Color) -> void:
+		if not HANDS.has(place):
+			UiFont.draw_text(self, words, at, cut, tone, UiFont.Align.LEFT, 0.7)
+			return
+		var tall := 9 if cut == UiFont.Cut.TEXT else 6
+		Lettering.write(self, words, at + Vector2(0.0, tall * 0.75), HANDS[place], tall,
+			Palette.ink, 0.0 if place == &"comic" else 1.6, Palette.paper)
+
+	## The Comic's page is full of words, and what is said beside it stands in a box.
+	func _box(room: Rect2) -> void:
+		room.size.x = 6.0 + maxf(Lettering.width(headline(), HANDS[place], 9),
+			Lettering.width(small_print(), HANDS[place], 6))
+		draw_rect(room, Palette.light_soft)
+		draw_rect(room, Palette.ink, false, 1.3)
 
 	func headline() -> String:
-		return "RUIN %d" % depth if best <= 0 else "RUIN %d  ·  BEST %d" % [depth, best]
+		var one := String(EndlessPlace.named(place)["one"])
+		return "%s %d" % [one, depth] if best <= 0 else "%s %d  ·  BEST %d" % [one, depth, best]
 
 	func small_print() -> String:
 		var words := "SEED %d" % seed_value

@@ -242,7 +242,7 @@ func _find_places() -> Dictionary:
 	return {
 		"duel": MenuPictures.strips(DuelChoice.open().strip),
 		"adventure": [_chapter_reached()] as Array[String],
-		"long_way": worlds, "endless": [MenuPictures.ENDLESS] as Array[String],
+		"long_way": worlds, "endless": [MenuPictures.ENDLESS, "china", "comic"] as Array[String],
 	}
 
 

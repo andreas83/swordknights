@@ -88,6 +88,8 @@ func _catalogue() -> Array[Dictionary]:
 	var all: Array[Dictionary] = [
 		{"name": "menu", "scene": "res://scenes/menu.tscn", "pose": ""},
 		{"name": "menu_touch", "scene": "res://scenes/menu.tscn", "pose": "touch"},
+		{"name": "endless", "scene": "res://scenes/endless_select.tscn", "pose": ""},
+		{"name": "endless_touch", "scene": "res://scenes/endless_select.tscn", "pose": "touch"},
 		{"name": "menu_update", "scene": "res://scenes/menu.tscn", "pose": "update"},
 		# The rows with another place on the wall, and one with none.
 		{"name": "menu_adventure", "scene": "res://scenes/menu.tscn", "pose": "row", "row": 1},
