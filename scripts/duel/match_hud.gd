@@ -174,7 +174,7 @@ func _draw() -> void:
 		_draw_result(band)
 		return
 	y = _draw_hint(content, y)
-	if session != null and session.desync_count > 0:
+	if session != null and session.is_diverged():
 		_draw_desync(band)
 	elif is_announcing():
 		_draw_round(band)
@@ -289,7 +289,7 @@ func _draw_status(content: Rect2, y: float) -> float:
 		return y
 	var cx := content.position.x + content.size.x * 0.5
 	UiFont.draw_text(self, session.status_line(), Vector2(cx, y), UiFont.Cut.MICRO,
-		Palette.with_alpha(Palette.light_soft, 0.8 if session.desync_count > 0 else 0.55),
+		Palette.with_alpha(Palette.light_soft, 0.8 if session.is_diverged() else 0.55),
 		UiFont.Align.CENTER, 0.6)
 	return y + UiFont.line(UiFont.Cut.MICRO)
 
@@ -502,7 +502,7 @@ func _draw_score_rule(at: Vector2, room: float, colour: Color) -> void:
 
 
 ## A match that has quietly stopped agreeing with itself is worse than one that
-## admits it, so a desync gets the band to itself.
+## admits it, so a desync that lasts gets the band to itself.
 func _draw_desync(band: Rect2) -> void:
 	var pulse := 0.55 + sin(_time * 7.0) * 0.2
 	var strip := Rect2(0.0, band.position.y + band.size.y * 0.5 - 9.0, size.x, 18.0)

@@ -96,6 +96,11 @@ const PING_INTERVAL := 20
 const LEAD_SLACK := 2
 const MIN_LEAD := 2
 const MAX_LEAD := 24
+## A desync is a fault when this many follow each other, each within so many frames of the
+## last; and it is over when none has come for a second.
+const DESYNC_LASTS := 12
+const DESYNC_APART := 8
+const DESYNC_FORGOTTEN := 60
 ## Frames of history kept for replay. 2 s is far more than any sane correction.
 const HISTORY := 120
 ## Give up on a handshake that never completes.
@@ -145,6 +150,8 @@ var verifications := 0
 var last_desync_frame := -1
 var last_desync_mine := 0
 var last_desync_theirs := 0
+## How many of them came one upon the other (is_diverged()).
+var _desync_run := 0
 ## Frames the host had to guess the client's input because none had arrived.
 var input_starved := 0
 ## Frames between the newest snapshot and where the client has predicted to.
@@ -370,6 +377,21 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		_replay_to(at + _lead)
 
 
+func _count_desync(at: int) -> void:
+	desync_count += 1
+	var follows := last_desync_frame >= 0 and at - last_desync_frame <= DESYNC_APART
+	_desync_run = _desync_run + 1 if follows else 1
+	last_desync_frame = at
+
+
+## Whether the two sides go on disagreeing, now. One snapshot that disagrees does not say
+## so: the next puts it right, and nobody sees 0.005 px (docs/netplay.md, "Not handled
+## yet"). A fault in the simulation disagrees again after every one.
+func is_diverged() -> bool:
+	return (_desync_run >= DESYNC_LASTS
+		and duel.frame - last_desync_frame <= DESYNC_FORGOTTEN)
+
+
 ## The divergence test. Takes the LAST authoritative state and the
 ## authoritative inputs the host says it applied since, recomputes this
 ## snapshot's frame with no prediction anywhere, and compares. A mismatch here
@@ -393,8 +415,7 @@ func _verify_against_authority(at: int, checksum: int) -> void:
 	if recomputed == checksum:
 		return
 
-	desync_count += 1
-	last_desync_frame = at
+	_count_desync(at)
 	last_desync_mine = recomputed
 	last_desync_theirs = checksum
 	desync_detected.emit(at, recomputed, checksum)
@@ -535,8 +556,7 @@ func _on_received(bytes: PackedByteArray) -> void:
 		NetProtocol.Type.DESYNC:
 			# The other side noticed first. Count it once, from whichever side.
 			if int(message["frame"]) != last_desync_frame:
-				desync_count += 1
-				last_desync_frame = int(message["frame"])
+				_count_desync(int(message["frame"]))
 				last_desync_mine = int(message["theirs"])
 				last_desync_theirs = int(message["mine"])
 				desync_detected.emit(
@@ -658,7 +678,7 @@ static func _trim(history: Dictionary, before: int) -> void:
 ## One line for the HUD. Deliberately blunt about a desync: a match that has
 ## drifted should say so rather than quietly disagree with itself.
 func status_line() -> String:
-	if desync_count > 0:
+	if is_diverged():
 		return "DESYNC x%d @ %d  ·  %d MS" % [desync_count, last_desync_frame, int(rtt_ms)]
 	match stage:
 		Stage.OFFLINE:

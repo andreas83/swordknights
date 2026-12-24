@@ -86,8 +86,10 @@ They are told apart like this. Every snapshot carries the input the host
 actually applied for the frames behind it. So the client can take the *previous*
 authoritative state, apply those *authoritative* inputs, and arrive at this
 snapshot's frame with no guessing anywhere. If its checksum still disagrees,
-that is a real divergence. It is counted, reported to the other peer, and put on
-screen in letters across the middle of the display.
+that is a real divergence. It is counted and reported to the other peer. One alone is put
+right by the next snapshot and stays in the log; twelve in a row (`NetSession.is_diverged()`)
+are a fault and are put on screen in letters across the middle of the display, until a
+second has passed without another.
 
 Ordinary misprediction is counted separately as `corrections` and is just the
 cost of doing business.

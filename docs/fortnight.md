@@ -859,6 +859,11 @@ stop and remove it. The privacy page changed with it.
 **Checked.** Two copies of the game fought through the public address. Limits per address
 and the 15 seconds for silence hold there. The machine's other sites answer as before.
 
+**Played.** The owner on a phone against the computer opponent waiting on the relay: 78
+seconds, 76 ms, smooth and prompt. Five snapshots in some two thousand disagreed and healed;
+the screen said SIMULATIONS DIVERGED for the rest of the match, and now says so only when it
+lasts.
+
 **Not verified.** Two phones on two mobile networks.
 
 ## China in six parts (2026-12-24)
