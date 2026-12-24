@@ -106,6 +106,16 @@ func test_a_chapter_opens_on_its_card_and_it_goes_by_itself() -> void:
 	assert_false(hud.title_skipped(), "without being asked")
 
 
+## The frame after a level is built is as long as the building was. It once took the whole
+## card with it, on a busy machine and at the campaign run's tenfold speed.
+func test_a_slow_start_does_not_take_the_card_with_it() -> void:
+	var hud := (await _start()).game().hud
+	hud._process(Hud.CARD_HOLD + Hud.TITLE_FADE + 1.0)
+	assert_true(hud.title_showing(), "nobody has read it yet")
+	await wait_seconds(Hud.CARD_EPIGRAPH_AT + Hud.CARD_EPIGRAPH_FADE)
+	assert_almost_eq(hud.title_alpha(), 1.0, 0.01, "and it is there to be read")
+
+
 func test_the_first_jump_takes_it_away_and_is_still_a_jump() -> void:
 	var game := (await _start()).game()
 	await wait_seconds(Hud.CARD_EPIGRAPH_AT + Hud.CARD_EPIGRAPH_FADE)

@@ -44,6 +44,9 @@ const CARD_HOLD := 4.4
 ## card for its whole hold.
 const SKIP_FADE := 0.25
 const CARD_READ := 2.2
+## The most one frame takes off a card's time. The frame a level is built in is as long as
+## the building, on a slow phone seconds, and nobody has read anything in it.
+const CARD_LONGEST_FRAME := 0.1
 const PLAY_ACTIONS: Array[StringName] = [
 	&"jump", &"attack", &"move_left", &"move_right", &"move_up", &"move_down", &"guard",
 	&"throw",
@@ -244,7 +247,7 @@ func _process(delta: float) -> void:
 	if skin != null and skin.is_moving():
 		queue_redraw()
 	if title_showing():
-		_title_time += delta
+		_title_time += minf(delta, CARD_LONGEST_FRAME * maxf(1.0, Engine.time_scale))
 		var held_on := _title_time >= CARD_READ and _holding_to_play()
 		if _skip_at < 0.0 and (_pressed_to_play() or held_on):
 			_skip_from = title_alpha()
