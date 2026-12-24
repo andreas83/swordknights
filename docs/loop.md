@@ -1,6 +1,6 @@
 # Action, reward, upgrade
 
-The plan for giving a kill a consequence. Built so far: **U1, the teeth**, **U2, the
+The plan for giving a kill a consequence. Built so far: **U1, the coins**, **U2, the
 ways to kill**, and **U3 and U4, the twelve gifts**, each with what it settled below. It is sessions U1 to U8
 of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 [`journey.md`](journey.md), so that every world is built with it.
@@ -9,28 +9,28 @@ of [`fortnight.md`](fortnight.md), after day 14 and before the worlds of
 deeper with an unchanged prince.
 
 **Decided by the owner, 2026-12-23:** some upgrades last one run and others are
-permanent; the currency is teeth; upgrades count **everywhere, the duel against people
-included**; it is built before the worlds. Names, prices and lists below are proposals.
+permanent; the currency is coins (teeth until 2026-12-24); upgrades count **everywhere,
+the duel against people included**; it is built before the worlds. Names, prices and lists below are proposals.
 
 | Loop | Action | Reward | Upgrade |
 | --- | --- | --- | --- |
-| seconds | kill in different ways | teeth; a new way pays more, the same way again pays less | three different kills in a row: the next blow is an execution (FURY) |
+| seconds | kill in different ways | coins; a new way pays more, the same way again pays less | three different kills in a row: the next blow is an execution (FURY) |
 | minutes | clear a ruin or a chapter | pick 1 of 3 gifts (Endless) | the prince changes for this run |
-| days | bounties, relics, trophies | teeth | swords and habits from the dentist, kept for good |
+| days | bounties, relics, trophies | coins | swords and habits from the armoury, kept for good |
 
-## Teeth
+## Coins
 
 - They fly out of a killed foe, lie where they fall, and are picked up by walking over
-  them. At blood OFF they are coins.
-- Carried teeth are safe at a torch or a door. Dying loses the ones since then: go on, or
+  them. The same coins under every blood setting.
+- Carried coins are safe at a torch or a door. Dying loses the ones since then: go on, or
   turn back and bank them?
 - A foe that comes back after your death pays nothing again. A cleared chapter pays half.
 - Sparing people pays too: guards on strike leave an envelope at the exit.
-- Relics keep their heart, and also pay a handful of teeth at the door.
+- Relics keep their heart, and also pay a handful of coins at the door.
 
 ### What U1 settled
 
-`Teeth` throws and counts them, `Purse` keeps them. A foe says what it is worth when it
+`Coins` throws and counts them, `Purse` keeps them. A foe says what it is worth when it
 is made (`Foe.worth`): a guard or an owl 3, a Caracal 4, a Bastion or a Glassbearer 5, the
 goose 8, the King 20. A boss's summons pay nothing, or he would be worth farming.
 
@@ -40,6 +40,12 @@ goose 8, the King 20. A boss's summons pay nothing, or he would be worth farming
 - A death leaves on the floor what was not yet picked up.
 - At the door: 3 for each relic held, 10 in the envelope, half of both in a chapter
   already finished.
+- They were teeth until the owner asked for coins instead. The amounts and the rules are
+  what they were. A purse saved with teeth in it is read as one with as many coins
+  (`Purse._carry_over()`).
+- A coin has a rim, a lit face and a square hole. The hole is what says money where a world
+  has no gold, on China's paper and in the Moon's black and white. It turns over as it
+  flies, and one that lies turns over now and then.
 - They are thrown to the side that has a floor. One that falls into a pit all the same is
   gone.
 
@@ -72,7 +78,7 @@ nothing: the owner wants no text at a kill (2026-12-24, [`ui.md`](ui.md)).
 In Endless, lost on death; about twelve, three of them cursed. They are drawn from the
 descent's seed, so a seed still replays. For example: the thrown sword bounces once; heads
 explode; a parried bolt comes back twice as hard; a body knocks over whoever it lands on;
-the first death in each ruin is forgiven. Cursed: double teeth, but one heart.
+the first death in each ruin is forgiven. Cursed: double coins, but one heart.
 
 ### What U3 settled
 
@@ -85,7 +91,7 @@ the page between two ruins. Three are offered, one is taken, or none.
 | Tempered Blade | two different ways in a row are FURY, not three |
 | Biting Parry | turning a cut wounds him, a shot sent back wounds twice; he is knocked away, so the riposte is harder |
 | Sharp Heel | the dive kick wounds, as well as rocking |
-| Second Life | the first death in each ruin takes neither the gifts nor the teeth in the hand |
+| Second Life | the first death in each ruin takes neither the gifts nor the coins in the hand |
 | Blood Harvest | an execution (FURY) heals a heart |
 
 - **A gift has to be good against one foe at a time.** In 60 ruins with 284 foes no two
@@ -103,8 +109,8 @@ the page between two ruins. Three are offered, one is taken, or none.
 
 | Gift | What it does |
 | --- | --- |
-| Lodestone | teeth within 120 pixels fly to him, through stone and out of pits |
-| Blood Price | a hit takes five of the teeth he carries and no heart; with fewer than five it hurts as usual |
+| Lodestone | coins within 120 pixels fly to him, through stone and out of pits |
+| Blood Price | a hit takes five of the coins he carries and no heart; with fewer than five it hurts as usual |
 | Last Stand | the hit that leaves him one heart gives him FURY |
 | **Cursed Crown** | every kill pays double; he has one heart |
 | **Cursed Edge** | every wound kills, a parry's and a kick's too if he has those gifts; he has one heart |
@@ -122,14 +128,12 @@ the page between two ruins. Three are offered, one is taken, or none.
 - A bot plays each of the 58 pairs that can be held at once (`test_gift_pairs.gd`). It
   shows that no two break each other, not that they are fair.
 
-## The dentist
+## The armoury
 
-Permanent. He buys teeth and asks no questions. His page opens from the title screen, the
-chapter select and between ruins.
+Permanent. Its page opens from the title screen. It was a dentist's, who bought teeth; the
+owner wanted neither the joke nor the look of the swords (2026-12-24).
 
-- **Swords**, one worn: the plain one; a rapier (longer reach, slower recovery); a cleaver
-  (breaks shields, short); a chain sword (comes back when thrown, flies less far); an
-  umbrella (longer parry, short reach).
+- **Swords**, one worn: seven, below.
 - **Habits**, two worn, about six: up again faster but a shorter roll; a second pommel; and
   so on.
 - **Bounties**, three at a time, replaced when done. "Two guards with one head." "A chapter
@@ -138,22 +142,37 @@ chapter select and between ruins.
 
 ### What U5 settled
 
-`Swords` is the table, `Purse` keeps what is owned and worn, `DentistPage` is his page (a
-row on the title screen), `SwordArt` is what one looks like in anybody's hand.
+`Swords` is the table, `Purse` keeps what is owned and worn, `ArmouryPage` is the page,
+`SwordArt` draws every sword and `SwordBrush` says with what.
 
-| Sword | Teeth | Gives | Takes |
+| Sword | Coins | Gives | Takes |
 | --- | --- | --- | --- |
-| plain | 0 | | |
+| arming sword | 0 | | |
 | rapier | 40 | reaches 20 px instead of 14 | 0.16 s longer to come back |
-| cleaver | 60 | a swing at a Bastion's shield opens it, as a kick does | reaches 11 px |
-| chain sword | 90 | a throw comes straight back | flies half as far |
-| umbrella | 120 | the parry holds half as long again | and takes as much longer; reaches 11 px |
+| falchion | 60 | a swing at a Bastion's shield opens it, as a kick does | reaches 11 px |
+| chain blade | 90 | a throw comes straight back | flies half as far |
+| swordbreaker | 120 | the parry holds half as long again | and takes as much longer; reaches 11 px |
+| katana | 150 | ready again 0.045 s sooner after a swing | a throw flies half as far |
+| flamberge | 180 | reaches 24 px | 0.16 s longer to come back; the parry holds 0.6 as long |
 
-- The live part of a swing is the same for all of them: one guard, one timing to learn.
+- The live part of a swing is the same for all of them: one guard, one timing to learn. The
+  katana gives back only time after it.
+- The falchion has the numbers of the cleaver there was before, and the swordbreaker the
+  umbrella's. Whoever had bought one of those owns the other now (`Swords.ONCE`).
+- **One drawing for the shop, the hand and the floor.** A sword bought for its looks has to
+  be the one that is then in the hand. The outline is a function of how far along the blade
+  one is, so it can be drawn eleven units long or two hundred; large, it also gets the light
+  on the guard, the lip of the fuller and the links of the chain.
+- **The shape is the sword's and the paint is the world's** (`FigureStyle.sword_brush()`).
+  The Comic puts its line round it, China draws it in ink without one, the Moon cuts the
+  fuller into white steel in black.
+- In the hand a blade is about twice as thick as it should be. A true one would be a hair.
 - A sword is worn from the next chapter or ruin on, in both journeys and in Endless. The
-  duel gets its kits in U7.
+  duel gets its kits in U7, and until then its two swords look as they did.
 - Prices are guesses until real runs have been counted (U8).
-- His page does not yet open from the chapter select or between ruins.
+- The page does not yet open from the chapter select or between ruins.
+
+![The seven, in the hand, in four worlds](swords.png)
 
 ## Rules
 
@@ -183,18 +202,18 @@ row on the title screen), `SwordArt` is what one looks like in anybody's hand.
 
 In files of its own, because `scripts/duel/fighter.gd`, `scripts/duel/duel_brain.gd` and
 `scripts/player/player.gd` are near the limit of 1,000 lines: the purse (a save, through
-`UserData.at()`), the kit, the teeth, the count of different kills, the gifts, and a page
-each for gifts and dentist. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
+`UserData.at()`), the kit, the coins, the count of different kills, the gifts, and a page
+each for gifts and armoury. The hooks exist: `Foe.defeated`, `Game.guard_fell`,
 `Game.checkpoint_taken`, `Game.level_completed` and `GeneratedGame._descend()`.
 [`ui.md`](ui.md) says the game keeps no score; U1 changes that passage.
 
 | Session | Work | Done when |
 | --- | --- | --- |
-| U1, *built* | teeth: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
+| U1, *built* | coins: drop, pick up, bank, HUD | every foe pays; all frozen clear runs unchanged |
 | U2, *built* | kill variety and FURY | a new way pays more, and the row is seen |
 | U3, *built* | choosing a gift between ruins, the first six | the same seed offers the same gifts |
 | U4, *built* | the other gifts, the curses | every gift seen in rendered frames, every pair played by a bot |
-| U5, *built* | the dentist, and the swords in the Adventure | every chapter still finishes with every sword |
+| U5, *built* | the armoury, and the swords in the Adventure | every chapter still finishes with every sword |
 | U6 | habits and bounties | each bounty can be done, and a test proves it |
 | U7 | kits in the duel, local and online | snapshot round trip exact, protocol raised, a foreign kit refused |
 | U8 | the computer uses and answers them; balance | no kit over 60 %; prices checked against real runs |

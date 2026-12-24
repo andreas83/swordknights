@@ -310,7 +310,7 @@ refill, which sets off nothing (`tests/unit/test_pickup_feedback.gd`,
 
 A relic is worth a heart. At full health it is only a relic: it still counts
 toward the tally on the complete screen, and at the door each is worth three
-teeth (below). The heart is never stored: a heal you could keep would make every
+coins (below). The heart is never stored: a heal you could keep would make every
 relic a reason to stand still in front of a guard. The heart comes back
 through `Player.heal()`, which emits `healed`; `Game` refreshes the corner on
 that and on `hurt`. Before, the corner heard only about deaths, so a hit that
@@ -321,21 +321,21 @@ The relic itself answers in the world: it bursts into a star and six sparks for
 moment it is taken, so standing in the burst cannot count it twice. Still no
 hitstop on a pickup — `docs/feel.md` explains why.
 
-### The teeth in the corner
+### The coins in the corner
 
-A tooth and a number stand after the relics while the prince has any in his hand
-(`Hud.update_teeth()`), and not otherwise: there is nothing to read until there is
+A coin and a number stand after the relics while the prince has any in his hand
+(`Hud.update_coins()`), and not otherwise: there is nothing to read until there is
 something to lose. One more lights the number for `PULSE_TIME`; a death blinks it
 out; at a torch it becomes "23 SAFE", what is in the purse now, for
-`BANKED_TIME`. At blood OFF they are coins. The complete screen gets a line for
+`BANKED_TIME`. The complete screen gets a line for
 them only when the level paid something, and its band opens by twelve units to
-hold a third line. The first tooth of all is explained, once, in the lesson's
+hold a third line. The first coin of all is explained, once, in the lesson's
 place: SAFE AT A TORCH OR A DOOR.
 
 ### No word for a kill
 
 Nothing is written at a kill or because of one: no name for it, no praise, no number over
-the body (the owner, 2026-12-24). What it paid flies out as teeth and is counted in the
+the body (the owner, 2026-12-24). What it paid flies out as coins and is counted in the
 corner. After that count come two or three small squares while there is a row of different
 kills (`KillWays`), and a small lit blade in their place when the next blow is an execution;
 the prince's own blade burns as long. The one exception is the Comic, whose words are part of
@@ -356,6 +356,17 @@ on without one, and so do PAUSE and Android's Back. What he holds stands down th
 here, and over the ruin's number while he plays. A cursed one is cut out of a lit plate and
 has CURSED in its name. A mark does not say what it does, so the pause menu tells the gifts he
 holds under its caption, one after the other.
+
+### The armoury
+
+`ArmouryPage`, a row on the title screen. The seven swords lie in a rack under the title,
+each with its price, OWNED or WORN; LEFT and RIGHT (or UP and DOWN) go along it, a tap
+chooses, and a tap on the chosen one is JUMP. The chosen one is shown as large as the page
+is wide, over its own shadow, all of them at one scale: a flamberge is longer than a falchion
+here because it is in the hand. It hangs a little, and every four seconds a light runs along
+the blade. Under it GIVES and TAKES, always both. The foot of the page says what JUMP would
+do, or how many coins are missing. With the thumbs up the words move to the left edge and
+the purse moves in from the corner, because BACK, BUY, sound and pause are on the right.
 
 ### Chapter cards
 

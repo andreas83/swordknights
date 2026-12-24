@@ -15,7 +15,7 @@ extends Control
 ## place words are allowed when the game is stopped, so the level art knows
 ## what it has to keep clear.
 
-## What has just happened to the teeth (Teeth).
+## What has just happened to the coins (Coins).
 enum News { SILENT, GAINED, BANKED, LOST }
 
 const TITLE_HOLD := 2.6
@@ -77,11 +77,11 @@ var max_health: int = Tuning.MAX_HEALTH
 var relics: int = 0
 var relics_total: int = 0
 
-# --- teeth --- in the hand, in the purse, and the last thing that happened.
+# --- coins --- in the hand, in the purse, and the last thing that happened.
 var _carried := 0
 var _safe := 0
-var _teeth_news := News.SILENT
-var _teeth_pulse: float = 0.0
+var _coins_news := News.SILENT
+var _coins_pulse: float = 0.0
 
 # --- the row --- different kills running, and what three of them are good for.
 var _row := 0
@@ -143,15 +143,15 @@ func update_model(hp: int, hp_max: int, got: int, total: int, refill: bool = fal
 
 ## `carried` in the prince's hand and `safe` in the purse. `how` is what the corner
 ## says about it: one more, put away, gone, or nothing.
-func update_teeth(carried: int, safe: int, how: News) -> void:
-	_teeth_news = how
+func update_coins(carried: int, safe: int, how: News) -> void:
+	_coins_news = how
 	match how:
 		News.SILENT:
-			_teeth_pulse = 0.0
+			_coins_pulse = 0.0
 		News.BANKED:
-			_teeth_pulse = BANKED_TIME
+			_coins_pulse = BANKED_TIME
 		_:
-			_teeth_pulse = PULSE_TIME
+			_coins_pulse = PULSE_TIME
 	_carried = carried
 	_safe = safe
 	queue_redraw()
@@ -164,11 +164,11 @@ func update_row(count: int, fury: bool) -> void:
 	queue_redraw()
 
 
-## The words beside the tooth, or "" when there is nothing to say and none is drawn.
-func teeth_text() -> String:
-	if _teeth_news == News.BANKED and _teeth_pulse > 0.0 and _carried == 0:
+## The words beside the coin, or "" when there is nothing to say and none is drawn.
+func coins_text() -> String:
+	if _coins_news == News.BANKED and _coins_pulse > 0.0 and _carried == 0:
 		return "%d SAFE" % _safe
-	if _carried > 0 or (_teeth_news == News.LOST and _teeth_pulse > 0.0):
+	if _carried > 0 or (_coins_news == News.LOST and _coins_pulse > 0.0):
 		return str(_carried)
 	return ""
 
@@ -256,8 +256,8 @@ func _process(delta: float) -> void:
 	if lesson_showing():
 		_lesson_time += delta
 		queue_redraw()
-	if _teeth_pulse > 0.0:
-		_teeth_pulse = maxf(0.0, _teeth_pulse - delta)
+	if _coins_pulse > 0.0:
+		_coins_pulse = maxf(0.0, _coins_pulse - delta)
 		queue_redraw()
 	if _relic_pulse > 0.0 or _hurt_pulse > 0.0 or _heal_pulse > 0.0:
 		_relic_pulse = maxf(0.0, _relic_pulse - delta)
@@ -323,9 +323,9 @@ func _draw_vitals(content: Rect2) -> void:
 	var after := x
 	if relics_total > 0:
 		after += 19.0 + UiFont.width("%d/%d" % [relics, relics_total], UiFont.Cut.TEXT)
-	if teeth_text() != "":
-		_draw_teeth(after, middle)
-		after += 18.0 + UiFont.width(teeth_text(), UiFont.Cut.TEXT)
+	if coins_text() != "":
+		_draw_coins(after, middle)
+		after += 18.0 + UiFont.width(coins_text(), UiFont.Cut.TEXT)
 	_draw_row(after, middle)
 	if relics_total <= 0:
 		return
@@ -342,13 +342,13 @@ func _draw_vitals(content: Rect2) -> void:
 
 
 ## Only while there are any in the hand, and for a moment after they left it.
-func _draw_teeth(x: float, middle: float) -> void:
-	var text := teeth_text()
-	var lost := _teeth_news == News.LOST
-	if text == "" or (lost and not _blink_on(_teeth_pulse)):
+func _draw_coins(x: float, middle: float) -> void:
+	var text := coins_text()
+	var lost := _coins_news == News.LOST
+	if text == "" or (lost and not _blink_on(_coins_pulse)):
 		return
-	Teeth.draw_one(self, Vector2(roundf(x + 3.0), roundf(middle + 3.0)))
-	var colour := Palette.light_soft if _teeth_pulse > 0.0 and not lost else Palette.paper
+	Coins.draw_one(self, Vector2(roundf(x + 3.0), roundf(middle + 3.0)))
+	var colour := Palette.light_soft if _coins_pulse > 0.0 and not lost else Palette.paper
 	UiFont.draw_text(self, text, Vector2(x + 9.0, middle - UiFont.cap(UiFont.Cut.TEXT) * 0.5),
 		UiFont.Cut.TEXT, colour, UiFont.Align.LEFT, 0.6)
 

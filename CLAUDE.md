@@ -173,7 +173,7 @@ match that.
 | `docs/ci.md` | workflows, secrets, what the repository owner must enable |
 | `docs/secrets.md` | every secret and how to find it, and the rules for another |
 | `docs/playtest.md` | what only a person can judge, to try by hand |
-| `docs/loop.md` | the plan for teeth, gifts, the dentist and kits: sessions U1 to U8, built before the worlds |
+| `docs/loop.md` | the plan for coins, gifts, the armoury and kits: sessions U1 to U8, built before the worlds |
 | `docs/journey.md` | the bible for the second journey: six worlds, each like a game from another year |
 | `docs/roadmap.md` | themes, realms, blood and slow motion, sound, online, Steam: the order and the open decisions |
 

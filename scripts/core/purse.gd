@@ -1,9 +1,9 @@
 class_name Purse
 extends RefCounted
-## The teeth the player owns, kept in user://purse.cfg (docs/loop.md).
+## The coins the player owns, kept in user://purse.cfg (docs/loop.md).
 ##
-## Only what is safe is here: a tooth in the prince's hand is Teeth's until a torch
-## or a door, and a death takes it. What was bought is here too, by name, so that teeth
+## Only what is safe is here: a coin in the prince's hand is Coins' until a torch
+## or a door, and a death takes it. What was bought is here too, by name, so that coins
 ## and what they paid for change in one write; what a sword does is Swords' to know.
 ##
 ## ## Paid once
@@ -13,31 +13,39 @@ extends RefCounted
 ## and pay nothing until the chapter is finished; then they are forgotten, because a
 ## finished chapter pays half and may be played as often as anybody likes.
 ##
+## ## An older purse
+##
+## The money was teeth once, and two of the swords were others. A purse written then is read
+## as one of now, balance, swords and all (_carry_over()), and is written back that way the
+## next time anything is put in it.
+##
 ## Read forgivingly, like every save: a missing or broken file is an empty purse, and
 ## what cannot be true -- a debt -- is nothing.
 
 const PATH := "user://purse.cfg"
 const SECTION := "purse"
+const MONEY := "coins"
+const OLD_MONEY := "teeth"
 const PAID := "paid"
 const OWNED := "swords"
 const WORN := "worn"
 
 
 static func balance() -> int:
-	var value: Variant = _open().get_value(SECTION, "teeth", 0)
+	var value: Variant = _open().get_value(SECTION, MONEY, 0)
 	return maxi(0, int(value)) if typeof(value) == TYPE_INT else 0
 
 
 ## Whether nothing was ever put in it. An emptied purse is not a new one.
 static func is_new() -> bool:
-	return not _open().has_section_key(SECTION, "teeth")
+	return not _open().has_section_key(SECTION, MONEY)
 
 
-## Puts `teeth` away, and with them the posts of `run` that have paid by now ("" for a
+## Puts `coins` away, and with them the posts of `run` that have paid by now ("" for a
 ## run nobody can pick up again). Both in one write, so neither is kept without the other.
-static func add(teeth: int, run: String = "", posts := PackedStringArray()) -> void:
+static func add(coins: int, run: String = "", posts := PackedStringArray()) -> void:
 	var file := _open()
-	file.set_value(SECTION, "teeth", balance() + maxi(0, teeth))
+	file.set_value(SECTION, MONEY, balance() + maxi(0, coins))
 	if run != "":
 		file.set_value(PAID, run, posts)
 	_save(file)
@@ -48,7 +56,7 @@ static func buy(sword: StringName, price: int) -> bool:
 	if owns(sword) or price < 0 or balance() < price:
 		return false
 	var file := _open()
-	file.set_value(SECTION, "teeth", balance() - price)
+	file.set_value(SECTION, MONEY, balance() - price)
 	var owned := _owned()
 	owned.append(String(sword))
 	file.set_value(SECTION, OWNED, owned)
@@ -99,7 +107,29 @@ static func _open() -> ConfigFile:
 	var file := ConfigFile.new()
 	if file.load(UserData.at(PATH)) != OK:
 		return ConfigFile.new()
+	_carry_over(file)
 	return file
+
+
+## Added up, not replaced: somebody may have gone back to an older version for a while,
+## which knows nothing of the coins and starts counting teeth from none.
+static func _carry_over(file: ConfigFile) -> void:
+	if file.has_section_key(SECTION, OLD_MONEY):
+		var sum := 0
+		for key: String in [MONEY, OLD_MONEY]:
+			var value: Variant = file.get_value(SECTION, key, 0)
+			sum += maxi(0, int(value)) if typeof(value) == TYPE_INT else 0
+		file.set_value(SECTION, MONEY, sum)
+		file.erase_section_key(SECTION, OLD_MONEY)
+	var owned: Variant = file.get_value(SECTION, OWNED, PackedStringArray())
+	if typeof(owned) == TYPE_PACKED_STRING_ARRAY:
+		var now := PackedStringArray()
+		for sword: String in owned as PackedStringArray:
+			now.append(String(Swords.now_called(StringName(sword))))
+		file.set_value(SECTION, OWNED, now)
+	var worn_then: Variant = file.get_value(SECTION, WORN, "")
+	if typeof(worn_then) == TYPE_STRING:
+		file.set_value(SECTION, WORN, String(Swords.now_called(StringName(worn_then))))
 
 
 static func _save(file: ConfigFile) -> void:

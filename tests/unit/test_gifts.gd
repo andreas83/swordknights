@@ -51,13 +51,6 @@ func test_no_two_curses_and_nothing_useless() -> void:
 	assert_false(Gifts.quarrels(Gifts.EDGE, Gifts.BITE), "a parry that kills")
 
 
-func test_with_the_blood_off_they_are_coins() -> void:
-	assert_eq(Gifts.words(Gifts.SWEET), "TEETH COME TO YOU")
-	Gore.choose(Gore.Amount.OFF)
-	assert_eq(Gifts.words(Gifts.SWEET), "COINS COME TO YOU")
-	Gore.choose(Gore.DEFAULT)
-
-
 func test_every_gift_has_a_name_words_and_a_mark() -> void:
 	for gift: StringName in Gifts.ALL:
 		assert_true(Gifts.NAMES.has(gift) and Gifts.WORDS.has(gift), gift)

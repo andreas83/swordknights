@@ -297,7 +297,7 @@ def main(out):
             d.line((47 + k * 8, 27, 53 + k * 8, 27), tuple(min(255, v + 70) for v in c))
     d.text((46, 10), "PRINCE", font=f, fill=(20, 16, 40))
     d.text((45, 9), "PRINCE", font=f, fill=(255, 255, 255))
-    d.text((128, 10), "TEETH 23", font=small, fill=(255, 224, 120))
+    d.text((128, 10), "COINS 23", font=small, fill=(255, 224, 120))
     bevel(398, 8, 504, 34, (74, 78, 118))
     d.text((451, 21), "LINE 7   0:12", font=f, fill=(255, 224, 120), anchor="mm")
     bevel(8, 262, 226, 281, (74, 78, 118))

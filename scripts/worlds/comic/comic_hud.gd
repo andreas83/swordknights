@@ -19,12 +19,12 @@ func is_moving() -> bool:
 func draw(hud: Hud, content: Rect2) -> void:
 	var at := content.position
 	var more := "" if hud.relics_total <= 0 else "%d/%d" % [hud.relics, hud.relics_total]
-	var teeth := hud.teeth_text()
+	var coins := hud.coins_text()
 	var wide := 6.0 + 12.0 * hud.max_health
 	if more != "":
 		wide += 14.0 + UiFont.width(more, UiFont.Cut.TEXT)
-	if teeth != "":
-		wide += 14.0 + UiFont.width(teeth, UiFont.Cut.TEXT)
+	if coins != "":
+		wide += 14.0 + UiFont.width(coins, UiFont.Cut.TEXT)
 	hud.draw_rect(Rect2(at + Vector2(2.0, 2.5), Vector2(wide, BOX.y)), Palette.ink)
 	hud.draw_rect(Rect2(at, Vector2(wide, BOX.y)), Palette.light_soft)
 	hud.draw_rect(Rect2(at, Vector2(wide, BOX.y)), Palette.ink, false, 1.5)
@@ -35,9 +35,9 @@ func draw(hud: Hud, content: Rect2) -> void:
 		UiMarks.lozenge(hud, Vector2(x + 2.0, at.y + 7.5), 4.0, Palette.shadow_warm)
 		UiFont.draw_text(hud, more, Vector2(x + 9.0, at.y + 4.0), UiFont.Cut.TEXT, Palette.ink)
 		x += 14.0 + UiFont.width(more, UiFont.Cut.TEXT)
-	if teeth != "":
-		Teeth.draw_one(hud, Vector2(x + 2.0, at.y + 10.0))
-		UiFont.draw_text(hud, teeth, Vector2(x + 8.0, at.y + 4.0), UiFont.Cut.TEXT, Palette.ink)
+	if coins != "":
+		Coins.draw_one(hud, Vector2(x + 2.0, at.y + 11.0))
+		UiFont.draw_text(hud, coins, Vector2(x + 8.0, at.y + 4.0), UiFont.Cut.TEXT, Palette.ink)
 	if design.game.phase == Game.Phase.DYING:
 		_draw_end(hud)
 	if design.star_left > 0.0:

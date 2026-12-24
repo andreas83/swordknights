@@ -29,7 +29,7 @@ class ScriptedInput extends PlayerInput:
 
 
 var _game: Game
-## Every kill as it was told: {way, teeth}, the goose's too.
+## Every kill as it was told: {way, coins}, the goose's too.
 var _told: Array[Dictionary] = []
 
 
@@ -41,8 +41,8 @@ func _play() -> void:
 	add_child_autofree(_game)
 	_game.player.input = ScriptedInput.new()
 	_told.clear()
-	_game.ways.told.connect(func(_foe: Foe, way: KillWays.Way, teeth: int) -> void:
-		_told.append({"way": way, "teeth": teeth}))
+	_game.ways.told.connect(func(_foe: Foe, way: KillWays.Way, coins: int) -> void:
+		_told.append({"way": way, "coins": coins}))
 	await _frames(6)
 
 
@@ -55,14 +55,14 @@ func _foe() -> Foe:
 	return Weight.foes(_game.entities())[0]
 
 
-## Kills the next one with `blow`, as the referee lands it. Answers the teeth it threw.
+## Kills the next one with `blow`, as the referee lands it. Answers the coins it threw.
 func _kill(blow: Foe.Blow, foe: Foe = null) -> int:
-	var before := _game.teeth.on_the_floor()
+	var before := _game.coins.on_the_floor()
 	var target := foe if foe != null else _foe()
 	for _i: int in 9:
 		if target.is_alive():
 			_game.ways.land(target, blow, target.global_position.x - 5.0)
-	return _game.teeth.on_the_floor() - before
+	return _game.coins.on_the_floor() - before
 
 
 func _last() -> Dictionary:
@@ -90,29 +90,29 @@ func test_a_new_way_pays_more_and_the_same_again_less() -> void:
 	await _play()
 	assert_eq(_kill(Foe.Blow.SWORD), 3, "the first is only itself")
 	assert_eq(_last()["way"], KillWays.Way.CUT)
-	assert_eq(_last()["teeth"], 3)
+	assert_eq(_last()["coins"], 3)
 	assert_eq(_kill(Foe.Blow.SWORD), 2)
-	assert_eq(_last()["teeth"], 2)
+	assert_eq(_last()["coins"], 2)
 	assert_eq(_kill(Foe.Blow.PLUNGE), 5)
 	assert_eq(_last()["way"], KillWays.Way.PLUNGE)
-	assert_eq(_last()["teeth"], 5)
+	assert_eq(_last()["coins"], 5)
 	assert_eq(_kill(Foe.Blow.SWORD), 3, "the one before the last is neither")
-	assert_eq(_last()["teeth"], 3)
+	assert_eq(_last()["coins"], 3)
 
 
 func test_a_finished_chapter_tells_what_it_throws() -> void:
 	await _play()
-	_game.teeth.open_account("one", 0.5)
+	_game.coins.open_account("one", 0.5)
 	_kill(Foe.Blow.SWORD)
 	assert_eq(_kill(Foe.Blow.PLUNGE), 3, "half of five, rounded up")
-	assert_eq(_last()["teeth"], 3)
+	assert_eq(_last()["coins"], 3)
 
 
 func test_one_that_has_paid_still_counts_and_promises_nothing() -> void:
 	await _play()
 	_kill(Foe.Blow.SWORD)
 	assert_eq(_kill(Foe.Blow.PLUNGE, _bring("patrol")), 0)
-	assert_eq(_last()["teeth"], 0)
+	assert_eq(_last()["coins"], 0)
 	assert_eq(_game.ways.row().size(), 2)
 
 
@@ -149,10 +149,10 @@ func test_the_next_blow_finishes_him_and_pays_double() -> void:
 	await _play()
 	_make_fury()
 	var foe := _foe()
-	var before := _game.teeth.on_the_floor()
+	var before := _game.coins.on_the_floor()
 	assert_eq(_game.ways.land(foe, Foe.Blow.SWORD, foe.position.x - 5.0), Foe.Outcome.KILLED)
 	assert_false(foe.is_alive(), "two hearts, one blow")
-	assert_eq(_game.teeth.on_the_floor() - before, 6)
+	assert_eq(_game.coins.on_the_floor() - before, 6)
 	assert_eq(_last()["way"], KillWays.Way.EXECUTION)
 	assert_eq(foe.loses, Severed.Part.HEAD)
 	assert_false(_game.ways.is_furious(), "spent")
@@ -210,9 +210,9 @@ func test_the_goose_is_not_part_of_it() -> void:
 	goose.set("state", Goose.State.REEL)
 	assert_eq(_game.ways.land(goose, Foe.Blow.SWORD, goose.position.x), Foe.Outcome.WOUNDED)
 	assert_true(goose.is_alive())
-	var before := _game.teeth.on_the_floor()
+	var before := _game.coins.on_the_floor()
 	goose.defeated.emit()
-	assert_eq(_game.teeth.on_the_floor() - before, goose.worth, "it pays what it is worth")
+	assert_eq(_game.coins.on_the_floor() - before, goose.worth, "it pays what it is worth")
 	assert_true(_game.ways.is_furious())
 
 

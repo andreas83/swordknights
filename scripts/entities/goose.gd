@@ -93,7 +93,7 @@ var _spent := false
 var _chased := 0.0
 
 
-## Its teeth are not its own. Nobody has asked whose.
+## The coins it leaves are what it stole.
 func _init() -> void:
 	worth = 8
 	kneels = false

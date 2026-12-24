@@ -83,7 +83,7 @@ func count() -> int:
 	return _drops.size() + _marks.shapes() + _paintings.size() + _stars.size()
 
 
-func _on_told(foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
+func _on_told(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	if not foe.bleeds():
 		return
 	var away := signf(foe.global_position.x - design.game.player.global_position.x)

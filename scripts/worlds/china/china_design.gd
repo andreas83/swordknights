@@ -94,7 +94,7 @@ func dress_prop(node: Node) -> void:
 		node.add_child(mark)
 
 
-func on_kill(foe: Foe, _way: KillWays.Way, _teeth: int) -> void:
+func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 	scroll.startle(foe.global_position)
 
 

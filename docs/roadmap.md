@@ -289,7 +289,7 @@ interface, so a Steam player needs none of 1–3 to play another Steam player.
 
 ## Phase 6 — special items
 
-*Decided 2026-12-23: they are kits, one sword and two habits, bought with teeth and
+*Decided 2026-12-23: they are kits, one sword and two habits, bought with coins and
 worn for a whole match rather than picked up in it ([`loop.md`](loop.md), sessions U1
 to U8). They come next, before the worlds and before strangers can meet online.*
 

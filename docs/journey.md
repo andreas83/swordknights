@@ -115,7 +115,7 @@ in the order of their years without being told, and believe they are different g
 - Nothing is copied: no character, name, logo or lettering of anybody's comic, film, game
   or city.
 - Frame cost is measured for each against the Alcázar's.
-- Each brings one sword or habit, two gifts, three bounties and teeth of its own.
+- Each brings one sword or habit, two gifts, three bounties and coins of its own.
 
 ## The Lake
 

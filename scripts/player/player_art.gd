@@ -301,10 +301,11 @@ func _draw_weapon(pose: Dictionary) -> void:
 	var hilt := _hand_front + dir * 1.2
 	var tip := hilt + dir * length
 	blade_tip = tip
-	if not costume.draw_blade(self, hilt, dir, length, blade_hot > 0.0, furious):
+	if sword == null:
 		_draw_steel(hilt, tip, dir, side)
-	if sword != null:
-		SwordArt.draw(self, sword.id, hilt, dir, length)
+		return
+	SwordArt.draw(self, sword.id, hilt, dir, side * _f, length,
+		costume.sword_brush().heated(blade_hot > 0.0, furious))
 
 
 func _draw_steel(hilt: Vector2, tip: Vector2, dir: Vector2, side: Vector2) -> void:

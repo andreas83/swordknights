@@ -802,3 +802,19 @@ the Comic is its control. Eight breaks on purpose, all seen.
 
 **Not verified.** FURY is only a lit blade now, and nothing explains it. The pictures in
 `world.md` and `secrets.md` still show old words.
+
+## Coins and the armoury (2026-12-24)
+
+**Asked for by the owner:** no teeth but coins, and swords worth looking at.
+
+**Built.** Coins in every place teeth were, with the same amounts. The armoury instead of
+the dentist: seven swords, the chosen one large, with what it gives and takes. Two are new,
+a katana and a flamberge ([`loop.md`](loop.md#what-u5-settled)). A purse from before keeps
+its balance and its swords.
+
+![The seven swords in five looks](swords.png)
+
+**Checked.** Old saves, prices, each sword's give and take, and a chapter with each. A
+dozen breaks on purpose; the first test of the coin's hole saw nothing and was mended.
+
+**Not verified.** Prices, and how the new swords feel. The duel's swords are the old ones.

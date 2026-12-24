@@ -107,7 +107,7 @@ func _build(resuming: bool = false) -> void:
 	_game.level_completed.connect(_on_completed)
 	add_child(_game)
 	var id := String(entry["id"])
-	_game.teeth.open_account(id, 0.5 if progress.is_cleared(id) else 1.0)
+	_game.coins.open_account(id, 0.5 if progress.is_cleared(id) else 1.0)
 	# The chapter's own card over the level's plain one, which Game._ready
 	# has just put up: the numeral and the epigraph are the campaign's, not
 	# the level file's, so a level stays playable on its own as it was.

@@ -10,7 +10,7 @@ extends Node
 ## ## Shown, never said
 ##
 ## No word goes up at a kill and none explains one: the owner wants none. What a kill
-## paid flies out of the body as teeth and is counted in the corner of the screen. The
+## paid flies out of the body as coins and is counted in the corner of the screen. The
 ## row stands beside it as marks (Hud.update_row()), and with FURY all of them are lit
 ## and the blade burns (PlayerArt.furious). Only the Comic, whose picture is made of
 ## words, has some for this (ComicDesign), and it hears of it by the two signals.
@@ -24,8 +24,8 @@ extends Node
 ##
 ## A death empties the row. So does an execution: it is spent, and starts from nothing.
 
-## `foe` died as `way` and left `teeth`.
-signal told(foe: Foe, way: Way, teeth: int)
+## `foe` died as `way` and left `coins`.
+signal told(foe: Foe, way: Way, coins: int)
 ## FURY is there to be spent, or it is gone.
 signal fury_changed(there: bool)
 
@@ -129,7 +129,7 @@ func judge(foe: Foe) -> void:
 	var way := _way_of(foe)
 	_openings.erase(foe.get_instance_id())
 	if not foe.kneels:
-		told.emit(foe, way, _game.teeth.spill(foe, foe.worth))
+		told.emit(foe, way, _game.coins.spill(foe, foe.worth))
 		return
 	var again: bool = not _row.is_empty() and _row.back() == way
 	var fresh: bool = not _row.is_empty() and not _row.slice(-LOOKS_BACK).has(way)
@@ -140,7 +140,7 @@ func judge(foe: Foe) -> void:
 		pays = ceilf(pays * NEW_PAYS)
 	elif again:
 		pays = maxf(1.0, floorf(pays * AGAIN_PAYS))
-	told.emit(foe, way, _game.teeth.spill(foe, int(pays)))
+	told.emit(foe, way, _game.coins.spill(foe, int(pays)))
 	if way == Way.EXECUTION:
 		clear_row()
 	else:

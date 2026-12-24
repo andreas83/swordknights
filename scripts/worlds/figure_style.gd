@@ -124,6 +124,33 @@ func _hat(on: CanvasItem, at: Vector2, turn: float, points: Array, tone: Color,
 		on.draw_colored_polygon(out, tone)
 
 
+## The same hand's way with a prince's sword (SwordArt). A world of one tone cuts its lines
+## into the steel in the other one; a world without a line round things draws the hilt in ink.
+func sword_brush() -> SwordBrush:
+	var brush := SwordBrush.plain()
+	brush.steel = steel
+	brush.steel_shade = steel_shade
+	brush.ink = ink
+	brush.casing = casing * 0.7
+	brush.girth = 1.1
+	if steel != steel_shade:
+		return brush
+	brush.shine = steel
+	if casing > 0.0:
+		brush.cut = ink
+		brush.metal = steel
+		brush.metal_shade = steel
+		brush.grip = ink
+		brush.binding = steel
+		return brush
+	brush.cut = Palette.light_soft
+	brush.metal = ink
+	brush.metal_shade = ink
+	brush.grip = ink
+	brush.binding = Palette.light
+	return brush
+
+
 ## A straight sword as `length` long as whoever fights with it says.
 func draw_sword(on: CanvasItem, hilt: Vector2, dir: Vector2, length: float,
 		hot: bool, glow: Color = Color.TRANSPARENT) -> void:

@@ -7,7 +7,7 @@ extends GutTest
 ##
 ## What is asked of a pair is not that he wins but that the two do not break each other:
 ## the hearts stay in their bounds, a death takes what it should and nothing goes
-## missing before one, teeth are never owed, and a foe that is dead stays dead. And of
+## missing before one, coins are never owed, and a foe that is dead stays dead. And of
 ## all pairs together, that the bot did play: it killed, it was hurt, it died.
 
 const DeathWatch := preload("res://tests/death_watch.gd")
@@ -156,8 +156,8 @@ func _wrong_with(game: Game, pair: Array, dead: Dictionary) -> String:
 	var most := 1 if game.gifts.has(Gifts.CROWN) or game.gifts.has(Gifts.EDGE) else 3
 	if game.player.max_health != most or game.player.health > most:
 		return "%d of %d hearts" % [game.player.health, game.player.max_health]
-	if game.teeth.carried < 0:
-		return "owes teeth"
+	if game.coins.carried < 0:
+		return "owes coins"
 	var spared := game.deaths == 0 or (game.deaths == 1 and pair.has(Gifts.MERCY))
 	if game.gifts.held().size() != (2 if spared else 0):
 		return "holds %s after %d deaths" % [game.gifts.held(), game.deaths]

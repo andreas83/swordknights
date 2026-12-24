@@ -96,14 +96,14 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 - [ ] The next Friday the 13th is in August 2027. Set the phone's date to it, start
       the game and wait.
 
-## The teeth (session U1)
+## The coins (session U1)
 
-- [ ] Kill a guard. Did you see the teeth, and did you know to walk over them?
+- [ ] Kill a guard. Did you see the coins, and did you know to walk over them?
 - [ ] Is losing them to a death annoying in the good way or the bad way?
 - [ ] Did you ever walk back to a torch to be safe?
 - [ ] Do they land out of reach too often, over pits and on ledges?
 - [ ] There is nothing to buy yet. How many do you have after an evening? (The prices
-      of the dentist will follow from that number.)
+      of the armoury will follow from that number.)
 
 ## Different ways to kill (session U2)
 
@@ -125,7 +125,7 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 
 - [ ] Would you ever take a curse? Which one, and how deep in the descent?
 - [ ] Cursed Edge: is one heart each tense, or just short?
-- [ ] Blood Price: did you notice that teeth were paid and not a heart?
+- [ ] Blood Price: did you notice that coins were paid and not a heart?
 - [ ] Lodestone: does it take the fun out of going back for them?
 - [ ] FURY without a word: do you notice the lit blade in the corner?
 - [ ] Five gifts in: do you still know what you hold? Does the pause menu help?
@@ -178,9 +178,10 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] Close one window at the worst moment you can think of. What does the other one say?
 - [ ] Ten minutes with nobody: it gives up and says so. Too soon, too late?
 
-## The dentist (session U5)
+## The armoury (session U5)
 
-- After how many minutes could you afford the rapier? Was that too soon or too late?
-- Which sword did you keep? If it is the same for everybody, the others are too weak.
-- The umbrella: did the longer parry feel like cheating?
-- Could you tell from the picture in his hand which sword he had?
+- [ ] After how many minutes could you afford the rapier? Too soon, or too late?
+- [ ] Can you tell from his hand which sword he has?
+- [ ] Is the katana's quicker recovery felt at all?
+- [ ] Does the flamberge make the rapier pointless?
+- [ ] Swordbreaker: does the longer parry feel like cheating?
