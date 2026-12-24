@@ -33,6 +33,7 @@ extends FoeArt
 ## | LOOK | stops, and the eye slit goes over the shoulder: it is about to turn |
 ## | WINDUP | the telegraph, below |
 ## | STRIKE | a hard downward cut, body over the front foot, edge hot |
+## | the second cut | drawn back low and level behind him, and up across the chest |
 ## | RECOVER | blade point on the floor, bent over, breathing: the opening |
 ## | STAGGER | thrown back and burned white, like the prince |
 ## | DYING | the sabre spins away; the body kneels, topples, flickers out |
@@ -93,6 +94,8 @@ const BLADE_LEN := 10.5
 const BLADE_CURVE := 1.8
 
 const CLOTH_CHASE := 8.0
+const SWOOSH_TIME := 0.07
+const SWOOSH_STEPS := 10
 const FLASH_TIME := 0.14
 ## Death beats, as shares of the time from the killing blow.
 const KNEEL_AT := 0.18
@@ -185,6 +188,9 @@ func _draw() -> void:
 		_draw_contact_shadow()
 	if lost == Severed.Part.NONE or has_lost(Severed.Part.ARM):
 		_draw_tail(pose)
+	if _guard.state == Patrol.State.STRIKE and armed:
+		_draw_swoosh()
+		_rig(pose)
 	var in_front := bool(pose["blade_front"])
 	if not in_front and not dying and armed and not _guard.on_strike:
 		_draw_blade(pose)
@@ -447,6 +453,37 @@ func _sabre(hand: Vector2, angle: float, hot: float, glint: float) -> void:
 		draw_rect(Rect2(at.x - 0.5, at.y - arm, 1.0, arm * 2.0), Palette.paper)
 
 
+## Where the edge has been since the cut began, as the prince's is drawn
+## (PlayerArt._draw_swoosh()) and thinner: whose stroke it was has to be plain in a clash.
+func _draw_swoosh() -> void:
+	var now := _guard.state_time
+	var from := maxf(0.0, now - SWOOSH_TIME)
+	if now - from < 0.01:
+		return
+	var across := _guard.cuts_across()
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i: int in SWOOSH_STEPS + 1:
+		var fresh := float(i) / SWOOSH_STEPS
+		var pose := _sweep(lerpf(from, now, fresh)) if across else _strike(lerpf(from, now, fresh))
+		_rig(pose)
+		var angle := float(pose["blade"])
+		var dir := Vector2(cos(angle) * _f, sin(angle))
+		var tip := _hand_front + dir * (1.0 + _blade_reach())
+		tip.y = minf(tip.y, -0.5)
+		outer.append(tip)
+		inner.append(tip - dir * _blade_reach() * lerpf(0.05, 0.5, fresh))
+	_paint_swoosh(outer, inner)
+
+
+func _blade_reach() -> float:
+	return BLADE_LEN
+
+
+func _paint_swoosh(outer: PackedVector2Array, inner: PackedVector2Array) -> void:
+	Costume.ribbon(self, outer, inner, Palette.with_alpha(Palette.paper, 0.7), 1.0)
+
+
 ## The sabre after the killing blow: it leaves the hand, turns over in the air
 ## and lands flat beside the body.
 func _draw_dropped_blade(death: float) -> void:
@@ -586,9 +623,9 @@ func _posture() -> Dictionary:
 		Patrol.State.LOOK:
 			return _look(t)
 		Patrol.State.WINDUP:
-			return _windup(t)
+			return _coil(t) if _guard.cuts_across() else _windup(t)
 		Patrol.State.STRIKE:
-			return _strike(t)
+			return _sweep(t) if _guard.cuts_across() else _strike(t)
 		Patrol.State.RECOVER:
 			return _recover(t)
 		Patrol.State.STAGGER:
@@ -677,10 +714,60 @@ func _strike(t: float) -> Dictionary:
 	})
 
 
+## The other telegraph, and it has to be known from the first at a glance and as early: the
+## same burning eye and the same star up the blade, for the same 27 frames, on a man who has
+## turned his shoulder and drawn the sabre out level behind him, low where the other is high.
+func _coil(t: float) -> Dictionary:
+	var p := clampf(t / _guard.windup_time(), 0.0, 1.0)
+	var e := smoothstep(0.0, 0.55, p)
+	var tremble := sin(_time * 60.0) * 0.25 * smoothstep(0.6, 1.0, p)
+	return _pose({
+		"sink": 3.0 * e,
+		"lean": lerpf(0.4, 1.6, e) + tremble,
+		"stride": lerpf(0.0, -0.6, e),
+		"stance": lerpf(1.4, 3.4, e),
+		"knee": -0.8 * e,
+		"hem_spread": 1.4 * e,
+		"burn": smoothstep(0.15, 0.45, p),
+		"tail_lift": 0.4 * e,
+		"arm_a": lerpf(1.6, 2.75, e), "arm_a_len": lerpf(4.6, 6.4, e),
+		"arm_b": lerpf(1.5, 0.15, e),
+		"blade": lerpf(4.3, 3.2, e),
+		"blade_front": true,
+		"glint": smoothstep(0.3, 0.9, p) if p < 0.95 else 0.0,
+	})
+
+
+## Round from there and up across the chest in the same nine frames, the elbow tucked in
+## where the blade goes by the floor. It ends high where the first one ends low, and the
+## opening after it is the same.
+func _sweep(t: float) -> Dictionary:
+	var p := clampf(t / Patrol.STRIKE_TIME, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - p, 3.0)
+	return _pose({
+		"sink": lerpf(3.0, 2.0, e),
+		"lean": lerpf(1.6, 3.4, e),
+		"stride": lerpf(-0.6, 3.6, e),
+		"stance": 2.6,
+		"knee": -1.0,
+		"hem_fwd": lerpf(1.0, -2.0, e),
+		"hem_spread": 1.4,
+		"burn": 1.0 - e * 0.6,
+		"tail_lift": lerpf(0.4, 2.6, e),
+		"arm_a": lerpf(2.75, -0.15, e), "arm_a_len": 6.4 - 3.4 * sin(e * PI),
+		"arm_b": lerpf(0.15, 2.7, e),
+		"blade": lerpf(3.2, -0.25, e),
+		"blade_front": true,
+		"blade_hot": 1.0,
+	})
+
+
 ## Spent. The point rests on the floor and the guard is bent over it,
 ## breathing. This is the opening, so it has to look like one.
 func _recover(t: float) -> Dictionary:
 	var breath := sin(t * 9.0)
+	var drop := smoothstep(0.0, 0.18, t)
+	var from := Vector2(-0.15, -0.25) if _guard.cuts_across() else Vector2(0.55, 0.65)
 	var rise := smoothstep(0.6, 1.0, t / Patrol.RECOVER_TIME)
 	return _pose({
 		"sink": lerpf(2.2, 0.4, rise) + breath * 0.3,
@@ -689,9 +776,9 @@ func _recover(t: float) -> Dictionary:
 		"stance": 1.8,
 		"look": 1.0,
 		"tail_lift": -0.4,
-		"arm_a": lerpf(0.85, -1.0, rise), "arm_a_len": 5.2,
+		"arm_a": lerpf(lerpf(from.x, 0.85, drop), -1.0, rise), "arm_a_len": 5.2,
 		"arm_b": 1.9,
-		"blade": lerpf(1.15, -1.95, rise),
+		"blade": lerpf(lerpf(from.y, 1.15, drop), -1.95, rise),
 		"blade_front": rise < 0.5,
 	})
 
