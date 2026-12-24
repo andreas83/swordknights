@@ -937,7 +937,8 @@ desktop a level takes 0.05 to 0.3 seconds to make, 0.7 at worst.
 
 ## 0.7.0, and the Lake gliding (2026-12-24)
 
-**Released.** 0.7.0 is in production on Google Play, with new pictures.
+**Released.** 0.7.0, and 0.7.1 with what is built below, to production on Google Play, with new
+pictures and words in two languages.
 
 **Built.** After the owner saw the film: the monk's stride is longer and his head level, moves
 come up over each other, the camera starts and stops slowly, and the Lake has a sound of its own:
