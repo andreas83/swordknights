@@ -878,3 +878,15 @@ several parts opens on the page of worlds and keeps its records there.
 part can be finished with its mechanism taken out. About fifty breaks on purpose.
 
 **Not verified.** On a phone: the river's mirror costs the most by far. Difficulty.
+
+## The Lake (2026-12-24)
+
+**Asked for by the owner:** figures and scene "must be highest, ultrarealistic".
+
+**Built.** A new key picture and the level. Place and figures are path-traced from CC0 models
+and shown as pictures, looked up by the game's own poses; 5.8 MB in the app
+([`world-lake.md`](world-lake.md)).
+
+**Checked.** Ten tests of its own, each seen to fail; the machine player finishes it in 42 s.
+
+**Not verified.** Speed and memory on a phone, the sound, and play by hand.

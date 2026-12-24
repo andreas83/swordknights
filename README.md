@@ -41,7 +41,7 @@ godot --path . -- --theme city_night
 ## The second journey
 
 Behind a mirror at the end of the first journey there are other worlds, and each
-looks and plays like a different game. Three are built; which come next is in
+looks and plays like a different game. Four are built; which come next is in
 [`docs/journey.md`](docs/journey.md).
 
 **The Comic** — run from panel to panel, over the gaps between them.
@@ -52,6 +52,11 @@ looks and plays like a different game. Three are built; which come next is in
 whoever is in the air.
 
 ![China: a swordsman at a rope bridge, in ink](docs/worlds/in_game_china.png)
+
+**The Lake** — a film: firs, rock and a lake at dawn, everything upside down in the
+water, and ice that holds for one step.
+
+![The Lake: two swordsmen on the shore, mirrored in the water](docs/worlds/in_game_lake.png)
 
 **The Moon** — black and white, a third of the weight, and a floor that puts
 itself together as you come near.
@@ -502,4 +507,5 @@ Original prototype by Andreas, with support from Harald P. and Michael W.
 
 ## Licence
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](LICENSE). The Lake is rendered from CC0 models and textures by
+Poly Haven and MakeHuman; [docs/world-lake.md](docs/world-lake.md) lists every one.

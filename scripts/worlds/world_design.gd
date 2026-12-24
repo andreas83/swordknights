@@ -94,6 +94,11 @@ func on_restart() -> void:
 	blood.clear()
 
 
+## The mirror in the way out of this world.
+func hang_the_mirror() -> WorldMirror:
+	return WorldMirror.new()
+
+
 ## Gerald at the way out of this world.
 func wait_at_the_mirror() -> WorldGerald:
 	return WorldGerald.new()
@@ -118,7 +123,7 @@ func _on_entity(node: Node) -> void:
 	var door := node as ExitDoor
 	if door != null:
 		door.self_modulate.a = 0.0
-		mirror = WorldMirror.new()
+		mirror = hang_the_mirror()
 		mirror.name = "Mirror"
 		mirror.design = self
 		door.add_child(mirror)

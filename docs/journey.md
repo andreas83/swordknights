@@ -1,7 +1,7 @@
 # The second journey
 
 The bible for six worlds that each look and feel like a different game. The Comic,
-China and the Moon are built (2026-12-24); what each settled is at the end. There were
+China, the Lake and the Moon are built (2026-12-24); what each settled is at the end. There were
 seven: the owner dropped Underwater on 2026-12-24, and what is written of it below stays
 only as a record. How each world is to look is in [`art-direction.md`](art-direction.md),
 a picture each. The order of work is in [`fortnight.md`](fortnight.md), days 15 to 48;
@@ -249,6 +249,27 @@ has. No part can be finished with that thing taken out; a test takes it out.
 - **What has dried is one triangle array.** Sheets are painted once into a `Daub` for every
   thirty-two columns, as the blood is, because five hundred strokes are five hundred draw calls.
 - **Nobody talks while somebody keeps the door.** Gerald waits until it is open.
+
+## What the Lake settled
+
+How it is made, with the source and licence of every borrowed part, is in
+[`world-lake.md`](world-lake.md).
+
+- **It is filmed, not computed on the phone.** The place and both figures are solid things,
+  lit once by a path tracer; the level loads pictures. The view never turns and the light
+  never moves, so nothing is missed. It costs six megabytes of the twenty allowed.
+- **The ground is photographed from the level file**, so a stone is where it holds. A moved
+  tile needs new pictures, and a test says so.
+- **A picture is looked up by its pose.** The rig, the states and all thirteen strokes stay as
+  they are; the nearest of 176 pictures is shown. The sword is laid into the glove
+  apart, so every sword of the armoury works.
+- **The water is the screen, upside down.** Whoever fights is in it for nothing.
+- **The ice is chapter III's crumbling stone** in another picture, laid in threes for the
+  proof. The hunter of the table above is not built.
+- **No display.** Lost hearts are marks on his coat and a darker edge to the picture; breath
+  comes quicker.
+- **To solve:** nobody has measured it on a phone. The panorama, the ground and the figures
+  take 90 MB of picture memory, and the water copies the screen once.
 
 ## What the Moon settled
 

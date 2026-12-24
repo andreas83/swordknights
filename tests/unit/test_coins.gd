@@ -33,7 +33,7 @@ var _input: ScriptedInput
 
 
 func after_each() -> void:
-	Gore.choose(Gore.DEFAULT)
+	Gore.use(Gore.DEFAULT)
 	Campaign.reset()
 
 
@@ -275,7 +275,7 @@ func test_a_summoned_foe_pays_nothing() -> void:
 
 func test_they_are_coins_whatever_he_wants_of_blood() -> void:
 	for amount: int in Gore.Amount.values():
-		Gore.choose(amount as Gore.Amount)
+		Gore.use(amount as Gore.Amount)
 		assert_eq(Coins.noun(1), "COIN")
 		assert_eq(Coins.noun(2), "COINS")
 
@@ -283,7 +283,8 @@ func test_they_are_coins_whatever_he_wants_of_blood() -> void:
 ## The rim, the face and the hole, looked for where a player sees them, or it is a dot.
 ## Asked of every ramp there is, since the Moon has two tones for all of them.
 func test_a_coin_shows_its_hole_and_its_rim_in_every_ramp() -> void:
-	for id: StringName in [&"", &"comic", &"china", &"moon", &"city_night"] as Array[StringName]:
+	for id: StringName in [&"", &"comic", &"china", &"lake", &"moon",
+			&"city_night"] as Array[StringName]:
 		GameTheme.reset()
 		if id != &"":
 			assert_true(GameTheme.use(id), String(id))

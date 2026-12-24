@@ -25,6 +25,11 @@ const CATALOGUE := {
 		"atlas": "res://assets/tiles.png", "skyline": &"domes", "sky": [], "moon": false,
 		"foe_rim": &"", "design": "res://scripts/worlds/china/china_design.gd",
 	},
+	&"lake": {
+		"name": "THE LAKE", "ramp": "res://themes/lake/ramp.json",
+		"atlas": "res://assets/tiles.png", "skyline": &"domes", "sky": [], "moon": false,
+		"foe_rim": &"", "design": "res://scripts/worlds/lake/lake_design.gd",
+	},
 	&"moon": {
 		"name": "THE MOON", "ramp": "res://themes/moon/ramp.json",
 		"atlas": "res://assets/tiles.png", "skyline": &"domes", "sky": [], "moon": false,

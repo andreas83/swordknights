@@ -217,3 +217,12 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] The Snow: does the Master's wind say "keep down", and his last stroke "parry"? Is
       there time enough to reach him when he is out of breath?
 - [ ] Are twelve minutes about right, and which part drags?
+
+## The Lake (2026-12-24)
+
+- [ ] On the phone: does it stay smooth on the shore, where the water mirrors everything?
+- [ ] Do you see the light run along the guard's blade in time to parry?
+- [ ] The ice: did you know after the first plate that it holds for one step?
+- [ ] Without hearts on the screen: did you know how badly off you were?
+- [ ] Does he feel as quick as in the other worlds, or heavier because he looks real?
+- [ ] The sound: nobody has heard it.

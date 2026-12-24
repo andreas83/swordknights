@@ -7,6 +7,8 @@ extends Node2D
 ##   that fall and stay where they land.
 ## - INK: strokes of a loaded brush, thrown the way the blow went. They were
 ##   painted, so they stay on the paper for as long as the level does.
+## - FILM: what a camera would have caught of it: small dark drops, stretched by their own
+##   speed, and wet spots where they fall. No line round them and no star.
 ## - BALLS: there is nothing to pull them down. They slow, and hang there.
 ##
 ## As much as the player asked for (Gore), and none at all at OFF. The tones are
@@ -16,7 +18,7 @@ extends Node2D
 ##
 ## Presentation only: it reads the level's stone and writes nothing.
 
-enum Style { COMIC, INK, BALLS }
+enum Style { COMIC, INK, BALLS, FILM }
 
 const MAX_DROPS := 160
 const MAX_MARKS := 220
@@ -107,19 +109,22 @@ func burst(at: Vector2, way: float, share: float) -> void:
 		Style.INK:
 			_paint(at, way, roundi(17.0 * many), many)
 			_throw(at, way, roundi(26.0 * many), Vector2(60.0, 230.0), Vector2(10.0, 130.0))
+		Style.FILM:
+			_throw(at, way, roundi(60.0 * many), Vector2(20.0, 170.0), Vector2(0.0, 120.0), 0.3)
 		Style.BALLS:
 			_throw(at, way, roundi(40.0 * many), Vector2(8.0, 120.0), Vector2(-30.0, 90.0))
 	queue_redraw()
 
 
-func _throw(at: Vector2, way: float, how_many: int, across: Vector2, up: Vector2) -> void:
+func _throw(at: Vector2, way: float, how_many: int, across: Vector2, up: Vector2,
+		size: float = 1.0) -> void:
 	for i: int in how_many:
 		var back := -0.4 if i % 6 == 5 else 1.0
 		_drops.append({
 			"at": at + Vector2(_random.randf_range(-3.0, 3.0), _random.randf_range(-4.0, 4.0)),
 			"v": Vector2(way * back * _random.randf_range(across.x, across.y),
 				-_random.randf_range(up.x, up.y)),
-			"r": [0.8, 1.2, 1.7, 2.5][_random.randi_range(0, 3)],
+			"r": [0.8, 1.2, 1.7, 2.5][_random.randi_range(0, 3)] * size,
 		})
 	while _drops.size() > MAX_DROPS:
 		_drops.pop_front()
@@ -244,6 +249,11 @@ func _draw() -> void:
 				var v: Vector2 = drop["v"]
 				draw_set_transform(drop["at"], v.angle(), Vector2(1.5, 0.8))
 				draw_circle(Vector2.ZERO, r * 0.7, Palette.blood)
+				draw_set_transform(Vector2.ZERO)
+			Style.FILM:
+				var v: Vector2 = drop["v"]
+				draw_set_transform(drop["at"], v.angle(), Vector2(1.0 + v.length() * 0.012, 0.6))
+				draw_circle(Vector2.ZERO, r, Palette.blood_dried.lerp(Palette.blood, 0.5))
 				draw_set_transform(Vector2.ZERO)
 			_:
 				draw_circle(drop["at"], r + 0.8, Palette.ink)

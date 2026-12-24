@@ -12,7 +12,7 @@
 # to be moved with the moment).
 #
 # --bare hides the HUD and --bloodless the blood, because a page is read by a player of
-# any age. Places drawn in the player's theme are taken once for each theme. The three
+# any age. Places drawn in the player's theme are taken once for each theme. The two
 # worlds not built yet have the crop of their concept picture that has no HUD in it.
 #
 # Needs a display (xvfb-run -a), godot (GODOT_BIN), and Python with Pillow.
@@ -102,10 +102,10 @@ part_of china 3 12.0
 part_of china 4 30.0
 part_of china 5 14.8
 part_of china 6 36.2
+world lake 3 22.3
 world moon 5 22.0
 # Clear of the HUD they were drawn with, and of what lies beside the fight.
 concept egypt 3_egypt.png 400 412 947 720
-concept lake 4_lake.png 258 0 1204 532
 concept city_night_2000 5_city_night.png 0 125 690 513
 
 strip tug 1.8

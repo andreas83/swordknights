@@ -279,6 +279,8 @@ func _draw() -> void:
 	# At rest the blade hangs behind the body; during a swing it comes round
 	# in front of everything but the head.
 	var swinging := _blade_in_front()
+	if costume.has_hands():
+		swinging = cos(float(pose["yaw"])) >= 0.0
 	if not swinging:
 		_draw_weapon(pose)
 	costume.draw_body(self, pose)
@@ -292,7 +294,7 @@ func _draw() -> void:
 		Severed.stump(self, _shoulder + Vector2(0.0, -0.8))
 	else:
 		costume.draw_head(self, pose)
-	if _show_grip():
+	if _show_grip() and not costume.has_hands():
 		_draw_grip()
 
 
@@ -329,6 +331,8 @@ func _draw_weapon(pose: Dictionary) -> void:
 	blade_tip = tip
 	if sword == null:
 		_draw_steel(hilt, tip, dir, side)
+		return
+	if costume.draw_sword(self, sword.id, hilt, tip, blade_hot > 0.0):
 		return
 	SwordArt.draw(self, sword.id, hilt, dir, side * _f, length,
 		costume.sword_brush().heated(blade_hot > 0.0, furious))

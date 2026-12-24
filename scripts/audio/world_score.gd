@@ -9,9 +9,11 @@ extends RefCounted
 ##
 ##   comic  2006: a walking bass, snapped fingers, and brass that shouts when he fights.
 ##   china  2014: one instrument, and the silence between two of its notes; a drum far off.
+##   lake   2026: water on stones, and a bird a long way off. No note of music until it comes
+##          to a fight, and then two low strings and something like a heart.
 ##   moon   3000: near silence, and somebody breathing in a helmet. In a fight, a pulse.
 ##
-## Sparse, all three, for the reason Music.MELODY gives. Nobody here can listen, so what can
+## Sparse, all four, for the reason Music.MELODY gives. Nobody here can listen, so what can
 ## be measured is held in tests/unit/test_world_score.gd: level, seam, and how far a sword
 ## stands above it.
 
@@ -24,6 +26,7 @@ const AIR_RATE := 16000
 const SCORES := {
 	&"comic": {"loop": 27.4286, "bed": 0.42, "drive": 0.32, "air_db": -24.0},
 	&"china": {"loop": 48.0, "bed": 0.4, "drive": 0.3, "air_db": -17.0},
+	&"lake": {"loop": 36.0, "bed": 0.16, "drive": 0.36, "air_db": -14.0},
 	&"moon": {"loop": 40.0, "bed": 0.08, "drive": 0.42, "air_db": -13.0},
 }
 
@@ -49,6 +52,10 @@ const CHINA_TUNE := [
 	[37.5, 10, 0.5], [38.3, 7, 0.55], [39.6, 3, 0.5], [41.0, 0, 0.8],
 ]
 const CHINA_DRUM := [0.0, 1.5, 2.0, 4.0, 5.5, 6.0, 6.5]
+
+## Lake: when the bird calls, and the roots of the strings, in semitones from D3.
+const LAKE_BIRD := [9.2, 10.6, 27.5]
+const LAKE_STRINGS := [0, 0, -2, -4, 0, 0, 3, -5]
 
 ## Moon: [seconds, semitones from E4], glass, and very far apart.
 const MOON_GLASS := [[3.0, 0], [11.0, 7], [13.5, 6], [24.0, -5], [31.0, 2], [33.5, 14]]
@@ -78,6 +85,7 @@ static func bed(id: StringName) -> PackedFloat32Array:
 	match id:
 		&"comic": _comic_bed(buf)
 		&"china": _china_bed(buf)
+		&"lake": _lake_bed(buf)
 		&"moon": _moon_bed(buf)
 	return _finish(buf, id, float(SCORES[id]["bed"]))
 
@@ -87,6 +95,7 @@ static func drive(id: StringName) -> PackedFloat32Array:
 	match id:
 		&"comic": _comic_drive(buf)
 		&"china": _china_drive(buf)
+		&"lake": _lake_drive(buf)
 		&"moon": _moon_drive(buf)
 	return _finish(buf, id, float(SCORES[id]["drive"]))
 
@@ -96,6 +105,7 @@ static func air(id: StringName) -> PackedFloat32Array:
 	match id:
 		&"comic": buf = _street()
 		&"china": buf = _valley()
+		&"lake": buf = _firs()
 		_: buf = _helmet()
 	Synth.remove_dc(buf)
 	Synth.normalize(buf, 0.3)
@@ -209,6 +219,53 @@ static func _valley() -> PackedFloat32Array:
 			"attack": 1.2, "decay": 2.6, "curve": 1.2, "amp": 0.3, "seed": 210 + i})
 	Synth.add_noise(buf, {"rate": AIR_RATE, "len": 9.0, "cutoff": 2100.0, "q": 0.6,
 		"env": "asr", "attack": 0.05, "release": 0.05, "amp": 0.07, "seed": 260})
+	return Synth.crossfade_loop(buf, 1.4, AIR_RATE)
+
+
+## --- the Lake -----------------------------------------------------------------
+
+## Small waves running up on stones, never two alike, and one bird that is not answered.
+static func _lake_bed(buf: PackedFloat32Array) -> void:
+	for i: int in 13:
+		var at := 0.3 + i * 2.7 + 0.5 * sin(i * 2.3)
+		var loud := 0.5 + 0.3 * sin(i * 1.7)
+		Synth.add_noise(buf, {"rate": RATE, "start": at, "len": 1.9, "cutoff": 520.0,
+			"cutoff_end": 1500.0, "q": 0.8, "env": "asr", "attack": 0.7, "release": 1.0,
+			"amp": 0.5 * loud, "seed": 700 + i})
+		for drop: int in 3:
+			Synth.add_tone(buf, {"rate": RATE, "start": at + 0.8 + drop * 0.23 + 0.05 * (i % 3),
+				"len": 0.07, "freq": 620.0 + 140.0 * ((i + drop) % 4),
+				"freq_end": 900.0 + 160.0 * (drop % 2), "attack": 0.004, "decay": 0.06,
+				"amp": 0.16 * loud})
+	for call: float in LAKE_BIRD:
+		Synth.add_tone(buf, {"rate": RATE, "start": call, "len": 0.9, "freq": 1480.0,
+			"freq_end": 1240.0, "sweep_curve": 0.6, "env": "asr", "attack": 0.12, "release": 0.5,
+			"amp": 0.1, "vibrato_hz": 6.0, "vibrato_cents": 22.0})
+
+
+static func _lake_drive(buf: PackedFloat32Array) -> void:
+	for i: int in LAKE_STRINGS.size():
+		for fifth: float in [0.0, 7.0]:
+			Synth.add_tone(buf, {"rate": RATE, "start": i * 4.5, "len": 4.9,
+				"freq": _hz(146.83, float(LAKE_STRINGS[i]) + fifth), "shape": Synth.SHAPE_SAW,
+				"env": "asr", "attack": 0.9, "release": 1.3, "amp": 0.10,
+				"vibrato_hz": 5.1, "vibrato_cents": 9.0})
+	for beat: int in 24:
+		for half: int in 2:
+			Synth.add_tone(buf, {"rate": RATE, "start": beat * 1.5 + half * 0.3, "len": 0.32,
+				"freq": 170.0 - half * 24.0, "freq_end": 84.0, "sweep_curve": 0.5,
+				"attack": 0.005, "decay": 0.28, "amp": 0.62 - 0.22 * half})
+
+
+## Wind in the tops of firs: it comes in from one side and goes over.
+static func _firs() -> PackedFloat32Array:
+	var buf := Synth.buffer(11.0, AIR_RATE)
+	Synth.add_noise(buf, {"rate": AIR_RATE, "len": 11.0, "cutoff": 640.0, "q": 0.5,
+		"env": "asr", "attack": 0.05, "release": 0.05, "amp": 0.16, "seed": 740})
+	for i: int in 4:
+		Synth.add_noise(buf, {"rate": AIR_RATE, "start": i * 2.3 + 0.2, "len": 3.6,
+			"cutoff": 420.0 + 120.0 * (i % 2), "cutoff_end": 1150.0 - 150.0 * (i % 3), "q": 0.8,
+			"env": "asr", "attack": 1.7, "release": 1.6, "amp": 0.3, "seed": 741 + i})
 	return Synth.crossfade_loop(buf, 1.4, AIR_RATE)
 
 

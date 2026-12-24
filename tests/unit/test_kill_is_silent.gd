@@ -3,9 +3,10 @@ extends GutTest
 ## sound and its blood stay, and nobody comments on it.
 ##
 ## Held here by listening to every line that is drawn (UiFont.listener) while people die
-## in more than one way, FURY is made and FURY is spent: in the city, in China, on the Moon
-## and in a duel. Numbers are counts and may change. The Comic is the check on the check:
-## it has words for a kill, and if they are not heard, nothing here is worth anything.
+## in more than one way, FURY is made and FURY is spent: in the city, in China, at the
+## Lake, on the Moon and in a duel. Numbers are counts and may change. The Comic is the check
+## on the check: it has words for a kill, and if they are not heard, nothing here is worth
+## anything.
 
 const GAME := preload("res://scenes/game.tscn")
 const DUEL := "res://scenes/duel_match.tscn"
@@ -73,7 +74,7 @@ func _kill_four(theme: StringName) -> void:
 
 
 func test_nothing_is_written_at_a_kill() -> void:
-	for theme: StringName in [&"", &"city_night", &"china", &"moon"]:
+	for theme: StringName in [&"", &"city_night", &"china", &"lake", &"moon"]:
 		await _kill_four(theme)
 		assert_eq(_heard.keys(), [], "in %s" % (theme if theme != &"" else &"the city"))
 		GameTheme.reset()

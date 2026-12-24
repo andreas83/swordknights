@@ -69,6 +69,20 @@ func sword_brush() -> SwordBrush:
 	return SwordBrush.plain()
 
 
+## Whether the figure has hands of its own that are seen to hold things: a ledge, on which
+## PlayerArt draws knuckles for one that has not, and the sword, which is then on the near
+## side of the body whenever the hand is.
+func has_hands() -> bool:
+	return false
+
+
+## Draws sword `id` itself, from `hilt` to `tip`, and says so. False leaves it to SwordArt.
+## Where it lies and how long it is are not a costume's to change.
+func draw_sword(_art: PlayerArt, _id: StringName, _hilt: Vector2, _tip: Vector2,
+		_hot: bool) -> bool:
+	return false
+
+
 ## What a stroke leaves in the air: `outer` is where the point has been and `inner` what of
 ## the blade behind it still shows, oldest first, coming to nothing at the old end.
 func draw_swoosh(art: PlayerArt, outer: PackedVector2Array, inner: PackedVector2Array) -> void:

@@ -193,8 +193,9 @@ godot --headless --path . --import
 
 Proposals, one picture each, for the owner to say yes, no or change. Nothing here is built.
 What happens in each world is in [`journey.md`](journey.md). The pictures are computed by
-`tools/world_studies/render_all.sh` and are stills, not the game: they settle line, light,
-colour, figures and display. A world may break the Alcázar's rules above, not its own.
+`tools/world_studies/render_all.sh` (the Lake by `tools/lake/studio/`) and are stills, not the
+game: they settle line, light, colour, figures and display. A world may break the Alcázar's
+rules above, not its own.
 
 Held for all seven: the prince is the one in red, blood is the reddest thing in the frame,
 and both blades can be found at once. In grey and at phone size no two can be mistaken for
@@ -245,8 +246,9 @@ each other.
 - **People:** volume in wool, leather and steel, under a hood or a helmet; no face.
 - **Display:** none.
 - **Never:** a hard black shadow, a clean surface, a colour out of a tube.
-- **To solve:** the far mountain is still the weakest part, and this is one still that took more than
-  a minute to compute. What a phone can move is the speed test's question.
+- **To solve:** the coat falls a little too smoothly, and at arm's length that is what gives
+  the figures away before the wood or the water does. How the level is made of the same
+  things is in [`world-lake.md`](world-lake.md).
 
 ### City Night, 2000
 
