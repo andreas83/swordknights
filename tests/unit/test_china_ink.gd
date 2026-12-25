@@ -8,7 +8,7 @@ extends GutTest
 ## richer without anybody's jump being asked about it.
 
 const GAME := preload("res://scenes/game.tscn")
-const PARTS: Array[String] = ["", "_2", "_3"]
+const PARTS: Array[String] = ["", "_2", "_3", "_4"]
 
 
 func after_each() -> void:
@@ -77,6 +77,7 @@ func test_wet_ink_is_wiped_whole() -> void:
 		Color.TRANSPARENT)
 	assert_eq(ink.shapes(), 6)
 	assert_eq(ink._colours[-1], Color.TRANSPARENT, "it runs out")
+	assert_eq(ink._colours[-2], Color.TRANSPARENT)
 	assert_eq(ink._colours[-3], Color.BLACK)
 	ink.wipe()
 	assert_eq(ink.shapes(), 0)

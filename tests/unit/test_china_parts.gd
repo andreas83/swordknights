@@ -9,7 +9,7 @@ extends GutTest
 
 const FIRST := "res://levels/world_china.txt"
 ## What there is to find, off the way: one more where a part is longer.
-const RINGS := {"river": 5, "bamboo": 5, "scroll": 3, "rain": 3, "snow": 3}
+const RINGS := {"river": 5, "bamboo": 5, "scroll": 5, "rain": 3, "snow": 3}
 const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
 	"rain": "washed", "snow": "snow"}
 

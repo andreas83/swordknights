@@ -234,7 +234,7 @@ func dried(called: String, z: int) -> Callable:
 	return func(x: float) -> Daub:
 		var which := floori(x / PIECE)
 		if not pieces.has(which):
-			var daub := Daub.new()
+			var daub := WetInk.new()
 			over.add_child(daub)
 			pieces[which] = daub
 		return pieces[which]

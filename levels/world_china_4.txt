@@ -1,6 +1,6 @@
 ; The Hanging Scroll
 ;
-; The fourth part of China, and the one to rest in: a picture as high as 102 rows and sixteen
+; The fourth part of China, and the one to rest in: a picture as high as 130 rows and sixteen
 ; cells wide, hanging on a wall. He climbs it, and it is not finished: every red seal he steps
 ; on lays down what is missing and rolls the next length out over him. docs/journey.md,
 ; "What China settled"; scripts/worlds/china/seal_stone.gd, painted_floor.gd and
@@ -11,9 +11,13 @@
 ;   2. Four dabs in the air, one after another.
 ;   3. One swordsman, the only one. A seal for the way up and one for the rod.
 ;   4. The long stroke: it goes right, back left and round again, and he walks behind the brush.
-;   5. From seal to seal: each paints the way to the next.
-;   6. The monk on his ledge. He has nothing against anybody who jumps over him.
-;   7. The last stroke is the ridge of the mountain, and the way out stands on it.
+;   5. A seal that paints to the other side, and whoever goes on to the end of its stroke
+;      finds something there.
+;   6. A seal nobody needs to climb to twice: the stair to it ends in the air, and what it
+;      paints begins below him, on the far side. Up, down, and up.
+;   7. From seal to seal: each paints the way to the next.
+;   8. The monk on his ledge. He has nothing against anybody who jumps over him.
+;   9. The last stroke is the ridge of the mountain, and the way out stands on it.
 ; Nobody can fall ten tiles here: there is always something under the thing he is on.
 ;
 ;! sheet scroll
@@ -29,6 +33,11 @@
 ;! channel e latch
 ;! channel ( latch
 ;! channel / latch
+;! channel i latch
+;! channel r latch
+;! channel b latch
+;! channel z latch
+;! channel w latch
 ;! mark $ seal channel=$
 ;! mark > painted channel=$
 ;! mark + roller channel=$ up=22
@@ -59,9 +68,21 @@
 ;! mark " upward channel=$
 ;! mark § upward channel=k
 ;! mark ° upward channel=m
-;! mark \ upward channel=(
+;! mark \ upward channel=i
 ;! mark - upward channel=u
 ;! mark ` upward channel=y
+;! mark £ seal channel=i
+;! mark ¥ painted channel=i
+;! mark ¢ seal channel=b
+;! mark ¦ painted channel=b
+;! mark ® seal channel=r
+;! mark ¬ roller channel=r up=14
+;! mark ¸ upward channel=w
+;! mark ¤ seal channel=w
+;! mark « painted channel=w
+;! mark © seal channel=z
+;! mark » roller channel=z up=14
+;! mark ¿ upward channel=(
 ########                ########
 ########                ########
 ########                ########
@@ -108,8 +129,36 @@
 ########)))))       ====########
 ########                ########
 ########     )))))      ########
-########RRRRRRRRRRRRRRRR########
+########»»»»»»»»»»»»»»»»########
 ########          =((=  ########
+########    t           ########
+##########¿¿¿¿¿¿################
+########                ########
+########   =©©=         ########
+########                ########
+########««««        =¤¤=########
+########                ########
+########      ««««  === ########
+######## *              ########
+########===   ====      ########
+########                ########
+######## =======  ======########
+########¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬########
+########        ====    ########
+########             t  ########
+###########¸¸¸¸¸¸¸##############
+########                ########
+########    =®®=        ########
+########              * ########
+########       ¦¦¦¦  ===########
+########                ########
+######## =¢¢=           ########
+########                ########
+########¥¥¥¥¥      =====########
+########                ########
+########     ¥¥¥¥¥      ########
+########RRRRRRRRRRRRRRRR########
+########          =££=  ########
 ########            t   ########
 #########\\\\\\\################
 ########                ########
