@@ -97,6 +97,9 @@ func _think() -> int:
 		if way >= 0:
 			# A key that was held through a blow is no new press: he would stand there with it.
 			return way & ~BIT_JUMP if _before & BIT_JUMP else way
+	if _route == null and _wind_comes_first(him.position):
+		_stuck = 0
+		return BIT_DOWN
 	var ahead := him.position + Vector2(7.0, 0.0)
 	# At the very lip: the widest gap takes all of the floor there is.
 	var over := _drop(him.position + Vector2(1.0, 0.0))
@@ -266,6 +269,31 @@ func _wind_at(at: Vector2) -> bool:
 	for node: Node in game.entities().get_children():
 		var gust := node as Gust
 		if gust != null and gust.air == Gust.Air.BLOW and gust.area().has_point(at):
+			return true
+	return false
+
+
+## On ground that stays, before a bridge or a gap in wind that is told or blowing: the grass
+## lies down where anybody can see it, and to wait is what the place asks. Without this he got
+## through with one sword and died of the same gust at every try with another, because all that
+## stood between him and it was how long the fight before had taken.
+func _wind_comes_first(at: Vector2) -> bool:
+	if _drop(at) or _is_on_planks(at) or not (_drop(at + Vector2(14.0, 0.0))
+			or _is_on_planks(at + Vector2(14.0, 0.0))):
+		return false
+	for node: Node in game.entities().get_children():
+		var gust := node as Gust
+		if gust != null and gust.air != Gust.Air.STILL and (gust.area().has_point(at)
+				or gust.area().has_point(at + Vector2(40.0, 0.0))):
+			return true
+	return false
+
+
+func _is_on_planks(at: Vector2) -> bool:
+	var under := game.level.cell_of(at + Vector2(0.0, 4.0))
+	for node: Node in game.entities().get_children():
+		var plank := node as CrumblingStone
+		if plank != null and plank.cells.has(under):
 			return true
 	return false
 
