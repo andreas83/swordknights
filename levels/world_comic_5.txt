@@ -8,44 +8,51 @@
 ; From the right:
 ;   1. One cyan floor. A cyan and a magenta one, side by side.
 ;   2. The Double, on ground that stays.
-;   3. Two doors on the beat, and a guard between them.
-;   4. Steps, by turns, up to a Crier who is looking down them.
-;   5. A cave that is read backwards, for a relic; the second Double.
-;   6. Three floors in a row, and a Crier at the end of them.
+;   3. A door that is a shelter as well: while it is there no shout comes through.
+;   4. Up a wall by turns. Whoever goes on across instead of down has a relic.
+;   5. Two doors on the beat, and a guard between them.
+;   6. Steps, by turns, up to a Crier who is looking down them.
+;   7. A cave that is read backwards, for a relic; the second Double.
+;   8. Floor, door, floor, door, with a pier after each; and behind the last the third.
+;   9. Three floors in a row, and a Crier at the end of them.
 ;
 ;! page plates
-;! torches 78,14 43,8 35,14
+;! torches 148,14 107,14 77,8 69,14 56,14 37,14
 ;! mark a plate_ink ink=c
 ;! mark u plate_ink ink=m
 ;! mark m plate_ink ink=m as=wall
 ;! mark e plate_ink ink=c as=wall
 ;! mark X double
 ;! mark G crier
-;! arrow x=0-115 y=0-19 way=left at=107,8
-;! panel x=99-115 y=2-17 look=ad_plain YES. FROM THIS SIDE.
-;! panel x=80-98 y=2-17 look=ad_plain NOW IN TWO COLOURS!
-;! panel x=58-79 y=2-17 look=ad_plain SOMETIMES AT ONCE.
-;! panel x=46-57 y=2-17 look=ad_plain
-;! panel x=26-45 y=2-17 look=ad_plain SOME PAGES HAVE ONE DRAWING TOO MANY.
+;! arrow x=0-185 y=0-19 way=left at=177,8
+;! panel x=169-185 y=2-17 look=ad_plain YES. FROM THIS SIDE.
+;! panel x=150-168 y=2-17 look=ad_plain NOW IN TWO COLOURS!
+;! panel x=128-149 y=2-17 look=ad_plain SHELTER. TERMS APPLY.
+;! panel x=110-127 y=2-17 look=ad_plain UP. BY INSTALMENTS.
+;! panel x=92-109 y=2-17 look=ad_plain SOMETIMES AT ONCE.
+;! panel x=80-91 y=2-17 look=ad_plain
+;! panel x=60-79 y=2-17 look=ad_plain SOME PAGES HAVE ONE DRAWING TOO MANY.
+;! panel x=39-59 y=2-17 look=ad_plain DOORS.
+;! panel x=26-38 y=2-17 look=ad_plain BOTH OF HIM ARE HOME.
 ;! panel x=12-25 y=2-17 look=ad_plain
 ;! panel x=0-11 y=2-17 look=ad_plain THE BEGINNING.
-                                                           ###   ###
-                                                           ###   ###
-                                                           ###   ###
-                                                           ###   ###
-                                                           ###   ###
-                                                           ###   ###
-                                                           ###   ###
-                                               *           ###   ###
-                                       G   t   ==          ###   ###
-                                      ########             ###   ###
-                                      ########aaaa          e     m
-                                                            e     m
-                  *                               uuuu      e     m
-                  ==                                        e     m
-   D     G                     X   t       *          aaaa  e p   m     X     t              p                 @
-############uuuuaaaaauuuuu####################            ######################uuuuuaaaaa#########aaaaa############
-############              ####################            ######################          #########     ############
-############              ####################            ######################          #########     ############
-############              ####################            ######################          #########     ############
-############              ####################            ######################          #########     ############
+                                                                                             ###   ###
+                                                                                             ###   ###
+                                 ###         ###                                             ###   ###                                   ###
+                                 ###         ###                                             ###   ###                                   ###
+                                 ###         ###                                             ###   ###                                   ###
+                                 ###         ###                                             ###   ###                                   ###
+                                 ###         ###                                             ###   ### *                                 ###
+                                 ###         ###                                 *           ###   ### ==                                ###
+                                 ###         ###                         G   t   ==          ###   ###    aaa    p                       ###
+                                 ###         ###                        ########             ###   ###        #######                    ###
+                                  m           e                         ########aaaa          e     m         #######                     m
+                                  m           e                                               e     m         ####### uuuu                m
+                  *               m           e                                     uuuu      e     m         #######                     m
+                  ==              m           e                                               e     m         #######      aaaa           m
+   D     G                    X   m  t        e         t        X   t       *          aaaa  e p   m     Xt  #######              G      m         t              p                 @
+############uuuuaaaaauuuuu#############aaaaa#####uuuuu##########################            #########################           ######################uuuuuaaaaa#########aaaaa############
+############              #############     #####     ##########################            #########################           ######################          #########     ############
+############              #############     #####     ##########################            #########################           ######################          #########     ############
+############              #############     #####     ##########################            #########################           ######################          #########     ############
+############              #############     #####     ##########################            #########################           ######################          #########     ############
