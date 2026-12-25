@@ -31,7 +31,7 @@ func draw_all() -> void:
 	_paint = _page.painted("Land", FAR + 1)
 	_pencil = InkSheet.one(_page.design, "Pencil", FAR + 2)
 	_perspective()
-	_sun(Vector2(_size.x * 0.9, 56.0), 28.0)
+	_sun(sun_at(_size), 28.0)
 	_hills(FAR_RANGE, "hill_far")
 	_hills(MID_RANGE, "hill_mid")
 	_hills(NEAR_RANGE, "hill_near")
@@ -44,6 +44,10 @@ func draw_all() -> void:
 				_cloud(Vector2(x, _height(x, FAR_RANGE) - 26.0 - 8.0 * (i % 3)))
 			3:
 				_house(Vector2(x, _height(x, MID_RANGE) + 8.0))
+
+
+static func sun_at(size: Vector2) -> Vector2:
+	return Vector2(size.x * 0.9, 56.0)
 
 
 ## Lines to a point that is not on the page: how one can tell he meant it.

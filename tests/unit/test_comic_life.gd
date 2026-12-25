@@ -48,9 +48,9 @@ func test_every_page_has_some_of_its_own_and_none_of_it_is_there() -> void:
 		life.print_again()
 		var many := life.shapes()
 		assert_gt(many, 0, "%s: something moves where he sets out" % entry["id"])
-		for _again: int in 6:
+		for _again: int in 40:
 			life.print_again()
-		assert_lt(life.shapes(), many * 4 + 60, "wiped before it is printed")
+		assert_lt(life.shapes(), many * 2 + 60, "wiped before it is printed")
 		game.queue_free()
 		await wait_physics_frames(2)
 		GameTheme.reset()

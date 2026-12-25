@@ -145,3 +145,20 @@ func test_nobody_falls_to_his_death_here() -> void:
 		assert_true(data.is_solid(x, data.rows - 1), "a floor under column %d" % x)
 		for y: int in data.rows:
 			assert_does_not_have([Tiles.Kind.SPIKES, Tiles.Kind.WATER], data.kind_at(x, y))
+
+
+## The fifth beat: the bottle on the shelf may stand where it is. Then the two on the
+## bridge stay pencil and he walks under them, and all it costs him is what is up there.
+func test_one_bottle_may_be_left_alone() -> void:
+	var asked := 0
+	for shut: String in ["h", "i", "j"]:
+		var level := AsciiLevel.from_file("res://levels/world_comic_4.txt")
+		var before := level.entities.size()
+		level.entities = level.entities.filter(func(mark: Dictionary) -> bool:
+			return String(mark["kind"]) != "inkwell" \
+				or String((mark["params"] as Dictionary).get("channel", "")) != shut)
+		assert_eq(level.entities.size(), before - 1, "there is a bottle on wire %s" % shut)
+		var through := bool(LevelReachability.verify(level)["ok"])
+		assert_eq(through, shut != "h", "and the page without it")
+		asked += 1
+	assert_eq(asked, 3)

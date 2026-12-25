@@ -42,11 +42,16 @@ func setup(for_design: WorldDesign) -> void:
 
 
 func _make_life() -> PageLife:
-	return null
+	return PencilLife.new()
 
 
 func on_sight() -> Array[String]:
 	return LINES
+
+
+## The page's own tones, for who draws on it.
+func tones() -> Dictionary:
+	return _tones
 
 
 ## A sheet that shows only where the colour has been.
