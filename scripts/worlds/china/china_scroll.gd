@@ -211,8 +211,8 @@ func _tie_cords() -> void:
 				_cords.append({"at": Vector2(end) * TILE + Vector2(0.0, -16.0), "long": 17.0})
 
 
-## The painter's seal, once at the beginning and once at the end: the only red on this sheet
-## that is not blood.
+## The painter's seal, once, where one looks first: the only red on this sheet that is not
+## blood.
 func _sign_it() -> void:
 	var on: Daub = dried("Seal", WorldDesign.BACKDROP_Z + 2).call(0.0)
 	var at := Vector2(design.level.data.spawn_point) * TILE + Vector2(150.0, -66.0)
