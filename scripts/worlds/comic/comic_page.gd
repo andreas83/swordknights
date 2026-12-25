@@ -35,6 +35,8 @@ const LINE := 2.4
 const BURST_TIME := 0.55
 ## How far a frame's upper corners lean.
 const LEAN := 7.0
+## Before the picture and behind everything there is to stand on, fight or take.
+const LIFE_Z := WorldDesign.BACKDROP_Z + 3
 
 class Frame:
 	var cells := Rect2i()
@@ -52,6 +54,8 @@ var design: WorldDesign
 ## Which way the page is read, where it is not to the right.
 var order: ReadingOrder
 var panels: Array[Frame] = []
+## What moves on it and matters to nobody.
+var life: PageLife
 var _looks: Dictionary = {}
 var _seconds := 0.0
 
@@ -74,7 +78,34 @@ func setup(for_design: WorldDesign) -> void:
 	for panel: Frame in panels:
 		_make_sky(panel)
 	design.painter("Ground", WorldDesign.TERRAIN_Z, _draw_ground)
-	design.painter("Captions", WorldDesign.TERRAIN_Z + 1, _draw_captions)
+	_hang_captions()
+	life = _make_life()
+	if life != null:
+		life.name = "Life"
+		life.z_index = LIFE_Z
+		design.add_child(life)
+		life.open(self)
+
+
+## Each on an item of its own, so that a page pays for the ones on the screen and not for
+## all it has.
+func _hang_captions() -> void:
+	for i: int in panels.size():
+		design.painter("Caption%d" % i, WorldDesign.TERRAIN_Z + 1,
+			func(on: Node2D) -> void: _draw_caption(on, panels[i]))
+	for directive: Dictionary in design.level.data.directives:
+		if String(directive["name"]) != "note":
+			continue
+		var cell := String((directive["params"] as Dictionary)["at"]).split(",")
+		var at := Vector2(int(cell[0]), int(cell[1])) * TILE
+		var said := " ".join(directive["args"] as PackedStringArray)
+		design.painter("Note", WorldDesign.TERRAIN_Z + 1,
+			func(on: Node2D) -> void: _draw_note(on, at, said))
+
+
+## Who moves about on this page, or null.
+func _make_life() -> PageLife:
+	return StripLife.new()
 
 
 ## Something the level has put down that this page may want to dress, or to hear from:
@@ -82,11 +113,16 @@ func setup(for_design: WorldDesign) -> void:
 func meet_prop(node: Node) -> void:
 	if node.has_signal(&"took"):
 		node.connect(&"took", _on_took)
+	if life != null and node.has_signal(&"impact"):
+		node.connect(&"impact", func(at: Vector2, frames: int, _s: float, _w: float) -> void:
+			if frames > 0:
+				life.thud(at))
 
 
 ## The level starts over: the page is as it was printed.
 func start_over() -> void:
-	pass
+	if life != null:
+		life.start_over()
 
 
 ## Whoever stood on it, or under it. All his hearts, whatever he is.
@@ -149,7 +185,7 @@ func _make_sky(panel: Frame) -> void:
 	var i := panels.find(panel)
 	panel.material.set_shader_parameter("corner", Vector2(panel.cells.position) * TILE)
 	panel.material.set_shader_parameter("span", Vector2(panel.cells.size.x,
-		_ground_row(panel) - panel.cells.position.y) * TILE)
+		ground_row(panel) - panel.cells.position.y) * TILE)
 	panel.material.set_shader_parameter("seed", float(i + 1))
 	panel.material.set_shader_parameter("disc_at",
 		Vector3(0.2 + 0.23 * float(i % 3), 0.3, 22.0 + 6.0 * float(i % 2)))
@@ -160,7 +196,7 @@ func _make_sky(panel: Frame) -> void:
 
 
 ## The first row of a panel's ground, where most of it is.
-func _ground_row(panel: Frame) -> int:
+func ground_row(panel: Frame) -> int:
 	var data := design.level.data
 	for y: int in range(panel.cells.position.y, panel.cells.end.y):
 		var stone := 0
@@ -213,21 +249,10 @@ func _process(delta: float) -> void:
 
 ## --- drawing ----------------------------------------------------------------
 
-## Paper, and on it what the draughtsman did not rub out: pale blue pencil across
-## the gutters, the cross at each corner, the number of the page.
+## Paper, and the number of the page. What else is on it is StripLife's.
 func _draw_paper(on: Node2D) -> void:
 	var size := design.level.world_size()
 	on.draw_rect(Rect2(-400.0, -400.0, size.x + 800.0, size.y + 1000.0), Palette.paper)
-	var pencil := Palette.with_alpha(Palette.water, 0.32)
-	for panel: Frame in panels:
-		var box := Rect2(Vector2(panel.cells.position) * TILE, Vector2(panel.cells.size) * TILE)
-		for y: float in [box.position.y + 1.0, box.end.y + 5.0, box.end.y + 8.0]:
-			on.draw_line(Vector2(box.position.x - 30.0, y), Vector2(box.end.x + 30.0, y - 2.0),
-				pencil, 0.6)
-		for x: float in [box.position.x - 3.0, box.end.x + 3.0]:
-			on.draw_line(Vector2(x, box.position.y - 26.0), Vector2(x + 2.0, box.end.y + 60.0),
-				pencil, 0.6)
-			on.draw_arc(Vector2(x, box.end.y + 18.0), 4.0, 0.0, TAU, 16, pencil, 0.6)
 	Lettering.write(on, number("PAGE 1 OF 6"), Vector2(size.x - 100.0, size.y - 10.0),
 		Lettering.Cut.SPEECH, 7, Palette.steel_dark)
 
@@ -326,14 +351,23 @@ func _draw_nibs(on: InkSheet, x: int, y: int) -> void:
 
 
 ## Set into the ground, where nobody stands, nothing flies and no display lies over it.
-func _draw_captions(on: Node2D) -> void:
-	for panel: Frame in panels:
-		if panel.caption == "":
-			continue
-		var at := Vector2(panel.cells.position.x * TILE + 26.0, _ground_row(panel) * TILE + 24.0)
-		var wide := Lettering.width(panel.caption, Lettering.Cut.SPEECH, 8) + 10.0
-		on.draw_rect(Rect2(at + Vector2(2.0, 2.4), Vector2(wide, 13.0)), Palette.ink)
-		on.draw_rect(Rect2(at, Vector2(wide, 13.0)), Palette.light_soft)
-		on.draw_rect(Rect2(at, Vector2(wide, 13.0)), Palette.ink, false, 1.3)
-		Lettering.write(on, panel.caption, at + Vector2(4.0, 9.4), Lettering.Cut.SPEECH, 8,
-			Palette.ink)
+func _draw_caption(on: Node2D, panel: Frame) -> void:
+	if panel.caption != "":
+		_draw_box(on, Vector2(panel.cells.position.x * TILE + 26.0, ground_row(panel) * TILE + 24.0),
+			panel.caption, 8)
+
+
+## What a level writes at a place of its own: `;! note at=x,y WORDS`.
+func _draw_note(on: Node2D, at: Vector2, said: String) -> void:
+	_draw_box(on, at, said, 8)
+
+
+## The narrator's box: a yellow strip with its shadow, and `said` in it.
+func _draw_box(on: Node2D, at: Vector2, said: String, size: int) -> void:
+	var tall := size + 5.0
+	var wide := Lettering.width(said, Lettering.Cut.SPEECH, size) + 10.0
+	on.draw_rect(Rect2(at + Vector2(2.0, 2.4), Vector2(wide, tall)), Palette.ink)
+	on.draw_rect(Rect2(at, Vector2(wide, tall)), Palette.light_soft)
+	on.draw_rect(Rect2(at, Vector2(wide, tall)), Palette.ink, false, 1.3)
+	Lettering.write(on, said, at + Vector2(4.5, tall - 3.6), Lettering.Cut.SPEECH, size,
+		Palette.ink)

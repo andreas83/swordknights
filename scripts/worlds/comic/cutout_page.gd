@@ -40,7 +40,7 @@ func setup(for_design: WorldDesign) -> void:
 	var art := InkSheet.one(design, "Pictures", WorldDesign.BACKDROP_Z + 1)
 	for panel: Frame in panels:
 		var box := box_of(panel)
-		box.size.y = _ground_row(panel) * TILE - box.position.y
+		box.size.y = ground_row(panel) * TILE - box.position.y
 		AdArt.draw(art, panel.picture, box, look_of(panel))
 		if panel.cells.position.x > 2:
 			# The white between two pictures, which here is only paper.
@@ -49,6 +49,10 @@ func setup(for_design: WorldDesign) -> void:
 			for x: float in [-3.0, 3.0]:
 				art.line(box.position + Vector2(x, 0.0), box.position + Vector2(x, box.size.y),
 					Palette.ink, 1.4)
+
+
+func _make_life() -> PageLife:
+	return null
 
 
 func on_sight() -> Array[String]:
@@ -127,24 +131,23 @@ func _print_pins(on: InkSheet, at: Vector2) -> void:
 
 
 ## A headline over the picture and its text under it, on the paper.
-func _draw_captions(on: Node2D) -> void:
-	for panel: Frame in panels:
-		var box := box_of(panel)
-		if panel.head != "":
-			var size := 13
-			var wide := Lettering.width(panel.head, Lettering.Cut.SHOUT, size)
-			if wide > box.size.x - 12.0:
-				size = int(size * (box.size.x - 12.0) / wide)
-			Lettering.write(on, panel.head, box.position + Vector2(7.0, 15.0),
-				Lettering.Cut.SHOUT, size, look_of(panel)["near"], 1.6, Palette.paper)
-		if panel.caption != "":
-			var under := Vector2(_room_for(panel) * TILE + 4.0, _ground_row(panel) * TILE + 13.0)
-			Lettering.write(on, panel.caption, under, Lettering.Cut.SPEECH, 7, Palette.ink)
+func _draw_caption(on: Node2D, panel: Frame) -> void:
+	var box := box_of(panel)
+	if panel.head != "":
+		var size := 13
+		var wide := Lettering.width(panel.head, Lettering.Cut.SHOUT, size)
+		if wide > box.size.x - 12.0:
+			size = int(size * (box.size.x - 12.0) / wide)
+		Lettering.write(on, panel.head, box.position + Vector2(7.0, 15.0),
+			Lettering.Cut.SHOUT, size, look_of(panel)["near"], 1.6, Palette.paper)
+	if panel.caption != "":
+		var under := Vector2(_room_for(panel) * TILE + 4.0, ground_row(panel) * TILE + 13.0)
+		Lettering.write(on, panel.caption, under, Lettering.Cut.SPEECH, 7, Palette.ink)
 
 
 ## The first column of a panel's ground with whole paper under all of its caption.
 func _room_for(panel: Frame) -> int:
-	var row := _ground_row(panel)
+	var row := ground_row(panel)
 	var need := ceili((Lettering.width(panel.caption, Lettering.Cut.SPEECH, 7) + 6.0) / TILE)
 	var run := 0
 	for x: int in range(panel.cells.position.x, panel.cells.end.x):

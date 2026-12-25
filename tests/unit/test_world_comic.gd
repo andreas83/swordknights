@@ -142,6 +142,37 @@ func test_two_relics_are_for_whoever_places_a_word() -> void:
 	assert_eq(for_words, 2)
 
 
+## The eighth beat: its upper edge is a step, and what is beyond it is lost to whoever
+## leaned on it, though the way on is not.
+func test_one_panel_is_worth_more_standing() -> void:
+	var data := AsciiLevel.from_file(LEVEL)
+	var panel := {}
+	var beyond: Array[Vector2i] = []
+	for mark: Dictionary in data.entities:
+		if String(mark["kind"]) != "tipping":
+			continue
+		var cells := Mechanism.mark_cells(mark)
+		var top := cells[0]
+		for cell: Vector2i in cells:
+			top.y = mini(top.y, cell.y)
+		for relic: Dictionary in data.entities:
+			var off: Vector2i = (relic["cell"] as Vector2i) - top
+			if String(relic["kind"]) == "relic" and off.x > 0 and off.x < 7 and absi(off.y) < 3:
+				panel = mark
+				beyond.assign([relic["cell"]])
+	assert_false(panel.is_empty(), "a panel with a relic past its upper edge")
+	if panel.is_empty():
+		return
+	assert_true(bool(LevelReachability.reaches(data, beyond)["ok"]), "over it, while it stands")
+	var down := data.copy()
+	for cell: Vector2i in TippingPanel.bridge(Mechanism.mark_cells(panel)):
+		down.set_kind(cell.x, cell.y, Tiles.Kind.SOLID)
+	down.entities = down.entities.filter(func(mark: Dictionary) -> bool:
+		return mark["cell"] != panel["cell"])
+	assert_false(bool(LevelReachability.reaches(down, beyond)["ok"]), "and not when it lies")
+	assert_true(bool(LevelReachability.verify(down)["ok"]), "but on it goes")
+
+
 ## --- the panel on its edge ------------------------------------------------------
 
 func test_a_panel_is_a_wall_until_it_is_leant_on() -> void:

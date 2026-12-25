@@ -41,6 +41,10 @@ func setup(for_design: WorldDesign) -> void:
 	PencilScene.new(self, _tones).draw_all()
 
 
+func _make_life() -> PageLife:
+	return null
+
+
 func on_sight() -> Array[String]:
 	return LINES
 
@@ -77,6 +81,7 @@ func shout(at: Vector2) -> void:
 
 
 func start_over() -> void:
+	super()
 	_springs.clear()
 	_wet.fill(Color.BLACK)
 	_shown.update(_wet)
@@ -172,12 +177,7 @@ func _plank(fill: InkSheet, on: InkSheet, at: Vector2) -> void:
 
 
 ## What the draughtsman wrote to himself, in his own hand and slightly uphill.
-func _draw_captions(on: Node2D) -> void:
-	for directive: Dictionary in design.level.data.directives:
-		if String(directive["name"]) != "note":
-			continue
-		var cell := String((directive["params"] as Dictionary)["at"]).split(",")
-		on.draw_set_transform(Vector2(int(cell[0]), int(cell[1])) * TILE, -0.05)
-		Lettering.write(on, " ".join(directive["args"] as PackedStringArray), Vector2.ZERO,
-			Lettering.Cut.SPEECH, 8, _tones["note"])
+func _draw_note(on: Node2D, at: Vector2, said: String) -> void:
+	on.draw_set_transform(at, -0.05)
+	Lettering.write(on, said, Vector2.ZERO, Lettering.Cut.SPEECH, 8, _tones["note"])
 	on.draw_set_transform(Vector2.ZERO)

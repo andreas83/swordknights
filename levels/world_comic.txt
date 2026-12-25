@@ -11,38 +11,57 @@
 ;      is two tiles, and from there it is a ledge grab. The wall at the end is a panel
 ;      on its edge, taller than anybody climbs: lean on it.
 ;   4. The Inker (66-86), on open floor.
-;   5. Up a page (87-102) by a ledge grab; the second relic is a stair of captions.
-;   6. Pens (110-112), wider than a hop onto their far side, and a strip over them.
-;   7. Two at once (124-140), which is a combo, and a relic for whoever places a word.
-;   8. The Inker again (144-153), and the mirror on a step he does not climb.
+;   5. A gutter too wide to jump (87-108), and the captions somebody left hanging in it. A
+;      guard on the longest one; a relic for whoever goes up instead of along.
+;   6. One push, and another (109-142): what the first panel lands on is a pier with a guard
+;      and the next panel on it.
+;   7. Two of them (143-156), then up a page (157-172) by a ledge grab; the relic there is a
+;      stair of captions.
+;   8. A panel that is worth more standing (175-194): its upper edge is a step on the high
+;      road, and the relic is on the far side of it. Pushed over, it is only a bridge.
+;   9. Pens (199-201), wider than a hop onto their far side, and a strip over them.
+;  10. Eight pens in a row (220-227). What stands in front of them is as long as they are.
+;  11. Two at once (241-257), which is a combo, and a relic for whoever places a word.
+;  12. Everything so far (260-308): two captions, a guard with his back to a panel, and over
+;      it a guard, the Inker and the mirror on a step he does not climb.
 ;
+; The torches are proved in tests/unit/test_comic_pages.gd.
+;
+;! page strip
+;! torches 45,12 71,12 111,11 145,12 176,10 215,10 243,12 271,10
 ;! mark T tipping
 ;! mark P inker
-;! panel x=0-19 y=9-17 look=dawn MEANWHILE, FAR FROM HOME
-;! panel x=22-39 y=9-17 look=noon NOBODY HAD TOLD HIM ABOUT THE GUTTERS
-;! panel x=43-58 y=5-15 look=night LATER, ON A SMALLER BUDGET
-;! panel x=66-86 y=7-15 look=candy THE MAN WHO DRAWS THE OTHERS
-;! panel x=87-102 y=1-13 look=lime ISSUE TWO: UP
-;! panel x=106-121 y=3-12 look=dawn A PANEL WITH A POINT TO IT
-;! panel x=124-140 y=6-16 look=noon SUDDENLY, TWO OF THEM
-;! panel x=144-161 y=6-16 look=alarm AND THEN HE DREW A LONGER ONE
+;! panel x=0-19 y=9-17 look=dawn art=wires MEANWHILE, FAR FROM HOME
+;! panel x=22-39 y=9-17 look=noon art=laundry NOBODY HAD TOLD HIM ABOUT THE GUTTERS
+;! panel x=43-58 y=5-15 look=night art=search LATER, ON A SMALLER BUDGET
+;! panel x=66-86 y=7-15 look=candy art=blimp THE MAN WHO DRAWS THE OTHERS
+;! panel x=109-121 y=5-14 look=alarm art=crane ONE PUSH
+;! panel x=128-134 y=3-14 look=dawn AND
+;! panel x=143-156 y=6-15 look=noon art=billboard ANOTHER
+;! panel x=157-172 y=1-13 look=lime art=aerials ISSUE TWO: UP
+;! panel x=175-188 y=2-13 look=candy art=sleeper THIS ONE IS BETTER LEFT STANDING
+;! panel x=195-210 y=4-13 look=dawn art=bridge A PANEL WITH A POINT TO IT
+;! panel x=213-238 y=2-14 look=night art=tanks OUCH. LATER
+;! panel x=241-257 y=5-15 look=noon art=jury SUDDENLY, TWO OF THEM
+;! panel x=270-277 y=2-13 look=alarm LAST PUSH
+;! panel x=285-308 y=3-13 look=alarm art=moon AND THEN HE DREW A LONGER ONE
 .
 .
 .
-                                                                                               *
-                                                                                              ===
-.
-                                                   *      T                                ==
-                                                  ###     T                                                  =====                    *
-                                                          T                                     p                                    ###
-                                                          T                            ################    t          p
-                                                          T                            ################   ####^^^#########
-                                                          T                            ################   ################                                     D
-                                             t     p      T         t         P        ################   ################                                ########
-                                           ################       #####################################                           p     p        t     P  ########
-   @                             p         ################       #####################                                     #################   ##################
-####################  ##################   ################       #####################                                     #################   ##################
-####################  ##################                                                                                    #################   ##################
+                                                                                                                                                                                                                           T
+                                                                                                                                      T                              *                          *                          T                                                         T
+                                                                                                                                      T                             ===                  == T  ===                         T                                                         T
+                                                   *      T                                                              T            T                                                     T                              T                               *                         T
+                                                  ###     T                                         *                    T            T                         ==                    ====  T                              T                              ###                        T
+                                                          T                                        ===                   T            T                                 p                   T         =====                T                                                         T                            D
+                                                          T                                    ==                        T            T                      ################     ===       T                              T                                                         T                          #####
+                                                          T                                       p     ===              T            T                      ################   t           T                  p       t   T             P                                     t  p  T             p       P    #####
+                                                          T                                   ========         t         T         p  T                      ################  ##############      ####^^^#########  #######        ###########                          ===  ########       ########################
+                                             t       p    T            t      P          ===                 #############      #######          t   p    p  ################  ##############      ################  #######^^^^^^^^###########    t   p     p      ===       ########       ########################
+                                           ################       #####################                      #############      #######        ##############################  ##############      ################  ##########################  #################            ########       ########################
+   @                           p           ################       #####################                      #############      #######        ##############                                                        ##########################  #################
+####################  ##################   ################       #####################                                                        ##############                                                                                    #################
+####################  ##################
 ####################  ##################
 .
 .

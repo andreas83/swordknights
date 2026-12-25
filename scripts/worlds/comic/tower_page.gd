@@ -16,6 +16,10 @@ const LINES: Array[String] = ["KEEP IT DOWN!", "SOME OF US SLEEP", "WHICH FLOOR?
 var _tones: Dictionary = {}
 
 
+func _make_life() -> PageLife:
+	return null
+
+
 func on_sight() -> Array[String]:
 	return LINES
 
@@ -138,17 +142,10 @@ func _print_railing(on: InkSheet, at: Vector2, pale: Color, night: Color) -> voi
 	on.line(at + Vector2(0.0, 11.0), at + Vector2(TILE, 11.0), pale, 1.4)
 
 
+func _draw_caption(_on: Node2D, _panel: Frame) -> void:
+	pass
+
+
 ## What the narrator says, on a strip of yellow, where the level puts it.
-func _draw_captions(on: Node2D) -> void:
-	for directive: Dictionary in design.level.data.directives:
-		if String(directive["name"]) != "note":
-			continue
-		var cell := String((directive["params"] as Dictionary)["at"]).split(",")
-		var said := " ".join(directive["args"] as PackedStringArray)
-		var wide := Lettering.width(said, Lettering.Cut.SPEECH, 7) + 9.0
-		var box := Rect2(Vector2(int(cell[0]), int(cell[1])) * TILE, Vector2(wide, 12.0))
-		on.draw_rect(Rect2(box.position + Vector2(2.0, 2.4), box.size), Palette.ink)
-		on.draw_rect(box, Palette.light_soft)
-		on.draw_rect(box, Palette.ink, false, 1.2)
-		Lettering.write(on, said, box.position + Vector2(4.5, 8.7), Lettering.Cut.SPEECH, 7,
-			Palette.ink)
+func _draw_note(on: Node2D, at: Vector2, said: String) -> void:
+	_draw_box(on, at, said, 7)
