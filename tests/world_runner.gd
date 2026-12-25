@@ -40,7 +40,7 @@ static func drive(for_game: Game) -> PlayerInput:
 
 static func _is_climbed(level: Level) -> bool:
 	for mark: Dictionary in level.data.entities:
-		if String(mark["kind"]) in ["stem", "washed"]:
+		if String(mark["kind"]) in ["stem", "washed", "painted"]:
 			return true
 	return level.data.directive("checkpoints").size() > 0
 

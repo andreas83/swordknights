@@ -20,8 +20,8 @@
 ;   9. The last stroke is the ridge of the mountain, and the way out stands on it.
 ; Nobody can fall ten tiles here: there is always something under the thing he is on.
 ;
+;! torches 10,102 13,90 20,76 21,62 12,48 17,30
 ;! sheet scroll
-;! checkpoints route
 ;! channel a latch
 ;! channel k latch
 ;! channel l latch

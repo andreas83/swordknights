@@ -8,7 +8,7 @@ extends GutTest
 ## richer without anybody's jump being asked about it.
 
 const GAME := preload("res://scenes/game.tscn")
-const PARTS: Array[String] = ["", "_2", "_3", "_4", "_5"]
+const PARTS: Array[String] = ["", "_2", "_3", "_4", "_5", "_6"]
 
 
 func after_each() -> void:
@@ -39,7 +39,7 @@ func test_every_sheet_answers_a_kill_and_is_quiet_again() -> void:
 			sheet.land(here, 1.0)
 		assert_lte(sheet.motes.count(), InkMotes.MOST, "%s: there is an end to it" % part)
 		assert_lte(sheet.motes.get_child_count(), 0)
-		await wait_seconds(3.2)
+		await wait_seconds(2.6)
 		assert_eq(sheet.motes.count(), 0, "%s: and it has come down" % part)
 		game.queue_free()
 		await wait_physics_frames(2)

@@ -22,6 +22,7 @@
 ;      has to be beaten there before it blows, or fought in it.
 ;  10. The last monk (268), and past him the mirror.
 ;
+;! torches 60,13 114,9 154,6 191,9 234,13
 ;! mark N crumbling
 ;! mark X crumbling
 ;! mark M monk

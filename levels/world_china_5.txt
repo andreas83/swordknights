@@ -23,6 +23,7 @@
 ;      swordsman. Over the first line two beams go up to a ring.
 ;  11. One of them, one swordsman, and the way out.
 ;
+;! torches 44,15 114,15 212,8 235,15 265,15
 ;! sheet rain
 ;! mark R rain channel=w dry=4.4 wet=2.6
 ;! mark N washed channel=w

@@ -22,6 +22,7 @@
 ;      against the wind. Down is the answer to all of it.
 ;  11. Two swordsmen, the monk behind them, and the way out.
 ;
+;! torches 55,13 115,13 141,13 209,13 244,13 291,13
 ;! sheet river
 ;! mark N raft wide=5
 ;! mark k raft wide=6

@@ -8,8 +8,8 @@ extends GutTest
 ## it, or the mechanism would be scenery.
 
 const FIRST := "res://levels/world_china.txt"
-## What there is to find, off the way: one more where a part is longer.
-const RINGS := {"river": 5, "bamboo": 5, "scroll": 5, "rain": 5, "snow": 3}
+## What there is to find in each, off the way.
+const RINGS := 5
 const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
 	"rain": "washed", "snow": "snow"}
 
@@ -46,11 +46,32 @@ func test_every_part_is_proved_and_every_torch_in_it() -> void:
 			"%s: every one can be come back to" % _sheet(level))
 
 
+## A proof of every torch takes a phone seconds, so a part says in the level which there are
+## (ReachRoute.listed()), and this says that it is true: all of them, and in the order he meets
+## them.
+func test_the_torches_a_part_lists_are_all_it_has_and_in_order() -> void:
+	var levels := _parts()
+	levels.append(AsciiLevel.from_file(FIRST))
+	for level: AsciiLevel in levels:
+		var listed := ReachRoute.listed(level)
+		var left := listed.duplicate()
+		left.sort()
+		var torches := _cells(level, "torch")
+		torches.sort()
+		assert_eq(left, torches, level.name)
+		assert_eq(Game.checkpoint_cells(level).size(), torches.size(), level.name)
+		var route := ReachRoute.remaining(level)
+		var before := INF
+		for cell: Vector2i in listed:
+			assert_lt(float(route.get(cell, INF)), before, "%s: %s is further on" % [level.name, cell])
+			before = float(route.get(cell, INF))
+
+
 func test_every_part_has_its_rings_and_somebody_can_reach() -> void:
 	for level: AsciiLevel in _parts():
 		var stood: Dictionary = LevelReachability.survey(level)["reached"]
 		var rings := _cells(level, "relic")
-		assert_eq(rings.size(), int(RINGS[_sheet(level)]), _sheet(level))
+		assert_eq(rings.size(), RINGS, _sheet(level))
 		for ring: Vector2i in rings:
 			var near := false
 			for x: int in range(-1, 2):
