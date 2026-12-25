@@ -10,6 +10,7 @@ const RISE := 26.0
 
 var ground: MoonGround
 var voice := MoonVoice.new()
+var look := MoonLook.new()
 
 var _costume: WorldCostume
 
@@ -31,6 +32,10 @@ func furnish() -> void:
 	_costume.crack = Palette.ink
 	game.camera.zoom = Vector2.ONE * ZOOM
 	game.camera.rise = RISE
+	look.setup(prince.position.x, prince.facing, _half_across(), level.world_size().x)
+	game.camera.drag_left_margin = 0.0
+	game.camera.drag_right_margin = 0.0
+	game.camera.station = look.at
 	game.camera.setup(prince, level.world_size())
 	game.hud.skin = voice
 	voice.say(MoonVoice.START, 1)
@@ -98,6 +103,20 @@ func _process(delta: float) -> void:
 		return
 	voice.step(delta)
 	_costume.wounds = maxi(0, game.player.max_health - game.player.health)
+
+
+## The frame decides who is seen and so who acts, so it moves on the simulation's clock.
+func _physics_process(delta: float) -> void:
+	if _costume == null or Flow.is_hitstopped() or game.phase != Game.Phase.PLAYING:
+		return
+	var cut := look.step(delta, game.player.position.x, game.player.facing, _half_across())
+	game.camera.station = look.at
+	if cut:
+		game.camera.cut()
+
+
+func _half_across() -> float:
+	return get_viewport_rect().size.x * 0.5 / ZOOM
 
 
 func speak(on: CanvasItem, at: Vector2, words: String) -> void:

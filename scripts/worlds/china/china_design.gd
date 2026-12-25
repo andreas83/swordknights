@@ -6,19 +6,16 @@ extends WorldDesign
 ## is on nothing else in the world (docs/art-direction.md). The camera stands far off, so
 ## that he is small under the mountains, and comes to him when there is somebody to fight.
 
-const FAR := 1.05
-const NEAR := 1.6
-## How near a fight has to be, and for how long the camera stays after it.
+## How near a fight has to be.
 const FIGHT := 74.0
-const LINGER := 1.1
-const CAMERA_PACE := 2.2
 const CARD_FADE := 0.8
 
 var scroll: ChinaSheet
 var gusts: Array[Gust] = []
+## Where the camera stands, and how it gets there.
+var look := ChinaLook.new()
 
 var _costume: WorldCostume
-var _linger := 0.0
 ## Who waits at the end of the last part, once he is there.
 var _master: Master
 
@@ -40,7 +37,7 @@ func furnish() -> void:
 	robe.body_shade = Palette.shadow_deep
 	robe.robe = true
 	_costume = WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, robe)
-	game.camera.zoom = Vector2.ONE * FAR
+	game.camera.zoom = Vector2.ONE * look.zoom
 	game.camera.rise = scroll.rise
 	game.camera.setup(game.player, level.world_size())
 	scroll.frame(game.camera)
@@ -143,14 +140,27 @@ func _process(delta: float) -> void:
 	if with_him:
 		lean = _master.wind() * _master.facing
 	scroll.lean = lerpf(scroll.lean, lean, 1.0 - exp(-7.0 * delta))
-	# The whole court is his, so the frame does not come closer.
-	_linger = LINGER if _is_fighting() and not with_him else maxf(0.0, _linger - delta)
-	var goal := NEAR if _linger > 0.0 else FAR
-	var now := lerpf(game.camera.zoom.x, goal, 1.0 - exp(-CAMERA_PACE * delta))
-	if absf(now - goal) < 0.002:
-		now = goal
-	game.camera.zoom = Vector2.ONE * now
 	scroll.frame(game.camera)
+
+
+## The frame decides who is seen and so who acts, so it moves on the simulation's clock.
+func _physics_process(delta: float) -> void:
+	if _costume == null or Flow.is_hitstopped() or game.phase != Game.Phase.PLAYING:
+		return
+	var him := game.player
+	# The whole court is the master's, so the frame does not come closer.
+	var with_him := is_instance_valid(_master) and _master.is_engaged()
+	look.step(delta, _is_fighting() and not with_him,
+		him.is_grounded() and absf(him.velocity.x) < 1.0 and not with_him, him.facing)
+	game.camera.zoom = Vector2.ONE * look.zoom
+	game.camera.aside = look.aside
+	game.camera.rise = scroll.rise + look.over
+
+
+func begin() -> void:
+	look.begin()
+	game.camera.rise = scroll.rise + look.over
+	game.camera.cut()
 
 
 func _is_fighting() -> bool:

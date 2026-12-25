@@ -160,6 +160,9 @@ var aside := 0.0
 ## How much of the look down a lip and up a ledge it takes, 1 to 0. Both are measured for
 ## ZOOM; a world that has gone nearer to a fight, or far off, has nothing to look for.
 var looks := 1.0
+## Where it stands along the level, for a world whose camera does not follow him; INF for
+## one that does.
+var station := INF
 
 var _look_ahead_current: float = 0.0
 var _anchor_y: float = 0.0
@@ -217,6 +220,18 @@ func setup(player: Player, world_size: Vector2) -> void:
 	offset = Vector2.ZERO
 	global_position = Vector2(player.position.x + _look_ahead_current, player.position.y - rise)
 	reset_smoothing()
+
+
+## The frame is where it wants to be, at once: a cut.
+func cut() -> void:
+	global_position = _where()
+	reset_smoothing()
+
+
+func _where() -> Vector2:
+	return Vector2(
+		target.position.x + _look_ahead_current + aside if station == INF else station,
+		_anchor_y - rise + _fall_lead + _look_y)
 
 
 func shake(magnitude: float, duration: float = 0.25) -> void:
@@ -392,8 +407,7 @@ func _physics_process(delta: float) -> void:
 	_look_y = lerpf(_look_y, looks * _look_goal(grounded and not hanging),
 		1.0 - exp(-LOOK_SMOOTHING * delta))
 
-	var desired := Vector2(target.position.x + _look_ahead_current + aside,
-		_anchor_y - rise + _fall_lead + _look_y)
+	var desired := _where()
 	global_position.x = desired.x
 	global_position.y = lerpf(
 		global_position.y, desired.y, 1.0 - exp(-vertical_smoothing * delta)

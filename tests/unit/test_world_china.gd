@@ -212,7 +212,7 @@ func test_no_piece_of_a_bridge_is_longer_than_a_jump() -> void:
 
 func test_the_camera_comes_closer_for_a_fight() -> void:
 	var game := await _play(ROOM)
-	assert_almost_eq(game.camera.zoom.x, ChinaDesign.FAR, 0.01)
+	assert_almost_eq(game.camera.zoom.x, ChinaLook.FAR, 0.01)
 	game.player.position.x = _monk(game).position.x - 50.0
 	await wait_seconds(1.5)
-	assert_gt(game.camera.zoom.x, ChinaDesign.FAR + 0.3)
+	assert_gt(game.camera.zoom.x, ChinaLook.FAR + 0.3)
