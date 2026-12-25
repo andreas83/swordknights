@@ -194,6 +194,14 @@ static func _parts() -> Dictionary:
 			["The Rain", "What is dry will hold", "res://levels/world_china_5.txt"],
 			["The Snow", "One more lesson", "res://levels/world_china_6.txt"],
 		],
+		&"moon": [
+			["The Plain", "He weighs a third", "res://levels/world_moon.txt"],
+			["The Sea", "Do not stand still", "res://levels/world_moon_2.txt"],
+			["The Breath", "Wait for it, and go up", "res://levels/world_moon_3.txt"],
+			["The Evening", "It goes as fast as you", "res://levels/world_moon_4.txt"],
+			["The Far Side", "Nobody has seen this", "res://levels/world_moon_5.txt"],
+			["The Last Mirror", "What leaves comes back", "res://levels/world_moon_6.txt"],
+		],
 	}
 
 

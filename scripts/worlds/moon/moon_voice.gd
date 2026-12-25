@@ -10,7 +10,6 @@ extends HudSkin
 const HOLD := 3.4
 const TYPE := 0.028
 
-const START: Array[String] = ["THIS IS THE MOON.", "YOU WEIGH LESS HERE."]
 const HURT := {
 	2: ["TWO HEARTS LEFT."],
 	1: ["ONE HEART LEFT."],

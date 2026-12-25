@@ -31,8 +31,10 @@ var _route: RefCounted
 static func drive(for_game: Game) -> PlayerInput:
 	var comic := for_game.world as ComicDesign
 	var turns := comic != null and not for_game.level.data.directive("page").is_empty()
-	var made: PlayerInput = (load("res://tests/comic_runner.gd" if turns
-		else "res://tests/world_runner.gd") as GDScript).new()
+	var plays := "res://tests/comic_runner.gd" if turns else "res://tests/world_runner.gd"
+	if for_game.world is MoonDesign and _is_climbed(for_game.level):
+		plays = "res://tests/moon_runner.gd"
+	var made: PlayerInput = (load(plays) as GDScript).new()
 	made.set(&"game", for_game)
 	made.set(&"_route", ROUTE.new(for_game) if _is_climbed(for_game.level) else null)
 	return made

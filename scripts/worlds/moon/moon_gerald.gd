@@ -8,6 +8,8 @@ extends WorldGerald
 ## (Deeds), and neither is said to be the right one.
 
 const FLIGHT_TIME := 3.2
+const LAST_WORDS: Array[String] = ["THAT IS THE EARTH.", "MY BODY IS THERE.",
+	"STRIKE ME HOME, OR LEAVE ME."]
 
 var gone_home := false
 

@@ -1,0 +1,67 @@
+; The Sea
+;
+; The second part of the Moon: dust so fine that it flows. Whoever moves stays on it, whoever
+; stands still goes under. docs/journey.md, "Its six parts, on the Moon";
+; scripts/worlds/moon/dust_sea.gd has the rule, sea_ground.gd the picture.
+;
+; Three storeys, one under the other (columns):
+;   1. To the right. A shallow bay to learn it in (10), a deeper look at one with a stone on
+;      the ground of it (24), a guard behind it, and somebody who leaps on the far side of a third (53). Then a wall
+;      nobody gets over (64), and prints that go as far as the dust and no further.
+;   2. Back to the left, under it. A guard and a bay (43); a wall with its foot in the dust
+;      (37), so that who jumps has to jump at once; the way down is the well at the end (9).
+;   3. To the right again, and there is nothing under this one: ten and twelve wide,
+;      somebody who leaps at who is out on it (51), and at last a wall that hangs down to it
+;      (63) over a shelf: go under before it, and come up behind it before the shelf ends.
+;
+;! realm moon
+;! sheet sea
+;! checkpoints route
+;! mark N dust
+;! mark y astronaut
+                                                                ##################
+                                                                ##################
+                                                                ##################
+                                                                ##################
+                                                                ##################
+                                                                ##################
+                                                                ##################
+                                                                ##################
+   @                                 t    p          y          ##################
+##########NNNNNN########NNNNNNNNNNNN########NNNNNNN######NNNNNNN##################
+##########      ########            ########       ######       ##################
+##########      ########      *     ########       ######       ##################
+####################################       ##############       ##################
+#################################          ##############       ##################
+#########         ##                   *                        ##################
+#########         ##                  ===                       ##################
+#########         ##                                            ##################
+#########                     y                                 ##################
+#########                   #########                           ##################
+#########                   #########                           ##################
+#########                   #########                           ##################
+#########               p   #########                 p    t    ##################
+#########NNNNNNNNN###################NNNNNNNNNNNNNNN##############################
+#########         ###################               ##############################
+#########         ###################               ##############################
+#########         ################################################################
+#########         ################################################################
+###                                                            ##              ###
+###                                                            ##              ###
+###                                                            ##              ###
+###                                                            ##              ###
+###                                                            ##              ###
+###                                        *                   ##              ###
+###                                       ===                  ##              ###
+###                                                            ##              ###
+###  t                           t                 y           ##             D###
+####################NNNNNNNNNNN######NNNNNNNNNNNN######NNNNNNNNNNNNNNNNNNN########
+####################           ######            ######                   ########
+####################           ######            ######                   ########
+####################           ######            ######   ############    ########
+####################           ######            ######   ############    ########
+####################           ######            ######                   ########
+####################           ######            ######                   ########
+####################           ######            ######                   ########
+####################           ######            ######                   ########
+####################           ######            ######                   ########

@@ -11,6 +11,7 @@ const PARTS := {
 
 ## Where the Comic is among the worlds.
 const COMIC := 1
+const LAKE := 4
 
 var _path := ""
 var _played: Array[int] = []
@@ -89,8 +90,8 @@ func test_a_world_of_parts_is_opened_and_left_on_the_same_page() -> void:
 
 func test_a_world_of_one_level_is_played_at_once() -> void:
 	var page := _page()
-	page.move(-1 - page.index())
-	assert_eq(page.title_of(page.index()), "THE MOON")
+	page.move(LAKE - page.index())
+	assert_eq(page.title_of(page.index()), "THE LAKE")
 	page.confirm()
 	assert_eq(_played, [page.index()] as Array[int])
 
