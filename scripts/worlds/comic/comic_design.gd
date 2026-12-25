@@ -295,7 +295,7 @@ func _draw_balloons(on: Node2D) -> void:
 
 func speak(on: CanvasItem, at: Vector2, line: String) -> void:
 	var half := Lettering.width(line, Lettering.Cut.SPEECH, 7) * 0.5 + 8.0
-	var middle := at + Vector2(10.0, -14.0)
+	var middle := Vector2(in_view(on, at.x + 10.0, half), at.y - 14.0)
 	var tail := PackedVector2Array([middle + Vector2(-9.0, 5.0), at + Vector2(1.0, 0.0),
 		middle + Vector2(-1.0, 6.0)])
 	var oval := PackedVector2Array()

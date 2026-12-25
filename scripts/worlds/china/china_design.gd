@@ -178,5 +178,6 @@ func _is_fighting() -> bool:
 
 ## No balloon and no box: the words are on the paper.
 func speak(on: CanvasItem, at: Vector2, words: String) -> void:
-	Lettering.write(on, words, at - Vector2(Lettering.width(words, Lettering.Cut.THIN, 8) * 0.5,
-		6.0), Lettering.Cut.THIN, 8, Palette.ink, 2.0, Palette.paper)
+	var half := Lettering.width(words, Lettering.Cut.THIN, 8) * 0.5
+	Lettering.write(on, words, Vector2(in_view(on, at.x, half) - half, at.y - 6.0),
+		Lettering.Cut.THIN, 8, Palette.ink, 2.0, Palette.paper)

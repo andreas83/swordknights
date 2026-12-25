@@ -172,6 +172,17 @@ func painter(called: String, z: int, draw_with: Callable) -> Node2D:
 	return node
 
 
+## Where words `half` as wide as that have their middle, so that all of them can be read: at
+## `x` over `on`, or as far in as the picture's edge asks. Who is not in the picture himself
+## keeps his words with him.
+func in_view(on: CanvasItem, x: float, half: float) -> float:
+	var view := shown(-4.0)
+	var stands := on.get_global_transform().origin.x
+	if stands < view.position.x or stands > view.end.x or view.size.x < half * 2.0:
+		return x
+	return clampf(stands + x, view.position.x + half, view.end.x - half) - stands
+
+
 ## The rectangle of the world the camera shows, a little widened.
 func shown(margin: float = 24.0) -> Rect2:
 	var to_screen := get_viewport().get_canvas_transform()
@@ -184,6 +195,7 @@ func shown(margin: float = 24.0) -> Rect2:
 ## unless the world has a way of its own.
 func speak(on: CanvasItem, at: Vector2, words: String) -> void:
 	var half := UiFont.width(words, UiFont.Cut.MICRO) * 0.5 + 3.0
+	at.x = in_view(on, at.x, half)
 	on.draw_rect(Rect2(at - Vector2(half, 10.0), Vector2(half * 2.0, 9.0)),
 		Palette.with_alpha(Palette.paper, 0.85))
 	UiFont.draw_text(on, words, at - Vector2(0.0, 8.0), UiFont.Cut.MICRO, Palette.ink,

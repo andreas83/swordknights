@@ -54,6 +54,9 @@ func _physics_process(delta: float) -> void:
 	if _next == 0 and (_is_held_up()
 			or global_position.distance_to(design.game.player.global_position) > EARSHOT):
 		return
+	if _line != "":
+		# The words stay in the picture while the picture moves.
+		queue_redraw()
 	_clock -= delta
 	if _clock > 0.0:
 		if _clock <= BREATH and _line != "":

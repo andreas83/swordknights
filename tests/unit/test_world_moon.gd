@@ -215,3 +215,21 @@ func test_a_blade_reaches_him() -> void:
 	_hand.bits = PlayerInput.BIT_ATTACK
 	await wait_until(func() -> bool: return gerald.gone_home, 1.0)
 	assert_true(gerald.gone_home)
+
+
+func test_what_he_says_can_be_read_at_the_edge_of_the_picture() -> void:
+	var game := await _play(ROOM)
+	var world := game.world
+	var view := world.shown(-4.0)
+	var who := Node2D.new()
+	world.add_child(who)
+	who.global_position = Vector2(view.position.x + 10.0, view.get_center().y)
+	assert_almost_eq(who.global_position.x + world.in_view(who, 0.0, 50.0),
+		view.position.x + 50.0, 0.01, "whole at the left edge")
+	who.global_position.x = view.end.x - 10.0
+	assert_almost_eq(who.global_position.x + world.in_view(who, 0.0, 50.0),
+		view.end.x - 50.0, 0.01, "and at the right")
+	who.global_position.x = view.get_center().x
+	assert_almost_eq(world.in_view(who, 3.0, 50.0), 3.0, 0.01, "over him everywhere else")
+	who.global_position.x = view.end.x + 40.0
+	assert_eq(world.in_view(who, 3.0, 50.0), 3.0, "nobody's words without him")

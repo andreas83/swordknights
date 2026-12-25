@@ -182,5 +182,6 @@ func _half_across() -> float:
 
 
 func speak(on: CanvasItem, at: Vector2, words: String) -> void:
-	Lettering.write(on, words, at - Vector2(Lettering.width(words, Lettering.Cut.THIN, 8) * 0.5,
-		8.0), Lettering.Cut.THIN, 8, Palette.paper, 2.6, Palette.ink)
+	var half := Lettering.width(words, Lettering.Cut.THIN, 8) * 0.5
+	Lettering.write(on, words, Vector2(in_view(on, at.x, half) - half, at.y - 8.0),
+		Lettering.Cut.THIN, 8, Palette.paper, 2.6, Palette.ink)
