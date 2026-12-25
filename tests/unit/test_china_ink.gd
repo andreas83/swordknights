@@ -8,7 +8,7 @@ extends GutTest
 ## richer without anybody's jump being asked about it.
 
 const GAME := preload("res://scenes/game.tscn")
-const PARTS: Array[String] = ["", "_2", "_3", "_4"]
+const PARTS: Array[String] = ["", "_2", "_3", "_4", "_5"]
 
 
 func after_each() -> void:

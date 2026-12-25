@@ -233,3 +233,65 @@ func test_a_guard_knows_better_than_to_stand_on_it() -> void:
 		least = minf(least, guard.position.x)
 	assert_eq(Rain.over(game.level).air, Rain.Air.DRY)
 	assert_between(least, 11.0 * TILE, 12.5 * TILE, "he turns where the tile ends")
+
+
+## Each of them by itself: with that one in stone and the others running, nobody gets by.
+func test_every_wet_wall_is_in_the_way() -> void:
+	var whole := FileAccess.get_file_as_string(LEVEL)
+	var columns := {}
+	for mark: Dictionary in AsciiLevel.from_file(LEVEL).entities:
+		if String(mark["kind"]) == "washed_wall":
+			columns[(mark["cell"] as Vector2i).x] = true
+	assert_gt(columns.size(), 6)
+	for column: int in columns:
+		var lines := whole.split("\n")
+		for i: int in lines.size():
+			if not lines[i].begins_with(";") and column < lines[i].length() \
+					and lines[i][column] == "M":
+				lines[i] = lines[i].substr(0, column) + "#" + lines[i].substr(column + 1)
+		var data := AsciiLevel.new()
+		data.parse("\n".join(lines))
+		assert_eq(Array(data.problems), [])
+		assert_false(bool(LevelReachability.verify(data)["ok"]), "the one at %d" % column)
+
+
+## The line with a beam under it (beat 2): whoever comes down with the ink has a way back.
+func test_who_falls_through_the_second_line_gets_up_again() -> void:
+	var data := AsciiLevel.from_file(LEVEL)
+	var beams := 0
+	for mark: Dictionary in data.entities:
+		var ring: Vector2i = mark["cell"]
+		if String(mark["kind"]) != "relic" or data.kind_at(ring.x, ring.y + 1) \
+				!= Tiles.Kind.PLATFORM or data.is_solid(ring.x, ring.y - 6):
+			continue
+		var over := false
+		for line: Dictionary in data.entities:
+			over = over or (String(line["kind"]) == "washed"
+				and Mechanism.mark_cells(line).has(ring + Vector2i(0, -2)))
+		if over:
+			beams += 1
+			assert_true(bool(LevelReachability.verify_from(data, ring)["ok"]))
+	assert_eq(beams, 1)
+
+
+## Presentation: there is dying on the roof, and a light under it goes out; and a cat does not
+## wait for him.
+func test_the_house_takes_notice() -> void:
+	GameTheme.use(&"china")
+	var game := GAME.instantiate() as Game
+	game.level_path = LEVEL
+	add_child_autofree(game)
+	await wait_physics_frames(5)
+	var below := ((game.world as ChinaDesign).scroll as RainSheet)._life_up_here
+	var lit := func() -> int:
+		return below.windows.filter(func(window: Dictionary) -> bool:
+			return float(window["dark"]) <= 0.0).size()
+	var were: int = lit.call()
+	(game.world as ChinaDesign).scroll.startle(game.player.position)
+	assert_eq(lit.call(), were - 1)
+	var cat: Dictionary = below._cats[-1]
+	assert_eq(cat["gone"], 0.0)
+	game.player.position = (cat["at"] as Vector2) - Vector2(30.0, 1.0)
+	await wait_process_frames(3)
+	assert_gt(float(cat["gone"]), 0.0)
+	assert_eq(cat["way"], 1.0, "away from him")

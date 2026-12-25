@@ -7,39 +7,48 @@
 ;
 ; Beats, left to right (columns):
 ;   1. A wet line over an alley (15), a swordsman, and a longer one (34).
-;   2. A wall nobody gets over (51): this one wants the rain.
-;   3. The first of those who run (62), then two lines with a roof three wide between.
-;   4. A swordsman; a wall, a line and a wall (99, 101, 111): one wants the
-;      rain, one the dry, one the rain again.
-;   5. Up a tall house by four short lines (114), one of those who run on top of it, and
-;      down by two (123).
-;   6. A pair of them (152), and the longest line of all (160), with a wall at its end.
-;   7. One of them, one swordsman, and the way out.
+;   2. A line with a beam three rows under it (51): whoever is late, or curious, comes down on
+;      that, and there is a ring on it.
+;   3. A wall nobody gets over (77): this one wants the rain.
+;   4. The first of those who run, then two lines with a roof three wide between.
+;   5. A room (127) with a wall at each end and one of those who run in it. The rain lets him
+;      in and lets him out; for as long as it is dry they have it to themselves.
+;   6. Two lines with a post between (151), and a monk who has the roof they end on.
+;   7. A swordsman; a wall, a line and a wall: one wants the rain, one the dry, one the
+;      rain again.
+;   8. Up a tall house by four short lines, one of those who run on top of it, and down by
+;      two.
+;   9. A pair of them, and the longest line of all, with a wall at its end.
+;  10. All of it (270): a line, one who runs on a roof five wide, a line, a wall, a line, a
+;      swordsman. Over the first line two beams go up to a ring.
+;  11. One of them, one swordsman, and the way out.
 ;
 ;! sheet rain
 ;! mark R rain channel=w dry=4.4 wet=2.6
 ;! mark N washed channel=w
 ;! mark M washed_wall channel=w
 ;! mark X blot
- 
+;! mark k monk
       R
-                                                                                                                                 *
  
-                                                                                                                                ===
  
-                                                                                                                              ==
-                                                                                                                            t      X
-                                                                                                                    *   NNN#############
-                                                   M                                               M           M           #############                                      M
-                                                   M                                               M           M   NNN     #############NNNN                                  M
-                                                   M                                               M           M           #############                                      M
-                                                   M          X                                    M           M      NNN  #############    NNNN                      *       M
-                                                   M    ############NNNNNNNN###NNNNNNNN            M           M           #############                                      M
-   @                         p              t      M    ############        ###         t     p    M           M  NNN      #############           t    X    X                M                X   p       D
-###############NNNNNNN############NNNNNNNNN#########################        ###        ##############NNNNNNNN###########################        ################NNNNNNNNNNNNN###NNNNNNNNNN####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
-###############       ############         #########################        ###        ##############        ###########################        ################             ###          ####################
+                                                                                                                                                                                                                         *
+ 
+                                                                                                                                                                                                                        ===
+ 
+                                                                                                                                                                                                                      ==
+                                                                                                                               M                M                                                                   t      X                                                                            M
+                                                                                                                               M                M                                                           *   NNN#############                                                                        M
+                                                                             M                                                 M                M                                          M           M           #############                                      M                                 M
+                                                                             M                                                 M                M                                          M           M   NNN     #############NNNN                                  M              *                  M
+                                                                             M                                                 M                M                                          M           M           #############                                      M             ===                 M
+                                                                             M          X                                      M                M                                          M           M      NNN  #############    NNNN                      *       M                                 M
+                                                                             M    ############NNNNNNNN###NNNNNNNN              M                M                                          M           M           #############                                      M          ===                    M
+   @                         p              t                     p          M    ############        ###         t     p      M        X       M                               k          M           M  NNN      #############           t    X    X                M  t                X             M               p                  X   p       D
+###############NNNNNNN############NNNNNNNNN########NNNNNNNNN##################################        ###        ######################################NNNNNNNN##NNNNNNNN####################NNNNNNNN###########################        ################NNNNNNNNNNNNN#########NNNNNNNNNN#####NNNNNNN#########NNNNNN#########NNNNNNNNNN####################
+###############       ############         ########         ##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
+###############       ############         ########     *   ##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
+###############       ############         ########=========##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
+###############       ############         ########         ##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
+###############       ############         ########         ##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
+###############       ############         ########         ##################################        ###        ######################################        ##        ####################        ###########################        ################             #########          #####       #########      #########          ####################
