@@ -16,11 +16,60 @@ func _think() -> int:
 		if him.is_grounded() and _route._run_at.x < 0:
 			# Asked for `next` only: what to press is decided below.
 			_route.on_the_ground(him.position)
+		var stone := _stone()
+		if stone >= 0:
+			_stuck = 0
+			return stone
 		var up := _breath()
 		if up >= 0:
 			_stuck = 0
 			return up
 	return super()
+
+
+## --- stones as large as houses ---------------------------------------------------------
+
+## The nearest one that is still where it was, on the way: to it, a cut, and wait until it is
+## down. The one that is ridden is climbed first, and struck from above.
+func _stone() -> int:
+	var him := game.player
+	var at := him.position
+	for node: Node in game.entities().get_children():
+		var stone := node as HouseStone
+		if stone == null:
+			continue
+		var over := stone.body()
+		var on_top := absf(at.y - over.position.y) < 3.0 and at.x > over.position.x - 4.0 \
+			and at.x < over.end.x + 4.0
+		if stone.lies in [HouseStone.Lies.FLIES, HouseStone.Lies.BACK]:
+			if on_top or absf(at.y - stone.goal().end.y) < 90.0 and him.is_grounded() \
+					and _in_the_way() == null and absf(at.x - over.get_center().x) < 240.0:
+				return 0
+			continue
+		if stone.lies == HouseStone.Lies.THERE and stone.rides() and on_top:
+			return _push(stone.place_at(1.0).x - stone.place_at(0.0).x)
+		if stone.lies == HouseStone.Lies.THERE or _in_the_way() != null:
+			continue
+		if stone.rides():
+			if at.x > over.position.x + 5.0 and at.x < over.end.x - 5.0 \
+					and at.y < over.position.y + 3.0:
+				if him.is_grounded():
+					var off := over.get_center().x - at.x
+					if absf(off) > 10.0:
+						return _push(off) | BIT_WALK
+					return BIT_JUMP if _before & BIT_JUMP == 0 else 0
+				return BIT_DOWN | BIT_ATTACK if him.velocity.y > -60.0 else BIT_JUMP
+			continue
+		var gap := maxf(over.position.x - at.x, at.x - over.end.x)
+		if not him.is_grounded() or absf(at.y - over.end.y) > 3.0 or gap > 60.0 or gap < 0.0:
+			continue
+		var toward := signf(over.get_center().x - at.x)
+		if toward != signf(stone.goal().position.x - over.position.x):
+			continue
+		if gap > 14.0 or int(toward) != him.facing:
+			return _push(toward) | (BIT_WALK if gap < 24.0 else 0)
+		return BIT_ATTACK
+	return -1
 
 
 ## --- cracks that breathe ------------------------------------------------------------

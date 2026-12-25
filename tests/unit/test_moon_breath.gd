@@ -133,6 +133,11 @@ func test_from_the_roof_it_holds_him_down() -> void:
 		await get_tree().physics_frame
 		top = minf(top, game.player.position.y)
 	assert_gt(top, from - 24.0, "a jump comes to nothing")
+	_hand.bits = 0
+	await _stand_in_it(game, Breath.Air.OUT)
+	game.player.position.y = from - 40.0
+	await wait_physics_frames(25)
+	assert_almost_eq(game.player.position.y, from, 1.0, "and who is in the air is not for long")
 
 
 func test_the_assist_makes_the_warning_longer() -> void:

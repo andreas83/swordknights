@@ -70,6 +70,8 @@ static func of(level: AsciiLevel) -> MoonGround:
 			return ShaftGround.new()
 		"evening":
 			return EveningGround.new()
+		"far":
+			return FarGround.new()
 		_:
 			return PlainGround.new()
 

@@ -14,7 +14,7 @@
 ;      islands with somebody on them.
 ;
 ;! realm moon
-;! sheet evening ends=1
+;! sheet evening
 ;! checkpoints route
 ;! mark y astronaut
 ;! mark N daylit

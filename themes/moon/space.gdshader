@@ -12,6 +12,8 @@ uniform vec2 earth = vec2(0.27, -0.24);
 uniform float earth_size = 26.0;
 // Fewer stars, the higher.
 uniform float dark = 0.72;
+// 1 where nothing outshines the rest of them, and there is a road of stars across.
+uniform float road = 0.0;
 // Where it is day the ground outshines them (dust.gdshader has the same).
 uniform vec4 days = vec4(0.0);
 uniform vec4 more_days = vec4(0.0);
@@ -49,6 +51,13 @@ void fragment() {
 		max(step(more_days.x, x) * step(x, more_days.y), step(more_days.z, x) * step(x, more_days.w)));
 	lit *= 1.0 - day * step(die, 0.985);
 	white = max(white, lit * step(length(p - star), 0.22 + 0.5 * step(0.95, die)));
+
+	if (road > 0.0) {
+		vec2 q = floor((at + cam * 0.02) * 1.6);
+		float across = at.y + at.x * 0.34 - 6.0 + 16.0 * noise(at * 0.02 + 3.0);
+		float dense = exp(-across * across / 900.0) * (0.35 + 0.9 * noise(at * 0.05 + 9.0));
+		white = max(white, step(hash(q), 0.085 * dense * road) * step(at.y, 30.0));
+	}
 
 	float r = max(earth_size, 0.001);
 	vec2 e = (at - view * earth + cam * vec2(0.006, 0.0)) / r;

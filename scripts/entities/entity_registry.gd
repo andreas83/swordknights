@@ -115,6 +115,7 @@ static func kinds() -> Dictionary:
 		"breath": Breath,
 		"evening": Evening,
 		"daylit": Daylit,
+		"house": HouseStone,
 	}
 	out.merge(_for_tests)
 	return out
