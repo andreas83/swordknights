@@ -1,7 +1,7 @@
 extends GutTest
-## Each world of the journey is filmed in its own way: the Comic is cut, China is rolled past,
-## the Moon stands still. (The Lake's camera: test_lake_look.gd.) What none of them may do for
-## it is lose him, or hide what he is about to run into.
+## Each world of the journey is filmed in its own way: the Comic keeps its distance, China is
+## rolled past, the Moon stands still. (The Lake's camera: test_lake_look.gd.) What none of
+## them may do for it is lose him, or hide what he is about to run into.
 
 const GAME := preload("res://scenes/game.tscn")
 const STEP := 1.0 / 60.0
@@ -24,59 +24,27 @@ func _enter(world: StringName, level: String) -> Game:
 
 ## --- the Comic ----------------------------------------------------------------
 
-func test_the_comic_is_there_or_it_is_not() -> void:
-	var look := ComicLook.new()
-	var seen := {}
-	var cuts := 0
-	var foe := 200.0
-	for i: int in 600:
-		foe = maxf(20.0, 200.0 - i) if i < 400 else INF
-		cuts += int(look.step(STEP, foe))
-		seen[look.zoom] = true
-	assert_eq(cuts, 2, "in for the fight and out after it")
-	assert_eq(seen.size(), 2, "and nothing in between")
-	assert_eq(look.zoom, ComicLook.PAGE)
-	assert_eq(look.aside, 0.0)
-
-
-func test_a_panel_is_held() -> void:
-	var look := ComicLook.new()
-	var since := 99.0
-	for i: int in 900:
-		# Somebody who comes just as the page is whole again.
-		if look.step(STEP, 40.0 if i % 47 < 9 else 120.0):
-			assert_gte(since, ComicLook.HOLD - STEP)
-			since = 0.0
-		since += STEP
-
-
-func test_only_the_last_blow_has_a_panel_of_its_own() -> void:
-	var look := ComicLook.new()
-	look.step(STEP, 30.0)
-	assert_false(look.killed(30.0, -60.0), "there is another")
-	assert_true(look.killed(30.0, 300.0), "somebody a page further on does not count")
-	assert_eq(look.zoom, ComicLook.BLOW)
-	assert_eq(look.aside, 15.0, "both are in it")
-	var left := 0.0
-	while look.zoom == ComicLook.BLOW and left < 5.0:
-		look.step(STEP, INF)
-		left += STEP
-	assert_almost_eq(left, ComicLook.LAST, 0.05)
-	assert_eq(look.zoom, ComicLook.PAGE)
-
-
-func test_a_cut_is_not_a_glide() -> void:
+## It was cut nearer for a fight, and the owner took that out: the page stays as it is.
+func test_the_comic_does_not_come_nearer_for_a_fight() -> void:
 	var game := await _enter(&"comic", "res://levels/world_comic.txt")
-	var comic := game.world as ComicDesign
-	comic.look.zoom = ComicLook.PAIR
-	comic.look.aside = 40.0
-	comic._turn_to_the_panel()
-	game.camera.force_update_scroll()
-	var at := game.camera.global_position.x
-	assert_almost_eq(game.camera.zoom.x, ComicLook.PAIR, 0.001)
-	assert_almost_eq(at - game.player.position.x - game.camera._look_ahead_current, 40.0, 0.01)
-	var middle := maxf(at, get_viewport().get_visible_rect().size.x * 0.5 / ComicLook.PAIR)
-	assert_almost_eq(game.camera.get_screen_center_position().x, middle, 1.0)
+	var foe: Foe = null
+	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
+		if node is Foe and not node is PenHand and (node as Foe).is_alive():
+			foe = node as Foe
+			break
+	assert_not_null(foe, "there is somebody to fight")
+	foe.global_position = game.player.global_position + Vector2(30.0, 0.0)
+	var seen := {}
+	for i: int in 40:
+		await wait_physics_frames(1)
+		seen[game.camera.zoom] = true
+	assert_lt(absf(foe.global_position.x - game.player.position.x), 92.0, "and he is near")
+	game.world.on_kill(foe, KillWays.Way.CUT, 0)
+	for i: int in 40:
+		await wait_physics_frames(1)
+		seen[game.camera.zoom] = true
+	assert_eq(seen.keys(), [Vector2.ONE * ComicDesign.ZOOM])
+	assert_eq(game.camera.aside, 0.0)
 
 
 ## --- China --------------------------------------------------------------------

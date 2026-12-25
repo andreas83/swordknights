@@ -75,7 +75,7 @@ different, like a game from the 90s, from 2000, 2014, 2026 and the year 3000.* 2
 | --- | --- | --- | --- |
 | Egypt | **1992** | few colours, big pixels, flat tiles, figures drawn in few steps | the screen flips from room to room; score and lives on top; chip music; a "GET READY" |
 | City Night | **2000** | early 3D: few polygons, coarse textures, fog hiding the distance | a camera that swings round corners; a chunky health bar; drum loops; a loading screen with a tip |
-| The Comic | **2006** | thick outlines, flat shading, loud colour | a combo counter, big words, freeze frames, everything exaggerated; hard cuts, and a panel for the last blow |
+| The Comic | **2006** | thick outlines, flat shading, loud colour | a combo counter, big words, freeze frames, everything exaggerated; a camera that keeps its distance in a fight |
 | *Dropped:* Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
 | China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off and pans on slowly when he rests |
 | The Lake | **2026** | a film | a camera on the shoulder, breath, weight, sound from every side |
@@ -95,7 +95,7 @@ the pause page and the death screen.
 - Running and jumping, except where a world floats.
 - The fight can be read, and the settings hold: BLOOD, LONGER WARNINGS and sound work in
   every year. A camera that swings or flips never hides a landing or a foe about to strike.
-  Each world's is a small class of numbers (`ComicLook`, `ChinaLook`, `LakeLook`, `MoonLook`),
+  Each world's is a small class of numbers (`ChinaLook`, `LakeLook`, `MoonLook`),
   stepped on the simulation's clock (`tests/unit/test_world_cameras.gd`).
 - Nothing is copied from a real game: the year is imitated, never a title, a logo, a
   figure or a tune.

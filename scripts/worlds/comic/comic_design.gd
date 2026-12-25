@@ -6,10 +6,11 @@ extends WorldDesign
 ## fell are ComicWord's. This is the rest: who is drawn how, what they say, the
 ## star that counts, and the frame that stops when a blow lands.
 
+## One distance for the whole page, fights and all. It was cut nearer for a fight and nearer
+## again for the last blow, and the owner found that irritating to fight in.
+const ZOOM := 1.25
 ## A floor is three tiles thick and the page under it is white.
 const RISE := 26.0
-## How far he may go before the page goes with him, as in the city (GameCamera).
-const GIVE := 0.18
 ## Kills closer together than this are one combo.
 const COMBO_TIME := 7.0
 const STAR_TIME := 1.7
@@ -37,8 +38,6 @@ const FURY_AFTER := 1.1
 const ON_LOSS: Array[String] = ["NOT AGAIN, GERALD", "HE HAD A SEQUEL PLANNED", "THAT WAS IN INK"]
 
 var page: ComicPage
-## Where the camera stands: there or here, and nothing between.
-var look := ComicLook.new()
 var words: Array[ComicWord] = []
 var combo := 0
 var star_left := 0.0
@@ -62,7 +61,7 @@ func set_the_stage() -> void:
 
 func furnish() -> void:
 	WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, _prince())
-	game.camera.zoom = Vector2.ONE * look.zoom
+	game.camera.zoom = Vector2.ONE * ZOOM
 	game.camera.rise = RISE
 	game.camera.setup(game.player, level.world_size())
 	var display := ComicHud.new()
@@ -185,9 +184,6 @@ func on_kill(foe: Foe, way: KillWays.Way, _coins: int) -> void:
 	_since_kill = 0.0
 	star_left = STAR_TIME if combo > 1 else 0.0
 	page.shout(foe.bounds().get_center())
-	# The last blow has a panel of its own, and the page holds its breath in it.
-	if look.killed(foe.global_position.x - game.player.position.x, _at_him(foe)):
-		_turn_to_the_panel()
 	game.hold(FREEZE)
 	if foe is PenHand:
 		# Two words are standing there already, and they are the last.
@@ -216,9 +212,6 @@ func _physics_process(delta: float) -> void:
 	if Flow.is_hitstopped() or game.phase == Game.Phase.PAUSED:
 		return
 	_since_kill += delta
-	if look.step(delta, _at_him()):
-		_turn_to_the_panel()
-	game.camera.aside = look.aside
 	_explain(delta)
 	star_left = maxf(0.0, star_left - delta)
 	for balloon: Dictionary in _balloons:
@@ -228,32 +221,6 @@ func _physics_process(delta: float) -> void:
 			and (balloon["foe"] as Foe).is_alive())
 	_notice()
 	(get_node(^"Balloons") as Node2D).queue_redraw()
-
-
-func _turn_to_the_panel() -> void:
-	game.camera.zoom = Vector2.ONE * look.zoom
-	game.camera.aside = look.aside
-	var whole := look.zoom == ComicLook.PAGE
-	game.camera.looks = 1.0 if whole else 0.0
-	# Two people are framed on their middle, and not on wherever he last went.
-	game.camera.drag_left_margin = GIVE if whole else 0.0
-	game.camera.drag_right_margin = GIVE if whole else 0.0
-	game.camera.cut()
-
-
-## How far off, and to which side, the nearest of those he is level with stands; INF for none.
-## The hand that draws them fills the page, and is not brought nearer.
-func _at_him(but: Foe = null) -> float:
-	var nearest := INF
-	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
-		var foe := node as Foe
-		if (foe == null or foe == but or foe is PenHand or foe.level != level
-				or not foe.is_alive()):
-			continue
-		var off := foe.global_position - game.player.position
-		if absf(off.x) < absf(nearest) and absf(off.y) < 40.0:
-			nearest = off.x
-	return nearest
 
 
 func _on_fury(there: bool) -> void:
