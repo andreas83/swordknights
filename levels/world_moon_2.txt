@@ -15,7 +15,7 @@
 ;      (63) over a shelf: go under before it, and come up behind it before the shelf ends.
 ;
 ;! realm moon
-;! sheet sea ends=1
+;! sheet sea
 ;! checkpoints route
 ;! mark N dust
 ;! mark y astronaut

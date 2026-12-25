@@ -7,6 +7,11 @@ render_mode unshaded;
 // much of the light gets this far (blue).
 
 uniform float seed = 0.0;
+// Where on the ground it is day, from and to, and how far this piece stands from where its UV
+// says. Always and everywhere, but in one part of the Moon (evening_ground.gd).
+uniform vec4 days = vec4(-1000000.0, 1000000.0, 0.0, 0.0);
+uniform vec4 more_days = vec4(0.0);
+uniform float shift = 0.0;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -20,6 +25,10 @@ float noise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
 		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float lit(vec2 day, float x) {
+	return smoothstep(day.x - 3.0, day.x + 7.0, x) * (1.0 - smoothstep(day.y - 7.0, day.y + 3.0, x));
 }
 
 void fragment() {
@@ -45,5 +54,9 @@ void fragment() {
 			}
 		}
 	}
+	float where = UV.x + shift;
+	float day = max(max(lit(days.xy, where), lit(days.zw, where)),
+		max(lit(more_days.xy, where), lit(more_days.zw, where)));
+	light *= mix(0.05, 1.0, day);
 	COLOR = vec4(vec3(step(hash(grain), light * COLOR.b)), step(0.001, COLOR.b));
 }

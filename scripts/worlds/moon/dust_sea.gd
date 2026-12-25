@@ -64,7 +64,6 @@ func meet(contact: Contact) -> void:
 	if _gone > 0:
 		_gone -= 1
 		if _gone == 0:
-			_lower(0.0, contact)
 			set_kind(Tiles.Kind.PLATFORM)
 		return
 	var on := holds_him(contact)

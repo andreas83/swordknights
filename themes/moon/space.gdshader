@@ -12,6 +12,9 @@ uniform vec2 earth = vec2(0.27, -0.24);
 uniform float earth_size = 26.0;
 // Fewer stars, the higher.
 uniform float dark = 0.72;
+// Where it is day the ground outshines them (dust.gdshader has the same).
+uniform vec4 days = vec4(0.0);
+uniform vec4 more_days = vec4(0.0);
 
 varying vec2 at;
 
@@ -41,6 +44,10 @@ void fragment() {
 	vec2 star = (cell + 0.2 + 0.6 * vec2(hash(cell + 3.0), hash(cell + 9.0))) * 13.0;
 	// There is no air, so they do not twinkle. One in thirty goes out, once in a while.
 	float lit = step(dark, die) * step(hash(cell + floor(seconds * 0.25 + die * 9.0)), 0.97);
+	float x = at.x + cam.x;
+	float day = max(max(step(days.x, x) * step(x, days.y), step(days.z, x) * step(x, days.w)),
+		max(step(more_days.x, x) * step(x, more_days.y), step(more_days.z, x) * step(x, more_days.w)));
+	lit *= 1.0 - day * step(die, 0.985);
 	white = max(white, lit * step(length(p - star), 0.22 + 0.5 * step(0.95, die)));
 
 	float r = max(earth_size, 0.001);

@@ -66,6 +66,10 @@ static func of(level: AsciiLevel) -> MoonGround:
 	match words[0] if words.size() == 1 else "":
 		"sea":
 			return SeaGround.new()
+		"shaft":
+			return ShaftGround.new()
+		"evening":
+			return EveningGround.new()
 		_:
 			return PlainGround.new()
 
@@ -184,9 +188,9 @@ func _process(delta: float) -> void:
 ## Inside the Moon there is no sky: from this row down everything stands before the back wall
 ## of a cave, where only a few grains catch what light there is, and which is gone at the foot
 ## of the level, where nothing is.
-func close_the_caves(row: float, bright: float) -> void:
+func close_the_caves(row: float, bright: float, void_rows: float = 9.0) -> void:
 	var size := design.level.world_size()
-	var foot := size.y - 9.0 * TILE
+	var foot := size.y - void_rows * TILE
 	var wall := design.painter("Caves", WorldDesign.BACKDROP_Z + 2, func(on: Node2D) -> void:
 		quad(on, Rect2(-900.0, row * TILE, size.x + 1800.0, foot - row * TILE), 0.1, 0.1, bright)
 		on.draw_rect(Rect2(-900.0, foot, size.x + 1800.0, 900.0), Palette.ink))

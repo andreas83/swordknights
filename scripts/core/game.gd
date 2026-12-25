@@ -199,6 +199,7 @@ func _ready() -> void:
 	_contact.gone_through = _go_through
 	_contact.blown = player.drift
 	_contact.carried = _carry
+	_contact.lifted = _lift
 	_bus = ChannelBus.for_level(data)
 	_spawn_entities(data)
 
@@ -775,6 +776,13 @@ static func checkpoint_cells(data: AsciiLevel) -> Array[Vector2i]:
 ## Player.drift() is one, so a jump off something that moves is the jump it always is.
 func _carry(by: Vector2) -> void:
 	if player.is_alive():
+		player.move_and_collide(by)
+
+
+## Held by the air he is in (Contact.lifted). Not on a ledge: there he has hold of something.
+func _lift(by: Vector2) -> void:
+	if player.is_alive() and not player.is_hanging() and player.state != Player.State.CLIMB_UP:
+		player.velocity.y = 0.0
 		player.move_and_collide(by)
 
 

@@ -1,0 +1,47 @@
+; The Evening
+;
+; The fourth part: out on the open plain, to the right, in a hurry. A day here is so long that
+; a man who runs keeps up with it. What is lit is there, and what is not is an edge.
+; docs/journey.md, "Its six parts, on the Moon"; scripts/worlds/moon/evening.gd has the rule,
+; daylit.gd the floors, evening_ground.gd the picture.
+;
+; Three stretches between four shores of rock, a torch on each (columns):
+;   1. The night comes from behind (13 to 62). An island with a guard in the middle (38): he
+;      costs time, and time is what it is about.
+;   2. The morning goes ahead (76 to 128), and who runs overtakes it. The one who leaps on the
+;      island (100) is no hurry this time.
+;   3. A strip of day (142 to 200), fourteen steps long, and it goes on without him: two
+;      islands with somebody on them.
+;
+;! realm moon
+;! sheet evening ends=1
+;! checkpoints route
+;! mark y astronaut
+;! mark N daylit
+;! mark e evening is=night to=62
+;! mark M evening is=morning to=128
+;! mark u evening is=day to=200
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+                                                                                                                                                                        *
+                              *                                                                                   *                                                    NNN
+                             NNN                                                                                 NNN                                                                               NNNNN
+                                                          NNNN                                                           NNNNNNN                                                                           t         D
+                                                                                          NNNNNN                                                                     NNNNNNN               NNNNN        ##################
+                           NNNNNNN               NNNNNNN         t     y    M                           y      NNNNNNN             t      p   u               p                     y                   ##################
+   @         e                            p                   ###############NNNNNNNNN              #######                     ###############NNNNNNNN    ######               #######                 ##################
+##############NNNNNNNNN               #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################
+##############                        #######                 ###############                       #######                     ###############            ######               #######                 ##################

@@ -71,6 +71,9 @@ var gone_through := Callable()
 var blown := Callable()
 ## `(by: Vector2) -> void`: what he stands on moved, and he with it (Game._carry()).
 var carried := Callable()
+## `(by: Vector2) -> void`: the air has hold of him: his own rise or fall is over, and he goes
+## by `by` (Game._lift()).
+var lifted := Callable()
 
 
 ## The blade is out and live this frame.

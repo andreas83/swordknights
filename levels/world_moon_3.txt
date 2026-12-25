@@ -1,0 +1,111 @@
+; The Breath
+;
+; The third part: a shaft in the rock, straight up. The Moon breathes through the cracks in
+; it, once for every breath of his, and what is over a crack goes up with it.
+; docs/journey.md, "Its six parts, on the Moon"; scripts/worlds/moon/breath.gd has the rule,
+; shaft_ground.gd the picture.
+;
+; From the ground up (rows):
+;   1. A crack beside the first ledge (63), which is out of reach without it. Then one at the
+;      end of a guard's beat (52): whoever is on it goes up, him or the guard.
+;   2. Across (51): the breath comes out of the wall and carries him over a gap that no jump
+;      crosses. Under it is a floor, and the way back to the start of it.
+;   3. Up (43), and somebody who leaps. Then a gap any jump crosses (38), under a crack in the
+;      roof: while it blows nobody rises.
+;   4. Two lungs (34, 24): out of the one, over a guard, and into the other, which
+;      begins as the first one ends.
+;   5. The longest (12), past a sill; and at the top the breath comes against him (19), so he
+;      crosses while the Moon holds it.
+;
+;! realm moon
+;! sheet shaft
+;! checkpoints route
+;! mark y astronaut
+;! mark M breath way=up
+;! mark U breath way=up
+;! mark W breath way=left
+;! mark G breath way=up
+;! mark X breath way=down
+;! mark J breath way=up
+;! mark e breath way=up phase=2.3
+;! mark a breath way=up
+;! mark l breath way=left
+########################################
+########################################
+########################################
+########################################
+###                                  ###
+###                                  ###
+###                                  ###
+###                                  ###
+###                                  ###
+###                                  ###
+###                                  ###
+###                llllll            ###
+###aa              llllll            ###
+###aa       p      llllll   y     D  ###
+###aa##############llllll###############
+###aa##############      ###############
+###aa                                ###
+###aa                                ###
+###aa####                            ###
+###aa                                ###
+###aa                                ###
+###aa                                ###
+###aa                                ###
+###aa                                ###
+###aa             eeeee              ###
+###aa    y    t   eeeee              ###
+##################eeeee              ###
+##################eeeee              ###
+###               eeeee              ###
+###               eeeee   *          ###
+###               eeeee#######       ###
+###               eeeee              ###
+###               eeeee              ###
+###               eeeee              ###
+###               eeeee           JJJ###
+###               eeeee     p     JJJ###
+###               ################JJJ###
+###               ################JJJ###
+###                  XXXXX        JJJ###
+###                  XXXXX        JJJ###
+###           *      XXXXX        JJJ###
+###          ===     XXXXX        JJJ###
+###                  XXXXX        JJJ###
+###GG                XXXXX        JJJ###
+###GG    y           XXXXX  t     JJJ###
+###GG################     ##############
+###GG################     ##############
+###GG                                ###
+###GG                                ###
+###GG                                ###
+###GG                                ###
+###GG  WWWWWWWWWWW                   ###
+###GG  WWWWWWWWWWW               UUU ###
+###GG  WWWWWWWWWWW      y    t   UUU ###
+#######WWWWWWWWWWW###############UUU ###
+#######           ###############UUU ###
+###                              UUU ###
+###                              UUU ###
+###                              UUU ###
+###                              UUU ###
+###                              UUU ###
+###############                  UUU ###
+###                              UUU ###
+###           MMM                UUU ###
+###           MMM          p     UUU ###
+###           MMM#######################
+###           MMM#######################
+###           MMM                    ###
+###           MMM                    ###
+###           MMM                    ###
+###           MMM                    ###
+###           MMM                    ###
+###  @        MMM    *               ###
+########################################
+########################################
+########################################
+########################################
+########################################
+########################################
