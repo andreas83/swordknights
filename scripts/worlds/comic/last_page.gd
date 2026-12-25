@@ -40,12 +40,22 @@ func setup(for_design: WorldDesign) -> void:
 	_turn_to(0, false)
 
 
+func _make_life() -> PageLife:
+	return LastLife.new()
+
+
 func on_sight() -> Array[String]:
 	return LINES
 
 
 func start_over() -> void:
+	super()
 	_turn_to(0, false)
+
+
+## One of the page's tones, as the page is just now.
+func tone(key: String) -> Color:
+	return _tones[_phase][key]
 
 
 func phase() -> int:
@@ -135,21 +145,6 @@ func _stack(on: InkSheet, data: AsciiLevel, cell: Vector2i, paper: Color, ink: C
 				ink, 1.8)
 
 
-## The narrator's boxes, stuck on.
-func _draw_captions(on: Node2D) -> void:
-	for directive: Dictionary in design.level.data.directives:
-		if String(directive["name"]) != "note":
-			continue
-		var cell := String((directive["params"] as Dictionary)["at"]).split(",")
-		var text := " ".join(directive["args"] as PackedStringArray)
-		var at := Vector2(int(cell[0]), int(cell[1])) * TILE
-		var box := Rect2(at, Vector2(Lettering.width(text, Lettering.Cut.SPEECH, 8) + 10.0, 13.0))
-		on.draw_rect(Rect2(box.position + Vector2(2.0, 2.4), box.size), Palette.ink)
-		on.draw_rect(box, Palette.light_soft)
-		on.draw_rect(box, Palette.ink, false, 1.3)
-		Lettering.write(on, text, at + Vector2(5.0, 9.4), Lettering.Cut.SPEECH, 8, Palette.ink)
-
-
 ## He looks at whoever is on his page. Behind everything, and never quite in one place.
 func _draw_him(on: Node2D) -> void:
 	var tone: Color = _tones[_phase]["him"]
@@ -178,6 +173,10 @@ func _draw_him(on: Node2D) -> void:
 		if beaten:
 			for turn: int in [-1, 1]:
 				on.draw_line(eye - Vector2(9.0, 9.0 * turn), eye + Vector2(9.0, 9.0 * turn), line, 5.0)
+			continue
+		if life.since_kill < 0.35:
+			# That was one of his.
+			on.draw_line(eye + Vector2(-15.0, 0.0), eye + Vector2(15.0, 0.0), line, 5.0)
 			continue
 		on.draw_circle(eye, 17.0, line)
 		on.draw_circle(eye, 14.6, Palette.paper)

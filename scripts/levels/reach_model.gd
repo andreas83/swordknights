@@ -82,9 +82,11 @@ extends RefCounted
 ## passability: a level whose mechanisms only file notes keeps an empty model
 ## (is_empty()), and its proof stays exactly the plain search.
 
-## The bits a mask has. Thirty would fit beside a cell key; sixteen wires is
-## already more than a hand-made level should ever want.
-const MAX_CHANNELS := 16
+## The bits a mask has. Thirty would fit beside a cell key. Sixteen was more than a level
+## should ever want until the Comic's cut-out page had seven rows: each of its scissors is a
+## wire, and so is every run of strips. They come one after the other, so the search stays
+## as small as the page is long.
+const MAX_CHANNELS := 24
 
 ## channel -> bit index.
 var _bits: Dictionary = {}

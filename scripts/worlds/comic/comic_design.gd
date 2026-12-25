@@ -68,6 +68,9 @@ func furnish() -> void:
 	display.design = self
 	game.hud.skin = display
 	game.ways.fury_changed.connect(_on_fury)
+	if page.life != null:
+		game.player.landed.connect(func(speed: float) -> void:
+			page.life.land(game.player.global_position, speed))
 	if mirror != null:
 		mirror.line = 2.2
 		_turn_the_mirror()
@@ -184,6 +187,8 @@ func on_kill(foe: Foe, way: KillWays.Way, _coins: int) -> void:
 	_since_kill = 0.0
 	star_left = STAR_TIME if combo > 1 else 0.0
 	page.shout(foe.bounds().get_center())
+	if page.life != null:
+		page.life.kill(foe.global_position)
 	game.hold(FREEZE)
 	if foe is PenHand:
 		# Two words are standing there already, and they are the last.

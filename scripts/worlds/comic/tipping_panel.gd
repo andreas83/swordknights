@@ -23,6 +23,7 @@ var _memory: Dictionary = {}
 var _pushed := 0.0
 var _fall := 0.0
 var _standing: Array[Vector2i] = []
+var _face: InkSheet
 
 
 func place(site: EntitySite) -> void:
@@ -32,12 +33,14 @@ func place(site: EntitySite) -> void:
 
 func _setup() -> void:
 	_standing = cells.duplicate()
+	_print_face()
 	stand = Stand.DOWN if bool(_memory.get("down", false)) else Stand.UP
 	_fall = 1.0 if stand == Stand.DOWN else 0.0
 	if stand == Stand.DOWN:
 		_lie_down()
 	else:
 		set_kind(Tiles.Kind.SOLID)
+	_lean_face()
 
 
 ## The cells it covers once it is down: its own height, level with the floor it
@@ -78,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	if stand != Stand.FALLING:
 		return
 	_fall = minf(1.0, _fall + delta / FALL_TIME)
-	queue_redraw()
+	_lean_face()
 	if _fall >= 1.0:
 		stand = Stand.DOWN
 		_lie_down()
@@ -106,25 +109,37 @@ static func reach(mark: Dictionary, model: ReachModel) -> void:
 	model.latch_on_stand([across[0] + Vector2i(-2, -1)] as Array[Vector2i], wire)
 
 
-## About its lower right corner, and down by its own thickness: it stood on the
-## floor and comes to lie in it.
-func _draw() -> void:
-	var foot := bridge(_standing)[0]
-	var pivot := Vector2(foot) * TILE - position
-	var eased := _fall * _fall
+## Printed once: a panel is forty shapes, and a page has several.
+func _print_face() -> void:
+	_face = InkSheet.one(self, "Face", 0)
 	var tall := _standing.size() * TILE
-	draw_set_transform(pivot + Vector2(0.0, TILE * eased), PI * 0.5 * eased)
 	var box := Rect2(-TILE, -tall, TILE, tall)
-	draw_rect(box, Palette.shadow_warm)
-	draw_rect(Rect2(-TILE, -tall, TILE * 0.36, tall), Palette.cloth_dark)
+	_face.rect(box, Palette.shadow_warm)
+	_face.rect(Rect2(-TILE, -tall, TILE * 0.36, tall), Palette.cloth_dark)
 	for i: int in range(1, _standing.size()):
 		var y := -float(i) * TILE
-		draw_line(Vector2(-TILE, y - 3.0), Vector2(0.0, y + 3.0), Palette.ink, 1.2)
+		_face.line(Vector2(-TILE, y - 3.0), Vector2(0.0, y + 3.0), Palette.ink, 1.2)
 	for i: int in _standing.size() * 3:
-		draw_circle(Vector2(-3.4 - 3.6 * float(i % 2), -3.6 - i * 5.2), 1.2, Palette.light_soft)
-	draw_rect(box, Palette.ink, false, HEIGHT_OF_LINE)
-	if stand == Stand.UP:
-		# It has been leaning for a while.
-		for i: int in 3:
-			draw_arc(Vector2(6.0 + 3.0 * i, -tall + 10.0), 8.0, -0.7, 0.5, 8, Palette.ink, 1.0)
-	draw_set_transform(Vector2.ZERO)
+		_face.dab(Vector2(-3.4 - 3.6 * float(i % 2), -3.6 - i * 5.2), Vector2.ONE * 1.2,
+			Palette.light_soft)
+	_face.outline(PackedVector2Array([box.position, Vector2(0.0, -tall), Vector2.ZERO,
+		Vector2(-TILE, 0.0)]), Palette.ink, HEIGHT_OF_LINE)
+
+
+## About its lower right corner, and down by its own thickness: it stood on the
+## floor and comes to lie in it.
+func _lean_face() -> void:
+	var eased := _fall * _fall
+	_face.position = Vector2(bridge(_standing)[0]) * TILE - position + Vector2(0.0, TILE * eased)
+	_face.rotation = PI * 0.5 * eased
+	queue_redraw()
+
+
+## It has been leaning for a while.
+func _draw() -> void:
+	if stand != Stand.UP:
+		return
+	var head := Vector2(bridge(_standing)[0]) * TILE - position \
+		- Vector2(0.0, _standing.size() * TILE)
+	for i: int in 3:
+		draw_arc(head + Vector2(6.0 + 3.0 * i, 10.0), 8.0, -0.7, 0.5, 8, Palette.ink, 1.0)

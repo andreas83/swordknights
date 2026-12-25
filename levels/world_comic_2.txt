@@ -4,7 +4,7 @@
 ; white between the pictures is paper and bears him; the holes are where somebody has cut.
 ; scripts/worlds/comic/cutout_page.gd draws it.
 ;
-; Five rows, read to and fro. New: scissors at a dotted line. Hit them, and what the line
+; Seven rows, read to and fro. New: scissors at a dotted line. Hit them, and what the line
 ; goes round comes out of the page. No row leads to the next until a hole is cut.
 ;   1. (right) A wall is a coupon. A lid over a bed of pins is a bridge. A guard stands on
 ;      the first way down.
@@ -12,10 +12,14 @@
 ;   3. (right) Strips somebody is cutting while he is on them; the Inker; a lid that comes
 ;      down as a step, for the relic.
 ;   4. (left) A row of paper dolls is a wall, and the Inker is behind it. More strips.
-;   5. (right) Everybody, and the mirror.
+;   5. (right) What he stands on himself is the coupon, and it is the way on. Then a lid
+;      that is a leg up, over a wall nobody climbs without it.
+;   6. (left) The Inker on a floor that can be cut from under him from here -- and then
+;      there is none, and the way is over two short strips.
+;   7. (right) Everybody, a bridge, two strips with the Inker at the end of them, and the mirror.
 ;
 ;! page cutout
-;! torches 33,6 37,13 9,20 40,27 9,34
+;! torches 33,6 37,13 9,20 40,27 9,32 24,37 42,44 22,44 9,50
 ;! mark P inker
 ;! mark q snipped
 ;! channel a latch
@@ -47,12 +51,29 @@
 ;! mark - cut_piece channel=j falls=out says=NEXT_ROW
 ;! channel k latch
 ;! mark X scissors channel=k
-;! mark / cut_piece channel=k falls=5 says=ONE_BRIDGE
+;! mark / cut_piece channel=k falls=4 says=ONE_BRIDGE
+;! channel m1 latch
+;! mark " scissors channel=m1
+;! mark $ cut_piece channel=m1 falls=out says=PLEASE_STAND_HERE
+;! channel m2 latch
+;! mark ( scissors channel=m2
+;! mark ) cut_piece channel=m2 falls=4 says=A_LEG_UP
+;! channel m3 latch
+;! mark < scissors channel=m3
+;! mark > cut_piece channel=m3 falls=out says=NEXT_ROW
+;! channel m4 latch
+;! mark ? scissors channel=m4
+;! mark \ cut_piece channel=m4 falls=out says=ONE_FLOOR
+;! channel m5 latch
+;! mark { scissors channel=m5
+;! mark } cut_piece channel=m5 falls=out says=NEXT_ROW
 ;! arrow x=2-47 y=3-8 way=right at=11,4
 ;! arrow x=2-47 y=9-15 way=left at=41,11
 ;! arrow x=2-47 y=16-22 way=right at=7,18
 ;! arrow x=2-47 y=23-29 way=left at=43,25
-;! arrow x=2-47 y=30-36 way=right at=6,32
+;! arrow x=2-47 y=30-39 way=right at=8,31
+;! arrow x=2-47 y=40-46 way=left at=44,42
+;! arrow x=2-47 y=47-52 way=right at=6,49
 ;! panel x=2-17 y=3-8 look=ad_red head=100_TIN_KNIGHTS! art=knights ONE COIN. SEND NO MONEY. SEND A COIN.
 ;! panel x=18-34 y=3-8 look=ad_teal head=X-RAY_MONOCLE art=monocle SEE THROUGH WALLS. WALLS NOT INCLUDED.
 ;! panel x=35-47 y=3-8 look=ad_plain head=TURN_OVER THIS KNIGHT MAY BE REMOVED.
@@ -63,8 +84,13 @@
 ;! panel x=27-47 y=16-22 look=ad_teal head=LEARN_TO_DRAW art=trophy FIRST PRIZE: A PEN. SECOND PRIZE: HIM.
 ;! panel x=20-47 y=23-29 look=ad_plain head=PAPER_FRIENDS art=dolls FOLD ALONG THE KNEES.
 ;! panel x=2-19 y=23-29 look=ad_teal head=MIND_THE_PINS
-;! panel x=2-19 y=30-36 look=ad_red head=COMPLAINTS art=boots WRITE THEM DOWN. FOLD THEM. EAT THEM.
-;! panel x=20-47 y=30-36 look=ad_plain head=LAST_COUPON art=knights CUT HERE TO END THE PAGE.
+;! panel x=2-21 y=30-39 look=ad_plain head=TRAPDOOR art=rocket ONE PREVIOUS OWNER.
+;! panel x=22-39 y=30-39 look=ad_teal head=ONE_STEP art=muscle SOME ASSEMBLY REQUIRED.
+;! panel x=40-47 y=30-39 look=ad_red head=MIND_IT
+;! panel x=24-47 y=40-46 look=ad_plain head=TWO_IN_ONE art=ants BUY THE INKER, LOSE THE FLOOR.
+;! panel x=2-23 y=40-46 look=ad_teal head=GHOST_IN_A_JAR art=jar SHAKE WELL. APOLOGISE.
+;! panel x=2-19 y=47-52 look=ad_red head=COMPLAINTS art=boots WRITE THEM DOWN. FOLD THEM. EAT THEM.
+;! panel x=20-47 y=47-52 look=ad_plain head=LAST_COUPON art=knights CUT HERE TO END THE PAGE.
 .
 ##################################################
 ##################################################
@@ -95,11 +121,27 @@
 ##      W                P   ++  U      t       ##
 ##----####qqq##qqq################################
 ##----####^^^##^^^################################
-##        ########     //////                   ##
+##                  ##                          ##
+##                  ##                          ##
+##       t       "  ##              ))))        ##
+##############$$$$$$##         *    ))))##      ##
+##############      ##        ====      ##      ##
+##############                          ##      ##
+##############                          ##      ##
+##############          t  p   (   p    ## <  p ##
+############################################>>>>##
+############################################>>>>##
 ##                                              ##
+##          *                                   ##
+##         ===                                  ##
+##             ==          == ==                ##
+##      {   p       p t      P       ?    t     ##
+##}}}}####################\\\\\\\\################
+##}}}}####################^^^^^^^^################
+##        ########     //////                   ##
 ##                             *                ##
 ##                            ==                ##
-##       t      p    X             P         D  ##
-#######################      #####################
-#######################^^^^^^#####################
+##       t      p    X         P          P  D  ##
+#######################      ####qqq##qqq#########
+#######################^^^^^^####^^^##^^^#########
 ##################################################

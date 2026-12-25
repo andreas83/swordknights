@@ -98,11 +98,22 @@ func _is_balloon_across() -> bool:
 
 ## Somewhere to stand on the far side of a gap a jump gets over.
 func _is_footing_across() -> bool:
+	# From a floor that is about to go one climbs as high as one can.
+	var most := 2 if _is_on_a_plate() else 1
 	for along: int in [2, 3]:
-		for up: int in [1, 0, -1]:
+		for up: int in range(most, -2, -1):
 			var at := game.player.position + Vector2(along * TILE * _way, 4.0 - up * TILE)
 			if _holds(at) and not _holds(at - Vector2(0.0, TILE)):
 				return true
+	return false
+
+
+func _is_on_a_plate() -> bool:
+	var him := game.player.position
+	for node: Node in game.entities().get_children():
+		var plate := node as InkPlate
+		if plate != null and plate.box().grow(6.0).has_point(him):
+			return true
 	return false
 
 
@@ -149,6 +160,9 @@ func _is_off_the_beat() -> bool:
 			continue
 		if box.size.y > box.size.x:
 			return plate.is_there()
+		if near < 2.0 and not _holds(him + Vector2(-5.0 * _way, 4.0)):
+			# Nothing under his heels: it is the one he has just come down on.
+			continue
 		return plate.left() < 75
 	return false
 

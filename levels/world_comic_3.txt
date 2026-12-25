@@ -13,16 +13,21 @@
 ;      what hangs over it.
 ;   3. The Inker on the landing; a whisper in an alcove, for a relic.
 ;   4. Railings, voices, and a Crier at the end of them: up is out of his line.
-;   5. A hall two storeys high, by two balloons.
-;   6. A guard, and a Crier behind him.
+;   5. Voices at three heights: from the one that rises, and not from the one below it, a
+;      shelf can be had.
+;   6. A wall over railings, and a Crier with his back to a chimney: up is into his line.
+;   7. A gallery. Over the one with the pen, or past him.
+;   8. A wall nobody climbs from the railings; the voice before it takes him over.
+;   9. A hall two storeys high, by two balloons.
+;  10. A guard, and a Crier behind him.
 ;   Roof. The Inker, and the mirror.
 ; There is no pit in the house: whoever misses falls one floor.
 ;
 ;! page tower
-;! torches 5,51 22,37 22,23 17,16
+;! torches 5,79 22,65 23,51 16,44 22,37 22,30 22,23 17,16
 ;! mark P inker
 ;! mark C crier
-;! panel x=0-29 y=0-61 look=noir
+;! panel x=0-29 y=0-89 look=noir
 ;! mark a balloon says=UP_HERE!
 ;! mark e balloon says=BLAH
 ;! mark k balloon says=BLAH
@@ -35,18 +40,37 @@
 ;! mark / balloon says=I_SAID
 ;! mark < balloon says=TO_HER
 ;! mark ) balloon says=GO_AWAY
+;! mark > balloon says=NEXT!
+;! mark N balloon says=ONE_THING
+;! mark R balloon says=LEADS
+;! mark G balloon says=TO
+;! mark M balloon says=ANOTHER
+;! mark W balloon says=UP_YOU_GO
+;! mark T balloon says=I_NEVER!
+;! mark J balloon says=COME_UP!
+;! mark U balloon says=WELL!
+;! mark X balloon says=OVER_IT
+;! mark q balloon says=AND_OUT
 ;! mark ? balloon says=WHO,_ME?
 ;! mark $ balloon says=YES,_YOU
 ;! mark ( balloon says=ENCORE!
-;! arrow x=22-24 y=52-58 way=up at=20,54
+;! arrow x=22-24 y=80-86 way=up at=20,82
+;! arrow x=2-4 y=73-79 way=up at=6,75
+;! arrow x=25-27 y=66-72 way=up
+;! arrow x=2-4 y=59-65 way=up at=6,61
+;! arrow x=25-27 y=52-58 way=up
 ;! arrow x=2-4 y=45-51 way=up at=6,47
-;! arrow x=25-27 y=38-44 way=up
-;! arrow x=2-4 y=31-37 way=up at=6,33
+;! arrow x=25-27 y=38-44 way=up at=23,40
+;! arrow x=2-4 y=31-37 way=up
 ;! arrow x=25-27 y=24-30 way=up
 ;! arrow x=2-4 y=20-23 way=up
 ;! arrow x=7-9 y=17-20 way=up at=5,14
 ;! arrow x=25-27 y=10-16 way=up at=23,12
-;! arrow x=2-27 y=53-58 way=right at=9,54
+;! arrow x=2-27 y=81-86 way=right at=9,82
+;! arrow x=2-27 y=74-79 way=left
+;! arrow x=2-27 y=67-72 way=right
+;! arrow x=2-27 y=60-65 way=left
+;! arrow x=2-27 y=53-58 way=right
 ;! arrow x=2-27 y=46-51 way=left
 ;! arrow x=2-27 y=39-44 way=right
 ;! arrow x=2-27 y=32-37 way=left
@@ -54,11 +78,13 @@
 ;! arrow x=2-27 y=20-23 way=left
 ;! arrow x=2-27 y=11-19 way=right
 ;! arrow x=2-27 y=0-9 way=left
-;! note at=3,60 IT WAS RAINING. IT WAS CHEAPER TO DRAW.
-;! note at=8,46 THE WALLS WERE THIN.
-;! note at=5,39 THIRD FLOOR. COMPLAINTS.
-;! note at=20,32 NOBODY SLEPT.
-;! note at=9,25 EVERYBODY HAD A POINT.
+;! note at=3,88 IT WAS RAINING. IT WAS CHEAPER TO DRAW.
+;! note at=8,74 THE WALLS WERE THIN.
+;! note at=5,67 THIRD FLOOR. COMPLAINTS.
+;! note at=20,60 NOBODY SLEPT.
+;! note at=9,46 ONE WORD LED TO ANOTHER.
+;! note at=16,39 HE HAD A GOOD VIEW, AND SAID SO.
+;! note at=9,53 EVERYBODY HAD A POINT.
 ;! note at=14,18 THE GOOD ROOMS WERE UPSTAIRS.
 ;! note at=17,5 AND THEN, FOR ONCE, QUIET.
 ##                          ##
@@ -87,11 +113,39 @@
 ##???           p     t     ##
 #########################)))##
 ##                       )))##
-##      ---  ///  <<<    )))##
-##      ---  ///  <<<    )))##
-##      ---  ///  <<<    )))##
-##      ---  ///  <<<    )))##
-##     #^^^^^^^^^^^^^^# C)))##
+##                       )))##
+##        XXX##          )))##
+##        XXX## qqq      )))##
+##        XXX## qqq      )))##
+##     ##^^^^##^^^^^# t P)))##
+##UUU#########################
+##UUU                       ##
+##UUU   *   p               ##
+##UUU   ==========JJJ       ##
+##UUU             JJJ       ##
+##UUU             JJJ       ##
+##UUU    P    p   JJJ t     ##
+#########################TTT##
+##                       TTT##
+##                       TTT##
+##      WWW           #  TTT##
+##      WWW ##       C#  TTT##
+##      WWW ##     ####  TTT##
+##     #^^^^##  t  ####  TTT##
+##MMM#########################
+##MMM                       ##
+##MMM   *                   ##
+##MMM  ===   RRR            ##
+##MMM        RRR  NNN       ##
+##MMM   GGG  RRR  NNN       ##
+##MMM #^^^^^^^^^^^^^^# t    ##
+#########################>>>##
+##                       >>>##
+##      ---  ///  <<<    >>>##
+##      ---  ///  <<<    >>>##
+##      ---  ///  <<<    >>>##
+##      ---  ///  <<<    >>>##
+##     #^^^^^^^^^^^^^^# C>>>##
 ##+++#########################
 ##+++      *                ##
 ##+++     yyy               ##

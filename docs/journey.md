@@ -211,7 +211,7 @@ Comic, China, Egypt, the Lake, City Night, the Moon.
   world it is in. A world's one rule that does change play is a mechanism, and the proof
   knows it.
 - **A word is two tiles high, one-way, and never needed.** It may land anywhere, so the proof
-  ignores it and no way through a level may depend on it. Two relics hang where only a word
+  ignores it and no way through a level may depend on it. Three relics hang where only a word
   reaches. It outlives the prince and not the run.
 - **A tipping panel stays down** through a respawn. It falls away from whoever leans on it and
   is stone nowhere while it falls.
@@ -251,6 +251,25 @@ each is a script over the first (`ComicPage.PAGES`).
   out shut. The letters of THE END come down on nobody and are climbed from either side.
 - **A page printed once costs little.** Pages 2 to 6 draw their ground on `InkSheet`s, a
   quarter of the first page's draw calls.
+- **A page uses its rule at least five ways.** It teaches it safely, uses it, puts a foe or
+  the rule of another page with it, turns it round, and asks for all of it once more at the
+  end. The turns: a panel worth more standing than lying (1); the coupon he stands on himself
+  is the way on (2); up is into somebody's line (3); a bottle better left alone, and ink that
+  runs back the way he came (4); a wall that comes and goes is a shelter as well (5). The
+  sixth takes up the other five, one after the other and then three at once, before the hand.
+- **The machine player's times**, in seconds, before the pages grew and since: 42 and 81, 62
+  and 91, 63 and 95, 39 and 55, 38 and 58, 101 and 117. The fourth stays the short one. On the
+  sixth the fight is as it was and all of the growth is on the way to it.
+- **A death costs no more than it did.** Between two torches lie at most 58 tiles of the
+  proved way, the most there was when the pages were short (`test_comic_pages.gd`).
+- **Every page is alive in its own way** (`PageLife`): one sheet, wiped and printed again
+  twelve times a second, so all of it is one draw call and none of it is a body. It hears of a
+  kill, a landing and something heavy, and forgets them. A town in frames, advertisements that
+  move, who is up in the house, a mill and a kite in pencil, figures out of register, and his
+  desk. It is flat and in the tones of the picture behind: what has a line of ink round it
+  matters, and what has none does not.
+- **What stands still is printed once**, and in pieces no larger than a screen or so: a canvas
+  item as long as the page is never culled.
 - **The machine player reads arrows.** The pages that are not read to the right say so
   (`;! arrow`), and `tests/comic_runner.gd` goes where they point.
 

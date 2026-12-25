@@ -3,8 +3,10 @@
 ; The sixth and last, one picture without a frame. scripts/worlds/comic/last_page.gd draws it.
 ;
 ; New: the man who drew the others (PenHand), from outside the page. First, once more, what
-; he has tried so far: two inks, a pencil and a bottle, somebody loud, somebody with a
-; hammer. Then down onto his page, where there is a torch at the edge and no way back up.
+; he has tried so far, a page at a time: a panel that tips, a dotted line, somebody loud
+; under a window; then three of them in one breath; then two inks, a pencil and a bottle,
+; somebody with a hammer. Then down onto his page, where there is a torch at the edge and no
+; way back up.
 ;   PEN      the hand stabs and rules, and is cut while the nib sticks.
 ;   PENCIL   he draws men. Each leaves a word, and he comes to rub it out.
 ;   INK      the page is black, and what is spilled runs along the floor.
@@ -12,12 +14,21 @@
 ; The way out is held shut until the pen is broken.
 ;
 ;! page last
-;! torches 27,11 58,11
+;! torches 31,11 56,4 87,11 121,11 152,11
 ;! channel a latch
 ;! mark a plate_ink ink=c
 ;! mark u plate_ink ink=m
 ;! mark C inkwell channel=a
-;! mark e pencil channel=a from=32,12
+;! mark e pencil channel=a from=126,12
+;! mark T tipping
+;! channel b latch
+;! mark ? scissors channel=b
+;! mark $ cut_piece channel=b falls=6 says=ONCE_MORE
+;! mark ( balloon says=I_REMEMBER
+;! channel c latch
+;! mark < scissors channel=c
+;! mark > cut_piece channel=c falls=out says=ENOUGH
+;! arrow x=51-53 y=4-11 way=up at=49,7
 ;! mark q sketch
 ;! mark X double
 ;! mark G crier
@@ -30,28 +41,31 @@
 ;! mark U letter text=H turn=4
 ;! mark W letter text=E turn=5
 ;! note at=3,13 PREVIOUSLY...
-;! note at=25,13 HE HAD AN IDEA.
-;! note at=42,13 HE HAD BETTER ONES.
-;! note at=53,13 MIND THE STEP.
-.
-.
-.
-.
-.
-.
-.
-                                                  *
-                                                  ==
-                   *
-                  ===                          ==
-   @      X                t  C     q         G      P    t
-##############aaaaauuuuu########eeeeeeee#####################
-##############          ########        #####################            RRUUWW
-##############          ########        #####################            RRUUWW
-##############          ########        #####################         JJJJMMMMNNNN
-##############          ########        #####################         JJJJMMMMNNNN
-##############          ########        ##################### *   k   JJJJMMMMNNNN       D
-##############          ########        ####################################################
-##############          ########        ####################################################
-##############          ########        ####################################################
-##############          ########        ####################################################
+;! note at=29,13 IT WAS A CHEAP PAGE.
+;! note at=57,6 THE NEIGHBOURS WROTE IN.
+;! note at=72,13 THEN ALL AT ONCE.
+;! note at=119,13 HE HAD AN IDEA.
+;! note at=136,13 HE HAD BETTER ONES.
+;! note at=147,13 MIND THE STEP.
+                                                                                                   ##
+                                                                                                   ##
+                                                                    *                              ##
+                                                                   ==                              ##
+                T                                       t      P                                   ##
+                T                                  (((###################                          ##
+                T                    $$$$$$        (((###################      T                   >>
+                T                    $$$$$$        (((###################      T                   >>                                           *
+                T                                  (((###################      T                   >>                                           ==
+                T                                  (((###################      T                   >>            *
+                T                                  (((###################      T                   >>           ===                          ==
+   @        p   T           p  t ?           G   p (((###################      T       t p       < >>   X                t  C     q         G      P    t
+#################        ############      #####################################      #####aaaaa############aaaaauuuuu########eeeeeeee#####################
+#################        ############      #####################################      #####     ############          ########        #####################            RRUUWW
+#################^^^^^^^^############^^^^^^#####################################^^^^^^#####     ############          ########        #####################            RRUUWW
+###########################################################################################     ############          ########        #####################         JJJJMMMMNNNN
+###########################################################################################     ############          ########        #####################         JJJJMMMMNNNN
+###########################################################################################     ############          ########        ##################### *   k   JJJJMMMMNNNN       D
+###########################################################################################     ############          ########        ####################################################
+###########################################################################################     ############          ########        ####################################################
+###########################################################################################     ############          ########        ####################################################
+###########################################################################################     ############          ########        ####################################################

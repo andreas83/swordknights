@@ -22,6 +22,10 @@ func setup(for_design: WorldDesign) -> void:
 	super(for_design)
 
 
+func _make_life() -> PageLife:
+	return PlatesLife.new()
+
+
 func on_sight() -> Array[String]:
 	return LINES
 
@@ -30,6 +34,16 @@ func meet_prop(node: Node) -> void:
 	super(node)
 	if node is InkPlate:
 		_plate = node as InkPlate
+
+
+func tones() -> Dictionary:
+	return _tones
+
+
+## How much of the cyan and of the magenta there is on the page just now.
+func inks() -> Vector2:
+	var at := _plate.clock if is_instance_valid(_plate) else 0
+	return Vector2(strength(true, at), strength(false, at))
 
 
 ## Black and white, like everything here that is not misprinted.
@@ -65,12 +79,12 @@ func _make_sky(panel: Frame) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	var at := _plate.clock if is_instance_valid(_plate) else 0
+	var there := inks()
 	for panel: Frame in panels:
 		panel.sky.visible = design.shown().intersects(box_of(panel).grow_individual(SLANT, 0.0,
 			SLANT, 0.0))
-		panel.material.set_shader_parameter("cyan_there", strength(true, at))
-		panel.material.set_shader_parameter("magenta_there", strength(false, at))
+		panel.material.set_shader_parameter("cyan_there", there.x)
+		panel.material.set_shader_parameter("magenta_there", there.y)
 
 
 ## How much of one ink there is on the page at frame `at`: all of it, and none while its
@@ -126,12 +140,11 @@ func _print_block(on: InkSheet, data: AsciiLevel, x: int, y: int) -> void:
 
 
 ## White on the black of the ground.
-func _draw_captions(on: Node2D) -> void:
-	for panel: Frame in panels:
-		if panel.caption == "":
-			continue
-		var wide := Lettering.width(panel.caption, Lettering.Cut.SPEECH, 8) + 10.0
-		var at := Vector2(panel.cells.end.x * TILE - wide - 30.0, _ground_row(panel) * TILE + 12.0)
-		on.draw_rect(Rect2(at, Vector2(wide, 13.0)), _tones["paper"])
-		Lettering.write(on, panel.caption, at + Vector2(5.0, 9.4), Lettering.Cut.SPEECH, 8,
-			_tones["ink"])
+func _draw_caption(on: Node2D, panel: Frame) -> void:
+	if panel.caption == "":
+		return
+	var wide := Lettering.width(panel.caption, Lettering.Cut.SPEECH, 8) + 10.0
+	var at := Vector2(panel.cells.end.x * TILE - wide - 30.0, ground_row(panel) * TILE + 12.0)
+	on.draw_rect(Rect2(at, Vector2(wide, 13.0)), _tones["paper"])
+	Lettering.write(on, panel.caption, at + Vector2(5.0, 9.4), Lettering.Cut.SPEECH, 8,
+		_tones["ink"])
