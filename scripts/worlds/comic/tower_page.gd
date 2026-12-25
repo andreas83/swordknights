@@ -17,7 +17,7 @@ var _tones: Dictionary = {}
 
 
 func _make_life() -> PageLife:
-	return null
+	return TowerLife.new()
 
 
 func on_sight() -> Array[String]:
@@ -43,7 +43,7 @@ func _make_sky(panel: Frame) -> void:
 	for key: String in _tones:
 		panel.material.set_shader_parameter(key, _tones[key])
 	panel.material.set_shader_parameter("house", Vector4(2.0 * TILE, size.x - 2.0 * TILE,
-		_roof(data) * TILE, _street(data) * TILE))
+		roof_row(data) * TILE, street_row(data) * TILE))
 	panel.material.set_shader_parameter("storey", STOREY)
 	panel.material.set_shader_parameter("moon", Vector2(size.x * 0.68, 66.0))
 	panel.sky = design.painter("Night", WorldDesign.BACKDROP_Z, func(on: Node2D) -> void:
@@ -52,14 +52,14 @@ func _make_sky(panel: Frame) -> void:
 
 
 ## The first row from the top with a floor across most of it, and the last.
-static func _roof(data: AsciiLevel) -> int:
+static func roof_row(data: AsciiLevel) -> int:
 	for y: int in data.rows:
 		if _across(data, y) * 3 > data.cols * 2:
 			return y
 	return 0
 
 
-static func _street(data: AsciiLevel) -> int:
+static func street_row(data: AsciiLevel) -> int:
 	for y: int in range(data.rows - 1, 0, -1):
 		if _across(data, y - 1) * 2 < data.cols:
 			return y
