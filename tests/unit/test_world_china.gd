@@ -113,11 +113,11 @@ func test_the_wind_is_seen_before_it_is_felt() -> void:
 ## The promise that lets the proof ignore it.
 func test_the_calm_is_longer_than_any_bridge_under_a_wind() -> void:
 	var data := AsciiLevel.from_file(LEVEL)
-	var gusts := 0
+	var crossed := 0
+	var lessons := 0
 	for mark: Dictionary in data.entities:
 		if String(mark["kind"]) != "gust":
 			continue
-		gusts += 1
 		var cells := Mechanism.mark_cells(mark)
 		var first := cells[0].x
 		var last := cells[-1].x
@@ -133,8 +133,10 @@ func test_the_calm_is_longer_than_any_bridge_under_a_wind() -> void:
 		var needed := longest * TILE / Tuning.RUN_SPEED
 		assert_gt(still + Gust.TELL_TIME, needed * 1.3, "wind over column %d: %.1f s to cross"
 			% [first, needed])
-		assert_gt(longest, 0, "there is something to cross under it")
-	assert_eq(gusts, 3)
+		crossed += int(longest > 0)
+		lessons += int(longest == 0 and crossed == 0)
+	assert_gt(crossed, 3, "there is something to cross under it")
+	assert_eq(lessons, 1, "but the first of them blows over solid ground")
 
 
 ## --- the monk -------------------------------------------------------------------
@@ -207,7 +209,39 @@ func test_no_piece_of_a_bridge_is_longer_than_a_jump() -> void:
 		if String(mark["kind"]) == "crumbling":
 			pieces += 1
 			assert_lte(Mechanism.mark_cells(mark).size(), Tuning.gap_tiles())
-	assert_eq(pieces, 9)
+	assert_gt(pieces, 12)
+
+
+## The way under the second bridge: whoever goes down with the planks lands on a needle, and
+## is never on the wrong side with nothing to do but jump into the ravine, however many
+## planks have gone and whichever needle it is.
+func test_whoever_goes_through_the_second_bridge_has_a_way_up() -> void:
+	var whole := AsciiLevel.from_file(LEVEL)
+	var pieces: Array[Dictionary] = []
+	for mark: Dictionary in whole.entities:
+		if String(mark["kind"]) == "crumbling":
+			if Mechanism.mark_cells(mark).any(func(cell: Vector2i) -> bool:
+				return whole.is_solid(cell.x, cell.y + 4)):
+				pieces.append(mark)
+	assert_eq(pieces.size(), 4, "twelve planks with rock under them")
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return (a["cell"] as Vector2i).x < (b["cell"] as Vector2i).x)
+	var asked := 0
+	for gone: int in range(1, pieces.size() + 1):
+		var data := AsciiLevel.from_file(LEVEL)
+		for i: int in gone:
+			data.entities.assign(data.entities.filter(func(mark: Dictionary) -> bool:
+				return mark["cell"] != pieces[i]["cell"]))
+			for cell: Vector2i in Mechanism.mark_cells(pieces[i]):
+				var at := cell
+				while at.y < data.rows - 1 and not data.is_solid(at.x, at.y + 1):
+					at.y += 1
+				if at.y > cell.y + 5:
+					continue
+				asked += 1
+				assert_true(bool(LevelReachability.verify_from(data, at)["ok"]),
+					"from %s with %d pieces gone" % [at, gone])
+	assert_gt(asked, 15)
 
 
 func test_the_camera_comes_closer_for_a_fight() -> void:

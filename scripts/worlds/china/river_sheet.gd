@@ -18,7 +18,6 @@ const REED_STEP := 3.4
 var _water: Node2D
 var _still: ShaderMaterial
 var _line := 0.0
-var _reeds: Array[InkReeds] = []
 ## {at, phase, up}: up counts from 0 once something has frightened it.
 var _herons: Array[Dictionary] = []
 var _birds: Node2D
@@ -54,8 +53,6 @@ func _process(delta: float) -> void:
 	_still.set_shader_parameter("seconds", seconds)
 	_still.set_shader_parameter("line_v", (_line - seen.position.y) / seen.size.y)
 	_still.set_shader_parameter("unit", Vector2.ONE / seen.size)
-	for reeds: InkReeds in _reeds:
-		reeds.blow(lean, seconds)
 	for heron: Dictionary in _herons:
 		if float(heron["up"]) > 0.0:
 			heron["up"] += delta

@@ -14,7 +14,6 @@ const LEAVES := 7
 const WASHES := 11
 const WASH := 5.0
 
-var _leaves: Array[InkReeds] = []
 var _falling: Node2D
 ## Leaves on their way down: {at, phase, tone}.
 var _loose: Array[Dictionary] = []
@@ -42,8 +41,6 @@ func startle(at: Vector2) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	var seen := design.shown(20.0)
-	for leaves: InkReeds in _leaves:
-		leaves.blow(lean, seconds)
 	for leaf: Dictionary in _loose:
 		var at: Vector2 = leaf["at"]
 		at += Vector2(sin(seconds * 1.4 + float(leaf["phase"])) * 16.0 + lean * 90.0, 17.0) * delta
@@ -108,7 +105,7 @@ func _bunch(x: float) -> InkReeds:
 		found.name = which
 		found.z_index = WorldDesign.BACKDROP_Z + 1
 		add_child(found)
-		_leaves.append(found)
+		_reeds.append(found)
 	return found
 
 

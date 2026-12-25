@@ -46,6 +46,14 @@ func blow(lean: float, seconds: float) -> void:
 	how.set_shader_parameter("seconds", seconds)
 
 
+## Who is walking through it, `him` his feet and how fast he goes (-1 to 1), and what went
+## through it last: where, how long ago, how hard (ChinaSheet.shake()).
+func stir(him: Vector3, shock: Vector4) -> void:
+	var how := material as ShaderMaterial
+	how.set_shader_parameter("him", him)
+	how.set_shader_parameter("shock", shock)
+
+
 func _draw() -> void:
 	if not _indices.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _indices, _points,

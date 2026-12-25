@@ -13,7 +13,6 @@ const LEFT := 8
 const RIGHT := 24
 const WASHES := 9
 
-var _grass: Array[InkReeds] = []
 
 
 func paint() -> void:
@@ -33,12 +32,6 @@ func frame(camera: GameCamera) -> void:
 	var paper := (RIGHT - LEFT) * 0.5 * TILE
 	camera.limit_left = floori(minf(middle - half, middle - paper))
 	camera.limit_right = ceili(maxf(middle + half, middle + paper))
-
-
-func _process(delta: float) -> void:
-	super(delta)
-	for grass: InkReeds in _grass:
-		grass.blow(lean, seconds)
 
 
 ## --- ledges ------------------------------------------------------------------------------
@@ -128,7 +121,7 @@ func _plant(from: Vector2, to: Vector2) -> void:
 	var grass := InkReeds.new()
 	grass.z_index = WorldDesign.TERRAIN_Z + 1
 	add_child(grass)
-	_grass.append(grass)
+	_reeds.append(grass)
 	for i: int in floori((to.x - from.x) / 3.8):
 		var x := from.x + (i + die(i + from.x + from.y)) * 3.8
 		var luck := die(x * 1.3 + from.y)

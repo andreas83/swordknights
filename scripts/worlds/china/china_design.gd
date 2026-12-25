@@ -43,6 +43,8 @@ func furnish() -> void:
 	scroll.frame(game.camera)
 	game.camera.reset_smoothing()
 	game.hud.skin = ChinaHud.new()
+	game.player.landed.connect(func(impact: float) -> void:
+		scroll.land(game.player.position, clampf(impact / Tuning.HARD_LAND_SPEED, 0.0, 1.0)))
 
 
 ## Everybody here is a few strokes: no line round them, sleeves, a thin blade.
