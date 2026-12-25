@@ -115,7 +115,7 @@ func print_again() -> void:
 	play()
 	for puff: Dictionary in puffs:
 		puff["age"] = float(puff["age"]) + EVERY
-	puffs = puffs.filter(func(puff: Dictionary) -> bool: return float(puff["age"]) < PUFF_TIME)
+	puffs.assign(puffs.filter(func(puff: Dictionary) -> bool: return float(puff["age"]) < PUFF_TIME))
 	for puff: Dictionary in puffs:
 		_draw_puff(puff)
 	queue_redraw()

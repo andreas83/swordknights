@@ -97,3 +97,23 @@ func _is_for_a_word(level: AsciiLevel, relic: Vector2i) -> bool:
 	while floor_row < level.rows and not level.is_solid(relic.x, floor_row):
 		floor_row += 1
 	return floor_row - relic.y - 1 <= reach + ComicWord.TALL
+
+
+## A guard asks before he walks onto a floor that goes; nobody asks where he is put.
+func test_nobody_is_put_on_a_floor_that_goes() -> void:
+	var guards: Array[String] = ["patrol", "inker", "crier", "double", "sentinel"]
+	var asked := 0
+	for file: String in _pages():
+		var level := AsciiLevel.from_file(file)
+		var goes := {}
+		for mark: Dictionary in level.entities:
+			if String(mark["kind"]) in ["snipped", "crumbling", "plate_ink"]:
+				for cell: Vector2i in Mechanism.mark_cells(mark):
+					goes[cell] = true
+		for mark: Dictionary in level.entities:
+			if String(mark["kind"]) not in guards:
+				continue
+			asked += 1
+			assert_false(goes.has((mark["cell"] as Vector2i) + Vector2i.DOWN),
+				"%s: the %s at %s" % [file, mark["kind"], mark["cell"]])
+	assert_gt(asked, 40, "there are guards")

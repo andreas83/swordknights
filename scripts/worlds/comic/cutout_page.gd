@@ -52,7 +52,13 @@ func setup(for_design: WorldDesign) -> void:
 
 
 func _make_life() -> PageLife:
-	return null
+	return CutoutLife.new()
+
+
+func meet_prop(node: Node) -> void:
+	super(node)
+	if node is CutPiece:
+		(life as CutoutLife).meet(node as CutPiece)
 
 
 func on_sight() -> Array[String]:
