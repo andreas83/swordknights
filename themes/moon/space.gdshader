@@ -6,6 +6,12 @@ render_mode unshaded;
 uniform vec2 cam = vec2(0.0);
 uniform vec2 view = vec2(320.0, 180.0);
 uniform float seconds = 0.0;
+// Where the Earth stands, in parts of the frame from its middle, and how large, in units: 0
+// for none.
+uniform vec2 earth = vec2(0.27, -0.24);
+uniform float earth_size = 26.0;
+// Fewer stars, the higher.
+uniform float dark = 0.72;
 
 varying vec2 at;
 
@@ -34,13 +40,13 @@ void fragment() {
 	float die = hash(cell);
 	vec2 star = (cell + 0.2 + 0.6 * vec2(hash(cell + 3.0), hash(cell + 9.0))) * 13.0;
 	// There is no air, so they do not twinkle. One in thirty goes out, once in a while.
-	float lit = step(0.72, die) * step(hash(cell + floor(seconds * 0.25 + die * 9.0)), 0.97);
+	float lit = step(dark, die) * step(hash(cell + floor(seconds * 0.25 + die * 9.0)), 0.97);
 	white = max(white, lit * step(length(p - star), 0.22 + 0.5 * step(0.95, die)));
 
-	float r = 26.0;
-	vec2 e = (at - vec2(view.x * 0.27, -view.y * 0.24) + cam * vec2(0.006, 0.0)) / r;
+	float r = max(earth_size, 0.001);
+	vec2 e = (at - view * earth + cam * vec2(0.006, 0.0)) / r;
 	float d = length(e);
-	if (d < 1.0) {
+	if (d < 1.0 && earth_size > 1.0) {
 		float z = sqrt(1.0 - d * d);
 		float turn = atan(e.x, z) + seconds * 0.02;
 		float land = step(0.53, noise(vec2(turn * 2.2 + 4.0, e.y * 2.6 + 7.0)) * 0.65
@@ -49,6 +55,6 @@ void fragment() {
 		float sea = step(0.5, fract(e.y * r / 1.7));
 		white = day * max(land, sea);
 	}
-	white = max(white, step(abs(d - 1.0) * r, 0.26));
+	white = max(white, step(abs(d - 1.0) * r, 0.26) * step(1.0, earth_size));
 	COLOR = vec4(vec3(white), 1.0);
 }

@@ -111,6 +111,7 @@ static func kinds() -> Dictionary:
 		"snow": SnowLoad,
 		"master": Master,
 		"astronaut": Astronaut,
+		"dust": DustSea,
 	}
 	out.merge(_for_tests)
 	return out

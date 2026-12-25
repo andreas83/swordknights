@@ -17,6 +17,9 @@ const PACE := 3.2
 const THERE := 1.5
 
 var at := 0.0
+var before := BEFORE
+var behind := BEHIND
+var pace := PACE
 
 var _goal := 0.0
 var _going := 0.0
@@ -26,12 +29,22 @@ var _half := 0.0
 var _most := 0.0
 
 
+## The one for up and down: the frame is half as high as it is wide, so he gets less of it,
+## and a fall is quicker than a run, so it hurries.
+static func upright() -> MoonLook:
+	var out := MoonLook.new()
+	out.before = 74.0
+	out.behind = 34.0
+	out.pace = 5.5
+	return out
+
+
 ## `half` of what the frame shows, across, in a level `wide` units long.
 func setup(x: float, facing: int, half: float, wide: float) -> void:
 	_facing = facing
 	_most = wide
 	_half = half
-	_goal = _inside(x + BEHIND * facing)
+	_goal = _inside(x + behind * facing)
 	at = _goal
 	_going = 0.0
 
@@ -46,9 +59,9 @@ func step(delta: float, x: float, facing: int, half: float) -> bool:
 	if _turned >= TURNED:
 		_facing = facing
 		_turned = 0.0
-	if half - (x - _goal) * _facing < BEFORE:
-		_goal = _inside(x + BEHIND * _facing)
-	var now := LakeLook.glide(at, _going, _goal, PACE, delta)
+	if half - (x - _goal) * _facing < before:
+		_goal = _inside(x + behind * _facing)
+	var now := LakeLook.glide(at, _going, _goal, pace, delta)
 	at = now.x
 	_going = now.y
 	if absf(at - _goal) < THERE and absf(_going) < THERE:

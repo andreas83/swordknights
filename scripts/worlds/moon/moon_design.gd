@@ -6,13 +6,18 @@ extends WorldDesign
 ## comes out of people is round and hangs where it slowed down.
 
 const ZOOM := 1.05
-const RISE := 26.0
-
+## How far he has to go up or down before that is where he is going.
+const TURNS_AFTER := 40.0
 var ground: MoonGround
 var voice := MoonVoice.new()
 var look := MoonLook.new()
+## The same tripod turned up or down, in a place that is climbed.
+var tall := MoonLook.upright()
 
 var _costume: WorldCostume
+## The floor he was on last, or how far he has been carried or has fallen from it.
+var _floor_y := 0.0
+var _turned_y := 0.0
 
 
 func blood_style() -> WorldBlood.Style:
@@ -20,7 +25,7 @@ func blood_style() -> WorldBlood.Style:
 
 
 func set_the_stage() -> void:
-	ground = MoonGround.new()
+	ground = MoonGround.of(level.data)
 	ground.name = "Ground"
 	add_child(ground)
 	ground.setup(self)
@@ -31,14 +36,16 @@ func furnish() -> void:
 	_costume = WorldCostume.dress(prince.get_node(^"PlayerArt") as PlayerArt, _suit(true))
 	_costume.crack = Palette.ink
 	game.camera.zoom = Vector2.ONE * ZOOM
-	game.camera.rise = RISE
+	game.camera.rise = ground.rise
 	look.setup(prince.position.x, prince.facing, _half_across(), level.world_size().x)
+	_stand_upright()
 	game.camera.drag_left_margin = 0.0
 	game.camera.drag_right_margin = 0.0
 	game.camera.station = look.at
 	game.camera.setup(prince, level.world_size())
 	game.hud.skin = voice
-	voice.say(MoonVoice.START, 1)
+	if not ground.greeting.is_empty():
+		voice.say(ground.greeting, 1)
 	prince.hurt.connect(func(left: int) -> void: voice.hurt(left))
 	prince.died.connect(voice.died)
 	if mirror != null:
@@ -90,12 +97,18 @@ func dress_prop(node: Node) -> void:
 				voice.found(game.relics, game.relics_total))
 
 
+## Behind the last mirror of the world nothing is his, so there he waits; from every one
+## before it he goes on ahead, as in the other worlds.
 func wait_at_the_mirror() -> WorldGerald:
-	return MoonGerald.new()
+	return MoonGerald.new() if MoonGround.is_the_end(level.data) else WorldGerald.new()
 
 
 func geralds_lines() -> Array[String]:
-	return ["THAT IS THE EARTH.", "MY BODY IS THERE.", "STRIKE ME HOME, OR LEAVE ME."]
+	return MoonGerald.LAST_WORDS.duplicate() if MoonGround.is_the_end(level.data) else ground.farewell
+
+
+func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
+	ground.startle(foe.global_position)
 
 
 func _process(delta: float) -> void:
@@ -111,8 +124,40 @@ func _physics_process(delta: float) -> void:
 		return
 	var cut := look.step(delta, game.player.position.x, game.player.facing, _half_across())
 	game.camera.station = look.at
+	if ground.tall:
+		cut = _climb(delta) or cut
 	if cut:
 		game.camera.cut()
+
+
+func _stand_upright() -> void:
+	if not ground.tall:
+		return
+	_floor_y = game.player.position.y
+	_turned_y = _floor_y
+	tall.setup(_floor_y, ground.heading, _half_down(), level.world_size().y)
+	game.camera.storey = tall.at
+
+
+## Up or down is where he is on his way to, and a jump is neither.
+func _climb(delta: float) -> bool:
+	var y := game.player.position.y
+	if game.player.is_grounded() or game.player.is_hanging():
+		_floor_y = y
+	elif ground.is_lifted() or y > _floor_y:
+		_floor_y = y
+	if absf(_floor_y - _turned_y) > TURNS_AFTER:
+		ground.heading = 1 if _floor_y > _turned_y else -1
+		_turned_y = _floor_y
+	elif (_floor_y - _turned_y) * ground.heading > 0.0:
+		_turned_y = _floor_y
+	var cut := tall.step(delta, _floor_y, ground.heading, _half_down())
+	game.camera.storey = tall.at
+	return cut
+
+
+func _half_down() -> float:
+	return get_viewport_rect().size.y * 0.5 / ZOOM
 
 
 func _half_across() -> float:

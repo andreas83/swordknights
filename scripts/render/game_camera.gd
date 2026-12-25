@@ -163,6 +163,8 @@ var looks := 1.0
 ## Where it stands along the level, for a world whose camera does not follow him; INF for
 ## one that does.
 var station := INF
+## And how high, for one that does not follow him up and down either.
+var storey := INF
 
 var _look_ahead_current: float = 0.0
 var _anchor_y: float = 0.0
@@ -231,7 +233,7 @@ func cut() -> void:
 func _where() -> Vector2:
 	return Vector2(
 		target.position.x + _look_ahead_current + aside if station == INF else station,
-		_anchor_y - rise + _fall_lead + _look_y)
+		_anchor_y - rise + _fall_lead + _look_y if storey == INF else storey)
 
 
 func shake(magnitude: float, duration: float = 0.25) -> void:

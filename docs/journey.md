@@ -344,3 +344,34 @@ How it is made, with the source and licence of every borrowed part, is in
 - **The astronaut leaps** at whoever is far off, warns for longer than a guard, never jumps
   into a hole, and kneels afterwards.
 - **Gerald's two last endings** are a blow and no blow. Both stand in the cabinet.
+
+### Its six parts, on the Moon
+
+The Moon is a world of six parts since 2026-12-25 (the owner: "deeper, longer levels, more
+details"). The first is the level that was there. Each of the others is another place on or in it
+(`;! sheet sea` and so on, `MoonGround.of()`), goes another way, and has one thing nothing else in
+the game has and that could be nowhere but here. A test takes that thing out, and then nobody
+gets through.
+
+1. **The Plain.** Open ground under the Earth, left to right. *He weighs a third*: every gap and
+   every wall of it is out of reach under the Earth's pull.
+2. **The Sea** (`dust_sea.gd`, `sea_ground.gd`). To the right, down, back to the left, down, and out
+   to the right again. Dust so fine that it flows. *Whoever moves stays on it, and whoever stands
+   still goes under*, up to the waist and then through. Over a hole that is death, over a cave it is
+   the only way on. Somebody who leaps and has to kneel afterwards kneels in it.
+3. **The Breath** (`breath.gd`, `shaft_ground.gd`). A shaft in the rock, straight up. *The Moon
+   breathes*, once for every breath of his: grains rise out of a crack for a second, and then what is
+   over it goes up with them, him and everybody else. From the side it carries him across, and from
+   above it holds him down.
+4. **The Evening** (`evening.gd`, `daylit.gd`, `evening_ground.gd`). To the right, fast. *The edge of
+   the night goes as fast as a man*, which on the Moon is true. A floor out here is white because
+   light falls on it, and there because it is white. First the night is behind him; then it is the
+   morning that he may not overtake; then both at once, and the day is fourteen steps long.
+5. **The Far Side** (`house_stone.gd`, `far_ground.gd`). To the left, for it is the other side. No
+   Earth in the sky and no voice. *A stone as large as a house, and it weighs little enough*: one blow
+   sends it over in a slow arc, to be a step, a bridge, or the end of whoever stands where it comes
+   down; and one he rides. **This is the rest**: two guards, nothing that hurries.
+6. **The Last Mirror** (`goes_round.gd`, `keeper.gd`, `last_ground.gd`). Up out of the shadow to where the
+   Earth stands over the edge. *What leaves on one side comes back on the other*, because
+   nothing up here stops it: a stone struck to the left breaks the wall on the right. Then the
+   Keeper, who throws his blade the same way. Then Gerald, and the end of the journey.

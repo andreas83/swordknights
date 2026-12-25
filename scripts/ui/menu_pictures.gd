@@ -40,6 +40,7 @@ const FOCUS := {
 	"china_5": Vector2(0.49, 0.50),
 	"china_6": Vector2(0.52, 0.58),
 	"moon": Vector2(0.52, 0.52),
+	"moon_2": Vector2(0.55, 0.62),
 	"egypt": Vector2(0.27, 0.35),
 	"lake": Vector2(0.49, 0.62),
 	"city_night_2000": Vector2(0.80, 0.62),

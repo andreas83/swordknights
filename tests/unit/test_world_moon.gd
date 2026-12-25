@@ -11,7 +11,9 @@ extends GutTest
 const GAME := preload("res://scenes/game.tscn")
 const LEVEL := "res://levels/world_moon.txt"
 const TILE := 16.0
+const PLAIN: Array[String] = ["THIS IS THE MOON.", "YOU WEIGH LESS HERE."]
 const ROOM := """;! realm moon
+;! sheet plain ends=1
 ;! mark y astronaut
 ; Room
 
@@ -143,7 +145,7 @@ func test_a_wound_ends_the_leap() -> void:
 func test_the_voice_says_how_many_are_left_and_is_not_talked_over() -> void:
 	var game := await _play(ROOM)
 	var voice := _moon(game).voice
-	assert_eq(voice.said, MoonVoice.START, "it says where he is")
+	assert_eq(voice.said, PLAIN, "it says where he is")
 	game.player.damage(1, game.player.position.x - 10.0)
 	assert_string_contains(voice.said[0], "TWO")
 	voice.found(1, 3)
@@ -174,7 +176,7 @@ func test_the_voice_is_drawn_to_the_end_of_the_sentence() -> void:
 	assert_false(game.hud.title_showing())
 	var drawn := [0]
 	game.hud.draw.connect(func() -> void: drawn[0] += 1)
-	_moon(game).voice.say(MoonVoice.START, 9)
+	_moon(game).voice.say(PLAIN, 9)
 	await wait_process_frames(30)
 	assert_gt(drawn[0], 25, "nothing else happens on that screen, and it goes on typing")
 

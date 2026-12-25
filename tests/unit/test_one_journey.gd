@@ -186,7 +186,8 @@ func test_both_old_saves_are_read() -> void:
 	var page := _page()
 	assert_eq(page.caption(0)[1][0], "2 OF 6 PARTS CLEARED")
 	assert_eq(page.caption(_place_of("comic"))[1][0], "1 OF 6 PARTS CLEARED")
-	assert_eq(page.value_of(_place_of("moon")), "1:10.5")
+	assert_eq(page.caption(_place_of("moon"))[1][0],
+		"1 OF %d PARTS CLEARED" % Campaign.parts_of(&"moon").size())
 	assert_eq(page.index(), 0, "the run left at a torch comes first")
 	page.confirm()
 	assert_eq(page.value_of(0), "1:02.4")
@@ -254,16 +255,38 @@ func test_carrying_on_is_where_he_was_last() -> void:
 
 
 func test_carrying_on_leaves_what_is_done() -> void:
-	_write(_worlds, OLD_WORLDS.replace("unlocked=7", "unlocked=7\nlast=\"moon\""))
-	assert_eq(_page().index(), _place_of("comic"), "the Moon is done, the Comic is begun")
+	_write(_worlds, OLD_WORLDS.replace("moon", "lake")
+		.replace("unlocked=7", "unlocked=7\nlast=\"lake\""))
+	assert_eq(_page().index(), _place_of("comic"), "the Lake is done, the Comic is begun")
 
 
 func test_a_cleared_world_left_at_a_torch_is_gone_on_with() -> void:
-	_write(_worlds, OLD_WORLDS.replace("unlocked=7", "unlocked=7\nlast=\"moon\"")
+	_write(_worlds, OLD_WORLDS.replace("moon", "lake")
+		.replace("unlocked=7", "unlocked=7\nlast=\"lake\"")
 		+ "torch=Vector2i(9, 9)\ntorch_time=4.0\n")
 	var page := _page()
-	assert_eq(page.index(), _place_of("moon"))
+	assert_eq(page.index(), _place_of("lake"))
 	assert_true(page.is_resuming())
+
+
+## The Moon was one level when this was written: its clear, its relics and its ending are the
+## first part's now, and he goes on with the second.
+func test_who_had_done_the_moon_loses_nothing_of_it() -> void:
+	_write(_worlds, OLD_WORLDS.replace("unlocked=7", "unlocked=7\nlast=\"moon\"")
+		+ "torch=Vector2i(9, 9)\ntorch_time=4.0\n")
+	Deeds.record(Deeds.GERALD_EARTH)
+	var page := _page()
+	assert_eq(page.index(), _place_of("moon"), "carrying on is where he was")
+	page.confirm()
+	assert_eq(page.index(), 0, "at the torch of the part he had taken up again")
+	assert_true(page.is_resuming())
+	assert_eq(page.value_of(0), "1:10.5", "with the time he had")
+	assert_eq(page.value_of(1), "NEW")
+	await _go_into(&"moon", 1)
+	var kept := CampaignProgress.open(_worlds).record_of("moon")
+	assert_eq(kept["best_time"], 70.5)
+	assert_eq(kept["relics"], 1)
+	assert_true(Deeds.has(Deeds.GERALD_EARTH), "and the ending he saw")
 
 
 func test_the_dawn_leads_to_the_worlds() -> void:

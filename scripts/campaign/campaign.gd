@@ -189,6 +189,10 @@ static func _parts() -> Dictionary:
 			["The Rain", "What is dry will hold", "res://levels/world_china_5.txt"],
 			["The Snow", "One more lesson", "res://levels/world_china_6.txt"],
 		],
+		&"moon": [
+			["The Plain", "He weighs a third", "res://levels/world_moon.txt"],
+			["The Sea", "Do not stand still", "res://levels/world_moon_2.txt"],
+		],
 	}
 
 
