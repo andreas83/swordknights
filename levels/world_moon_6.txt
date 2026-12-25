@@ -1,0 +1,82 @@
+; The Last Mirror
+;
+; The last part of the Moon and of the journey: up, terrace over terrace, out of the shadow to
+; where the Earth stands over the edge. What leaves on one side comes back on the other.
+; docs/journey.md, "Its six parts, on the Moon"; scripts/worlds/moon/goes_round.gd has the
+; rule, brittle.gd the walls, keeper.gd the last fight, last_ground.gd the picture.
+;
+; From the ground up (rows):
+;   1. A stone on a stand (27) and a wall (35) that is only brittle from behind. Struck the
+;      way he is going it breaks on it; struck back the way he came it goes round, and one
+;      who stands behind the wall is in its way.
+;   2. To the left (33): the same the other way round, and two who stand in the lane it is
+;      sent along.
+;   3. To the right (25): a stone that has been going round since before he came. It has to be
+;      turned back in its flight to come in from the side where the wall is weak.
+;   4. The Keeper (17), who has a blade that does the same.
+;   5. The last mirror (14), and Gerald.
+;
+;! realm moon
+;! sheet last ends=1
+;! checkpoints route
+;! channel a latch
+;! channel b latch
+;! channel c latch
+;! mark y astronaut
+;! mark k keeper
+;! mark G orbit channel=a
+;! mark M brittle side=right channel=a
+;! mark X orbit channel=b
+;! mark U brittle side=left channel=b
+;! mark C orbit runs=right channel=c
+;! mark W brittle side=right channel=c
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+       D
+   ##############
+   ##############
+                              k
+                    ###################################
+                    ###################################
+                                                   WW     t
+                                                   WW     ######
+                                  *                WW     ######
+                                 ===               WW
+                                                   WW
+                              C           y        WW
+          #############################################
+          #############################################
+      t     UU
+#######     UU
+#######     UU                        *
+            UU                       ===
+            UU
+            UU        X          p          y
+          ############################################
+          ############################################
+                                   MM                    t
+                                   MM                    #######
+              *                    MM                    #######
+             ===                   MM
+                                   MM
+     @    t        p       G       MM       p
+################################################################
+################################################################
+################################################################
+################################################################
+################################################################
+################################################################
+################################################################
+################################################################

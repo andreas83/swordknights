@@ -72,6 +72,8 @@ static func of(level: AsciiLevel) -> MoonGround:
 			return EveningGround.new()
 		"far":
 			return FarGround.new()
+		"last":
+			return LastGround.new()
 		_:
 			return PlainGround.new()
 
@@ -382,6 +384,15 @@ func square(middle: Vector2, half: float, turn: float, tone: Color) -> void:
 	var a := Vector2(half, half).rotated(turn)
 	var b := Vector2(-half, half).rotated(turn)
 	_corners.append_array(PackedVector2Array([middle + a, middle + b, middle - a, middle - b]))
+	_tones.append_array(PackedColorArray([tone, tone, tone, tone]))
+	_order.append_array(PackedInt32Array([from, from + 1, from + 2, from, from + 2, from + 3]))
+
+
+## A line, for flush() as well.
+func bar(a: Vector2, b: Vector2, wide: float, tone: Color) -> void:
+	var side := (b - a).normalized().orthogonal() * wide * 0.5
+	var from := _corners.size()
+	_corners.append_array(PackedVector2Array([a - side, a + side, b + side, b - side]))
 	_tones.append_array(PackedColorArray([tone, tone, tone, tone]))
 	_order.append_array(PackedInt32Array([from, from + 1, from + 2, from, from + 2, from + 3]))
 

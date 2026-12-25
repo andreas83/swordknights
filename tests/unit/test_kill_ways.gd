@@ -200,7 +200,7 @@ func test_every_foe_can_be_finished_but_the_goose_and_who_fights_in_parts() -> v
 			var there := _bring(kind)
 			assert_true(there.finish(there.position.x - 5.0), kind)
 	standing.sort()
-	assert_eq(standing, ["eclipse", "goose", "master", "pen_hand"] as Array[String])
+	assert_eq(standing, ["eclipse", "goose", "keeper", "master", "pen_hand"] as Array[String])
 
 
 func test_the_goose_is_not_part_of_it() -> void:

@@ -12,6 +12,8 @@ uniform float seed = 0.0;
 uniform vec4 days = vec4(-1000000.0, 1000000.0, 0.0, 0.0);
 uniform vec4 more_days = vec4(0.0);
 uniform float shift = 0.0;
+// Under this height lies the shadow of what is higher.
+uniform float shadow_from = 1000000.0;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -58,5 +60,6 @@ void fragment() {
 	float day = max(max(lit(days.xy, where), lit(days.zw, where)),
 		max(lit(more_days.xy, where), lit(more_days.zw, where)));
 	light *= mix(0.05, 1.0, day);
+	light *= mix(1.0, 0.42, smoothstep(-30.0, 30.0, UV.y - shadow_from));
 	COLOR = vec4(vec3(step(hash(grain), light * COLOR.b)), step(0.001, COLOR.b));
 }

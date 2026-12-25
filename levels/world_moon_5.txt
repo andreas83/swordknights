@@ -14,7 +14,7 @@
 ;   5. A cliff again, and somebody who leaps between it and the stone (25).
 ;
 ;! realm moon
-;! sheet far ends=1
+;! sheet far
 ;! checkpoints route
 ;! channel a latch
 ;! channel b latch

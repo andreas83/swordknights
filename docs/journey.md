@@ -360,7 +360,7 @@ gets through.
    still goes under*, up to the waist and then through. Over a hole that is death, over a cave it is
    the only way on. Somebody who leaps and has to kneel afterwards kneels in it.
 3. **The Breath** (`breath.gd`, `shaft_ground.gd`). A shaft in the rock, straight up. *The Moon
-   breathes*, once for every breath of his: grains rise out of a crack for a second, and then what is
+   breathes*, slowly, like somebody asleep: grains rise out of a crack for a second, and then what is
    over it goes up with them, him and everybody else. From the side it carries him across, and from
    above it holds him down.
 4. **The Evening** (`evening.gd`, `daylit.gd`, `evening_ground.gd`). To the right, fast. *The edge of

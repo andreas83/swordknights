@@ -208,7 +208,7 @@ func _draw_boulder(at: Vector2, size: float, now: PackedVector2Array) -> void:
 		if at.x > day.x and at.x < day.y:
 			near = minf(at.x - day.x, day.y - at.x)
 	var long := size * lerpf(9.0, 2.5, clampf(near / 260.0, 0.0, 1.0))
-	_slab(at + Vector2(0.0, -size * 0.2), at + Vector2(long, 1.6), size * 0.7, Palette.ink)
+	bar(at + Vector2(0.0, -size * 0.2), at + Vector2(long, 1.6), size * 0.7, Palette.ink)
 	square(at + Vector2(0.0, -size * 0.4), size * 0.62, 0.5, Palette.ink)
 	square(at + Vector2(-0.3, -size * 0.46), size * 0.62 - 0.6, 0.5, Palette.paper)
 
@@ -216,24 +216,16 @@ func _draw_boulder(at: Vector2, size: float, now: PackedVector2Array) -> void:
 ## A thing that drinks light: it leans to where the light is, and folds when there is none.
 func _draw_panel(foot: Vector2, open: float) -> void:
 	var top := foot + Vector2(0.0, -21.0)
-	_slab(foot, top, 1.0, Palette.paper)
-	_slab(foot + Vector2(-4.0, 0.0), foot + Vector2(4.0, 0.0), 1.2, Palette.paper)
+	bar(foot, top, 1.0, Palette.paper)
+	bar(foot + Vector2(-4.0, 0.0), foot + Vector2(4.0, 0.0), 1.2, Palette.paper)
 	var lean := Vector2.from_angle(lerpf(-1.45, -0.65, open))
 	var half := lerpf(5.0, 13.0, open)
 	for line_at: int in 3:
 		var off := lean.orthogonal() * (line_at - 1) * lerpf(0.9, 2.6, open)
-		_slab(top + off - lean * half, top + off + lean * half, 0.8, Palette.paper)
+		bar(top + off - lean * half, top + off + lean * half, 0.8, Palette.paper)
 	for end: float in [-1.0, 1.0]:
 		var reach := lean.orthogonal() * lerpf(0.9, 2.6, open)
-		_slab(top + lean * half * end - reach, top + lean * half * end + reach, 0.8, Palette.paper)
-
-
-func _slab(a: Vector2, b: Vector2, wide: float, tone: Color) -> void:
-	var side := (b - a).normalized().orthogonal() * wide * 0.5
-	var from := _corners.size()
-	_corners.append_array(PackedVector2Array([a - side, a + side, b + side, b - side]))
-	_tones.append_array(PackedColorArray([tone, tone, tone, tone]))
-	_order.append_array(PackedInt32Array([from, from + 1, from + 2, from, from + 2, from + 3]))
+		bar(top + lean * half * end - reach, top + lean * half * end + reach, 0.8, Palette.paper)
 
 
 ## The dust stands up along the line between light and dark, and hangs there.

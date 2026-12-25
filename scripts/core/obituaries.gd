@@ -42,6 +42,7 @@ const CAUSES: Dictionary = {
 	"blot": "BLOTS",
 	"master": "THE MASTER",
 	"astronaut": "ASTRONAUTS",
+	"keeper": "THE KEEPER",
 	"eclipse": "THE KING",
 	CPU: "THE COMPUTER",
 	OTHER: "OTHER CAUSES",

@@ -123,6 +123,13 @@ const TABLE := {
 		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
 		"lesson": "SWORD", "tells": ["windup_time"],
 	},
+	# Read before anybody has come, as the Master. His parts are in test_moon_keeper.gd.
+	"keeper": {
+		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
+			"KICK": false, "SWEEP": false},
+		"live": "STRIKE", "parry": true, "backstep": true, "roll": true,
+		"lesson": "SWORD", "tells": ["windup_time", "aim_time", "crouch_time"],
+	},
 	"eclipse": {
 		"blows": {"SWORD": false, "PLUNGE": false, "STOMP": false, "THROWN": false,
 			"KICK": false, "SWEEP": false},
@@ -174,6 +181,8 @@ func _danger(kind: String) -> FoeDanger:
 	var foe := _foe(kind)
 	if foe is Master:
 		(foe as Master).act = Master.Act.FENCES
+	if foe is Keeper:
+		(foe as Keeper).act = Keeper.Act.FENCES
 	foe.call(&"_enter", _state(foe, String(row["live"])))
 	var dangers: Array[FoeDanger] = foe.dangers()
 	return dangers[0] if not dangers.is_empty() else null
@@ -207,7 +216,7 @@ func test_each_blade_and_each_foot_as_the_table_says() -> void:
 			assert_eq(_wounds(outcome), bool(blows[blow]),
 				"%s, %s from the front: %s" % [kind, blow, Foe.Outcome.find_key(outcome)])
 			cells += 1
-	assert_eq(cells, 102, "seventeen foes, six blows")
+	assert_eq(cells, 108, "eighteen foes, six blows")
 
 
 ## Harmless to touch: at rest nothing a foe sets against the prince takes a
@@ -252,6 +261,11 @@ func test_every_foe_says_so_when_it_is_beaten() -> void:
 			var master := foe as Master
 			master.phase = Master.Phase.LAST
 			master.act = Master.Act.KNEELS
+		if kind == "keeper":
+			var keeper := foe as Keeper
+			keeper.phase = Keeper.Phase.TWO
+			keeper.wounds = Keeper.WOUNDS[Keeper.Phase.TWO] - 1
+			keeper.act = Keeper.Act.KNEELS
 		var fell := [false]
 		foe.defeated.connect(func() -> void: fell[0] = true)
 		for _blow: int in 8:

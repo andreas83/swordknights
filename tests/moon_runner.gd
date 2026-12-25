@@ -13,9 +13,17 @@ var _crossing := 0.0
 func _think() -> int:
 	var him := game.player
 	if not him.is_hanging():
+		var last := _before_the_keeper()
+		if last >= 0:
+			_stuck = 0
+			return last
 		if him.is_grounded() and _route._run_at.x < 0:
 			# Asked for `next` only: what to press is decided below.
 			_route.on_the_ground(him.position)
+		var orbit := _orbit()
+		if orbit >= 0:
+			_stuck = 0
+			return orbit
 		var stone := _stone()
 		if stone >= 0:
 			_stuck = 0
@@ -70,6 +78,89 @@ func _stone() -> int:
 			return _push(toward) | (BIT_WALK if gap < 24.0 else 0)
 		return BIT_ATTACK
 	return -1
+
+
+## --- what goes round --------------------------------------------------------------------
+
+## The stone on his floor whose wall still stands: from the side that sends it round to the
+## wall's bad one, a cut, and wait. One that runs is met with the blade, from in front.
+func _orbit() -> int:
+	var him := game.player
+	var at := him.position
+	for node: Node in game.entities().get_children():
+		var stone := node as GoesRound
+		if stone == null or absf(at.y - stone.stand().y - GoesRound.HIGH) > 4.0:
+			continue
+		var wall := _wall_of(stone)
+		if wall == null or not wall.is_whole():
+			continue
+		var way := float(-wall.bad_side())
+		var off := stone.at.x - at.x
+		var runs := stone.params.has("runs")
+		if stone.is_flying() and stone.way != int(way) and absf(off) < 70.0 \
+				and signf(off) == way:
+			if him.facing != int(way):
+				return _push(way) | BIT_WALK
+			return BIT_ATTACK if absf(off) < 44.0 else 0
+		if _in_the_way() != null:
+			return -1
+		if stone.is_flying() and signf(off) == -float(stone.way) and absf(off) < 60.0:
+			return BIT_DOWN
+		if runs or stone.goes != GoesRound.Goes.STANDS:
+			return 0 if him.facing == int(way) or not runs else _push(way) | BIT_WALK
+		var from := stone.stand().x - way * 17.0
+		if (at.x - from) * way > 3.0:
+			return _push(-way)
+		if (from - at.x) * way > 12.0:
+			return _push(way)
+		if him.facing != int(way):
+			return _push(way) | BIT_WALK
+		return BIT_ATTACK
+	return -1
+
+
+func _wall_of(stone: GoesRound) -> Brittle:
+	for node: Node in game.entities().get_children():
+		if node is Brittle and (node as Brittle).channel == stone.channel:
+			return node as Brittle
+	return null
+
+
+## Down when a blade is on its way to him, to the Keeper when his hands are empty, and
+## not where he comes down. -1 without him, and while he fences.
+func _before_the_keeper() -> int:
+	var keeper: Keeper = null
+	for node: Node in game.get_tree().get_nodes_in_group(ExitDoor.HELD_SHUT):
+		if node is Keeper and (node as Keeper).level == game.level:
+			keeper = node as Keeper
+	if keeper == null or not keeper.is_engaged():
+		return -1
+	var him := game.player
+	var at := him.position
+	for node: Node in game.entities().get_children():
+		var blade := node as KeeperBlade
+		if blade != null and not blade.is_away() and not blade.reflected \
+				and absf(blade.position.x - at.x) < 80.0 \
+				and (at.x - blade.position.x) * blade.way() > -14.0:
+			return BIT_DOWN
+	var off := keeper.global_position.x - at.x
+	match keeper.act:
+		Keeper.Act.FENCES:
+			return -1 if absf(off) < NEAR else _push(off)
+		Keeper.Act.AIMS:
+			return BIT_DOWN
+		Keeper.Act.CROUCHES, Keeper.Act.EMPTY, Keeper.Act.KNEELS:
+			if keeper.is_open():
+				if int(signf(off)) != him.facing:
+					return _push(off) | BIT_WALK
+				return BIT_ATTACK if absf(off) - 9.5 < him.sword.reach - 2.0 else _push(off)
+		Keeper.Act.JUMPS:
+			# Out from where he comes down, toward the middle.
+			var down := keeper.global_position.x + keeper.velocity.x \
+				* (Keeper.JUMP_TIME - keeper.act_time)
+			if absf(down - at.x) < 30.0:
+				return _push((keeper.court.x + keeper.court.y) * 0.5 - down)
+	return 0
 
 
 ## --- cracks that breathe ------------------------------------------------------------

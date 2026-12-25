@@ -82,7 +82,24 @@ func foe_art(foe: Foe) -> FoeArt:
 		return null
 	var art := WorldFoeArt.new()
 	art.style = _suit(false)
+	if foe is Keeper:
+		_equip(art, foe as Keeper)
 	return art
+
+
+## The Keeper has been here longest: a crest on his helmet, bands round his chest, and when his
+## blade is out going round, nothing in his hands.
+static func _equip(art: WorldFoeArt, keeper: Keeper) -> void:
+	var blade := art.style.blade
+	art.extra = func(on: WorldFoeArt) -> void:
+		on.style.blade = blade if keeper.has_his_blade() else 0.0
+		var top := on._head + Vector2(0.0, -(on.style.head - 3.0))
+		for i: int in 3:
+			var from := top + Vector2.from_angle(-PI * 0.5 + (i - 1) * 0.55) * (on.style.head + 1.0)
+			on.draw_line(from, from + (from - top).normalized() * 4.0, Palette.paper, 1.5)
+		for i: int in 2:
+			var at := on._chest.lerp(on._belt, 0.15 + i * 0.6)
+			on.draw_line(at - Vector2(2.6, 0.0), at + Vector2(2.6, 0.0), Palette.paper, 1.1)
 
 
 func dress_prop(node: Node) -> void:

@@ -195,6 +195,7 @@ static func _parts() -> Dictionary:
 			["The Breath", "Wait for it, and go up", "res://levels/world_moon_3.txt"],
 			["The Evening", "It goes as fast as you", "res://levels/world_moon_4.txt"],
 			["The Far Side", "Nobody has seen this", "res://levels/world_moon_5.txt"],
+			["The Last Mirror", "What leaves comes back", "res://levels/world_moon_6.txt"],
 		],
 	}
 
