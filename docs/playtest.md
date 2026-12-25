@@ -285,3 +285,21 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
       they end?
 - [ ] The Lake: the camera goes round you four times on the way, and round the last man down. Is
       it enough to be noticed, and does a jump ever go wrong because of it?
+
+## The Comic and China, longer (2026-12-25)
+
+- [ ] Every part is about half as long again. Is one part still right for one sitting?
+- [ ] On the phone: does anything stutter, above all the Comic's page 5?
+- [ ] Does anything in a background look like a ledge, a foe or a coin?
+- [ ] Comic 1: do you notice in time that one panel is better left standing?
+- [ ] Comic 2: is it clear that the coupon under your own feet is the way on?
+- [ ] Comic 3: is waiting for a balloon while a Crier shouts tense, or annoying?
+- [ ] Comic 4: is it still a rest? Do you leave the bottle standing?
+- [ ] Comic 5: can the climb by turns be read the first time?
+- [ ] Comic 6: is the longer way to the hand a pleasure or a delay on a second try?
+- [ ] China, the Cliffs: does the meadow teach the wind before the first bridge?
+- [ ] China, the River: do you find out that a low bridge takes a guard who does not duck?
+- [ ] China, the Bamboo: at the wall, is it clear that the way over goes back first?
+- [ ] China, the Scroll: is a pale picture, above all the stair, ever taken for a ledge?
+- [ ] China, the Rain: is the closed room between two wet walls fair the first time?
+- [ ] China, the Snow: is the double wall with the monk too hard?
