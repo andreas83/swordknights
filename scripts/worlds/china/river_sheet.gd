@@ -61,6 +61,9 @@ func land(at: Vector2, hard: float) -> void:
 
 func startle(at: Vector2) -> void:
 	super(at)
+	# Down from the reeds, and light.
+	motes.throw(at + Vector2(0.0, -20.0), 9, Palette.shadow, {"spread": Vector2(30.0, 10.0),
+		"speed": Vector2(50.0, 40.0), "fall": 16.0, "drag": 1.6, "life": 2.4, "long": 1.8})
 	_afloat.jump(at.x)
 	for bird: Dictionary in _cormorants:
 		if absf((bird["at"] as Vector2).x - at.x) < 150.0:
