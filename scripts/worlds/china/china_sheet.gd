@@ -37,7 +37,7 @@ var _sheet: ShaderMaterial
 ## Everything thin that gives in the wind.
 var _reeds: Array[InkReeds] = []
 var _bunches: Dictionary = {}
-## What lies further back than he does: {node, pace}.
+## What lies further back than he does: {node, pace, rises}.
 var _far: Array[Dictionary] = []
 ## Whatever moves, near and far, painted again in every frame.
 var _life: WetInk
@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 	_sheet.set_shader_parameter("view", seen.size)
 	_sheet.set_shader_parameter("seconds", seconds)
 	for layer: Dictionary in _far:
-		(layer["node"] as Node2D).position = _behind(seen, layer["pace"])
+		(layer["node"] as Node2D).position = _behind(seen, layer["pace"], layer["rises"])
 	_sway(delta)
 	motes.wind = lean * 70.0
 	if _life != null:
@@ -120,9 +120,9 @@ func _process(delta: float) -> void:
 
 
 ## Where a layer that goes past at `pace` of his own speed has to stand.
-func _behind(seen: Rect2, pace: float) -> Vector2:
+func _behind(seen: Rect2, pace: float, rises: float = 0.8) -> Vector2:
 	var home := Vector2(design.level.data.spawn_point) * TILE
-	return Vector2(seen.get_center().x - home.x, (seen.get_center().y - home.y) * 0.8) \
+	return Vector2(seen.get_center().x - home.x, (seen.get_center().y - home.y) * rises) \
 		* (1.0 - pace)
 
 
@@ -155,13 +155,14 @@ func bunch(x: float, z: int) -> InkReeds:
 
 ## Ink that has dried further back than he is, and goes past him at `pace` (0 stands with the
 ## eye, 1 with the ground). It is laid out in its own measure: where it would be if he
-## stood at the start.
-func afar(called: String, pace: float) -> Callable:
+## stood at the start. `rises` 0 is for what stands on something that is drawn in place, as a
+## river's line is.
+func afar(called: String, pace: float, rises: float = 0.8) -> Callable:
 	var node := Node2D.new()
 	node.name = called
 	node.z_index = WorldDesign.BACKDROP_Z + 1
 	add_child(node)
-	_far.append({"node": node, "pace": pace})
+	_far.append({"node": node, "pace": pace, "rises": rises})
 	var pieces := {}
 	return func(x: float) -> Daub:
 		var which := floori(x / PIECE)

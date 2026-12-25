@@ -9,6 +9,7 @@ extends GutTest
 ## paper it is painted on.
 
 const GAME := preload("res://scenes/game.tscn")
+const DeathWatch := preload("res://tests/death_watch.gd")
 const TILE := 16.0
 const ROOM := """;! sheet river
 ;! mark N raft wide=4
@@ -147,6 +148,33 @@ func test_down_is_the_way_under_a_bridge() -> void:
 	assert_gt(ends[1], 12.0, "whoever crouches goes under it")
 
 
+## A bridge does not ask who is under it: a guard aboard does not know to keep down, and the
+## river has him.
+func test_a_bridge_takes_a_guard_off_a_raft() -> void:
+	for low: bool in [true, false]:
+		var room := ROOM.replace("wide=4", "wide=7").replace(" @\n", " @      p\n")
+		if low:
+			room = room.replace("\n\n @", "\n               ##\n @")
+		var game := await _play(room)
+		var raft := _raft(game)
+		var guard: WeakRef = weakref(get_tree().get_first_node_in_group(Foe.GROUP))
+		game.player.position = Vector2(raft.top_left.x + 8.0, raft.top_left.y - 1.0)
+		_hand.bits = PlayerInput.BIT_DOWN
+		var fell := false
+		for _i: int in 420:
+			await get_tree().physics_frame
+			# He keeps to his corner, out of the guard's reach.
+			if is_instance_valid(guard.get_ref()) and raft.moving:
+				(guard.get_ref() as Patrol).position.x = maxf((guard.get_ref() as Patrol).position.x,
+					raft.top_left.x + 60.0)
+			fell = fell or not is_instance_valid(guard.get_ref()) \
+				or (guard.get_ref() as Patrol).position.y > 9.0 * TILE
+		assert_eq(fell, low, "with a bridge over the way: %s" % low)
+		assert_true(game.player.is_alive())
+		game.queue_free()
+		await wait_physics_frames(2)
+
+
 func test_one_the_current_takes_needs_nobody() -> void:
 	var game := await _play(ROOM.replace("wide=4", "wide=4 from=right flow=1"))
 	var raft := _raft(game)
@@ -171,3 +199,21 @@ func test_a_level_is_painted_on_the_sheet_it_names() -> void:
 	assert_true((game.world as ChinaDesign).scroll is RiverSheet)
 	var plain := await _play(ROOM.replace(";! sheet river\n", ""))
 	assert_true((plain.world as ChinaDesign).scroll is ChinaScroll)
+
+
+## Presentation, and still a promise: what goes through the water's line leaves a ring, and
+## what comes down on a bank does not.
+func test_the_water_answers_and_the_bank_does_not() -> void:
+	DeathWatch.expect_deaths(1)
+	var game := await _play(ROOM)
+	var afloat := (game.world as ChinaDesign).scroll.get_node(^"Afloat") as RiverLife
+	var top := _raft(game).top_left.y
+	afloat._next = 99.0
+	afloat._rings.clear()
+	(game.world as ChinaDesign).scroll.land(Vector2(24.0 * TILE, top), 1.0)
+	assert_eq(afloat.count(), 0, "a bank")
+	(game.world as ChinaDesign).scroll.land(Vector2(12.0 * TILE, top), 1.0)
+	assert_eq(afloat.count(), 1, "a raft")
+	game.player.position = Vector2(12.0 * TILE, top + 2.0 * TILE)
+	await wait_process_frames(3)
+	assert_gt(afloat.count(), 2, "and somebody in it")

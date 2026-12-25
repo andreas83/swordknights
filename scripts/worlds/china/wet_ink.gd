@@ -44,3 +44,12 @@ func bird(at: Vector2, span: float, up: float, thick: float, tone: Color) -> voi
 		var bend := at + Vector2(way * span * 0.36, -up * 0.55)
 		line(at, bend, thick, thick * 0.8, tone)
 		line(bend, at + Vector2(way * span, -up), thick * 0.8, 0.3, tone)
+
+
+## A ring lying flat, as on water: `half` its two radii.
+func ring(at: Vector2, half: Vector2, thick: float, tone: Color) -> void:
+	var before := at + Vector2(half.x, 0.0)
+	for i: int in 14:
+		var here := at + Vector2.from_angle(TAU * (i + 1) / 14.0) * half
+		line(before, here, thick, thick, tone)
+		before = here

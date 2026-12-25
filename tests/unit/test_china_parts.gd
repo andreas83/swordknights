@@ -3,11 +3,13 @@ extends GutTest
 ## settled"): what all of them owe, whatever is on the paper.
 ##
 ## Held here: every part reads clean and is proved; every torch in it can be come back to;
-## it has three rings, each within reach of a floor the proof stands on; each names a sheet
+## it has its rings, each within reach of a floor the proof stands on; each names a sheet
 ## of its own; and nobody can take the way out of a part whose mechanism is taken out of
 ## it, or the mechanism would be scenery.
 
 const FIRST := "res://levels/world_china.txt"
+## What there is to find, off the way: one more where a part is longer.
+const RINGS := {"river": 5, "bamboo": 3, "scroll": 3, "rain": 3, "snow": 3}
 const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
 	"rain": "washed", "snow": "snow"}
 
@@ -44,11 +46,11 @@ func test_every_part_is_proved_and_every_torch_in_it() -> void:
 			"%s: every one can be come back to" % _sheet(level))
 
 
-func test_every_part_has_three_rings_somebody_can_reach() -> void:
+func test_every_part_has_its_rings_and_somebody_can_reach() -> void:
 	for level: AsciiLevel in _parts():
 		var stood: Dictionary = LevelReachability.survey(level)["reached"]
 		var rings := _cells(level, "relic")
-		assert_eq(rings.size(), 3, _sheet(level))
+		assert_eq(rings.size(), int(RINGS[_sheet(level)]), _sheet(level))
 		for ring: Vector2i in rings:
 			var near := false
 			for x: int in range(-1, 2):
