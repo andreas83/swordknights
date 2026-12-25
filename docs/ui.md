@@ -323,7 +323,8 @@ DUEL is the first row, where the cursor starts.
 **CREDITS** is a page over the title like the settings
 (`scripts/ui/credits_page.gd`): who made the game, and what the engine's
 licence and the game's own ask to have named. The maker's line is the one that
-does something: JUMP, or a tap on it, opens the site.
+does something: JUMP, or a tap on it, opens the site. Under it stands a long thank-you, and the
+list rolls slowly to its end; up and down roll it by hand.
 
 The hint stands on a plate at the foot of the picture, and not at all when the thumb
 buttons are up: they are lettered and are the instruction at that point.

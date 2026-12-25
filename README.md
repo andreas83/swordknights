@@ -506,7 +506,8 @@ ASCII level format and the palette were carried across rather than reinvented.
 A game by [moving-bytes.at](https://www.moving-bytes.at), made with
 [Claude](https://claude.com/claude-code) by Anthropic.
 
-Original prototype by Andreas, with support from Harald P. and Michael W.
+Original prototype by Andreas. The game thanks everybody else it owes something to on its own
+credits page.
 
 ## Licence
 

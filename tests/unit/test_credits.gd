@@ -31,8 +31,10 @@ func test_the_page_names_the_makers_and_what_the_licences_ask() -> void:
 
 
 func test_every_line_fits_the_list() -> void:
-	for entry: Dictionary in CreditsPage.ENTRIES:
+	for entry: Dictionary in CreditsPage.ENTRIES + CreditsPage.THANKS:
 		var cut := UiFont.Cut.MICRO if entry.get("small", false) else UiFont.Cut.TEXT
+		assert_lt(UiType.width(String(entry["role"]), UiFont.Cut.MICRO),
+			UiPage.SPLIT - UiPage.INSET, "%s as well" % entry["role"])
 		assert_lt(UiType.width(String(entry["name"]), cut), UiPage.SPLIT - UiPage.INSET,
 			"%s ends before the picture begins" % entry["name"])
 
@@ -64,6 +66,37 @@ func test_only_a_tap_on_the_makers_name_opens_the_site() -> void:
 	assert_false(page.tap(page.site_rect().end + Vector2(4.0, 4.0)), "beside it is nothing")
 	assert_true(page.tap(page.site_rect().get_center()))
 	assert_eq(_opened, [CreditsPage.SITE] as Array[String], "once, to the maker's site")
+
+
+## It waits, rolls by itself, and stays with the last name on the page; and a hand takes it.
+func test_the_list_rolls_and_stays_on_its_last_name() -> void:
+	var menu := await _menu()
+	var page := _page(menu)
+	page.open()
+	await wait_process_frames(3)
+	page.set_process(false)
+	page.rolled = 0.0
+	page._rest = CreditsPage.REST
+	page.roll(CreditsPage.REST - 0.1, 0.0)
+	assert_eq(page.rolled, 0.0, "the makers are read first")
+	page.roll(0.2, 0.0)
+	page.roll(1.0, 0.0)
+	assert_almost_eq(page.rolled, CreditsPage.PACE, 0.01)
+	page.roll(0.5, 1.0)
+	assert_gt(page.rolled, CreditsPage.PACE * 2.0, "faster by hand")
+	page.roll(5.0, -1.0)
+	assert_eq(page.rolled, 0.0, "and back, no further than the top")
+	for i: int in 400:
+		page.roll(1.0, 0.0)
+	assert_eq(page.rolled, page.longest())
+	assert_gt(page.longest(), page._roll.size.y, "it is a long one")
+	var last := CreditsPage._height() - CreditsPage.ENTRY_HEIGHT - page.rolled
+	assert_between(last, 0.0, page._roll.size.y - CreditsPage.ENTRY_HEIGHT, "YOU is on the page")
+	page.queue_redraw()
+	await wait_process_frames(2)
+	assert_false(page.site_rect().has_area(), "what has rolled away is not there to tap")
+	page.open()
+	assert_eq(page.rolled, 0.0, "from the top each time")
 
 
 func test_androids_back_closes_the_page_and_not_the_app() -> void:
