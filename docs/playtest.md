@@ -303,3 +303,4 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] China, the Scroll: is a pale picture, above all the stair, ever taken for a ledge?
 - [ ] China, the Rain: is the closed room between two wet walls fair the first time?
 - [ ] China, the Snow: is the double wall with the monk too hard?
+- [ ] China, the blood: does every kill look different now, and does it ever hide a blade?

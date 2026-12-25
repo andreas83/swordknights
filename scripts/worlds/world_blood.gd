@@ -5,8 +5,8 @@ extends Node2D
 ##
 ## - COMIC: a star with a line round it, for the length of a gasp, and round drops
 ##   that fall and stay where they land.
-## - INK: strokes of a loaded brush, thrown the way the blow went. They were
-##   painted, so they stay on the paper for as long as the level does.
+## - INK: strokes of a loaded brush, in a figure that says how somebody died (InkBlood).
+##   They were painted, so they stay on the paper for as long as the level does.
 ## - FILM: what a camera would have caught of it: small dark drops, stretched by their own
 ##   speed, and wet spots where they fall. No line round them and no star.
 ## - BALLS: there is nothing to pull them down. They slow, and hang there.
@@ -26,10 +26,6 @@ const MAX_MARKS := 220
 const MAX_PAINTINGS := 9
 const GRAVITY := 300.0
 const STAR_TIME := 0.42
-const STROKE_TIME := 0.22
-## How long a stroke is in the brush before it is on the paper, one after another.
-const STROKE_STEP := 0.018
-const STROKE_STEPS := 16
 
 var style := Style.COMIC
 var design: WorldDesign
@@ -43,6 +39,7 @@ var _paintings: Array[Dictionary] = []
 ## {at, dir, age, size}
 var _stars: Array[Dictionary] = []
 var _random := RandomNumberGenerator.new()
+var _ink := InkBlood.new()
 
 
 static func install(for_design: WorldDesign, with: Style) -> WorldBlood:
@@ -85,11 +82,11 @@ func count() -> int:
 	return _drops.size() + _marks.shapes() + _paintings.size() + _stars.size()
 
 
-func _on_told(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
+func _on_told(foe: Foe, how: KillWays.Way, _coins: int) -> void:
 	if not foe.bleeds():
 		return
 	var away := signf(foe.global_position.x - design.game.player.global_position.x)
-	burst(foe.bounds().get_center() - Vector2(0.0, 4.0), away if away != 0.0 else 1.0, 1.0)
+	burst(foe.bounds().get_center() - Vector2(0.0, 4.0), away if away != 0.0 else 1.0, 1.0, how)
 
 
 func _bleed_prince(share: float) -> void:
@@ -97,8 +94,9 @@ func _bleed_prince(share: float) -> void:
 	burst(body.get_center(), -float(design.game.player.facing), share)
 
 
-## Blood from `at`, thrown toward `way` (-1 or 1). `share` 1.0 is a kill's.
-func burst(at: Vector2, way: float, share: float) -> void:
+## Blood from `at`, thrown toward `way` (-1 or 1). `share` 1.0 is a kill's, and `how` the
+## KillWays.Way it was; -1 is a wound.
+func burst(at: Vector2, way: float, share: float, how: int = -1) -> void:
 	if Gore.is_off():
 		return
 	var many := (1.0 if Gore.is_brutal() else 0.55) * share
@@ -107,8 +105,10 @@ func burst(at: Vector2, way: float, share: float) -> void:
 			_stars.append({"at": at, "way": way, "age": 0.0, "size": 10.0 + 14.0 * many})
 			_throw(at, way, roundi(34.0 * many), Vector2(40.0, 190.0), Vector2(20.0, 170.0))
 		Style.INK:
-			_paint(at, way, roundi(17.0 * many), many)
-			_throw(at, way, roundi(26.0 * many), Vector2(60.0, 230.0), Vector2(10.0, 130.0))
+			var figure := _ink.choose(how)
+			_paint(at, _ink.paint(figure, way, many))
+			var drops: Array = InkBlood.DROPS[figure]
+			_throw(at, way, roundi(26.0 * many), drops[0], drops[1])
 		Style.FILM:
 			_throw(at, way, roundi(60.0 * many), Vector2(20.0, 170.0), Vector2(0.0, 120.0), 0.3)
 		Style.BALLS:
@@ -130,54 +130,23 @@ func _throw(at: Vector2, way: float, how_many: int, across: Vector2, up: Vector2
 		_drops.pop_front()
 
 
-## Strokes that start in the wound, fly up together and fall apart.
-func _paint(at: Vector2, way: float, how_many: int, many: float) -> void:
-	var pieces: Array[Dictionary] = []
-	for i: int in how_many:
-		var reach := _random.randf_range(34.0, 118.0) * (0.55 + 0.45 * many)
-		var rise := _random.randf_range(4.0, 40.0)
-		var fall := _random.randf_range(-8.0, 26.0)
-		var points := PackedVector2Array()
-		var wobble := _random.randf_range(0.0, TAU)
-		for step: int in STROKE_STEPS + 1:
-			var t := float(step) / STROKE_STEPS
-			points.append(Vector2(way * reach * t,
-				-rise * sin(t * PI * 0.72) + fall * t * t + sin(wobble + t * 9.0) * 0.7))
-		_stroke(pieces, points, _random.randf_range(0.7, 3.6), _random.randf_range(0.55, 1.0),
-			STROKE_STEP * i)
-	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["time"] < b["time"])
+## Puts a figure on the paper with its first piece still to come.
+func _paint(at: Vector2, pieces: Array[Dictionary]) -> void:
 	var daub := Daub.new()
 	daub.position = at
 	var times := PackedFloat32Array()
 	for piece: Dictionary in pieces:
-		var c: PackedVector2Array = piece["corners"]
-		daub.piece(c[0], c[1], c[2], c[3], piece["tone"])
+		if piece.has("at"):
+			daub.dab(piece["at"], piece["radii"], piece["tone"])
+		else:
+			var c: PackedVector2Array = piece["corners"]
+			daub.piece(c[0], c[1], c[2], c[3], piece["tone"])
 		times.append(piece["time"])
 	daub.reveal(0)
 	_lay(daub)
 	_paintings.append({"daub": daub, "age": 0.0, "times": times})
 	if _paintings.size() > MAX_PAINTINGS:
 		(_paintings.pop_front()["daub"] as Daub).queue_free()
-
-
-## A stroke swells after it starts and runs dry before it ends. `late` is when it starts.
-func _stroke(into: Array[Dictionary], points: PackedVector2Array, width: float, dry: float,
-		late: float) -> void:
-	var across := PackedVector2Array()
-	for i: int in points.size():
-		var along := points[mini(i + 1, STROKE_STEPS)] - points[maxi(i - 1, 0)]
-		var t := float(i) / STROKE_STEPS
-		var thick := width * sin(PI * pow(minf(t * 0.94 + 0.06, 1.0), 0.6))
-		across.append(along.orthogonal().normalized() * maxf(0.35, thick) * 0.5)
-	for i: int in STROKE_STEPS:
-		if float(i) / STROKE_STEPS > dry and i % 2 == 0:
-			continue
-		into.append({
-			"time": late + STROKE_TIME * (float(i) + 0.5) / STROKE_STEPS,
-			"tone": Palette.blood if i % 5 != 3 else Palette.blood.lerp(Palette.blood_wet, 0.3),
-			"corners": PackedVector2Array([points[i] - across[i], points[i] + across[i],
-				points[i + 1] + across[i + 1], points[i + 1] - across[i + 1]]),
-		})
 
 
 func _physics_process(delta: float) -> void:

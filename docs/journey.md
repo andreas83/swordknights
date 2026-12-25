@@ -286,6 +286,9 @@ each is a script over the first (`ComicPage.PAGES`).
   it. A kick opens him for one wound; so do a plunge and his back.
 - **No display.** Hearts lost are red marks on the prince. The camera stands far off and comes
   closer when somebody is near enough to fight.
+- **Blood is written, not stamped.** Seven figures of the brush (`InkBlood`), and how somebody
+  died says which of them it may be: a cut a fan, a lash, a crescent or a flick, a stomp a low
+  splash, a head a fountain. None comes twice running, and each is drawn anew.
 
 ### Its six parts
 

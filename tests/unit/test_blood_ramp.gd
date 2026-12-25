@@ -34,6 +34,7 @@ const RAMP_FILES: Array[String] = [
 	# The same blood in another hand: a world of the Adventure has its own drops,
 	# and its own ramp says what they are.
 	"res://scripts/worlds/world_blood.gd",
+	"res://scripts/worlds/ink_blood.gd",
 ]
 const DRAWERS: Array[String] = ["res://scripts/duel/gore.gd", "res://scripts/world/bloodshed.gd"]
 const ROOTS: Array[String] = ["res://scripts", "res://scenes", "res://tools", "res://assets"]
