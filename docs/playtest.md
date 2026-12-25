@@ -304,3 +304,14 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] China, the Rain: is the closed room between two wet walls fair the first time?
 - [ ] China, the Snow: is the double wall with the monk too hard?
 - [ ] China, the blood: does every kill look different now, and does it ever hide a blade?
+
+## The Moon in six parts (2026-12-25)
+
+- [ ] The Sea: is it clear in five seconds that standing still is what sinks him?
+- [ ] The Breath: is waiting for it calm, or idle? Is the one from above read as a push?
+- [ ] The Evening: is the night behind him a pull or a panic?
+- [ ] The Far Side: a rest, or only empty? Does the stone feel as heavy as it looks?
+- [ ] The Last Mirror: do you see by yourself that the wall is weak only from behind?
+- [ ] The Keeper: is a mark at the edge enough warning for a blade from behind, on a phone?
+      Are two blades at once fair?
+- [ ] Gerald: does the choice weigh more after six parts than after one?

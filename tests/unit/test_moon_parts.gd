@@ -7,12 +7,21 @@ extends GutTest
 ## its own for each; nobody gets through a part whose own thing is taken out of it; and the
 ## journey ends behind the last mirror and behind no other.
 
+const GAME := preload("res://scenes/game.tscn")
 const FIRST := "res://levels/world_moon.txt"
 const NEEDED := {"sea": "dust", "shaft": "breath", "evening": "daylit", "far": "house",
 	"last": "orbit"}
 
 
+class LastHand extends PlayerInput:
+	var bits := 0
+
+	func poll() -> void:
+		apply_bits(bits)
+
+
 func after_each() -> void:
+	GameTheme.reset()
 	Realm.leave()
 
 
@@ -94,3 +103,47 @@ func test_nobody_gets_through_without_what_the_part_is_about() -> void:
 		level.entities.assign(without)
 		assert_false(bool(LevelReachability.verify(level)["ok"]),
 			"%s without a %s" % [_sheet(level), kind])
+
+
+## The end of the journey, in the part it stands in and not in a room built for it.
+func test_a_blow_at_the_last_mirror_sends_him_home_and_the_mirror_still_opens() -> void:
+	GameTheme.use(&"moon")
+	var game := GAME.instantiate() as Game
+	game.level_source = AsciiLevel.from_file("res://levels/world_moon_6.txt")
+	add_child_autofree(game)
+	var hand := LastHand.new()
+	game.player.input = hand
+	await wait_physics_frames(4)
+	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
+		node.queue_free()
+	var gerald := game.world.gerald as MoonGerald
+	game.player.position = Vector2(13.0 * 16.0, gerald.global_position.y)
+	hand.bits = PlayerInput.BIT_LEFT
+	await wait_until(func() -> bool:
+		return game.player.position.x - gerald.global_position.x < 16.0, 4.0)
+	assert_false(gerald.gone_home, "nobody has struck him")
+	hand.bits = PlayerInput.BIT_LEFT | PlayerInput.BIT_ATTACK
+	await wait_until(func() -> bool: return gerald.gone_home, 1.0)
+	assert_true(gerald.gone_home)
+	hand.bits = PlayerInput.BIT_LEFT
+	await wait_until(func() -> bool: return game.phase != Game.Phase.PLAYING, 6.0)
+	assert_ne(game.phase, Game.Phase.PLAYING, "through the mirror")
+	assert_true(Deeds.has(Deeds.GERALD_EARTH))
+	assert_false(Deeds.has(Deeds.GERALD_ORBIT), "one ending at a time")
+
+
+## Every world's: where one comes from the right, he once waited behind the glass, and
+## whoever wanted to send him home was through it first.
+func test_gerald_waits_on_the_side_one_comes_from() -> void:
+	for right: String in ["comic_3", "comic_5", "moon_5", "moon_6", "comic", "china_4", "moon"]:
+		GameTheme.use(StringName(right.get_slice("_", 0)))
+		var game := GAME.instantiate() as Game
+		game.level_source = AsciiLevel.from_file("res://levels/world_%s.txt" % right)
+		add_child_autofree(game)
+		await wait_physics_frames(2)
+		var side := 1.0 if right in ["comic_3", "comic_5", "moon_5", "moon_6"] else -1.0
+		assert_eq(game.world.gerald.side, side, right)
+		assert_eq(signf(game.world.gerald.position.x), side, right)
+		game.queue_free()
+		await wait_physics_frames(2)
+		GameTheme.reset()

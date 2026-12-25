@@ -14,6 +14,8 @@ const ROLL_TIME := 0.8
 const RADIUS := 3.4
 
 var design: WorldDesign
+## Which side of the glass he waits on (WorldDesign.side_to_wait()): -1.0 is the left.
+var side := -1.0
 
 var _art: FoeArt
 var _lines: Array[String] = []
@@ -29,7 +31,7 @@ func _ready() -> void:
 	var dressed := design.foe_art(null)
 	_art = dressed if dressed != null else PatrolArt.new()
 	_art.only = Severed.Part.HEAD
-	_art.loose_facing = -1.0
+	_art.loose_facing = side
 	_art.position = Vector2(0.0, -RADIUS)
 	add_child(_art)
 
@@ -76,8 +78,8 @@ func _is_held_up() -> bool:
 func _roll(delta: float) -> void:
 	_rolling += delta
 	var t := clampf(_rolling / ROLL_TIME, 0.0, 1.0)
-	_art.position = Vector2(WAITS_AT * t, -RADIUS - sin(t * PI) * 16.0)
-	_art.rotation = t * TAU * 1.5
+	_art.position = Vector2(-side * WAITS_AT * t, -RADIUS - sin(t * PI) * 16.0)
+	_art.rotation = -side * t * TAU * 1.5
 	if t >= 1.0:
 		visible = false
 		GameAudio.cue(&"masonry", {"pitch": 2.6, "volume_db": -8.0})

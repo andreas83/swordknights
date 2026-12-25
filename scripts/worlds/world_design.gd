@@ -17,6 +17,8 @@ extends Node2D
 ## Behind the prince and the entities, in front of the backdrop.
 const TERRAIN_Z := -2
 const BACKDROP_Z := -8
+## Floor beyond this many tiles says no more about where one comes from.
+const FLOOR_ENOUGH := 12
 
 var game: Game
 var level: Level
@@ -115,6 +117,20 @@ func geralds_lines() -> Array[String]:
 	return []
 
 
+## The side of the way out at `door` one arrives on, which is where there is more floor: -1.0
+## the left, as in most levels. Behind the glass nobody could have reached Gerald, and on the
+## Moon a blow that reaches him is one of the two endings.
+func side_to_wait(door: Vector2) -> float:
+	var floors := {-1.0: 0, 1.0: 0}
+	for side: float in floors:
+		var at := door + Vector2(side * Level.TILE, Level.TILE * 0.5)
+		while floors[side] < FLOOR_ENOUGH and level.is_solid_at(at) \
+				and not level.is_solid_at(at - Vector2(0.0, Level.TILE)):
+			floors[side] += 1
+			at.x += side * Level.TILE
+	return 1.0 if floors[1.0] > floors[-1.0] else -1.0
+
+
 ## --- entities ---------------------------------------------------------------
 
 func _on_entity(node: Node) -> void:
@@ -137,7 +153,8 @@ func _on_entity(node: Node) -> void:
 			gerald = wait_at_the_mirror()
 			gerald.name = "GeraldsHead"
 			gerald.design = self
-			gerald.position = Vector2(-WorldGerald.WAITS_AT, 0.0)
+			gerald.side = side_to_wait(door.global_position)
+			gerald.position = Vector2(gerald.side * WorldGerald.WAITS_AT, 0.0)
 			door.add_child(gerald)
 		return
 	dress_prop(node)
