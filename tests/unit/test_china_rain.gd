@@ -272,26 +272,3 @@ func test_who_falls_through_the_second_line_gets_up_again() -> void:
 			beams += 1
 			assert_true(bool(LevelReachability.verify_from(data, ring)["ok"]))
 	assert_eq(beams, 1)
-
-
-## Presentation: there is dying on the roof, and a light under it goes out; and a cat does not
-## wait for him.
-func test_the_house_takes_notice() -> void:
-	GameTheme.use(&"china")
-	var game := GAME.instantiate() as Game
-	game.level_path = LEVEL
-	add_child_autofree(game)
-	await wait_physics_frames(5)
-	var below := ((game.world as ChinaDesign).scroll as RainSheet)._life_up_here
-	var lit := func() -> int:
-		return below.windows.filter(func(window: Dictionary) -> bool:
-			return float(window["dark"]) <= 0.0).size()
-	var were: int = lit.call()
-	(game.world as ChinaDesign).scroll.startle(game.player.position)
-	assert_eq(lit.call(), were - 1)
-	var cat: Dictionary = below._cats[-1]
-	assert_eq(cat["gone"], 0.0)
-	game.player.position = (cat["at"] as Vector2) - Vector2(30.0, 1.0)
-	await wait_process_frames(3)
-	assert_gt(float(cat["gone"]), 0.0)
-	assert_eq(cat["way"], 1.0, "away from him")

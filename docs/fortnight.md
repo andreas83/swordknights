@@ -974,3 +974,12 @@ journey chosen for the next; `death_watch.gd` fails that now. The machine player
 wind of the Cliffs by luck and waits for it now.
 
 **Not verified.** A phone, and a person's hands.
+
+## China, emptier again (2026-12-25)
+
+**Changed**, after the owner played 0.8.0. The sheets are those of 0.7.1 again, under the longer
+levels. The camera keeps one distance and does not pan on. Birds and flakes go past at the
+pace of their depth. No snow falls from boughs; a low step of rock stands where one was needed. The
+credits have a long thank-you that rolls.
+
+**Not verified.** A phone.

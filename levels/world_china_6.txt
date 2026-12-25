@@ -1,48 +1,43 @@
 ; The Snow
 ;
-; The last part of China. Snow lies on boughs and eaves, more than they can carry, and comes
-; down on whoever goes under it: a trap, a weapon, and a step up a wall that is a tile too
-; high. Then a court, and somebody who has been sitting in it for a long time.
-; docs/journey.md, "What China settled"; scripts/worlds/china/snow_load.gd and master.gd have
-; the rules, snow_sheet.gd the picture.
+; The last part of China, and the quietest: white, bare trees, and somebody now and then. A
+; low step stands at the foot of a wall that alone is a tile too high.
+; Then a court, and somebody who has been sitting in it for a long time. docs/journey.md, "What
+; China settled"; scripts/worlds/china/master.gd has his rules, snow_sheet.gd the picture.
 ;
 ; Beats, left to right (columns):
-;   1. A wall five high, with snow over the foot of it (14): go under, step back, climb.
-;   2. A swordsman who stands under some (21), and three posts with a load each
-;      (29, 34, 39): nobody stays there.
-;   3. The monk, under a bough (51). What no blade does the snow does.
-;   4. The wall twice (68, 78), one on the other, each with its own load; and on top of it
-;      the monk again, under another.
+;   1. A wall five high with a step at the foot of it (14), and a swordsman on top (22).
+;   2. Three posts (29, 34, 39), each lower than the last.
+;   3. The monk, on open ground (51).
+;   4. The wall twice (65, 75), one on the other, and on top of it the monk again.
 ;   5. An avenue (103): three boughs, and two who walk below them. A ring hangs over it for
 ;      whoever goes along the top.
-;   6. A rock in a ravine (133). What comes down on it is the only way off it. Then two more,
-;      and nobody stays there.
+;   6. A rock in a ravine (133), with a step at the wall across from it. Then two more.
 ;   7. Two swordsmen, and the wall again (192).
 ;   8. The court (224). The torch before it is close, and what is won there stays won.
 ;
 ;! torches 45,15 60,17 102,17 143,12 167,17 195,12 221,14
 ;! sheet snow
-;! mark N snow
 ;! mark M monk
 ;! mark T master
  
  
-                                                                                  NNN
-                                                                                 =====
  
  
  
-                     NNN     NNN                                           NNN     M
-                    =====         NNN                                     ====############                                  *                            NNN                                                    NNN
-                                       NNN                                    ############                                                              ====                                                                 *
-                                                   NNN                        ############    *                ===         ===
-                                                  =====                       ############               ===    NNN  ====                                                                                                   ===
-              NNN     p                                 *        NNN          ############              NNN    =====    NNN              NNN   t                                   *         NNN   t     p
-             ====##########  ###                                ====############################       =====           =====            ====#########                                       ====############              ===
+ 
+ 
+                                                                                   M
+                                                                              ############                                  *
+                                                                              ############                                                                                                                                   *
+                                                                              ############    *                ===         ===
+                                                                              ############               ===         ====                                                                                                   ===
+                      p                                 *                  ###############                     =====                           t                                   *               t     p
+                 ##########  ###                                    ############################       =====           =====                #########                                           ############              ===
                  ##########  ###  ###                  ==           ############################                                            #########   ####                      ===           ############   #####         t
                  ##########  ###  ###  ###   t      M               ############################   ===                                      #########   ####   ####                             ############   #####   #########
                  ##########  ###  ###  ###  ##############          ############################                                            #########   ####   ####                  ===        ############   #####   #########              T       D
-   @             ##########  ###  ###  ###  ##############  t       ############################      t      p             p                #########   ####   ####    t    p      p      p     ############   #####   #################################
+   @          #############  ###  ###  ###  ##############  t    ###############################      t      p             p             ############   ####   ####    t    p      p      p  ###############   #####   #################################
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
@@ -51,3 +46,4 @@
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
 ###########################  ###  ###  ###  ######################################################################################   ################   ####   ####   ######################################   #####   #################################
+ 

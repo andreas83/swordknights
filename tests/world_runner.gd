@@ -76,10 +76,6 @@ func _think() -> int:
 	if court >= 0:
 		_stuck = 0
 		return court
-	var snow := _under_snow(him.position)
-	if snow >= 0:
-		_stuck = 0
-		return snow
 	var foe := _in_the_way()
 	if foe != null and not peaceful:
 		_stuck = 0
@@ -212,25 +208,6 @@ func _before_the_master() -> int:
 		Master.Act.STANDS, Master.Act.DRAWS:
 			return toward | BIT_WALK if int(signf(off)) != game.player.facing else 0
 	return 0
-
-
-## --- things that come down --------------------------------------------------------------
-
-## Out from under what shivers: back, where a wall or somebody is in the way on, and no further
-## until it lies; -1 where nothing does, and where the way on is open.
-func _under_snow(at: Vector2) -> int:
-	for node: Node in game.entities().get_children():
-		var snow := node as SnowLoad
-		if snow == null or not snow.lies in [SnowLoad.Lies.TOLD, SnowLoad.Lies.FALLS]:
-			continue
-		var over := snow.body()
-		if at.y < over.end.y or at.x < over.position.x - 12.0 or at.x > over.end.x + 12.0:
-			continue
-		if _in_the_way() == null and not _wall(at + Vector2(24.0, 0.0)) \
-				and not _wall(at + Vector2(56.0, 0.0)):
-			continue
-		return BIT_LEFT if at.x > over.position.x - 9.0 else 0
-	return -1
 
 
 ## --- things that take one along (Carrier) ------------------------------------------

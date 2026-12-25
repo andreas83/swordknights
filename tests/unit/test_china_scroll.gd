@@ -247,17 +247,3 @@ func test_one_seal_paints_the_way_on_below_itself() -> void:
 		if String(post["kind"]) == "painted" and post["cell"] == lines[0]:
 			(post["params"] as Dictionary)["channel"] = "nowhere"
 	assert_false(bool(LevelReachability.verify(data)["ok"]), "nobody jumps across from there")
-
-
-## Presentation: a kill sends the cranes up, and a landing swings what hangs on the silk.
-func test_the_picture_takes_notice() -> void:
-	var game := await _play(ROOM)
-	var sheet := (game.world as ChinaDesign).scroll as HangingSheet
-	await wait_process_frames(2)
-	var hung := absf(sheet._swing)
-	assert_eq(sheet._up, 0.0)
-	sheet.land(game.player.position, 1.0)
-	await wait_seconds(0.2)
-	assert_gt(absf(sheet._swing), hung + 0.05)
-	sheet.startle(game.player.position)
-	assert_gt(sheet._up, 0.0)

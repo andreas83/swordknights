@@ -9,7 +9,6 @@ extends GutTest
 ## paper it is painted on.
 
 const GAME := preload("res://scenes/game.tscn")
-const DeathWatch := preload("res://tests/death_watch.gd")
 const TILE := 16.0
 const ROOM := """;! sheet river
 ;! mark N raft wide=4
@@ -199,21 +198,3 @@ func test_a_level_is_painted_on_the_sheet_it_names() -> void:
 	assert_true((game.world as ChinaDesign).scroll is RiverSheet)
 	var plain := await _play(ROOM.replace(";! sheet river\n", ""))
 	assert_true((plain.world as ChinaDesign).scroll is ChinaScroll)
-
-
-## Presentation, and still a promise: what goes through the water's line leaves a ring, and
-## what comes down on a bank does not.
-func test_the_water_answers_and_the_bank_does_not() -> void:
-	DeathWatch.expect_deaths(1)
-	var game := await _play(ROOM)
-	var afloat := (game.world as ChinaDesign).scroll.get_node(^"Afloat") as RiverLife
-	var top := _raft(game).top_left.y
-	afloat._next = 99.0
-	afloat._rings.clear()
-	(game.world as ChinaDesign).scroll.land(Vector2(24.0 * TILE, top), 1.0)
-	assert_eq(afloat.count(), 0, "a bank")
-	(game.world as ChinaDesign).scroll.land(Vector2(12.0 * TILE, top), 1.0)
-	assert_eq(afloat.count(), 1, "a raft")
-	game.player.position = Vector2(12.0 * TILE, top + 2.0 * TILE)
-	await wait_process_frames(3)
-	assert_gt(afloat.count(), 2, "and somebody in it")

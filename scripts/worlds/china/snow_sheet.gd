@@ -14,9 +14,7 @@ const TREES := 118.0
 
 var _drift := 0.0
 var _lantern := Vector2.INF
-## Over the snow, for what is pressed into it.
-var _pressed: WetInk
-var _out_there := SnowLife.new()
+var _over: Node2D
 
 
 func paint() -> void:
@@ -26,89 +24,14 @@ func paint() -> void:
 	_build_hall()
 	_grow_trees()
 	_lay_snow()
-	_hold_loads()
-	_out_there.dress(self, _hall())
-	_far_stair()
-	lively(WorldDesign.BACKDROP_Z + 2)
-	_pressed = WetInk.new()
-	_pressed.z_index = WorldDesign.TERRAIN_Z + 1
-	add_child(_pressed)
-
-
-## The boughs over there cannot hold what lies on them.
-func startle(at: Vector2) -> void:
-	super(at)
-	_out_there.shed(at)
-	_out_there.scare_all(at)
-
-
-## A puff, and no sound to it.
-func land(at: Vector2, hard: float) -> void:
-	super(at, hard)
-	motes.throw(at, 6 + roundi(10.0 * hard), Palette.paper, {"spread": Vector2(8.0, 0.5),
-		"speed": Vector2(52.0, 26.0 + 34.0 * hard), "fall": 90.0, "drag": 2.0, "life": 0.9,
-		"long": 3.2, "wide": 2.8})
+	_over = design.painter("Lantern", WorldDesign.BACKDROP_Z + 2, _draw_lantern)
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	_drift += delta * (9.0 + lean * 260.0)
 	_sheet.set_shader_parameter("drift", _drift)
-	_out_there.step(delta, design.shown(0.0))
-	_pressed.wipe()
-	_out_there.draw_prints(_pressed)
-
-
-func live(on: WetInk, seen: Rect2) -> void:
-	_out_there.draw(on, seen)
-	_draw_lantern(on)
-
-
-## Snow lies on something. Where no bough of the level is under a load, a tree has grown out
-## there with one limb for it: behind him, and nothing to stand on.
-func _hold_loads() -> void:
-	var near := dried("Limbs", WorldDesign.BACKDROP_Z + 1)
-	var data := design.level.data
-	for mark: Dictionary in data.entities:
-		if String(mark["kind"]) != "snow":
-			continue
-		var cells := Mechanism.mark_cells(mark)
-		if data.kind_at(cells[0].x, cells[0].y + 1) != Tiles.Kind.EMPTY:
-			continue
-		var under := SnowLoad.heap_under(data, cells)
-		var foot := (Vector2(under[0]) + Vector2(0.5, 1.2)) * TILE
-		var lies := Vector2(cells[0].x, cells[0].y + 1) * TILE
-		var on: Daub = near.call(foot.x)
-		stroke(on, curve(PackedVector2Array([foot, foot + Vector2(-5.0, (lies.y - foot.y) * 0.4),
-			lies + Vector2(-9.0, 13.0), lies + Vector2(-2.0, 3.0), lies + Vector2(22.0, 2.2),
-			lies + Vector2(cells.size() * TILE + 5.0, -1.0)])), 6.0, 2.0, Palette.shadow_deep)
-		_branch(on, lies + Vector2(-8.0, 12.0), Vector2(-0.5, -0.8), 17.0, 2.6, 2, foot.x)
-
-
-## Up the mountain behind, to where he is going: a stair, a gate, and roofs under snow, all of it
-## so far off that there is one tone for it.
-func _far_stair() -> void:
-	var over := afar("Stair", 0.16)
-	var foot := (Vector2(design.level.data.spawn_point) + Vector2(18.0, 0.4)) * TILE
-	var on := over.call(foot.x) as WetInk
-	var tone := Palette.with_alpha(Palette.shadow_warm, 0.5)
-	for i: int in 46:
-		var t := i / 46.0
-		var at := foot + Vector2(150.0 * t + 24.0 * sin(t * 9.0), -96.0 * t)
-		var wide := lerpf(15.0, 5.0, t)
-		on.line(at, at + Vector2(wide, 0.0), 0.9, 0.9, tone)
-		if i % 9 == 4:
-			on.line(at + Vector2(-2.0, 0.6), at + Vector2(-2.0, -7.0 + 3.0 * t), 0.9, 0.9, tone)
-			on.dab(at + Vector2(-2.0, -7.6 + 3.0 * t), Vector2(1.7, 1.9), Palette.paper)
-	var top := foot + Vector2(162.0, -98.0)
-	for i: int in 3:
-		var at := top + Vector2(-12.0 + 17.0 * i, -7.0 * (i % 2))
-		on.piece(at + Vector2(-6.0, -8.0), at + Vector2(6.0, -8.0), at + Vector2(6.0, 0.0),
-			at + Vector2(-6.0, 0.0), tone)
-		on.piece(at + Vector2(-5.0, -14.0), at + Vector2(5.0, -14.0), at + Vector2(11.0, -7.0),
-			at + Vector2(-11.0, -7.0), tone)
-		on.piece(at + Vector2(-5.0, -15.4), at + Vector2(5.0, -15.4), at + Vector2(9.0, -10.0),
-			at + Vector2(-9.0, -10.0), Palette.paper)
+	_over.queue_redraw()
 
 
 ## --- ground -------------------------------------------------------------------------------
@@ -261,16 +184,17 @@ func _temple_roof(on: Daub, eave: Vector2, half: float, tall: float) -> void:
 
 
 ## The one red thing there is, until somebody bleeds.
-func _draw_lantern(on: WetInk) -> void:
+func _draw_lantern(on: Node2D) -> void:
 	if not _lantern.is_finite():
 		return
 	var swing := sin(seconds * 1.1) * 0.8 + lean * 7.0
 	var middle := _lantern + Vector2(swing, 13.0)
-	on.line(_lantern, middle, 0.9, 0.9, Palette.ink)
-	on.dab(middle, Vector2(8.0, 9.1), accent)
+	on.draw_line(_lantern, middle, Palette.ink, 0.9)
+	on.draw_set_transform(middle, -swing * 0.03, Vector2(1.0, 1.14))
+	on.draw_circle(Vector2.ZERO, 8.0, accent)
 	for x: float in [-4.2, -1.4, 1.4, 4.2]:
-		on.line(middle + Vector2(x, -7.3), middle + Vector2(x * 1.1, 7.3), 0.8, 0.8,
-			Palette.with_alpha(Palette.ink, 0.26))
-	for y: float in [-9.3, 9.1]:
-		on.line(middle + Vector2(-3.6, y), middle + Vector2(3.6, y), 2.2, 2.2, Palette.ink)
-	on.line(middle + Vector2(0.0, 10.4), middle + Vector2(-swing * 0.4, 18.4), 1.5, 1.5, accent)
+		on.draw_line(Vector2(x, -6.4), Vector2(x * 1.1, 6.4), Palette.with_alpha(Palette.ink, 0.26), 0.8)
+	on.draw_rect(Rect2(-3.6, -9.2, 7.2, 2.2), Palette.ink)
+	on.draw_rect(Rect2(-3.6, 7.0, 7.2, 2.0), Palette.ink)
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	on.draw_line(middle + Vector2(0.0, 10.0), middle + Vector2(-swing * 0.4, 18.0), accent, 1.5)

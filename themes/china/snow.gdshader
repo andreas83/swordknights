@@ -71,8 +71,10 @@ void fragment() {
 		body = mix(body, ink.rgb, 0.5 * smoothstep(1.5, 0.2, abs(under)) * (0.4 + 0.6 * noise(vec2(x * 0.2, near))));
 		tone = mix(tone, body, on);
 	}
-	float fall = max(flakes(at, 26.0, 26.0, 1.0, 1.35), max(flakes(at, 17.0, 17.0, 5.0, 0.85) * 0.85,
-		flakes(at, 47.0, 40.0, 9.0, 2.1)));
+	// The smaller they are the further off, and the slower they go past him.
+	float fall = max(flakes(p + cam * 0.45, 26.0, 26.0, 1.0, 1.35),
+		max(flakes(p + cam * 0.25, 17.0, 17.0, 5.0, 0.85) * 0.85,
+		flakes(p + cam * 0.75, 47.0, 40.0, 9.0, 2.1)));
 	tone = mix(tone, paper.rgb, fall);
 	COLOR = vec4(tone, 1.0);
 }

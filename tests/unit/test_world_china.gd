@@ -244,9 +244,33 @@ func test_whoever_goes_through_the_second_bridge_has_a_way_up() -> void:
 	assert_gt(asked, 15)
 
 
-func test_the_camera_comes_closer_for_a_fight() -> void:
+## The mountains move because he does, and less: not for a fight, and not for standing still.
+## (The owner, of 0.8.0: things in the background moved too fast, too often.)
+func test_the_camera_keeps_its_distance_and_stays_with_him() -> void:
 	var game := await _play(ROOM)
-	assert_almost_eq(game.camera.zoom.x, ChinaLook.FAR, 0.01)
+	await wait_seconds(4.0)
+	var stood := game.camera.get_screen_center_position()
+	await wait_seconds(2.5)
+	assert_almost_eq(game.camera.get_screen_center_position().x, stood.x, 0.5)
+	assert_eq(game.camera.aside, 0.0)
 	game.player.position.x = _monk(game).position.x - 50.0
-	await wait_seconds(1.5)
-	assert_gt(game.camera.zoom.x, ChinaLook.FAR + 0.3)
+	for _i: int in 60:
+		await get_tree().physics_frame
+		assert_eq(game.camera.zoom, Vector2.ONE * ChinaLook.ZOOM)
+
+
+## The birds are over the mountains: they go past slower than the ground does, frightened or not.
+func test_birds_go_past_slower_than_the_ground() -> void:
+	var game := await _play(ROOM)
+	var sheet := (game.world as ChinaDesign).scroll as ChinaScroll
+	await wait_process_frames(2)
+	sheet.set_process(false)
+	var bird := sheet._flock[4]
+	for frightened: bool in [false, true]:
+		var eye := game.world.shown(0.0).get_center()
+		bird["at"] = eye
+		bird["scared"] = 1.0 if frightened else 0.0
+		sheet._eye = eye - Vector2(20.0, 0.0)
+		sheet._process(20.0 / Tuning.RUN_SPEED)
+		var past: float = eye.x - (bird["at"] as Vector2).x + 20.0
+		assert_between(past, 0.0, 10.0, "he went 20, frightened: %s" % frightened)

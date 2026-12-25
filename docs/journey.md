@@ -77,7 +77,7 @@ different, like a game from the 90s, from 2000, 2014, 2026 and the year 3000.* 2
 | City Night | **2000** | early 3D: few polygons, coarse textures, fog hiding the distance | a camera that swings round corners; a chunky health bar; drum loops; a loading screen with a tip |
 | The Comic | **2006** | thick outlines, flat shading, loud colour | a combo counter, big words, freeze frames, everything exaggerated; a camera that keeps its distance in a fight |
 | *Dropped:* Underwater | **2010** | glow, light shafts, particles everywhere | a slow heavy camera, blood at the screen's edge instead of hearts, an orchestra, "objective updated" |
-| China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off and pans on slowly when he rests |
+| China | **2014** | the quiet indie game: painted, almost empty | no display at all, one instrument, long silences, a camera that stands far off and stays there |
 | The Lake | **2026** | a film | a camera on the shoulder, breath, weight, sound from every side |
 | The Moon | **3000** | nobody knows, so nothing from the list above: pure black and white, shapes that build themselves as you come near | no menu and no display; a camera that stands still until he is about to leave the picture; the world answers what you do; a voice in the sky says the little that has to be said |
 
@@ -284,8 +284,8 @@ each is a script over the first (`ComicPage.PAGES`).
   longer than a jump.
 - **The monk never costs a heart.** He turns every blade from the front and throws whoever held
   it. A kick opens him for one wound; so do a plunge and his back.
-- **No display.** Hearts lost are red marks on the prince. The camera stands far off and comes
-  closer when somebody is near enough to fight.
+- **No display.** Hearts lost are red marks on the prince. The camera stands far off, in a
+  fight as well.
 - **Blood is written, not stamped.** Seven figures of the brush (`InkBlood`), and how somebody
   died says which of them it may be: a cut a fan, a lash, a crescent or a flick, a stomp a low
   splash, a head a fountain. None comes twice running, and each is drawn anew.
@@ -298,7 +298,7 @@ asks for all of it. The machine player takes 62, 104, 118, 59, 112 and 94 second
 rings, off the way, and torches it lists itself (`;! torches`), because proving them took a
 phone seconds. All but the first are a sheet of its own (`;! sheet river` and so
 on, `ChinaSheet.of()`), lays its paper another way, and has one thing nothing else in the game
-has. No part can be finished with that thing taken out; a test takes it out.
+has. No part but the last can be finished with that thing taken out; a test takes it out.
 
 1. **The Cliffs.** Tall paper, wind in three beats, bridges in threes. The wind blows over a
    meadow first, where it can do nothing. Needles stand under the second bridge, so falling with
@@ -323,10 +323,10 @@ has. No part can be finished with that thing taken out; a test takes it out.
    while it is dry, walls of it are open while it rains. The one who runs lies flat in the rain,
    where nobody reaches him, and gets up under whoever stands there when it stops. A room between two
    wet walls shuts the two of them in.
-6. **The Snow** (`snow_load.gd`, `master.gd`, `snow_sheet.gd`). The sky is painted and the paper
-   left bare is the snow. Snow on a bough falls on whoever stays under it, wounds a guard, takes
-   a monk off his stand, and is a step up a wall that is a tile too high,
-   twice over where one wall stands on another. Then the Master.
+6. **The Snow** (`master.gd`, `snow_sheet.gd`). The sky is painted and the paper
+   left bare is the snow. The quietest of them: a low step at the foot of a wall is the
+   step up it. Then the Master, who is what this part has. (Snow used to fall from boughs on
+   whoever went under. The owner did not take it for snow, and there was far too much of it.)
 
 - **The Master asks for the way once more**: the monk's blade, the wind with three strokes on it,
   the ink that comes up from below, and a last stroke that is turned and not stepped away from.
@@ -338,12 +338,12 @@ has. No part can be finished with that thing taken out; a test takes it out.
   `themes/china/accent.json`, and blood is still redder.
 - **What has dried is one triangle array.** Sheets are painted once into a `Daub` for every
   thirty-two columns, as the blood is, because five hundred strokes are five hundred draw calls.
-- **What moves is one triangle array too** (`WetInk`, `InkMotes`): birds, smoke, washing, prints,
-  leaves on their way down are wiped and painted again every frame, in one call. That paid for
-  the details: every part but the fourth draws less than it did when it had fewer.
-- **More to look at is not less paper.** Each part has things far, near and small that belong to
-  its own weather: deer in the mist, a lift net, a cat, a hare. They are paler than a floor and
-  never as wide as one, a kill frightens them, and a landing is answered by what he lands on.
+- **Less is the picture.** A round of details (deer, a net, a cat, a hare, a temple on a needle)
+  was put on every sheet and taken off again: the owner found the emptier one better and
+  cleaner (2026-12-25). What a sheet gets has to be worth the paper it covers.
+- **What is far off moves because he does, and less.** The camera keeps one distance and does not
+  go anywhere without him; birds and flakes go past at a pace of their own depth. It
+  came nearer for every fight and panned on when he stood, and the mountains rushed.
 - **Nobody talks while somebody keeps the door.** Gerald waits until it is open.
 
 ## What the Lake settled

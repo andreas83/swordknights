@@ -47,35 +47,11 @@ func test_the_comic_does_not_come_nearer_for_a_fight() -> void:
 	assert_eq(game.camera.aside, 0.0)
 
 
-## --- China --------------------------------------------------------------------
-
-func test_china_goes_on_by_itself_and_waits_for_him() -> void:
-	var look := ChinaLook.new()
-	var fastest := 0.0
-	var before := 0.0
-	for i: int in 900:
-		look.step(STEP, false, true, 1)
-		fastest = maxf(fastest, absf(look.aside - before) / STEP)
-		before = look.aside
-	assert_almost_eq(look.aside, ChinaLook.ON, 1.0)
-	assert_lt(fastest, 24.0, "slowly: less than two tiles a second")
-	for i: int in 300:
-		look.step(STEP, false, false, 1)
-	assert_lt(look.aside, 2.0)
-	for i: int in 300:
-		look.step(STEP, false, true, 1)
-	look.step(STEP, true, true, 1)
-	for i: int in 90:
-		look.step(STEP, true, true, 1)
-	assert_gt(look.zoom, ChinaLook.FAR + 0.45, "a fight does not wait for the picture")
-	assert_lt(look.aside, 6.0)
-
-
 func test_china_comes_down_to_him() -> void:
 	var game := await _enter(&"china", "res://levels/world_china.txt")
 	game.world.begin()
 	game.camera.force_update_scroll()
-	var shown := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / ChinaLook.FAR)
+	var shown := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size / ChinaLook.ZOOM)
 	shown.position = game.camera.get_screen_center_position() - shown.size * 0.5
 	assert_true(shown.encloses(game.player.body_rect()), "he is in it from the first")
 	assert_gt((game.world as ChinaDesign).look.over, 40.0)

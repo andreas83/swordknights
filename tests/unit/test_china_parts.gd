@@ -11,7 +11,7 @@ const FIRST := "res://levels/world_china.txt"
 ## What there is to find in each, off the way.
 const RINGS := 5
 const NEEDED := {"river": "raft", "bamboo": "stem", "scroll": "painted",
-	"rain": "washed", "snow": "snow"}
+	"rain": "washed", "snow": "master"}
 
 
 func _parts() -> Array[AsciiLevel]:
@@ -80,6 +80,18 @@ func test_every_part_has_its_rings_and_somebody_can_reach() -> void:
 			assert_true(near, "%s: the ring at %s" % [_sheet(level), ring])
 
 
+## Snow lies still. It used to come down from boughs on whoever went under them, seventeen
+## times in one level, and the owner did not take it for snow.
+func test_nothing_falls_in_the_snow() -> void:
+	var kinds := {}
+	for level: AsciiLevel in _parts():
+		if _sheet(level) == "snow":
+			for post: Dictionary in level.entities:
+				kinds[String(post["kind"])] = true
+	assert_true(kinds.has("master"))
+	assert_false(kinds.has("snow"))
+
+
 func test_every_part_is_on_a_sheet_of_its_own() -> void:
 	var seen := {}
 	for level: AsciiLevel in _parts():
@@ -98,5 +110,7 @@ func test_nobody_gets_through_without_what_the_part_is_about() -> void:
 				without.append(post)
 		assert_lt(without.size(), level.entities.size(), "%s has a %s" % [_sheet(level), kind])
 		level.entities.assign(without)
-		assert_false(bool(LevelReachability.verify(level)["ok"]),
-			"%s without a %s" % [_sheet(level), kind])
+		# The Master is not in the way of the proof: the door is shut while he lives (ExitDoor).
+		if kind != "master":
+			assert_false(bool(LevelReachability.verify(level)["ok"]),
+				"%s without a %s" % [_sheet(level), kind])

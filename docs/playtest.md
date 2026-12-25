@@ -276,8 +276,8 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 
 - [ ] The Comic: the picture cuts to the two of you when a fight begins, and nearer for the last
       blow. Does a cut ever cost you a parry?
-- [ ] China: stand still for two seconds. Does the slow pan please, or do you want him back in
-      the middle?
+- [ ] China: the camera keeps one distance now. Is the background calm enough, and is he big
+      enough in a fight?
 - [ ] The Moon: the camera stands and you walk through it. Do you ever run at the edge of the
       picture without seeing what comes?
 - [ ] The Lake: three short films, before the first ice, before the last two guards and at the
@@ -300,9 +300,8 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - [ ] China, the Cliffs: does the meadow teach the wind before the first bridge?
 - [ ] China, the River: do you find out that a low bridge takes a guard who does not duck?
 - [ ] China, the Bamboo: at the wall, is it clear that the way over goes back first?
-- [ ] China, the Scroll: is a pale picture, above all the stair, ever taken for a ledge?
 - [ ] China, the Rain: is the closed room between two wet walls fair the first time?
-- [ ] China, the Snow: is the double wall with the monk too hard?
+- [ ] China, the Snow: is it calm, or empty, now that nothing falls?
 - [ ] China, the blood: does every kill look different now, and does it ever hide a blade?
 
 ## The Moon in six parts (2026-12-25)

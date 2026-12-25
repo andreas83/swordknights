@@ -4,10 +4,8 @@ extends WorldDesign
 ##
 ## There is no display. How many hearts he has lost is on him, a red mark for each, and red
 ## is on nothing else in the world (docs/art-direction.md). The camera stands far off, so
-## that he is small under the mountains, and comes to him when there is somebody to fight.
+## that he is small under the mountains, and stays there (ChinaLook).
 
-## How near a fight has to be.
-const FIGHT := 74.0
 const CARD_FADE := 0.8
 
 var scroll: ChinaSheet
@@ -37,14 +35,12 @@ func furnish() -> void:
 	robe.body_shade = Palette.shadow_deep
 	robe.robe = true
 	_costume = WorldCostume.dress(game.player.get_node(^"PlayerArt") as PlayerArt, robe)
-	game.camera.zoom = Vector2.ONE * look.zoom
+	game.camera.zoom = Vector2.ONE * ChinaLook.ZOOM
 	game.camera.rise = scroll.rise
 	game.camera.setup(game.player, level.world_size())
 	scroll.frame(game.camera)
 	game.camera.reset_smoothing()
 	game.hud.skin = ChinaHud.new()
-	game.player.landed.connect(func(impact: float) -> void:
-		scroll.land(game.player.position, clampf(impact / Tuning.HARD_LAND_SPEED, 0.0, 1.0)))
 
 
 ## Everybody here is a few strokes: no line round them, sleeves, a thin blade.
@@ -149,13 +145,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _costume == null or Flow.is_hitstopped() or game.phase != Game.Phase.PLAYING:
 		return
-	var him := game.player
-	# The whole court is the master's, so the frame does not come closer.
-	var with_him := is_instance_valid(_master) and _master.is_engaged()
-	look.step(delta, _is_fighting() and not with_him,
-		him.is_grounded() and absf(him.velocity.x) < 1.0 and not with_him, him.facing)
-	game.camera.zoom = Vector2.ONE * look.zoom
-	game.camera.aside = look.aside
+	look.step(delta)
 	game.camera.rise = scroll.rise + look.over
 
 
@@ -163,17 +153,6 @@ func begin() -> void:
 	look.begin()
 	game.camera.rise = scroll.rise + look.over
 	game.camera.cut()
-
-
-func _is_fighting() -> bool:
-	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
-		var foe := node as Foe
-		if foe == null or foe.level != level or not foe.is_alive():
-			continue
-		var off := foe.global_position - game.player.position
-		if absf(off.x) < FIGHT and absf(off.y) < 40.0:
-			return true
-	return false
 
 
 ## No balloon and no box: the words are on the paper.
