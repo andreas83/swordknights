@@ -57,6 +57,7 @@ secrets=0
 secrets_total=0
 
 [moon]
+edition=2
 
 cleared=true
 best_time=70.5

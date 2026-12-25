@@ -47,12 +47,13 @@ func _page_at_the_comic() -> ChapterSelect:
 	return page
 
 
-func _clear(ids: Array[String]) -> void:
+func _clear(ids: Array[String], edition: int = Campaign.EDITIONS[&"comic"]) -> void:
 	var file := ConfigFile.new()
 	file.load(_path)
 	for id: String in ids:
 		file.set_value(id, "cleared", true)
 		file.set_value(id, "best_time", 30.0)
+		file.set_value(id, "edition", edition)
 		file.set_value(id, "relics", 2)
 		file.set_value(id, "relics_total", 3)
 	file.save(_path)
@@ -110,6 +111,23 @@ func test_a_world_is_cleared_when_all_of_it_is() -> void:
 	assert_eq(page.index(), 0, "carrying on is the first world that is not")
 	assert_eq(page.value_of(COMIC), "1:30.0", "the times add up")
 	assert_string_contains(page.caption(COMIC)[1][0], "RELICS 6/9")
+
+
+func test_a_time_from_levels_since_built_anew_is_let_go() -> void:
+	_clear(["comic", "comic_2", "comic_3"], 1)
+	var page := _page()
+	assert_eq(page.value_of(COMIC), "--", "still cleared, with no time to beat")
+	assert_string_contains(page.caption(COMIC)[1][0], "RELICS 6/9")
+	Campaign.journey = &"comic"
+	var inside := CampaignProgress.open(_path)
+	assert_true(inside.is_cleared("comic_2"))
+	assert_true(inside.record_clear(1, 95.0, 1, 3, 0, 0)["time"], "a longer time is the best")
+	assert_eq(inside.save(), OK)
+	var again := CampaignProgress.open(_path)
+	assert_eq(again.record_of("comic_2")["best_time"], 95.0, "and is kept from now on")
+	Campaign.journey = Campaign.LONG_WAY
+	assert_eq(again.standing_of(COMIC)["best_time"], CampaignProgress.NO_TIME,
+		"no sum while a part has none")
 
 
 func test_saving_in_one_world_keeps_the_others() -> void:

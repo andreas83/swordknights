@@ -40,6 +40,7 @@ extends RefCounted
 ##     relics_total=6
 ##     secrets=1
 ##     secrets_total=3
+##     edition=1
 ##
 ##     [aqueduct]
 ##     torch=Vector2i(41, 9)
@@ -51,7 +52,8 @@ extends RefCounted
 ## wardrobe's is: a missing or broken file, a missing section, or a value of
 ## the wrong type is the default for exactly that field and nothing else -- a
 ## best time that does not parse loses the best time, not the relics found
-## beside it. What cannot be true is mended rather than believed: an entry
+## beside it. So does one from an earlier edition of its level (Campaign.EDITIONS).
+## What cannot be true is mended rather than believed: an entry
 ## after a cleared one is open, whatever `unlocked` says, and a count is never
 ## below zero or above its total.
 
@@ -105,7 +107,10 @@ func load_from_disk() -> bool:
 			continue
 		var record := _blank()
 		record["cleared"] = _bool(file.get_value(id, "cleared", false))
-		record["best_time"] = _time(file.get_value(id, "best_time", NO_TIME))
+		# A time run in levels that have been built anew since cannot be beaten, or by nobody
+		# missed. The clear and the finds were earned and stay.
+		if _int(file.get_value(id, "edition", 1), 1) == Campaign.edition_of(id):
+			record["best_time"] = _time(file.get_value(id, "best_time", NO_TIME))
 		record["relics_total"] = maxi(0, _int(file.get_value(id, "relics_total", 0), 0))
 		record["relics"] = clampi(_int(file.get_value(id, "relics", 0), 0), 0,
 			int(record["relics_total"]))
@@ -138,6 +143,7 @@ func save() -> Error:
 		var record: Dictionary = _records[id]
 		for key: String in record:
 			file.set_value(id, key, record[key])
+		file.set_value(id, "edition", Campaign.edition_of(id))
 	for id: String in _torches:
 		var torch: Dictionary = _torches[id]
 		file.set_value(id, "torch", torch["cell"])
@@ -204,13 +210,18 @@ func standing_of(index: int) -> Dictionary:
 	var whole := _blank()
 	whole["cleared"] = true
 	whole["best_time"] = 0.0
+	var timed := true
 	var kept := _keeping(world)
 	for part: Dictionary in Campaign.parts_of(world):
 		var record := kept.record_of(String(part["id"]))
 		whole["cleared"] = bool(whole["cleared"]) and bool(record["cleared"])
+		timed = timed and float(record["best_time"]) > 0.0
 		whole["best_time"] = float(whole["best_time"]) + maxf(0.0, float(record["best_time"]))
 		for key: String in ["relics", "relics_total", "secrets", "secrets_total"]:
 			whole[key] = int(whole[key]) + int(record[key])
+	if not timed:
+		# A sum with a part missing would be a time nobody ran.
+		whole["best_time"] = NO_TIME
 	return whole
 
 
