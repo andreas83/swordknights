@@ -129,17 +129,3 @@ func test_progress_survives_a_round_trip() -> void:
 	assert_eq(again.record_of("alpha"), progress.record_of("alpha"))
 	assert_eq(again.unlocked(), 2)
 	assert_eq(again.continue_index(), 1)
-
-
-## A level that was rebuilt, longer and with more in it, under the id it always had: the old
-## best time was over another road and goes; what was cleared and found stays.
-func test_a_rebuilt_level_asks_for_a_new_time() -> void:
-	var progress := CampaignProgress.new()
-	progress.record_clear(0, 36.0, 2, 3, 0, 0)
-	progress.record_clear(0, 62.0, 1, 5, 0, 0)
-	var alpha := progress.record_of("alpha")
-	assert_eq(alpha["best_time"], 62.0)
-	assert_eq(alpha["relics"], 2, "he has found two of them")
-	assert_true(bool(alpha["cleared"]))
-	progress.record_clear(0, 70.0, 1, 5, 0, 0)
-	assert_eq(progress.record_of("alpha")["best_time"], 62.0, "and from then on the best counts")

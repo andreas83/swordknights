@@ -235,10 +235,6 @@ func record_clear(index: int, seconds: float, relics: int, relics_total: int,
 	var record := record_of(id)
 	improved["first"] = not bool(record["cleared"])
 	record["cleared"] = true
-	# With another number of relics in it, it is another road: a time over the shorter one that
-	# used to be here would never be beaten, and says nothing.
-	if int(record["relics_total"]) != relics_total:
-		record["best_time"] = NO_TIME
 	var best := float(record["best_time"])
 	if best < 0.0 or seconds < best:
 		record["best_time"] = seconds
