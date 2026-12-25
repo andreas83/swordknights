@@ -65,6 +65,10 @@ var draws_loose := true
 ## where the loose sword was. Both nothing at full speed (MatchGlide).
 var behind := 0.0
 var blade_back := Vector2.ZERO
+## The frame of a thrust to draw in place of what the fighter is doing, and its stance;
+## 0 for none, which is always but for a thrust heard of late online (LateThrust).
+var swing := 0
+var swing_stance: int = DuelTuning.Stance.MID
 
 var _fighter: Fighter
 ## The spark of the last clash: where, in this node's space, and seconds left.
@@ -194,6 +198,8 @@ func _on_clashed() -> void:
 func _posture() -> Dictionary:
 	var f := _fighter
 	var t := age()
+	if swing > 0:
+		return _lunge()
 	match f.state:
 		Fighter.State.IDLE, Fighter.State.DUCKING:
 			return _ducked_pose() if _is_ducked() else _guard()
@@ -405,19 +411,19 @@ const LUNGES := {
 ## late and then quickly, the body first and the point falling away under it.
 func _lunge() -> Dictionary:
 	var tuning := _fighter.tuning
-	var frame := _fighter.state_frame
+	var frame := swing if swing > 0 else _fighter.state_frame
 	var live := frame <= tuning.thrust_active
 	var back := 0.0 if live else float(frame - tuning.thrust_active) \
 		/ float(maxi(1, tuning.thrust_frames - tuning.thrust_active))
 	var reach := 1.0 - smoothstep(0.0, 1.0, back)
-	var far: Dictionary = LUNGES.get(_fighter.stance, LUNGES[DuelTuning.Stance.MID])
+	var far: Dictionary = LUNGES.get(_drawn_stance(), LUNGES[DuelTuning.Stance.MID])
 	# Recovery: the blade is no longer up, so _draw_weapon() falls back to an angle of the
 	# pose -- point lowered and forward, the arm still out. A fighter who missed has to be
 	# SEEN to be open, and an empty hand would hide it.
 	var pose := {"shadow_spread": 1.2, "head_push": 0.8 * reach,
 		"arm_a": lerpf(0.75, 0.25, reach), "arm_a_len": lerpf(5.6, 7.0, reach),
 		"blade": 0.2 + 0.75 * sin(back * PI * 0.5), "blade_len": 9.0}
-	var guard: Dictionary = GUARDS.get(_fighter.stance, GUARDS[DuelTuning.Stance.MID])
+	var guard: Dictionary = GUARDS.get(_drawn_stance(), GUARDS[DuelTuning.Stance.MID])
 	for field: String in far:
 		var rest := float(guard.get(field, 0.0))
 		pose[field] = lerp_angle(rest, float(far[field]), reach) if field == "arm_b" \
@@ -648,11 +654,25 @@ func _catch() -> Dictionary:
 
 ## --- the blade --------------------------------------------------------------
 
-## The simulation's blade rect in this node's space, or an empty rect.
+## Whether the sword is drawn at its full reach.
+func _thrust_is_out() -> bool:
+	return swing <= _fighter.tuning.thrust_active if swing > 0 else _fighter.is_attacking()
+
+
+func _drawn_stance() -> int:
+	return swing_stance if swing > 0 else _fighter.stance
+
+
+## The simulation's blade rect in this node's space, or an empty rect; and the one it
+## had, while a thrust heard of late is drawn.
 func _blade_local() -> Rect2:
 	if _is_ducked():
 		return Rect2()
 	var rect := _fighter.blade_rect()
+	if swing > 0:
+		var tuning := _fighter.tuning
+		rect = tuning.blade_rect(_fighter.position, _fighter.facing, swing_stance,
+			tuning.blade_reach) if _thrust_is_out() else Rect2()
 	if rect.size == Vector2.ZERO:
 		return rect
 	return Rect2(rect.position - _fighter.position, rect.size)
@@ -683,7 +703,7 @@ func _blade_line(blade: Rect2) -> PackedVector2Array:
 	var near := blade.position.x if _fighter.facing > 0 else blade.end.x
 	var far := blade.end.x if _fighter.facing > 0 else blade.position.x
 	var mid := blade.position.y + blade.size.y * 0.5
-	var slope := float(BLADE_SLOPE.get(_fighter.stance, 0.0))
+	var slope := float(BLADE_SLOPE.get(_drawn_stance(), 0.0))
 	var drop := maxf(0.0, blade.size.y * 0.5 - 1.0) * slope
 	return PackedVector2Array([Vector2(near, mid - drop), Vector2(far, mid + drop)])
 
@@ -708,7 +728,7 @@ func _draw_weapon(pose: Dictionary) -> void:
 	var dir := (tip - hilt).normalized()
 	var side := Vector2(-dir.y, dir.x)
 	var thick := clampf(blade.size.y * 0.5, 1.0, 1.8)
-	var hot := _fighter.is_attacking()
+	var hot := _thrust_is_out()
 	blade_tip = tip
 	blade_hot = 1.0 if hot else 0.0
 
@@ -773,7 +793,7 @@ func _see_thrust() -> void:
 	if not _has_body() or _fighter.replaying:
 		_tip_live = false
 		return
-	if _fighter.state != Fighter.State.THRUSTING:
+	if _fighter.state != Fighter.State.THRUSTING and swing == 0:
 		_tip_live = false
 		return
 	if _tip_live and _tip_last.distance_to(blade_tip) > 0.05:

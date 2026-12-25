@@ -99,6 +99,9 @@ enum Initiative {
 	PLAYER_2 = 2,
 }
 
+## `thrusts` before a seat has made one.
+const NO_THRUST := Vector3i(-1, 0, 1)
+
 const DT := DuelRules.DT
 
 ## The respawn algorithm, from the specification.
@@ -206,6 +209,10 @@ var _built := false
 ## What the scene has been told, against what the history now holds. Not
 ## simulation: never in the snapshot, the checksum, or a step's decisions.
 var _ledger := MatchLedger.new()
+## Each seat's last thrust: the clock it began on, its stance and its facing; x is -1
+## before the first. For LateThrust, and written on a replayed frame too, because a thrust
+## may never be seen on any other. Not simulation either.
+var thrusts: Array[Vector3i] = [NO_THRUST, NO_THRUST]
 ## Inside step(). Something that happens outside one -- a scripted kill, a
 ## test's -- waits in `_between` and is the next step's: that step is where its
 ## consequences (the respawn timer running down) begin, so that is the frame
@@ -321,6 +328,7 @@ func reset_match() -> void:
 	_between.clear()
 	_claims.clear()
 	_ledger.clear()
+	thrusts.assign([NO_THRUST, NO_THRUST])
 	_start_round()
 	if not replaying:
 		initiative_changed.emit(-1)
@@ -379,8 +387,17 @@ func step(bits_a: int, bits_b: int) -> void:
 	_ledger.record(frame, events)
 	frame += 1
 	_stepping = false
+	_note_thrusts()
 	if not replaying:
 		_settle()
+
+
+func _note_thrusts() -> void:
+	for slot: int in seats.size():
+		var fighter := seats[slot].node as Fighter
+		if fighter != null and fighter.state == Fighter.State.THRUSTING:
+			thrusts[slot] = Vector3i(
+				clock - fighter.state_frame, fighter.stance, fighter.facing)
 
 
 ## A frame of the match that is not held.

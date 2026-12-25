@@ -633,6 +633,19 @@ exactly the host's deaths at the host's frame and place.
 `tests/unit/test_duel_replay_presentation.gd` stages each row of the table, and
 the stale-replay case, by hand.
 
+**The late sword** (`scripts/duel/late_thrust.gd`). The guest runs ahead of the host so
+that its input arrives in time, and so everything the host does reaches the guest already
+old. For most of a fight nobody can tell. A thrust has its sword out for four frames of
+fourteen, and the guest first heard of the host's on frame 6 with no latency at all, on
+frame 10 at 50 ms each way, and at 100 ms not until it was over: the host saw every sword
+and the guest never saw one, however good the line. So the match remembers each seat's last
+thrust, replayed frames included (`DuelMatch.thrusts`), and one first seen late is drawn
+from its beginning: the full reach for its four frames, then a shorter way back. It is
+drawn late and changes nothing: the blow was settled on the host's clock, no step reads any
+of it, and nothing was added to the wire. A pose that needs the figure (a roll, a fall, an
+empty hand, a turn) ends it. `tests/unit/test_thrust_seen_online.gd` counts the frames on
+both screens. The sweep and the snatch are late in the same way and are not treated.
+
 This replaced a guard in `match_scene.gd`, `CATCH_ECHO`, that dropped a second
 catch by the same seat inside thirty frames. It was the right instinct in the
 wrong place: it guarded one signal of seven, it measured the echo against

@@ -37,6 +37,7 @@ Rings are respawn timers, the track at the top is zone and initiative.*
 | `scripts/duel/match_rope.gd` (`MatchRope`) | what the rope does to two bodies: respawns and where they land, the dragging window, the edges |
 | `scripts/duel/match_slow.gd` (`MatchSlow`) | which kills are slowed, and which frames the match is held for |
 | `scripts/duel/match_glide.gd` (`MatchGlide`) | draws the fighters between the frames a slowed match plays |
+| `scripts/duel/late_thrust.gd` (`LateThrust`) | draws a thrust an online guest heard of too late |
 | `scripts/duel/duel_death.gd`, `duel_deaths.gd` | how a fighter goes down, by what killed them |
 | `scripts/duel/slow_sound.gd` (`SlowSound`) | slow motion's sound, in and out |
 | `scripts/duel/match_floor.gd` (`MatchFloor`) | the strip as colliding stone, on a layer of the match's own, and the stones a round has dropped |

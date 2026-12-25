@@ -92,6 +92,8 @@ var _back_asked := false
 var _away := false
 ## Draws the fighters between the frames a slowed match plays.
 var _glide := MatchGlide.new()
+## Draws the thrusts an online duel hears of too late.
+var _late := LateThrust.new()
 ## How each of them went down, and what slow motion sounds like.
 var _deaths := DuelDeaths.new()
 var _slow_sound := SlowSound.new()
@@ -478,6 +480,7 @@ func _step() -> void:
 func _follow_the_match() -> void:
 	_deaths.follow()
 	_glide.follow(fight)
+	_late.follow(fight)
 	_slow_sound.listen(fight)
 	gore.show_zones(camera.visible_zones())
 	gore.tick(fight.frame)
