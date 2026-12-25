@@ -45,6 +45,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# A tap on ADVENTURE chooses the journey.
+	Campaign.reset()
 	Flow.set_haptics_enabled(_haptics)
 
 

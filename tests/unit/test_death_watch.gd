@@ -160,3 +160,13 @@ func test_a_deed_done_in_one_test_is_not_done_in_the_next() -> void:
 	assert_true(Deeds.has(Deeds.GOOSE))
 	_probe.close_test()
 	assert_false(Deeds.has(Deeds.GOOSE))
+
+
+func test_a_journey_left_chosen_is_reported_and_put_back() -> void:
+	Campaign.journey = Campaign.LONG_WAY
+	_probe.close_test()
+	assert_eq(_heard.size(), 1, "the next test would have read another list")
+	assert_eq(Campaign.journey, Campaign.LAST_LIGHT, "and it does not")
+	_heard.clear()
+	_probe.close_test()
+	assert_eq(_heard, [] as Array[String])

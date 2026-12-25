@@ -50,6 +50,10 @@ extends GutHookScript
 ## with its ramp (GameTheme.reset()), since a test may have set either.
 ## tests/unit/test_palette_theme.gd proves that verdict goes red.
 ##
+## The same holds for the journey and the entry chosen on a page (Campaign.reset()): one tap
+## on ADVENTURE in one test, and the title cards of the next were another list's. It showed
+## only when the files were run in another order.
+##
 ## Not a `class_name`, for the reason tests/duel_support.gd gives: test support
 ## has no business in the project's class registry. tests/unit/test_death_watch.gd
 ## proves the hook is installed and that its verdicts go red.
@@ -140,6 +144,13 @@ func close_test() -> void:
 			"the test ended in a foreign realm. Gravity is static, so every test after this "
 			+ "one would have jumped in it: free the game it was played in, or call "
 			+ "Realm.leave()."
+		)
+	if Campaign.journey != Campaign.LAST_LIGHT or Campaign.selected != 0 or Campaign.resume:
+		Campaign.reset()
+		_report.call(
+			"the test ended in another journey, or on another entry of it. Campaign's choice is "
+			+ "static, so every test after this one would have read another list: call "
+			+ "Campaign.reset() in after_each."
 		)
 	if not GameTheme.is_reference():
 		GameTheme.reset()

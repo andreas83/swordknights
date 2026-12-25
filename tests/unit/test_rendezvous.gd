@@ -190,9 +190,11 @@ func test_a_flood_is_cut_off_and_the_other_seat_is_told() -> void:
 	assert_true(await _until(func() -> bool:
 		return pair[0].last(NetProtocol.Type.ROOM_PEER).get("present", true) == false))
 	assert_true(pair[0].open(), "who did nothing stays")
-	var arrived := beside[1].heard.filter(
-		func(bytes: PackedByteArray) -> bool: return bytes[1] == 4)
-	assert_eq(arrived.size(), 7, "the duel beside it lost nothing")
+	# The last was sent a moment ago, and on a busy machine it is still on its way.
+	var arrived := func() -> int: return beside[1].heard.filter(
+		func(bytes: PackedByteArray) -> bool: return bytes[1] == 4).size()
+	await _until(func() -> bool: return arrived.call() >= 7)
+	assert_eq(arrived.call(), 7, "the duel beside it lost nothing")
 
 
 func test_who_takes_no_room_is_cut_off_and_who_waits_in_one_is_not() -> void:
