@@ -38,6 +38,7 @@ func test_every_page_has_some_of_its_own_and_none_of_it_is_there() -> void:
 	for entry: Dictionary in Campaign.entries_of(&"comic"):
 		var game := await _open(String(entry["file"]))
 		var life := _life(game)
+		assert_not_null(life, "%s is alive" % entry["id"])
 		if life == null:
 			continue
 		var script := (life.get_script() as Script).resource_path

@@ -41,7 +41,7 @@ func setup(for_design: WorldDesign) -> void:
 
 
 func _make_life() -> PageLife:
-	return null
+	return LastLife.new()
 
 
 func on_sight() -> Array[String]:
@@ -51,6 +51,11 @@ func on_sight() -> Array[String]:
 func start_over() -> void:
 	super()
 	_turn_to(0, false)
+
+
+## One of the page's tones, as the page is just now.
+func tone(key: String) -> Color:
+	return _tones[_phase][key]
 
 
 func phase() -> int:
@@ -168,6 +173,10 @@ func _draw_him(on: Node2D) -> void:
 		if beaten:
 			for turn: int in [-1, 1]:
 				on.draw_line(eye - Vector2(9.0, 9.0 * turn), eye + Vector2(9.0, 9.0 * turn), line, 5.0)
+			continue
+		if life.since_kill < 0.35:
+			# That was one of his.
+			on.draw_line(eye + Vector2(-15.0, 0.0), eye + Vector2(15.0, 0.0), line, 5.0)
 			continue
 		on.draw_circle(eye, 17.0, line)
 		on.draw_circle(eye, 14.6, Palette.paper)

@@ -13,7 +13,7 @@ extends GutTest
 const APART := 58.0
 ## Relics on a page: three while the pages were short, and one for every fifteen seconds or
 ## so since. The fourth is the quiet one.
-const FEWEST := 3
+const FEWEST := 4
 const MOST := 5
 
 
