@@ -960,3 +960,17 @@ still until he is about to leave the picture.
 picture.
 
 **Not verified.** A phone, and whether a cut in a fight disturbs.
+
+## 0.8.0: three longer worlds (2026-12-25)
+
+**Built.** The Comic and China longer in every part, the climbs by a quarter to a half and most
+others by two thirds or more, each part's own idea carried further and with far more to see. The Moon in six parts, a Keeper at its end, and the choice about Gerald
+moved there. Blood in China in seven figures of the brush (`InkBlood`), after the owner saw the
+same one at every kill. Best times belong to an edition of a world and start anew.
+
+**Found on the way.** Gerald waited to the left of every mirror, and where one comes from the
+right a blow could not reach him: one of the two endings could not be had. A test left another
+journey chosen for the next; `death_watch.gd` fails that now. The machine player had passed the
+wind of the Cliffs by luck and waits for it now.
+
+**Not verified.** A phone, and a person's hands.

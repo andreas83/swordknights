@@ -32,10 +32,11 @@ DUEL
 
 ADVENTURE
 • The Last Light: five chapters of leaping and climbing, and a king who has swallowed the sun
-• The Comic: fight from panel to panel, and mind the gap between them
-• China: ink on paper, bamboo, rain on the roofs
+• The Comic: six pages, each printed another way. Tip panels over, cut the floor from under your enemies, ride speech balloons up a house front
+• China: six ink paintings. Wait for the wind, cross the river by raft, climb bending bamboo, and face the Master in the snow
 • The Lake: a monk, thin ice and his own reflection
-• The Moon: black, white, and everybody falls slowly
+• The Moon: six places in black and white, where everybody falls slowly. Outrun the night, ride a stone as big as a house, and find out what the Keeper guards
+• Hidden relics, side ways and a best time to beat in every part
 
 ENDLESS
 • A new level every time, in the ruins, in China or in the Comic, and always one that can be finished
@@ -68,10 +69,11 @@ DUELL
 
 ABENTEUER
 • Das letzte Licht: fünf Kapitel voller Sprünge und Kletterei und ein König, der die Sonne verschluckt hat
-• Der Comic: Kämpfe von Bild zu Bild, und achte auf die Lücken dazwischen
-• China: Tusche auf Papier, Bambus, Regen auf den Dächern
+• Der Comic: sechs Seiten, jede anders gedruckt. Kippe Bilder um, schneide deinen Gegnern den Boden weg und schwebe auf Sprechblasen eine Hauswand hinauf
+• China: sechs Tuschebilder. Warte auf den Wind, fahre mit dem Floß über den Fluss, klettere auf biegsamem Bambus und stelle dich im Schnee dem Meister
 • Der See: ein Mönch, dünnes Eis und sein eigenes Spiegelbild
-• Der Mond: schwarz und weiß, und alle fallen langsam
+• Der Mond: sechs Orte in Schwarz und Weiß, an denen alle langsam fallen. Lauf der Nacht davon, reite auf einem Stein, so groß wie ein Haus, und finde heraus, was der Wächter bewacht
+• Versteckte Relikte, Nebenwege und eine Bestzeit in jedem Teil
 
 ENDLOS
 • Jedes Mal ein neues Level, in den Ruinen, in China oder im Comic, und immer eines, das zu schaffen ist
