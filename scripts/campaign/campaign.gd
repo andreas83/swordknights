@@ -85,6 +85,11 @@ const TOWER := {
 ## Which list all of this is about: LONG_WAY for the worlds, or the id of a world of
 ## several parts. The title screen sets the first; a scene started by itself plays The
 ## Last Light.
+## How often the levels of a world have been built anew, for those that have: a best time
+## belongs to the levels it was run in. Raise it when a world's levels grow or shrink enough
+## that an old time says nothing of the new way; what was cleared and found stays.
+const EDITIONS := {&"comic": 2, &"china": 2, &"moon": 2}
+
 static var journey := LAST_LIGHT
 ## Which entry CampaignGame plays: set by the chapter select before it
 ## changes scene, and moved on by CampaignGame as chapters chain.
@@ -204,6 +209,14 @@ static func opens(index: int) -> StringName:
 ## The list the one chosen now is a world of; &"" for the worlds themselves.
 static func outer() -> StringName:
 	return &"" if journey == LONG_WAY else LONG_WAY
+
+
+## Which edition of its levels the entry `id` is played in: its world's.
+static func edition_of(id: String) -> int:
+	for world: StringName in EDITIONS:
+		if id == String(world) or id.begins_with("%s_" % world):
+			return int(EDITIONS[world])
+	return 1
 
 
 static func _world(id: String, numeral: String, title: String, epigraph: String,
