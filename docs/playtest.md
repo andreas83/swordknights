@@ -271,3 +271,17 @@ godot --path . res://scenes/duel_match_online.tscn -- --find=ws://127.0.0.1:4567
 - Does he glide now, or do his feet slide over the moss?
 - Is a cut still felt at once, with the pictures coming up over each other?
 - The sound: does the music carry the mood? Is the hall too much, or a sword too dull?
+
+## A camera for every world (2026-12-25)
+
+- [ ] The Comic: the picture cuts to the two of you when a fight begins, and nearer for the last
+      blow. Does a cut ever cost you a parry?
+- [ ] China: stand still for two seconds. Does the slow pan please, or do you want him back in
+      the middle?
+- [ ] The Moon: the camera stands and you walk through it. Do you ever run at the edge of the
+      picture without seeing what comes?
+- [ ] The Lake: three short films, before the first ice, before the last two guards and at the
+      mirror. Do the first two interrupt you, or are they a reward? Is anything held down when
+      they end?
+- [ ] The Lake: the camera goes round you four times on the way, and round the last man down. Is
+      it enough to be noticed, and does a jump ever go wrong because of it?

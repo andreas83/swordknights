@@ -19,16 +19,16 @@ DROP = Vector((9.6, -86., 0))          # what falls into the picture, and gives 
 FALLS = .75
 
 
-def between(t):
+def between(t, keys=KEYS):
     """Place, pitch and roll at `t`, through the keys without a corner (monotone cubic)."""
-    T = np.array([k[0] for k in KEYS]); V = np.array([[*k[1], k[2], k[3]] for k in KEYS]); t = min(max(t, T[0]), T[-1])
+    T = np.array([k[0] for k in keys]); V = np.array([[*k[1], *k[2:]] for k in keys]); t = min(max(t, T[0]), T[-1])
     d = np.diff(V, axis=0) / np.diff(T)[:, None]; m = np.zeros_like(V)
     for i in range(1, len(T) - 1):
         a, b = d[i - 1], d[i]; m[i] = np.where(a * b > 0, 2 * a * b / np.where(a + b == 0, 1, a + b), 0)
     m[-1] = d[-1] * .5
     i = min(int(np.searchsorted(T, t, 'right')) - 1, len(T) - 2); h = T[i + 1] - T[i]; s = (t - T[i]) / h
     v = V[i] * (2 * s ** 3 - 3 * s ** 2 + 1) + m[i] * h * (s ** 3 - 2 * s ** 2 + s) + V[i + 1] * (3 * s ** 2 - 2 * s ** 3) + m[i + 1] * h * (s ** 3 - s ** 2)
-    return Vector(v[:3]), v[3], v[4]
+    return (Vector(v[:3]), *v[3:])
 
 
 def smooth(x): x = min(max(x, 0.), 1.); return x * x * (3 - 2 * x)
@@ -87,6 +87,35 @@ def air_from_the_eye():
     for to in [l.to_socket for l in fixed.outputs[0].links]: L.new(long.outputs[0], to)
 
 
+def settle(co, water):
+    """The place of the still, made ready for a camera that moves."""
+    sc = bpy.context.scene
+    bed = bpy.data.objects.new('Front', bpy.data.meshes.new('Front')); bed.data.from_pydata([(-900, -260, -1.3), (900, -260, -1.3), (900, -9., -1.3), (-900, -9., -1.3)], [], [(0, 1, 2, 3)])
+    bed.data.materials.append(bpy.data.materials['Bed']); sc.collection.objects.link(bed)
+    air_from_the_eye()
+    hang_air()
+    c = co.data; c.dof.aperture_fstop = 2.8; r = sc.render; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.image_settings.color_depth = '8'; r.fps = RATE
+    sc.cycles.adaptive_threshold = .03
+    # a moving picture needs no light that has turned five corners, and nobody looks to the bottom
+    for o in sc.objects: o.cycles.use_motion_blur = False; o.cycles.use_deform_motion = False      # only the camera moves
+    r.use_simplify = True; sc.cycles.texture_limit_render = '1024'
+    y = sc.cycles; y.max_bounces = 3; y.diffuse_bounces = 1; y.glossy_bounces = 2; y.transmission_bounces = 1; y.transparent_max_bounces = 10
+    water.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.
+    co.animation_data_clear(); co.rotation_mode = 'QUATERNION'
+
+
+def shoot(out, last, before=None):
+    """The frames that FRAMES asks for and nobody has made; `before(f)` is what cannot be keyed."""
+    sc = bpy.context.scene; a = [int(q) for q in os.environ.get('FRAMES', '0:%d' % last).split(':')]; t0 = time.time()
+    for f in range(a[0], a[1], a[2] if len(a) > 2 else 1):
+        path = '%s/%03d.png' % (out, f)
+        if os.path.exists(path): continue
+        open(path, 'w').close()                 # so that two can share the work
+        sc.frame_set(f)
+        if before: before(f)
+        sc.render.filepath = path; bpy.ops.render.render(write_still=True); print('shot', f, round(time.time() - t0), 's', flush=True)
+
+
 def film(co, ground, bump, height, moved, air):
     sc = bpy.context.scene; out = os.path.splitext(sc.render.filepath)[0]; os.makedirs(out, exist_ok=True)
     tone, glow, sun = air
@@ -94,23 +123,13 @@ def film(co, ground, bump, height, moved, air):
     root, marks = cast.bring_in('red', where.SRC + 'red_wait.blend'); z = max(ground(-.1, 0), ground(.1, 0)) - .02
     root.location = (.05, 0., z); root.rotation_euler = (0, 0, math.radians(180 - 22)); cast.blade('Sword', .90).parent = marks['sword']
     age = rings(bump.id_data, bump, height, moved)
-    bed = bpy.data.objects.new('Front', bpy.data.meshes.new('Front')); bed.data.from_pydata([(-900, -260, -1.3), (900, -260, -1.3), (900, -9., -1.3), (-900, -9., -1.3)], [], [(0, 1, 2, 3)])
-    bed.data.materials.append(bpy.data.materials['Bed']); sc.collection.objects.link(bed)
-    air_from_the_eye()
-    hang_air()
+    settle(co, bump.id_data)
     lit = tuple(a + b * .22 for a, b in zip(tone, glow))
     for n, (x, y, w, h, k) in enumerate(((-9, -55., 46, 9, .75), (8, -43., 40, 7, .8), (-5, -31., 34, 6.5, .85), (6, -21., 26, 5, .7), (-9, 14., 60, 6, .5))): sheet(n, x, y, w, h, lit, k)
-    c = co.data; c.dof.aperture_fstop = 2.8; r = sc.render; r.use_motion_blur = True; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.image_settings.color_depth = '8'; r.fps = RATE
-    sc.cycles.adaptive_threshold = .03
-    # a moving picture needs no light that has turned five corners, and nobody looks to the bottom
-    for o in sc.objects: o.cycles.use_motion_blur = False; o.cycles.use_deform_motion = False      # only the camera moves
-    r.use_simplify = True; sc.cycles.texture_limit_render = '1024'
-    y = sc.cycles; y.max_bounces = 3; y.diffuse_bounces = 1; y.glossy_bounces = 2; y.transmission_bounces = 1; y.transparent_max_bounces = 10
-    bump.id_data.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = 0.
+    c = co.data
     calm = [q for q in bump.id_data.nodes if q.type == 'MAP_RANGE'][0].inputs['To Max']; still = .035      # a mirror, until the camera is off
-    co.animation_data_clear()
     for f in range(-1, LAST + 2):
-        at, pitch, roll = between(f / RATE); co.location = at; co.rotation_euler = aim(pitch, 0); co.rotation_mode = 'QUATERNION'
+        at, pitch, roll = between(f / RATE); co.location = at
         co.rotation_quaternion = aim(pitch, roll).to_quaternion()
         if f > -1 and co.rotation_quaternion.dot(before) < 0: co.rotation_quaternion.negate()
         before = co.rotation_quaternion.copy()
@@ -121,9 +140,4 @@ def film(co, ground, bump, height, moved, air):
         calm.default_value = still + (.20 - still) * s; calm.keyframe_insert('default_value', frame=f)
         sc.view_settings.exposure = .75 * (1 - s); sc.view_settings.keyframe_insert('exposure', frame=f)
         moved.inputs['Location'].default_value = (f / RATE * .10, 0, f / RATE * .16); moved.inputs['Location'].keyframe_insert('default_value', frame=f)
-    a = [int(q) for q in os.environ.get('FRAMES', '0:%d' % LAST).split(':')]; t0 = time.time()
-    for f in range(a[0], a[1], a[2] if len(a) > 2 else 1):
-        path = '%s/%03d.png' % (out, f)
-        if os.path.exists(path): continue
-        open(path, 'w').close()                 # so that two can share the work
-        sc.frame_set(f); r.filepath = path; bpy.ops.render.render(write_still=True); print('shot', f, round(time.time() - t0), 's', flush=True)
+    shoot(out, LAST)

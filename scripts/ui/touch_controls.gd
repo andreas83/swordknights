@@ -220,6 +220,14 @@ static func label(screen: Node, jump: String, sword: String) -> void:
 		controls.set_labels(jump, sword)
 
 
+## Every finger on the controls `screen` carries is taken as lifted: for whoever stops them
+## listening.
+static func let_go(screen: Node) -> void:
+	var controls := of(screen)
+	if controls != null:
+		controls._release_all()
+
+
 func _shown(button: Dictionary) -> bool:
 	return String(button["id"]) != "throw" or is_play()
 

@@ -20,7 +20,7 @@ renderer. Two ways lead from a film still to that:
 | What it cannot do | show a pose nobody filmed, or light that changes | look like a film |
 
 In play the view never turns and the light never moves, so what the first way cannot do is not
-missed. Before play it does turn: the opening is a film of its own.
+missed. Where it does turn, it is a film of its own and the game stands still behind it.
 
 ## The layers
 
@@ -62,15 +62,41 @@ sounds, and a hall behind them, while the world stands and no longer. Slow chord
 tread soft, and heard when a foot comes down (`PlayerAudio.footfall`) and not by the clock. It
 was made by somebody who cannot hear it.
 
+### Round him
+
+On four stretches of the way the camera goes round him, 20 to 27 degrees and back
+(`LakeLook.SWINGS`), and once round the last man down. The pictures are flat, so this is what a
+flat thing does when somebody walks round it: the mountains go one way (`LakePlace`), and the
+picture of the place gets a near end and a far one (`swing.gdshader`). Further round, and one
+would see that there is no side to a man.
+
+It follows from where he stands, so it goes as he goes. It is always from behind him, where the
+whole of the way ahead stays in the picture, and it is square again before anybody reaches him.
+Nothing in the simulation knows of it.
+
 ## The opening
 
 A chapter begun from its first step starts with five and a half seconds of film
-(`LakeOpening`, `tools/lake/studio/flight.py`): mountains, until a drop falls and they were only
+(`LakeReel`, `tools/lake/studio/flight.py`): mountains, until a drop falls and they were only
 the lake's mirror; the camera rolls over, goes low over the water through banks of mist, and
 finds him on the shore from behind. The mist closes, and opens on the game.
 
 The game stands still behind it. Any press ends it, and it is not shown at a torch, after a
 death or when the chapter is started over.
+
+## The three other films
+
+| Film | When | What |
+| --- | --- | --- |
+| `ice` | on the shore before the first ice, or on the rock before the long one (`BEFORE_THE_ICE`) | his steps from under the ice, until it cracks |
+| `shoulder` | where he comes off the last ice (`AFTER_THE_ICE`) and the two are waiting | past his shoulder to them |
+| `glass` | when he has reached the way out | the lake was a mirror's; it ripples, and he is no longer in it |
+
+They cut in hard and end in the mist. Each is shown once in a run, only with his feet on the
+ground, and never while anybody is within a fight's reach or was a moment ago
+(`LakeDesign.film_due()`): whoever runs past everybody with them at his
+heels does not see the ice from below. A press in the first moments is a thumb that was on its way already;
+any later one ends the film.
 
 ## How a picture finds its pose
 
@@ -125,7 +151,7 @@ Sparks are hot threads along their own way (`Costume.draw_grain()`), and dust is
 
 | | |
 | --- | --- |
-| In the app | 8.7 MB, 2.1 of it the opening, of the 20 that `journey.md` allows |
+| In the app | 14.4 MB, 7.8 of it the four films, of the 20 that `journey.md` allows |
 | Picture memory | 90 MB while the level is loaded, uncompressed: 64 of it the ground |
 | A frame | the panorama, the ground, two sheets of mist, the lens, and the water with its one copy of the screen |
 | Finding a picture | 0.09 ms a figure on a desktop, in GDScript |
@@ -160,12 +186,21 @@ python3 tools/lake/pack.py figures --poses $LAKE_WORK/src/poses.json \
 python3 tools/lake/pack.py ground --chunks $LAKE_WORK/renders/ground --ppu 5
 python3 tools/lake/pack.py rest --panorama $LAKE_WORK/renders/panorama.png \
   --props $LAKE_WORK/renders/props
-python3 tools/lake/pack.py opening --frames $LAKE_WORK/renders/flight
+python3 tools/lake/pack.py film --name opening --frames $LAKE_WORK/renders/flight
+studio tools/lake/studio/figure.py -- blue $LAKE_WORK/src/blue_wait.blend wait
+FROM=262 STOP=292 BAKE=$LAKE_WORK/src/red_walk.blend \
+  studio tools/lake/studio/film.py -- red $LAKE_WORK/renders/bake
+studio tools/lake/studio/ice.py -- $LAKE_WORK/renders/under 40 50
+studio tools/lake/studio/scene.py -- $LAKE_WORK/renders/shoulder.png 22 50 flight shoulder
+studio tools/lake/studio/scene.py -- $LAKE_WORK/renders/glass.png 22 50 flight glass
 ```
 
 The flight is 132 pictures of about a minute each, and needs 15 GB of memory: run one at a
 time. Started again it goes on with what is missing (delete an empty picture first), and
 `FRAMES=0:132:4` films every fourth.
+
+`FROM` and `STOP` are the rows of `poses.json` about his walk. Each film is packed as the
+opening is, under its own name (`ice`, `shoulder`, `glass`).
 
 `pack.py` needs Pillow. The studio was run with Blender 5.2.6 on a processor alone.
 

@@ -146,20 +146,26 @@ el = math.radians(4); mid = (CELL[1] / 2 - CELL[2]) * U; co.location = (0, -8 * 
 r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.resolution_x, r.resolution_y = CELL[0] * PPU, CELL[1] * PPU; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THREADS', '6'))
 sc.cycles.samples = int(os.environ.get('SPP', '48')); sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = float(os.environ.get('EXPO', '1.0'))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
-t0 = time.time(); want = set(shots.values())
+t0 = time.time(); want = set(shots.values()); BAKE = os.environ.get('BAKE')      # BAKE=file: the bodies themselves, for a scene of their own (ice.py)
 if ':' in PICK: a, b_ = PICK.split(':'); want = set(range(int(a), int(b_)))
 elif PICK: want = set(range(0, len(ROWS), int(PICK)))
-meta = {}
+meta = {}; kept = []
 for fr in range(1, last + 1):
     sc.frame_set(fr)
     if fr % 40 == 0: print('step', fr, 'of', last, round(time.time() - t0), 's', flush=True)
     if fr in shots and shots[fr] + FROM >= int(os.environ.get('STOP', '999')): break
     if fr in shots and shots[fr] in want:
         i = shots[fr]; pb = h.arm.pose.bones
+        if BAKE:
+            dg = bpy.context.evaluated_depsgraph_get()
+            for k, o in parts.items():
+                me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); me.transform(o.matrix_world); me.name = n = '%03d_%s' % (i + FROM, k); q = bpy.data.objects.new(n, me); kept.append(q)
+            continue
         if helm: helm.matrix_local = pb['head'].matrix @ h.arm.data.bones['head'].matrix_local.inverted()
         # where hand and head really came to be, in the game's units
         def at(v): v = h.arm.matrix_world @ v; return [round(v.x / U, 2), round(-(v.z * math.cos(el) + v.y * math.sin(el)) / U, 2)]
         rest = h.arm.data.bones['wrist.R'].matrix_local; m = pb['wrist.R'].matrix @ rest.inverted()
         meta[i + FROM] = dict(hand=at(m @ h.palm('R')), head=at(pb['head'].matrix @ h.arm.data.bones['head'].matrix_local.inverted() @ Vector((0, h.head['head'].y, h.head['eye.L'].z))))
         json.dump(meta, open(OUT + '/meta%d.json' % FROM, 'w')); r.filepath = OUT + '/%03d.png' % (i + FROM); bpy.ops.render.render(write_still=True)
+if BAKE: bpy.data.libraries.write(BAKE, set(kept), compress=True); print('baked', len(kept)); sys.exit()
 json.dump(meta, open(OUT + '/meta%d.json' % FROM, 'w')); print('filmed', len(meta), round(time.time() - t0), 's')

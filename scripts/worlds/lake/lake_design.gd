@@ -25,6 +25,18 @@ const LEAD := 2.2
 ## His step on wet moss, under everything else that is heard.
 const TREAD := {"pitch": 0.78, "volume_db": -7.0}
 
+## Where a film cuts in, in columns of levels/world_lake.txt: on the shore before the first
+## ice, or else on the rock before the long one, for him who had somebody at his heels; and
+## where he has come off the last of it with two waiting.
+const BEFORE_THE_ICE: Array[Vector2i] = [Vector2i(105, 107), Vector2i(119, 122)]
+const AFTER_THE_ICE := Vector2i(151, 159)
+## Nobody has been near him for this long, in seconds: a fight is seen to its end.
+const QUIET := 0.4
+## How far off those who wait may be, and still be the ones in the film.
+const WAITING := 230.0
+## From how far off somebody has the camera stand square to the level again.
+const COMING := 130.0
+
 var place: LakePlace
 var breath: LakeBreath
 ## Where the camera stands, and how it gets there.
@@ -33,6 +45,8 @@ var look := LakeLook.new()
 var _prince: LakePrince
 var _seconds := 0.0
 var _above_water := true
+var _quiet := 0.0
+var _shown: Array[LakeReel.Film] = []
 
 
 func blood_style() -> WorldBlood.Style:
@@ -70,6 +84,8 @@ func furnish() -> void:
 		heard.tread = TREAD
 	game.camera.setup(game.player, level.world_size())
 	game.hud.skin = LakeHud.new()
+	game.level_completed.connect(func(_t: float, _r: int, _n: int) -> void:
+		_show(LakeReel.Film.GLASS))
 	if gerald != null:
 		# In front of the water: it would write his words a second time, upside down.
 		gerald.z_index = LakePlace.WATER_Z + 1
@@ -98,9 +114,37 @@ func on_kill(foe: Foe, _way: KillWays.Way, _coins: int) -> void:
 
 
 func begin() -> void:
-	var opening := LakeOpening.over(game)
+	var opening := _show(LakeReel.Film.OPENING)
 	if opening != null:
 		opening.done.connect(look.arrive)
+
+
+## Each is shown once, however often he comes by.
+func _show(film: LakeReel.Film) -> LakeReel:
+	if _shown.has(film):
+		return null
+	_shown.append(film)
+	return LakeReel.over(game, film)
+
+
+## The film that belongs where he stands now, or -1. None while he is in the air or anybody
+## is near him: what he cannot see must not be able to hurt him.
+func film_due() -> int:
+	if (game.phase != Game.Phase.PLAYING or _quiet < QUIET or Flow.busy()
+			or not game.player.is_grounded()):
+		return -1
+	var column := floori(game.player.position.x / Tuning.TILE)
+	for shore: Vector2i in BEFORE_THE_ICE:
+		if _within(column, shore) and not _shown.has(LakeReel.Film.ICE):
+			return LakeReel.Film.ICE
+	if (_within(column, AFTER_THE_ICE) and not _shown.has(LakeReel.Film.SHOULDER)
+			and _whom_he_fights(null, WAITING) != INF):
+		return LakeReel.Film.SHOULDER
+	return -1
+
+
+func _within(column: int, span: Vector2i) -> bool:
+	return column >= span.x and column <= span.y
 
 
 func geralds_lines() -> Array[String]:
@@ -127,7 +171,11 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _prince == null or Flow.is_hitstopped():
 		return
-	look.step(delta, game.player.position.x, _whom_he_fights(), get_viewport_rect().size.x)
+	var fight := _whom_he_fights()
+	_quiet = _quiet + delta if fight == INF else 0.0
+	look.step(delta, game.player.position.x, fight, get_viewport_rect().size.x)
+	look.swing(delta, game.player.position.x, _whom_he_fights(null, COMING))
+	place.turn = look.turn
 	place.low = look.low
 	place.front = clampf(1.0 - look.low / LakeLook.FIGHT_LOW - look.out, 0.0, 1.0)
 	var camera := game.camera
@@ -136,17 +184,20 @@ func _physics_process(delta: float) -> void:
 	camera.looks = place.front
 	if game.player.is_grounded():
 		camera.rise = lerpf(camera.rise, look.rise(_rise()), 1.0 - exp(-2.0 * delta))
+	var due := film_due()
+	if due >= 0:
+		_show(due as LakeReel.Film)
 
 
 ## How far off, and to which side, the nearest foe in a fight with him stands; INF for none.
-func _whom_he_fights(but: Foe = null) -> float:
+func _whom_he_fights(but: Foe = null, reach: float = LakeLook.FIGHT) -> float:
 	var nearest := INF
 	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
 		var foe := node as Foe
 		if foe == null or foe == but or foe.level != level or not foe.is_alive():
 			continue
 		var off := foe.global_position - game.player.position
-		if absf(off.x) < minf(LakeLook.FIGHT, absf(nearest)) and absf(off.y) < LakeLook.FIGHT_HIGH:
+		if absf(off.x) < minf(reach, absf(nearest)) and absf(off.y) < LakeLook.FIGHT_HIGH:
 			nearest = off.x
 	return nearest
 

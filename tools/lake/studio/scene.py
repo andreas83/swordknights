@@ -149,6 +149,7 @@ cy.max_bounces = 7; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transmissi
 r.use_persistent_data = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = os.environ.get('LOOK', 'AgX - High Contrast'); sc.view_settings.exposure = float(os.environ.get('EXPO', '0'))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'; r.filepath = OUT
+if 'shoulder' in OPT or 'glass' in OPT: import shots; shots.film('shoulder' if 'shoulder' in OPT else 'glass', co, ground, bring, put, water=bp.id_data, moved=mp, air=(TONE, GLOW, SUN)); sys.exit()
 if 'flight' in OPT: import flight; flight.film(co, ground, bump=bp, height=n1, moved=mp, air=(TONE, GLOW, SUN)); sys.exit()
 t0 = time.time(); bpy.ops.render.render(write_still=True); print('render', round(time.time() - t0), 's')
 if 'exr' in OPT:

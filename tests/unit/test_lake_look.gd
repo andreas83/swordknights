@@ -1,6 +1,6 @@
 extends GutTest
 ## The Lake is the one world whose camera moves like a film's (scripts/worlds/lake/
-## lake_look.gd), and the one that opens with a film (lake_opening.gd). What it must not do
+## lake_look.gd), and the one that opens with a film (lake_reel.gd). What it must not do
 ## for that is hide a foe, lose him, or keep the game waiting.
 
 const GAME := preload("res://scenes/game.tscn")
@@ -115,7 +115,7 @@ func test_the_game_stands_still_behind_the_opening_and_any_press_ends_it() -> vo
 	var game := _enter()
 	await wait_physics_frames(3)
 	var before := game.elapsed
-	var opening := LakeOpening.start(game, null)
+	var opening := LakeReel.start(game, LakeReel.Film.OPENING, null)
 	watch_signals(opening)
 	await wait_physics_frames(20)
 	assert_eq(game.elapsed, before, "his clock does not run")
@@ -123,8 +123,8 @@ func test_the_game_stands_still_behind_the_opening_and_any_press_ends_it() -> vo
 	press.keycode = KEY_SPACE
 	press.pressed = true
 	opening._input(press)
-	assert_eq(opening.stage, LakeOpening.Stage.CLOSING)
-	await wait_seconds(LakeOpening.HURRY + 0.3)
+	assert_eq(opening.stage, LakeReel.Stage.CLOSING)
+	await wait_seconds(LakeReel.HURRY + 0.3)
 	assert_signal_emitted(opening, "done")
 	assert_gt(game.elapsed, before, "and then it does")
 	assert_true(game.player.is_alive())
@@ -132,7 +132,7 @@ func test_the_game_stands_still_behind_the_opening_and_any_press_ends_it() -> vo
 
 func test_an_opening_that_is_left_leaves_nothing_standing_still() -> void:
 	var game := _enter()
-	var opening := LakeOpening.start(game, null)
+	var opening := LakeReel.start(game, LakeReel.Film.OPENING, null)
 	assert_eq(game.process_mode, Node.PROCESS_MODE_DISABLED)
 	game.remove_child(opening)
 	opening.free()
@@ -141,13 +141,155 @@ func test_an_opening_that_is_left_leaves_nothing_standing_still() -> void:
 
 func test_a_film_that_never_plays_is_not_waited_for() -> void:
 	var game := _enter()
-	var opening := LakeOpening.start(game, null)
-	opening._process(LakeOpening.LONGEST + 0.1)
-	assert_eq(opening.stage, LakeOpening.Stage.CLOSING)
+	var opening := LakeReel.start(game, LakeReel.Film.OPENING, null)
+	opening._process(LakeReel.LONGEST + 0.1)
+	assert_eq(opening.stage, LakeReel.Stage.CLOSING)
 
 
 func test_nobody_who_cannot_see_it_is_shown_it() -> void:
-	assert_null(LakeOpening.over(_enter()), "a run with no screen begins at once")
+	assert_null(LakeReel.over(_enter(), LakeReel.Film.OPENING), "a run with no screen begins at once")
+
+
+## The camera goes round him as he goes, and is square to the level when it matters.
+func test_it_goes_round_him_and_back_before_anybody_is_there() -> void:
+	var swing := LakeLook.SWINGS[-1]
+	var x := (swing.x + swing.y) * 0.5 * 16.0
+	assert_almost_eq(LakeLook.round_at(x), deg_to_rad(swing.z), 0.001)
+	for i: int in 240:
+		_look.swing(STEP, x, INF)
+	assert_almost_eq(_look.turn, deg_to_rad(swing.z), 0.02, "and it stays, if he does")
+	var seconds := 0.0
+	while _look.turn != 0.0 and seconds < 5.0:
+		_look.swing(STEP, x, 120.0)
+		seconds += STEP
+	# From LakeDesign.COMING off, at a run, to where a sword reaches.
+	assert_lt(seconds, 1.7, "somebody is coming")
+	assert_eq(LakeLook.round_at((swing.y + 1.0) * 16.0), 0.0)
+
+
+func test_what_is_ahead_of_him_is_never_cut_off() -> void:
+	var last := 0.0
+	for swing: Vector3 in LakeLook.SWINGS:
+		assert_gt(swing.z, 0.0, "from in front of him, the way ahead would be")
+		assert_gt(swing.x, last)
+		assert_gt(swing.y, swing.x)
+		last = swing.y
+
+
+func test_it_goes_round_the_last_man_down() -> void:
+	_look.killed(false)
+	for i: int in 40:
+		_look.swing(STEP, 165.0 * 16.0, INF)
+	assert_lt(_look.turn, deg_to_rad(-8.0))
+	_look.killed(true)
+	for i: int in 120:
+		_look.swing(STEP, 165.0 * 16.0, 40.0)
+	assert_eq(_look.turn, 0.0, "but not while there is another")
+
+
+func test_words_do_not_turn() -> void:
+	var game := _enter()
+	await wait_physics_frames(3)
+	var place := (game.world as LakeDesign).place
+	assert_false(place._swing.visible, "it costs nothing while it stands square")
+	place.turn = 0.3
+	place._process(STEP)
+	assert_true(place._swing.visible)
+	assert_lt((place.get_node(^"Swing") as CanvasLayer).layer, 1)
+	assert_gte((game.hud.get_parent() as CanvasLayer).layer, 1)
+
+
+## A film that cuts into a run finds a finger down, and hides whatever comes.
+func test_a_film_in_the_middle_lets_go_of_his_hands() -> void:
+	var game := _enter()
+	await wait_physics_frames(3)
+	var controls := TouchControls.of(game)
+	assert_not_null(controls)
+	controls._held[0] = "move_right"
+	Input.action_press("move_right")
+	var reel := LakeReel.start(game, LakeReel.Film.ICE, null)
+	assert_false(Input.is_action_pressed("move_right"), "nobody runs on behind the film")
+	var press := InputEventKey.new()
+	press.keycode = KEY_SPACE
+	press.pressed = true
+	reel._input(press)
+	assert_eq(reel.stage, LakeReel.Stage.FILM, "that thumb was on its way before the cut")
+	reel._process(LakeReel.GRACE + 0.1)
+	reel._input(press)
+	assert_eq(reel.stage, LakeReel.Stage.CLOSING)
+
+
+func test_a_film_cuts_in_only_where_nobody_can_reach_him() -> void:
+	GameTheme.use(&"lake")
+	var game := GAME.instantiate() as Game
+	game.level_source = AsciiLevel.from_file("res://levels/world_lake.txt")
+	add_child_autofree(game)
+	await wait_physics_frames(3)
+	var lake := game.world as LakeDesign
+	var foes: Array[Foe] = []
+	for node: Node in get_tree().get_nodes_in_group(Foe.GROUP):
+		if node is Foe and (node as Foe).level == game.level:
+			foes.append(node as Foe)
+	for _i: int in 180:
+		if not Flow.busy():
+			break
+		await wait_physics_frames(1)
+	assert_false(Flow.busy(), "the wipe he came in by is over")
+	for shore: Vector2i in LakeDesign.BEFORE_THE_ICE:
+		assert_true(game.level_source.is_solid(shore.y, 16))
+		assert_false(game.level_source.is_solid(shore.y + 1, 16), "the ice begins behind it")
+	var on_the_rock := _floor_of(game, LakeDesign.BEFORE_THE_ICE[1].y)
+	await _put(game, on_the_rock)
+	assert_does_not_have(lake._shown, LakeReel.Film.ICE, "somebody guards the rock")
+	for foe: Foe in foes:
+		if absf(foe.global_position.x - on_the_rock.x) < 100.0:
+			foe.remove_from_group(Foe.GROUP)
+	assert_eq(lake.film_due(), -1, "a fight is seen to its end")
+	lake._quiet = LakeDesign.QUIET
+	lake._shown.clear()
+	assert_eq(lake.film_due(), LakeReel.Film.ICE)
+	lake._show(LakeReel.Film.ICE)
+	assert_eq(lake.film_due(), -1, "once")
+	await _put(game, _floor_of(game, LakeDesign.AFTER_THE_ICE.x))
+	lake._quiet = LakeDesign.QUIET
+	lake._shown.clear()
+	assert_eq(lake.film_due(), LakeReel.Film.SHOULDER, "two are waiting, and are not here yet")
+	for foe: Foe in foes:
+		foe.remove_from_group(Foe.GROUP)
+	assert_eq(lake.film_due(), -1, "and with nobody waiting there is nothing to see")
+
+
+func _put(game: Game, at: Vector2) -> void:
+	game.player.put_at(at)
+	game.player.velocity = Vector2.ZERO
+	await wait_physics_frames(12)
+
+
+func _floor_of(game: Game, column: int) -> Vector2:
+	var row := 0
+	while not game.level_source.is_solid(column, row):
+		row += 1
+	return Vector2((column + 0.5) * 16.0, row * 16.0)
+
+
+func test_the_way_out_is_the_last_film() -> void:
+	var game := _enter()
+	await wait_physics_frames(3)
+	var lake := game.world as LakeDesign
+	assert_false(lake._shown.has(LakeReel.Film.GLASS))
+	game.level_completed.emit(1.0, 0, 0)
+	assert_true(lake._shown.has(LakeReel.Film.GLASS))
+
+
+## Every sound is one the game has, and none is asked for after the mist has closed.
+func test_what_a_film_says_can_be_heard() -> void:
+	for which: int in LakeReel.FILMS:
+		var film: Dictionary = LakeReel.FILMS[which]
+		var ends := float(film["closes"]) + float(film["closing"])
+		for at: float in film["heard"]:
+			assert_lt(at, ends)
+			assert_true(Voices.resolve(String(film["heard"][at][0])) != "",
+				String(film["heard"][at][0]))
 
 
 ## A camera has weight: whatever the goal does, neither where it is nor how fast it goes jumps.

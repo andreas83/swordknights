@@ -947,3 +947,16 @@ chords, a hall, a softer tread (`world-lake.md`).
 **Checked.** Six new tests, each seen to fail.
 
 **Not verified.** How it sounds: nobody here can listen. A phone.
+
+## Cameras (2026-12-25)
+
+**Built.** Three more films at the Lake, each a few seconds and shown once: the ice from below,
+past his shoulder to the last two, and the mirror. In play its camera goes round him on four
+stretches and round the last man down. The Comic is cut, with a panel for the last
+blow; China comes down to him from the empty paper and pans on when he rests; the Moon stands
+still until he is about to leave the picture.
+
+**Checked.** Seventeen new tests, each seen to fail. A run of each world looked at, picture by
+picture.
+
+**Not verified.** A phone, and whether a cut in a fight disturbs.

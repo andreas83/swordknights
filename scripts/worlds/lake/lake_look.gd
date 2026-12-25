@@ -8,7 +8,12 @@ extends RefCounted
 ##     the ice      FAR and level with the water: he is small, the mountain is not, and
 ##                  the picture is the same upside down
 ##
-## It never turns while anybody can fall or be hit, and what it does is worked out from where
+## On a few stretches it also goes some way round him (SWINGS), and once round the last man
+## to fall. That is a matter of where he is and not of when, so it goes as he goes and stands
+## when he stands; and it is square to the level again before anybody can reach him. A fight
+## is read from the side.
+##
+## What it does is worked out from where
 ## people stand, not marked in the level. Stepped on the simulation's clock, because a foe
 ## acts only while the camera shows him (CameraView).
 
@@ -32,17 +37,28 @@ const ROCK := 140.0
 const FIGHT_RISE := 13.0
 const FIGHT_LOW := 7.0
 const ICE_RISE := -3.0
+## From which column to which it goes round him, and how far, in degrees. Over nothing is
+## behind him: the way ahead runs off into the picture and all of it is seen, which it is
+## not from in front of him, so on his way there is only the one.
+const SWINGS: Array[Vector3] = [Vector3(3, 24, 24), Vector3(40, 60, 24), Vector3(76, 96, 20),
+	Vector3(122, 152, 27)]
+## And round the last man down, from in front.
+const ROUND := -19.0
 
 ## A camera has weight: it starts slowly and it stops slowly (glide()).
 const PACE_NEAR := 4.4
 const PACE_BACK := 2.3
 const PACE_ICE := 2.0
+const PACE_ROUND := 2.6
+const PACE_SQUARE := 6.0
 
 var zoom := HOME
 var aside := 0.0
 var low := 0.0
 ## 0 on land to 1 far out on the ice, as the frame has it now.
 var out := 0.0
+## How far round him it has gone, in radians.
+var turn := 0.0
 
 var _sheets: Array[Vector2] = []
 var _linger := 0.0
@@ -50,6 +66,7 @@ var _last := 0.0
 var _held := HOME
 ## How fast zoom, aside and low are going.
 var _going := Vector3.ZERO
+var _turning := 0.0
 
 
 ## The ice of a level, from the cells of its crumbling stones: from where to where, in units.
@@ -77,6 +94,15 @@ static func out_on(sheets: Array[Vector2], x: float) -> float:
 		if sheet.y - sheet.x > SHORE * 2.0:
 			most = maxf(most, smoothstep(-SHORE * 0.5, SHORE, inside))
 	return most
+
+
+## How far round somebody at `x` is seen from, in radians.
+static func round_at(x: float) -> float:
+	for swing: Vector3 in SWINGS:
+		var along := (x / Tuning.TILE - swing.x) / (swing.y - swing.x)
+		if along > 0.0 and along < 1.0:
+			return deg_to_rad(swing.z) * sin(PI * along) ** 2
+	return 0.0
 
 
 ## The zoom that has two people `apart` in a frame 180 units tall and `wide` across.
@@ -141,3 +167,17 @@ func step(delta: float, x: float, foe: float, wide: float) -> void:
 ## How far over him the frame sits, where on land it would be `usual`.
 func rise(usual: float) -> float:
 	return lerpf(lerpf(usual, FIGHT_RISE, low / FIGHT_LOW), ICE_RISE, out)
+
+
+## One step of the way round him; `foe` is anybody at all who could soon be at him, or INF.
+func swing(delta: float, x: float, foe: float) -> void:
+	var square := foe != INF
+	var goal := 0.0
+	if not square:
+		goal = deg_to_rad(ROUND) if _last > 0.0 else round_at(x)
+	var now := glide(turn, _turning, goal, PACE_SQUARE if square else PACE_ROUND, delta)
+	turn = now.x
+	_turning = now.y
+	if goal == 0.0 and absf(turn) < 0.002 and absf(_turning) < 0.01:
+		turn = 0.0
+		_turning = 0.0

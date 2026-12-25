@@ -4,7 +4,7 @@
     tools/lake/pack.py figures --poses poses.json --red DIR --blue DIR --ppu 8
     tools/lake/pack.py ground --chunks DIR --ppu 5
     tools/lake/pack.py rest --panorama FILE --props DIR
-    tools/lake/pack.py opening --frames DIR
+    tools/lake/pack.py film --name opening --frames DIR
 
 What it reads is made by the scenes described in docs/world-lake.md, which are too large for
 the repository; what it writes, to themes/lake/, is what the game needs and nothing else:
@@ -285,16 +285,16 @@ def out_of_focus(tree: Image.Image) -> Image.Image:
         (wide.width // 2, wide.height // 2), Image.LANCZOS)
 
 
-def opening(args: argparse.Namespace) -> None:
-    """The flight's pictures as the one kind of film the engine plays by itself. What grade.py
+def film(args: argparse.Namespace) -> None:
+    """A film's pictures as the one kind of film the engine plays by itself. What grade.py
     does to a still, as far as a filter can; the edge and the grain are the game's lens."""
     look = ("eq=contrast=1.10:saturation=1.12,"
             "colorbalance=rs=-.02:bs=.03:rh=.02:bh=-.02,format=yuv420p")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "24", "-i",
                     str(Path(args.frames) / "%03d.png"), "-vf", f"scale=960:540,{look}",
-                    "-c:v", "libtheora", "-q:v", "9", "-g", "24", str(OUT / "opening.ogv")],
+                    "-c:v", "libtheora", "-q:v", "9", "-g", "24", str(OUT / f"{args.name}.ogv")],
                    check=True)
-    print(f"opening.ogv: {(OUT / 'opening.ogv').stat().st_size // 1024} KB")
+    print(f"{args.name}.ogv: {(OUT / f'{args.name}.ogv').stat().st_size // 1024} KB")
 
 
 def main() -> None:
@@ -314,9 +314,10 @@ def main() -> None:
     p.add_argument("--panorama", required=True)
     p.add_argument("--props", required=True)
     p.set_defaults(run=rest)
-    p = sub.add_parser("opening")
+    p = sub.add_parser("film")
     p.add_argument("--frames", required=True)
-    p.set_defaults(run=opening)
+    p.add_argument("--name", required=True)
+    p.set_defaults(run=film)
     args = parser.parse_args()
     args.run(args)
 

@@ -22,6 +22,7 @@ const FRONT := preload("res://themes/lake/front.webp")
 const WATER := preload("res://themes/lake/water.gdshader")
 const MIST := preload("res://themes/lake/mist.gdshader")
 const LENS := preload("res://themes/lake/lens.gdshader")
+const SWING := preload("res://themes/lake/swing.gdshader")
 
 ## Three units under the shore's floor.
 const WATERLINE := 259.0
@@ -49,6 +50,8 @@ const FRONT_AT: Array[float] = [470.0, 760.0, 1290.0, 1560.0]
 const FRONT_TALL := 0.95
 const FRONT_OVER := 0.55
 const FRONT_PACE := 0.9
+## How far off the camera stands, in widths of the view: what a turn moves the mountains by.
+const THROW := 1.05
 const BIRDS := 9
 const BIRD_TIME := 7.0
 
@@ -58,6 +61,8 @@ var made_for := ""
 ## How far the horizon is let down, in units: whoever is seen from below stands against the
 ## sky.
 var low := 0.0
+## How far round the camera has gone, in radians.
+var turn := 0.0
 ## How much of the trees by the lens there is, 0 to 1.
 var front := 1.0
 
@@ -67,6 +72,7 @@ var _water: ColorRect
 var _water_look: ShaderMaterial
 var _mists: Array[ColorRect] = []
 var _lens: ShaderMaterial
+var _swing: ColorRect
 var _birds_from := Vector2.ZERO
 var _birds_age := INF
 var _flock: Node2D
@@ -104,6 +110,7 @@ func setup(for_design: WorldDesign) -> void:
 		tree.z_index = WATER_Z + 2
 		add_child(tree)
 		_fronts.append(tree)
+	_lay_swing()
 	_lay_lens()
 
 
@@ -168,6 +175,22 @@ func _lay_lens() -> void:
 	add_child(layer)
 
 
+## Over the place and under everything that is written on the screen: words do not turn.
+func _lay_swing() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Swing"
+	layer.layer = 0
+	var round_him := ShaderMaterial.new()
+	round_him.shader = SWING
+	_swing = ColorRect.new()
+	_swing.material = round_him
+	_swing.visible = false
+	_swing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_swing.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_swing)
+	add_child(layer)
+
+
 ## How badly off he is, 0 to 1.
 func show_hurt(share: float) -> void:
 	_lens.set_shader_parameter("hurt", share)
@@ -211,6 +234,9 @@ func _process(delta: float) -> void:
 		look.set_shader_parameter("size", pane.size)
 		look.set_shader_parameter("left", seen.position.x * (0.1 if i == 0 else 1.1))
 		look.set_shader_parameter("seconds", _seconds)
+	_swing.visible = absf(turn) > 0.002
+	if _swing.visible:
+		(_swing.material as ShaderMaterial).set_shader_parameter("turn", turn)
 	_place_fronts(seen)
 	_flock.visible = _birds_age < BIRD_TIME
 	if _flock.visible:
@@ -222,11 +248,11 @@ func _place_fronts(seen: Rect2) -> void:
 	var tall := seen.size.y * FRONT_TALL
 	for i: int in _fronts.size():
 		var tree := _fronts[i]
-		var off := FRONT_AT[i] - seen.get_center().x
+		var off := FRONT_AT[i] - seen.get_center().x - tan(turn) * seen.size.x * 0.5
 		tree.visible = front > 0.01 and absf(off) * (1.0 + FRONT_PACE) < seen.size.x + tall
 		tree.scale = Vector2.ONE * tall / FRONT.get_height()
 		tree.modulate.a = front
-		tree.position = Vector2(FRONT_AT[i] + off * FRONT_PACE,
+		tree.position = Vector2(seen.get_center().x + off * (1.0 + FRONT_PACE),
 			seen.position.y + tall * 0.5 - seen.size.y * FRONT_OVER)
 
 
@@ -243,7 +269,10 @@ func _place_panorama(seen: Rect2, size: Vector2) -> void:
 	var room := maxf(0.0, wide - seen.size.x - SPARE * 2.0)
 	var share := clampf((seen.get_center().x - seen.size.x * 0.5)
 		/ maxf(1.0, size.x - seen.size.x), 0.0, 1.0)
-	_panorama.position = Vector2(seen.get_center().x + room * (0.5 - share),
+	# He is the middle the camera goes round, so what is behind him goes the other way.
+	var past := clampf(room * (0.5 - share) + tan(turn) * seen.size.x * THROW,
+		-room * 0.5, room * 0.5)
+	_panorama.position = Vector2(seen.get_center().x + past,
 		_horizon(seen, size) + tall * (0.5 - HORIZON))
 
 

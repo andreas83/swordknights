@@ -68,7 +68,9 @@ func test_the_panorama_fills_the_view_everywhere() -> void:
 	var size := game.level.world_size()
 	for zoom: float in [LakeLook.FAR, LakeLook.HOME, LakeLook.NEAREST]:
 		place.low = LakeLook.FIGHT_LOW if zoom > LakeLook.HOME else 0.0
-		_check_panorama(place, Vector2(180.0 * 21.0 / 9.0, 180.0) / zoom, size)
+		for turn: float in [deg_to_rad(LakeLook.ROUND), 0.0, deg_to_rad(LakeLook.SWINGS[-1].z)]:
+			place.turn = turn
+			_check_panorama(place, Vector2(180.0 * 21.0 / 9.0, 180.0) / zoom, size)
 
 
 func _check_panorama(place: LakePlace, view: Vector2, size: Vector2) -> void:
@@ -255,9 +257,12 @@ func test_the_pictures_are_worth_their_download() -> void:
 		bytes += made.get_length()
 		many += 1
 	# A film is not imported: the file is what is shipped.
-	var film := FileAccess.open(LakeOpening.FILM, FileAccess.READ)
-	assert_not_null(film, "the opening is there")
-	bytes += film.get_length()
-	gut.p("%d pictures and a film, %.1f MB" % [many, bytes / 1048576.0])
+	for which: int in LakeReel.FILMS:
+		var file: String = LakeReel.FILMS[which]["file"]
+		var film := FileAccess.open(file, FileAccess.READ)
+		assert_not_null(film, "%s is there" % file)
+		if film != null:
+			bytes += film.get_length()
+	gut.p("%d pictures and the films, %.1f MB" % [many, bytes / 1048576.0])
 	assert_gt(many, 10)
 	assert_lt(bytes / 1048576.0, MOST_MEGABYTES)

@@ -29,6 +29,12 @@ POSES['red_wait']=dict(at=(0,0,-.012),hips=(1,0,-6),chest=(1,0,-4),headr=(-3,0,6
    grips='R',sword=_low((.10,-.37,.86),(.12,-.16,-.98),(.50,-.34,-.80)),
    handL=((.06,.30,.80),(.12,.10,-.98),(-.1,.6,-.2)),curlL=(28,34,20),thumbL=(-12,14,14),
    elbowR=(-.6,-.5,-.6),elbowL=(-.6,.5,-.6))
+# waits for somebody to come to him: feet apart, and the point of the sword let down before him
+POSES['blue_wait']=dict(at=(0,0,-.03),hips=(1,0,4),chest=(2,0,8),headr=(3,0,-6),
+   footL=(.10,.17,0,12,0),footR=(-.10,-.17,0,-20,0),kneeL=(1,.3,0),kneeR=(1,-.3,0),
+   grips='R',sword=_low((.20,-.30,.92),(.30,-.20,-.93),(.62,-.10,-.78)),
+   handL=((.05,.33,.82),(.12,.14,-.97),(-.1,.6,-.2)),curlL=(40,50,30),thumbL=(-12,14,14),
+   elbowR=(-.6,-.6,-.5),elbowL=(-.6,.6,-.5))
 import copy
 BEFORE={}
 b=copy.deepcopy(POSES['red']); b.update(at=(-.12,0,-.06),hips=(2,0,-35),chest=(4,-2,-14),footL=(.22,.12,.06,-4,12)); b['sword'].update(at=(.06,-.10,1.66),blade=(-.75,-.35,.45)); BEFORE['red']=b
