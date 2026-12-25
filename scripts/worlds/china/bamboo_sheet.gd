@@ -14,8 +14,16 @@ const LEAVES := 7
 const WASHES := 11
 const WASH := 5.0
 
-var _leaves: Array[InkReeds] = []
-var _falling: Node2D
+## Deer, a long way back: where, and how fast they go once they go.
+const DEER_PACE := 0.55
+const DEER_EVERY := 560.0
+
+var _floor := BambooFloor.new()
+## On the ends of the scaffolds' posts: {at, gone}; gone counts from 0 once it has flown.
+var _sparrows: Array[Dictionary] = []
+## Counts from 0 once something has frightened the deer.
+var _fled := 0.0
+var _herd: WetInk
 ## Leaves on their way down: {at, phase, tone}.
 var _loose: Array[Dictionary] = []
 
@@ -27,23 +35,43 @@ func paint() -> void:
 	_stand_stems()
 	_lay_ground()
 	_lash_scaffolds()
-	_falling = design.painter("Leaves", WorldDesign.TERRAIN_Z + 1, _draw_falling)
+	_floor.lay(self)
+	_floor.face(self)
+	lively(WorldDesign.TERRAIN_Z + 1)
+	_herd = WetInk.new()
+	_herd.z_index = WorldDesign.BACKDROP_Z + 1
+	add_child(_herd)
 	for i: int in 16:
 		_loose.append({"at": Vector2(die(i) * 420.0, die(i + 40.0) * 240.0), "phase": i * 1.9})
 
 
 ## The whole crown over there lets go of its leaves.
 func startle(at: Vector2) -> void:
+	super(at)
+	motes.throw(at + Vector2(0.0, -14.0), 16, Palette.shadow_deep, {"spread": Vector2(26.0, 6.0),
+		"speed": Vector2(80.0, 90.0), "fall": 60.0, "drag": 1.4, "life": 2.2, "long": 6.5,
+		"wide": 1.9})
+	for bird: Dictionary in _sparrows:
+		if (bird["at"] as Vector2).distance_to(at) < 260.0 and float(bird["gone"]) <= 0.0:
+			bird["gone"] = 0.01
+	if _fled <= 0.0:
+		_fled = 0.01
 	for i: int in 10:
 		var leaf := _loose[i]
 		leaf["at"] = at + Vector2(die(i * 3.0) * 90.0 - 45.0, -70.0 - 50.0 * die(i + 7.0))
 
 
+## What lies on the ground jumps when he does come down.
+func land(at: Vector2, hard: float) -> void:
+	super(at, hard)
+	motes.throw(at, 2 + roundi(6.0 * hard), Palette.shadow, {"spread": Vector2(9.0, 0.5),
+		"speed": Vector2(34.0, 60.0 * hard + 14.0), "fall": 130.0, "drag": 1.2, "life": 0.9,
+		"long": 5.0, "wide": 1.6})
+
+
 func _process(delta: float) -> void:
 	super(delta)
 	var seen := design.shown(20.0)
-	for leaves: InkReeds in _leaves:
-		leaves.blow(lean, seconds)
 	for leaf: Dictionary in _loose:
 		var at: Vector2 = leaf["at"]
 		at += Vector2(sin(seconds * 1.4 + float(leaf["phase"])) * 16.0 + lean * 90.0, 17.0) * delta
@@ -51,7 +79,79 @@ func _process(delta: float) -> void:
 			at.y = seen.position.y
 		at.x = seen.position.x + fposmod(at.x - seen.position.x, seen.size.x)
 		leaf["at"] = at
-	_falling.queue_redraw()
+	for bird: Dictionary in _sparrows:
+		if float(bird["gone"]) > 0.0:
+			bird["gone"] += delta
+		elif (bird["at"] as Vector2).distance_to(design.game.player.position) < 44.0:
+			bird["gone"] = 0.01
+	if _fled > 0.0:
+		_fled += delta
+		if _fled > 14.0:
+			_fled = 0.0
+	_herd.wipe()
+	_deer(_herd, design.shown(0.0))
+
+
+func live(on: WetInk, seen: Rect2) -> void:
+	for leaf: Dictionary in _loose:
+		var turn := sin(seconds * 2.1 + float(leaf["phase"]))
+		var along := Vector2(4.4, 1.6 * turn).rotated(turn * 0.8)
+		on.leaf(leaf["at"] - along, leaf["at"] + along, 2.4, Palette.shadow)
+	for bird: Dictionary in _sparrows:
+		if seen.grow(160.0).has_point(bird["at"]) and float(bird["gone"]) < 3.0:
+			_sparrow(on, bird)
+	_floor.tip(on, seen, seconds)
+
+
+func _sparrow(on: WetInk, bird: Dictionary) -> void:
+	var at: Vector2 = bird["at"]
+	var gone: float = bird["gone"]
+	if gone > 0.0:
+		var way := 1.0 if die(at.x) > 0.4 else -1.0
+		on.bird(at + Vector2(way * 74.0 * gone, -46.0 * gone - 9.0 * sin(gone * 7.0)), 4.6,
+			3.4 * sin(gone * 34.0), 1.7, Palette.shadow_deep)
+		return
+	var side := 1.0 if sin(seconds * 0.7 + at.x) > 0.0 else -1.0
+	var hop := maxf(0.0, sin(seconds * 9.0)) * 1.6 if sin(seconds * 0.9 + at.x) > 0.93 else 0.0
+	at.y -= hop
+	on.leaf(at + Vector2(-side * 4.6, -0.6), at + Vector2(side * 2.6, -4.0), 3.6, Palette.shadow_deep)
+	on.leaf(at + Vector2(side * 0.6, -4.6), at + Vector2(side * 4.4, -4.8), 2.4, Palette.shadow_deep)
+
+
+## They stand with their feet in the mist and look over; and are gone, and come back later.
+func _deer(on: WetInk, seen: Rect2) -> void:
+	var off := _behind(seen, DEER_PACE)
+	var line := (design.level.data.spawn_point.y + 1.0) * TILE - 6.0 + off.y
+	var far := seen.position.x - off.x
+	for i: int in range(floori(far / DEER_EVERY), ceili((far + seen.size.x) / DEER_EVERY) + 1):
+		var x := (i + 0.25 + 0.5 * die(i + 0.5)) * DEER_EVERY + off.x
+		if i < 1:
+			continue
+		for k: int in 1 + i % 2:
+			var run := maxf(0.0, _fled - 0.25 - 0.2 * k)
+			var at := Vector2(x + 21.0 * k + run * run * 60.0,
+				line - 9.0 * absf(sin(run * 6.5)) * minf(1.0, run * 3.0))
+			var ghost := 1.0 - smoothstep(1.3, 2.4, run)
+			if _fled > 10.0:
+				at = Vector2(x + 21.0 * k, line)
+				ghost = smoothstep(10.0, 14.0, _fled)
+			if ghost > 0.02 and seen.grow(40.0).has_point(at):
+				_one_deer(on, at, 0.62 * ghost, _fled > 0.0 or sin(seconds * 0.35 + x) > -0.2)
+
+
+func _one_deer(on: WetInk, at: Vector2, strong: float, looks: bool) -> void:
+	var tone := Palette.with_alpha(Palette.shadow_warm, strong)
+	var none := Palette.with_alpha(Palette.shadow_warm, 0.0)
+	for x: float in [-8.0, -5.6, 5.0, 7.0]:
+		on.wash(at + Vector2(x, -13.0), at + Vector2(x + 1.7, -13.0), at + Vector2(x + 1.0, 0.0),
+			at + Vector2(x + 0.2, 0.0), tone, none)
+	on.dab(at + Vector2(-0.5, -15.2), Vector2(10.8, 4.3), tone)
+	on.leaf(at + Vector2(-8.6, -18.0), at + Vector2(-12.4, -13.6), 2.4, tone)
+	var head := at + (Vector2(15.0, -27.0) if looks else Vector2(18.0, -9.0))
+	on.line(at + Vector2(7.6, -15.6), head, 5.0, 2.2, tone)
+	on.leaf(head + Vector2(-1.6, -0.4), head + Vector2(5.8, 1.6), 3.2, tone)
+	for way: float in [-1.0, 1.0]:
+		on.leaf(head, head + Vector2(-2.6 + way * 1.6, -4.4), 1.6, tone)
 
 
 ## --- stems ----------------------------------------------------------------------------
@@ -78,7 +178,7 @@ func _stem(on: Daub, foot: Vector2, top: float, wide: float, slant: float) -> vo
 	var joint := 21.0 + 9.0 * die(foot.x + 1.0)
 	var many := floori(tall / joint)
 	var tone := Palette.shadow.lerp(Palette.shadow_deep, die(foot.x + 2.0))
-	var leaves := _bunch(foot.x)
+	var leaves := bunch(foot.x, WorldDesign.BACKDROP_Z + 1)
 	for i: int in many:
 		var a := foot + Vector2(slant * pow(float(i) / many, 2.0), -joint * i)
 		var b := foot + Vector2(slant * pow(float(i + 1) / many, 2.0), -joint * (i + 1))
@@ -97,19 +197,6 @@ func _stem(on: Daub, foot: Vector2, top: float, wide: float, slant: float) -> vo
 				var luck := die(twig.x + k * 3.1)
 				leaves.blade(b.lerp(twig, 0.3 + 0.7 * float(k) / LEAVES), Vector2(way * (4.0
 					+ 10.0 * luck), 6.0 + 9.0 * die(twig.y + k)), 2.7, 1.5, 0.35, paint)
-
-
-## The leaves of one length of the level.
-func _bunch(x: float) -> InkReeds:
-	var which := "Bunch%d" % floori(x / PIECE)
-	var found := get_node_or_null(which) as InkReeds
-	if found == null:
-		found = InkReeds.new()
-		found.name = which
-		found.z_index = WorldDesign.BACKDROP_Z + 1
-		add_child(found)
-		_leaves.append(found)
-	return found
 
 
 ## --- floors --------------------------------------------------------------------------------
@@ -146,7 +233,7 @@ func _runs_out(x: float, from: float, to: float, layer: int) -> float:
 
 
 func _sprout(from: Vector2, to: Vector2) -> void:
-	var grass := _bunch(from.x)
+	var grass := bunch(from.x, WorldDesign.BACKDROP_Z + 1)
 	for i: int in floori((to.x - from.x) / 4.6):
 		var x := from.x + (i + die(i + from.x)) * 4.6
 		var luck := die(x * 1.3)
@@ -179,13 +266,5 @@ func _lash_scaffolds() -> void:
 				Vector2((from.x + to.x) * 0.5, from.y + 1.6 + 2.6 * k),
 				Vector2(to.x + 6.0 - 4.0 * k, from.y + 1.3 + 2.6 * k)]), 2.5, 2.2,
 				Palette.ink if k == 0 else Palette.shadow_deep)
-
-
-func _draw_falling(on: Node2D) -> void:
-	for leaf: Dictionary in _loose:
-		var at: Vector2 = leaf["at"]
-		var turn := sin(seconds * 2.1 + float(leaf["phase"]))
-		var along := Vector2(4.4, 1.6 * turn).rotated(turn * 0.8)
-		var across := Vector2(-along.y, along.x) * 0.24
-		on.draw_colored_polygon(PackedVector2Array([at - along, at + across, at + along,
-			at - across]), Palette.shadow)
+		if die(from.x) > 0.35:
+			_sparrows.append({"at": Vector2(to.x - 3.4, from.y - 7.0), "gone": 0.0})

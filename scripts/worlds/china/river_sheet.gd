@@ -18,10 +18,11 @@ const REED_STEP := 3.4
 var _water: Node2D
 var _still: ShaderMaterial
 var _line := 0.0
-var _reeds: Array[InkReeds] = []
 ## {at, phase, up}: up counts from 0 once something has frightened it.
 var _herons: Array[Dictionary] = []
-var _birds: Node2D
+## On their posts: {at, side, under}; under counts from 0 once one has gone in.
+var _cormorants: Array[Dictionary] = []
+var _afloat: RiverLife
 
 
 func paint() -> void:
@@ -38,10 +39,35 @@ func paint() -> void:
 	_water.material = _still
 	_lay_land()
 	_moor_boats()
-	_birds = design.painter("Herons", WorldDesign.TERRAIN_Z + 1, _draw_herons)
+	lively(WorldDesign.TERRAIN_Z - 1)
+	_afloat = RiverLife.new()
+	_afloat.name = "Afloat"
+	_afloat.z_index = WATER_Z + 1
+	_afloat.sheet = self
+	_afloat.surface = _line
+	add_child(_afloat)
+	RiverShore.new().lay(self, _line)
+
+
+## Over water a landing is a ring on it, and over land a little dust.
+func land(at: Vector2, hard: float) -> void:
+	super(at, hard)
+	if design.level.data.is_solid(floori(at.x / TILE), floori((at.y + 6.0) / TILE) + 2):
+		motes.throw(at, roundi(6.0 * hard), Palette.mid, {"speed": Vector2(34.0, 26.0),
+			"life": 0.5, "long": 1.6})
+	else:
+		_afloat.disturb(at.x, 0.5 + hard)
 
 
 func startle(at: Vector2) -> void:
+	super(at)
+	# Down from the reeds, and light.
+	motes.throw(at + Vector2(0.0, -20.0), 9, Palette.shadow, {"spread": Vector2(30.0, 10.0),
+		"speed": Vector2(50.0, 40.0), "fall": 16.0, "drag": 1.6, "life": 2.4, "long": 1.8})
+	_afloat.jump(at.x)
+	for bird: Dictionary in _cormorants:
+		if absf((bird["at"] as Vector2).x - at.x) < 150.0:
+			_dive(bird)
 	for heron: Dictionary in _herons:
 		if float(heron["up"]) <= 0.0 and absf((heron["at"] as Vector2).x - at.x) < 200.0:
 			heron["up"] = 0.01
@@ -54,24 +80,46 @@ func _process(delta: float) -> void:
 	_still.set_shader_parameter("seconds", seconds)
 	_still.set_shader_parameter("line_v", (_line - seen.position.y) / seen.size.y)
 	_still.set_shader_parameter("unit", Vector2.ONE / seen.size)
-	for reeds: InkReeds in _reeds:
-		reeds.blow(lean, seconds)
 	for heron: Dictionary in _herons:
 		if float(heron["up"]) > 0.0:
 			heron["up"] += delta
-	_birds.queue_redraw()
+	for bird: Dictionary in _cormorants:
+		if float(bird["under"]) > 0.0:
+			bird["under"] += delta
+		elif absf((bird["at"] as Vector2).x - design.game.player.position.x) < 46.0:
+			_dive(bird)
+
+
+func _dive(bird: Dictionary) -> void:
+	if float(bird["under"]) <= 0.0:
+		bird["under"] = 0.01
+		_afloat.disturb((bird["at"] as Vector2).x + 9.0 * float(bird["side"]), 0.8, 0.45)
 
 
 ## --- land ---------------------------------------------------------------------------
 
 func _lay_land() -> void:
 	var ink_at := dried("Land", WorldDesign.TERRAIN_Z)
+	var behind := dried("Ashore", WorldDesign.TERRAIN_Z - 1)
+	var which := 0
 	for run: Dictionary in runs:
 		var from := Vector2(run["x0"], run["y"]) * TILE
 		var to := Vector2(run["x1"] + 1, run["y"]) * TILE
 		if _stands(run):
 			_bank(ink_at.call(from.x), from, to)
 			_grow(from, to)
+			var at := Vector2(lerpf(from.x, to.x, 0.36 + 0.2 * die(from.x)), from.y)
+			match which % 4:
+				0:
+					_post(behind.call(to.x), to.x + 11.0, from.y)
+				1:
+					RiverShore.net(behind.call(at.x), at)
+				2:
+					RiverShore.jars(behind.call(at.x), at)
+				3:
+					RiverShore.oars(behind.call(at.x), at)
+					_post(behind.call(from.x), from.x - 12.0, from.y)
+			which += 1
 		else:
 			_bridge(ink_at.call(from.x), from, to)
 
@@ -249,28 +297,71 @@ func _willow(on: Daub, from: Vector2, to: Vector2) -> void:
 			4.0 * (luck - 0.5), 0.6, Palette.shadow.lerp(Palette.ink, die(x + 9.0) * 0.6))
 
 
+## A mooring post in the shallows, and who sits on it.
+func _post(on: Daub, x: float, bank: float) -> void:
+	stroke(on, PackedVector2Array([Vector2(x, bank - 9.0), Vector2(x + 0.7, bank + 2.0),
+		Vector2(x - 0.3, _line + 3.0)]), 2.6, 3.2, Palette.shadow_deep)
+	stroke(on, PackedVector2Array([Vector2(x - 2.0, bank - 5.0), Vector2(x + 2.2, bank - 4.4)]), 1.2,
+		1.2, Palette.mid)
+	_cormorants.append({"at": Vector2(x, bank - 9.0), "side": 1.0 if die(x) > 0.5 else -1.0,
+		"under": 0.0})
+
+
 ## --- birds ---------------------------------------------------------------------------------
 
-## One on each long bank. It stands on one leg until somebody dies near it.
-func _draw_herons(on: Node2D) -> void:
+func live(on: WetInk, seen: Rect2) -> void:
 	for heron: Dictionary in _herons:
-		var up: float = heron["up"]
-		var at: Vector2 = heron["at"]
-		if up > 9.0:
-			continue
-		var tone := Palette.shadow_deep
-		if up <= 0.0:
-			var nod := sin(seconds * 0.8 + float(heron["phase"])) * 0.8
-			on.draw_line(at, at + Vector2(0.4, -11.0), tone, 0.6)
-			on.draw_colored_polygon(PackedVector2Array([at + Vector2(-8.0, -11.0),
-				at + Vector2(-1.0, -16.0), at + Vector2(4.0, -15.0), at + Vector2(1.0, -10.5)]), tone)
-			on.draw_polyline(PackedVector2Array([at + Vector2(3.0, -14.5), at + Vector2(6.0, -19.0),
-				at + Vector2(3.6, -23.0), at + Vector2(5.4 + nod * 0.4, -26.0 + nod),
-				at + Vector2(12.0 + nod * 0.4, -24.6 + nod)]), tone, 1.0)
-			continue
-		var there := at + Vector2(14.0 * up + 11.0 * up * up, -16.0 - 40.0 * up)
-		var beat := sin(up * 8.0) * 8.0
-		on.draw_polyline(PackedVector2Array([there + Vector2(-13.0, -beat), there + Vector2(-5.0,
-			-beat * 0.4), there, there + Vector2(5.0, -beat * 0.4), there + Vector2(13.0, -beat)]),
-			tone, 1.4)
-		on.draw_line(there + Vector2(-9.0, 2.0), there + Vector2(9.0, -1.0), tone, 1.2)
+		if seen.grow(260.0).has_point(heron["at"]) and float(heron["up"]) < 9.0:
+			_heron(on, heron)
+	for bird: Dictionary in _cormorants:
+		if seen.grow(40.0).has_point(bird["at"]):
+			_cormorant(on, bird)
+	# Geese, a long way up and going somewhere.
+	var x := seen.position.x - 90.0 + fposmod(seconds * 9.0 + 120.0, seen.size.x + 620.0)
+	for i: int in 9:
+		var row := absi(i - 3)
+		on.bird(Vector2(x - row * 8.5, seen.position.y + 20.0 + 4.4 * row * signf(i - 3.0)
+			+ 6.0 * int(i < 3) + sin(seconds * 0.6 + i)), 3.6, 1.7 * sin(seconds * 5.0 + i * 0.8), 0.8,
+			Palette.shadow)
+
+
+## One on each long bank. It stands on one leg until somebody dies near it.
+func _heron(on: WetInk, heron: Dictionary) -> void:
+	var up: float = heron["up"]
+	var at: Vector2 = heron["at"]
+	var tone := Palette.shadow_deep
+	if up <= 0.0:
+		var nod := sin(seconds * 0.8 + float(heron["phase"])) * 0.8
+		on.line(at, at + Vector2(0.4, -11.0), 0.6, 0.7, tone)
+		on.piece(at + Vector2(-8.0, -11.0), at + Vector2(-1.0, -16.0), at + Vector2(4.0, -15.0),
+			at + Vector2(1.0, -10.5), tone)
+		var neck := PackedVector2Array([at + Vector2(3.0, -14.5), at + Vector2(6.0, -19.0),
+			at + Vector2(3.6, -23.0), at + Vector2(5.4 + nod * 0.4, -26.0 + nod),
+			at + Vector2(12.0 + nod * 0.4, -24.6 + nod)])
+		for i: int in 4:
+			on.line(neck[i], neck[i + 1], 1.2, 0.9 if i < 3 else 0.4, tone)
+		return
+	var there := at + Vector2(14.0 * up + 11.0 * up * up, -16.0 - 40.0 * up)
+	on.bird(there, 13.0, sin(up * 8.0) * 8.0, 1.8, tone)
+	on.line(there + Vector2(-10.0, 2.4), there + Vector2(9.0, -1.0), 0.9, 1.4, tone)
+
+
+## It holds its wings out to dry, and goes in when somebody comes too near.
+func _cormorant(on: WetInk, bird: Dictionary) -> void:
+	var at: Vector2 = bird["at"]
+	var side: float = bird["side"]
+	var under: float = bird["under"]
+	if under > 0.0:
+		if under < 0.45:
+			var t := under / 0.45
+			at += Vector2(9.0 * side * t, -7.0 * sin(t * PI) + (_line - at.y) * t * t)
+			on.leaf(at + Vector2(-5.0 * side, -5.0 * (1.0 - t)), at + Vector2(5.0 * side, 6.0 * t), 3.0,
+				Palette.ink)
+		return
+	var out := 0.5 + 0.5 * sin(seconds * 0.45 + at.x)
+	on.leaf(at + Vector2(-1.5 * side, 0.6), at + Vector2(0.6 * side, -8.4), 4.0, Palette.ink)
+	on.line(at + Vector2(0.5 * side, -7.0), at + Vector2(2.0 * side, -11.0), 1.4, 1.2, Palette.ink)
+	on.line(at + Vector2(1.8 * side, -11.0), at + Vector2(5.0 * side, -11.8), 1.3, 0.4, Palette.ink)
+	if out > 0.55:
+		for way: float in [-1.0, 1.0]:
+			on.leaf(at + Vector2(0.0, -6.4), at + Vector2(way * 7.0 * out, -3.0), 2.6, Palette.ink)

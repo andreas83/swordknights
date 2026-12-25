@@ -194,3 +194,17 @@ func test_his_fall_can_be_turned_aside_but_not_rolled_under() -> void:
 	assert_true(bool(danger.parry.call()))
 	assert_eq(lurker.hang, Lurker.Hang.DOWN)
 	assert_eq(lurker.state, Patrol.State.STAGGER)
+
+
+## The wall (levels/world_china_3.txt, beat 8): the way over it goes back first. Without the
+## stem that bends away from it, or without the long one that comes over it, nobody gets by.
+func test_the_way_over_the_wall_goes_back_first() -> void:
+	for gone: Array in [["left", 9, 1], ["right", 17, 1]]:
+		var data := AsciiLevel.from_file("res://levels/world_china_3.txt")
+		var before := data.entities.size()
+		data.entities.assign(data.entities.filter(func(mark: Dictionary) -> bool:
+			var given: Dictionary = mark.get("params", {})
+			return String(mark["kind"]) != "stem" or String(given["bend"]) != String(gone[0]) \
+				or int(given["reach"]) != int(gone[1]) or int(given["drop"]) != int(gone[2])))
+		assert_eq(before - data.entities.size(), 1, "one stem: %s" % [gone])
+		assert_false(bool(LevelReachability.verify(data)["ok"]), "without %s" % [gone])

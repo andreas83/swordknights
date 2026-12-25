@@ -8,6 +8,7 @@ extends GutTest
 ## off his stand; and what has come down is a step, for good, until he falls.
 
 const GAME := preload("res://scenes/game.tscn")
+const LEVEL := "res://levels/world_china_6.txt"
 const TILE := 16.0
 const YARD := """;! sheet snow
 ;! mark N snow
@@ -141,3 +142,39 @@ func test_what_came_down_is_a_step_until_he_falls() -> void:
 	await wait_physics_frames(4)
 	assert_eq(_snow(game).lies, SnowLoad.Lies.UP)
 	assert_eq(game.level.kind_at_world(heap), Tiles.Kind.EMPTY)
+
+
+## Each wall's own load (levels/world_china_6.txt): the first wall, both storeys of the second,
+## the rock in the ravine, and the last. With any one of them gone nobody gets by.
+func test_every_wall_needs_what_lies_over_its_foot() -> void:
+	var needed: Array[int] = []
+	var loads: Array[Vector2i] = []
+	for mark: Dictionary in AsciiLevel.from_file(LEVEL).entities:
+		if String(mark["kind"]) == "snow":
+			loads.append(mark["cell"])
+	assert_lte(loads.size(), ReachModel.MAX_CHANNELS, "the proof has a wire for each")
+	for gone: Vector2i in loads:
+		var data := AsciiLevel.from_file(LEVEL)
+		data.entities.assign(data.entities.filter(func(mark: Dictionary) -> bool:
+			return String(mark["kind"]) != "snow" or mark["cell"] != gone))
+		if not bool(LevelReachability.verify(data)["ok"]):
+			needed.append(gone.x)
+	assert_eq(needed.size(), 5, "at %s" % [needed])
+
+
+## Presentation: he leaves prints on the ground, so many and no more, and none in the air; and
+## a kill frightens whatever sits there.
+func test_the_snow_keeps_his_prints_for_a_while() -> void:
+	var game := await _play()
+	var out := ((game.world as ChinaDesign).scroll as SnowSheet)._out_there
+	var before := out.prints()
+	for i: int in 60:
+		out.sheet.design.game.player.position.x = (2.0 + (i % 2) * 2.0) * TILE
+		out.step(0.01, Rect2(0.0, 0.0, 320.0, 180.0))
+	assert_gt(out.prints(), before)
+	assert_lte(out.prints(), SnowLife.PRINTS)
+	out.step(SnowLife.FILLS_IN + 1.0, Rect2(0.0, 0.0, 320.0, 180.0))
+	assert_lte(out.prints(), 1, "it has snowed since")
+	out._hares.append({"at": game.player.position + Vector2(100.0, 0.0), "gone": 0.0, "way": 1.0})
+	(game.world as ChinaDesign).scroll.startle(game.player.position)
+	assert_gt(float(out._hares[-1]["gone"]), 0.0)

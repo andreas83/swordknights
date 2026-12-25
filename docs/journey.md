@@ -289,31 +289,41 @@ each is a script over the first (`ComicPage.PAGES`).
 
 ### Its six parts
 
-The first part stays as it is. Each of the others is a sheet of its own (`;! sheet river` and so
+Each is about half as long again as it first was (the owner, 2026-12-25: "deeper, longer levels,
+more details"), and teaches its one thing, uses it, puts somebody in the way, turns it round and
+asks for all of it. The machine player takes 62, 104, 118, 59, 112 and 94 seconds. Each has five
+rings, off the way, and torches it lists itself (`;! torches`), because proving them took a
+phone seconds. All but the first are a sheet of its own (`;! sheet river` and so
 on, `ChinaSheet.of()`), lays its paper another way, and has one thing nothing else in the game
 has. No part can be finished with that thing taken out; a test takes it out.
 
-1. **The Cliffs.** Tall paper, wind in three beats, bridges in threes.
+1. **The Cliffs.** Tall paper, wind in three beats, bridges in threes. The wind blows over a
+   meadow first, where it can do nothing. Needles stand under the second bridge, so falling with
+   it is a way and not a death.
 2. **The River** (`carrier.gd`, `raft.gd`, `river_sheet.gd`). A wide, low sheet, half of it water
    that holds the picture upside down, and a red sun. A raft sets off when he steps on it and
    does not wait; it carries feet and never speed, so a jump from it is the jump it always is.
-   Low awnings and the wind are both answered by keeping down. Guards ride too. A raft that is
-   missed comes back.
+   Low awnings and the wind are both answered by keeping down. Guards ride too, and a bridge
+   does not know who is under it: who keeps down lets the river have them. A raft that is missed
+   comes back.
 3. **The Bamboo** (`bending_stem.gd`, `lurker.gd`, `bamboo_sheet.gd`). Uprights from edge to edge
    and no horizon. A stem bends under him, slowly, and leans him over to the next one; the path
    goes up. Somebody hangs in the leaves: they fall for twenty-seven frames before he does, and
    then he is a guard like any other.
 4. **The Hanging Scroll** (`seal_stone.gd`, `painted_floor.gd`, `scroll_roller.gd`, `dry_floor.gd`,
    `hanging_sheet.gd`). A narrow scroll that is climbed, with the wall it hangs on either side.
-   A seal pressed underfoot has the brush paint the next floors. **This is the rest**: two
+   A seal pressed underfoot has the brush paint the next floors; one of them begins below
+   the seal, on the far side. **This is the rest**: two
    guards, and nobody can fall far enough to die.
 5. **The Rain** (`rain.gd`, `washed_floor.gd`, `washed_wall.gd`, `blot.gd`, `rain_sheet.gd`). Dark
    above, roofs below, lanterns. Rain on a beat, told for a second. Floors drawn in wet ink hold
    while it is dry, walls of it are open while it rains. The one who runs lies flat in the rain,
-   where nobody reaches him, and gets up under whoever stands there when it stops.
+   where nobody reaches him, and gets up under whoever stands there when it stops. A room between two
+   wet walls shuts the two of them in.
 6. **The Snow** (`snow_load.gd`, `master.gd`, `snow_sheet.gd`). The sky is painted and the paper
    left bare is the snow. Snow on a bough falls on whoever stays under it, wounds a guard, takes
-   a monk off his stand, and is a step up a wall that is a tile too high. Then the Master.
+   a monk off his stand, and is a step up a wall that is a tile too high,
+   twice over where one wall stands on another. Then the Master.
 
 - **The Master asks for the way once more**: the monk's blade, the wind with three strokes on it,
   the ink that comes up from below, and a last stroke that is turned and not stepped away from.
@@ -325,6 +335,12 @@ has. No part can be finished with that thing taken out; a test takes it out.
   `themes/china/accent.json`, and blood is still redder.
 - **What has dried is one triangle array.** Sheets are painted once into a `Daub` for every
   thirty-two columns, as the blood is, because five hundred strokes are five hundred draw calls.
+- **What moves is one triangle array too** (`WetInk`, `InkMotes`): birds, smoke, washing, prints,
+  leaves on their way down are wiped and painted again every frame, in one call. That paid for
+  the details: every part but the fourth draws less than it did when it had fewer.
+- **More to look at is not less paper.** Each part has things far, near and small that belong to
+  its own weather: deer in the mist, a lift net, a cat, a hare. They are paler than a floor and
+  never as wide as one, a kill frightens them, and a landing is answered by what he lands on.
 - **Nobody talks while somebody keeps the door.** Gerald waits until it is open.
 
 ## What the Lake settled

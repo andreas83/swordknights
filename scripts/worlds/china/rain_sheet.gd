@@ -13,7 +13,7 @@ const DROPS_Z := 7
 
 var _drops: Node2D
 var _falling: ShaderMaterial
-var _lanterns: Node2D
+var _life_up_here := RainLife.new()
 var _hung: Array[Vector2] = []
 var _rain: Rain
 var _soaked := 0.0
@@ -28,7 +28,27 @@ func paint() -> void:
 		on.draw_rect(Rect2(-600.0, -500.0, 1200.0, 1000.0), Color.WHITE))
 	_drops.material = _falling
 	_build_houses()
-	_lanterns = design.painter("Lanterns", WorldDesign.TERRAIN_Z + 1, _draw_lanterns)
+	_life_up_here.dress(self)
+	lively(WorldDesign.TERRAIN_Z)
+
+
+## A light goes out, the cats go, and the chimes know about it.
+func startle(at: Vector2) -> void:
+	super(at)
+	motes.throw(at + Vector2(0.0, -12.0), 12, Palette.shadow, {"spread": Vector2(9.0, 7.0),
+		"speed": Vector2(75.0, 80.0), "fall": 300.0, "life": 0.9, "long": 3.2, "wide": 1.0})
+	_life_up_here.put_out(at)
+	_life_up_here.scare_all(at)
+	_life_up_here.ring(1.0)
+
+
+## Water off the tiles.
+func land(at: Vector2, hard: float) -> void:
+	super(at, hard)
+	motes.throw(at, 3 + roundi(7.0 * maxf(hard, _soaked)), Palette.mid, {"spread": Vector2(5.0,
+		0.5), "speed": Vector2(48.0, 50.0 + 40.0 * hard), "fall": 330.0, "life": 0.6, "long": 3.0,
+		"wide": 0.9})
+	_life_up_here.ring(0.25 + 0.4 * hard)
 
 
 func _process(delta: float) -> void:
@@ -45,7 +65,36 @@ func _process(delta: float) -> void:
 	_drops.position = _paper.position
 	_falling.set_shader_parameter("rain", hard)
 	_falling.set_shader_parameter("seconds", seconds)
-	_lanterns.queue_redraw()
+	_life_up_here.step(delta)
+
+
+func live(on: WetInk, seen: Rect2) -> void:
+	_life_up_here.draw(on, seen, _soaked)
+	_lanterns(on, seen)
+	_wet(on, seen)
+
+
+## Where the rain hits the tiles, and what runs off them for a while after.
+func _wet(on: WetInk, seen: Rect2) -> void:
+	if _soaked < 0.03:
+		return
+	var beat := floorf(seconds * 9.0)
+	for run: Dictionary in runs:
+		var y := float(run["y"]) * TILE
+		var a := maxf(float(run["x0"]) * TILE, seen.position.x)
+		var b := minf(float(run["x1"] + 1) * TILE, seen.end.x)
+		if b <= a or y < seen.position.y or y > seen.end.y + 20.0:
+			continue
+		for i: int in ceili((b - a) / 15.0 * _soaked):
+			var x := lerpf(a, b, die(i * 3.3 + beat + y))
+			var up := 2.0 + 3.0 * die(x)
+			for way: float in [-1.0, 1.0]:
+				on.line(Vector2(x, y), Vector2(x + way * up * 0.8, y - up), 0.6, 0.2, Palette.light_warm)
+		for x: float in [float(run["x0"]) * TILE - 10.0, float(run["x1"] + 1) * TILE + 10.0]:
+			for k: int in 3:
+				var t := fposmod(seconds * 1.7 + k * 0.33 + die(x), 1.0)
+				on.line(Vector2(x, y + 7.0 + 70.0 * t * t), Vector2(x, y + 11.0 + 74.0 * t * t), 0.9, 0.5,
+					Palette.with_alpha(Palette.light_warm, _soaked * (1.0 - t)))
 
 
 ## --- houses ------------------------------------------------------------------------------
@@ -83,6 +132,7 @@ func _wall(on: Daub, from: Vector2, to: Vector2) -> void:
 
 
 func _window(on: Daub, at: Vector2, wide: float) -> void:
+	_life_up_here.windows.append({"at": at, "wide": wide, "dark": 0.0})
 	on.piece(at, at + Vector2(wide, 0.4), at + Vector2(wide, 17.0), at + Vector2(0.0, 16.6),
 		Palette.light_soft)
 	for i: int in 4:
@@ -121,20 +171,17 @@ func _beam(on: Daub, from: Vector2, to: Vector2) -> void:
 
 
 ## Paper lanterns: the only colour, and where it is dry.
-func _draw_lanterns(on: Node2D) -> void:
-	var seen := design.shown(30.0)
+func _lanterns(on: WetInk, seen: Rect2) -> void:
 	for at: Vector2 in _hung:
-		if not seen.has_point(at):
+		if not seen.grow(30.0).has_point(at):
 			continue
 		var swing := sin(seconds * 1.6 + at.x) * (0.8 + 1.6 * _soaked)
 		var middle := at + Vector2(swing, 9.0)
-		on.draw_line(at, middle + Vector2(0.0, -6.0), Palette.ink, 0.8)
-		on.draw_set_transform(middle, swing * 0.05, Vector2(1.0, 1.16))
-		on.draw_circle(Vector2.ZERO, 5.2, accent)
+		on.line(at, middle + Vector2(0.0, -6.0), 0.8, 0.8, Palette.ink)
+		on.dab(middle, Vector2(5.2, 6.0), accent)
 		for x: float in [-2.4, 0.0, 2.4]:
-			on.draw_line(Vector2(x, -4.4), Vector2(x * 1.15, 4.4), Palette.with_alpha(Palette.ink, 0.28),
-				0.7)
-		on.draw_rect(Rect2(-2.4, -6.2, 4.8, 1.6), Palette.ink)
-		on.draw_rect(Rect2(-2.4, 4.6, 4.8, 1.4), Palette.ink)
-		on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		on.draw_line(middle + Vector2(0.0, 6.6), middle + Vector2(-swing * 0.6, 12.0), accent, 1.1)
+			on.line(middle + Vector2(x, -5.0), middle + Vector2(x * 1.15, 5.0), 0.7, 0.7,
+				Palette.with_alpha(Palette.ink, 0.28))
+		for y: float in [-6.4, 6.2]:
+			on.line(middle + Vector2(-2.4, y), middle + Vector2(2.4, y), 1.7, 1.7, Palette.ink)
+		on.line(middle + Vector2(0.0, 7.0), middle + Vector2(-swing * 0.6, 12.4), 1.1, 1.1, accent)

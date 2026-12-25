@@ -223,3 +223,41 @@ func test_nobody_can_fall_to_his_death_here() -> void:
 					Tiles.Kind.PLATFORM]) and y < data.rows:
 				y += 1
 			assert_lte(y - cell.y - 1, 7, "from %s at column %d" % [cell, x])
+
+
+## Beat 6: what that seal paints begins below it. Whoever stands on it and will not go down
+## again has nowhere to go; and before it is pressed, there is nothing on the far side.
+func test_one_seal_paints_the_way_on_below_itself() -> void:
+	var data := AsciiLevel.from_file(LEVEL)
+	var seal := Vector2i.ZERO
+	var lines: Array[Vector2i] = []
+	for post: Dictionary in data.entities:
+		if Mechanism.mark_channel(post) != "w":
+			continue
+		if String(post["kind"]) == "seal":
+			seal = post["cell"]
+		elif String(post["kind"]) == "painted":
+			lines.append(post["cell"])
+	assert_eq(lines.size(), 2)
+	lines.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y)
+	assert_gt(lines[0].y, seal.y, "the first of them is lower")
+	assert_lt(lines[0].x, seal.x)
+	assert_lt(lines[1].x, lines[0].x, "and the next further off")
+	for post: Dictionary in data.entities:
+		if String(post["kind"]) == "painted" and post["cell"] == lines[0]:
+			(post["params"] as Dictionary)["channel"] = "nowhere"
+	assert_false(bool(LevelReachability.verify(data)["ok"]), "nobody jumps across from there")
+
+
+## Presentation: a kill sends the cranes up, and a landing swings what hangs on the silk.
+func test_the_picture_takes_notice() -> void:
+	var game := await _play(ROOM)
+	var sheet := (game.world as ChinaDesign).scroll as HangingSheet
+	await wait_process_frames(2)
+	var hung := absf(sheet._swing)
+	assert_eq(sheet._up, 0.0)
+	sheet.land(game.player.position, 1.0)
+	await wait_seconds(0.2)
+	assert_gt(absf(sheet._swing), hung + 0.05)
+	sheet.startle(game.player.position)
+	assert_gt(sheet._up, 0.0)

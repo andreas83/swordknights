@@ -29,8 +29,19 @@ var rise := 24.0
 var farewell: Array[String] = ["IT IS QUIET HERE.", "THIS IS NOT MY HOME.",
 	"I GO ON. FOLLOW ME."]
 
+## What is thrown up and comes down again.
+var motes: InkMotes
+
 var _paper: Node2D
 var _sheet: ShaderMaterial
+## Everything thin that gives in the wind.
+var _reeds: Array[InkReeds] = []
+var _bunches: Dictionary = {}
+## What lies further back than he does: {node, pace, rises}.
+var _far: Array[Dictionary] = []
+## Whatever moves, near and far, painted again in every frame.
+var _life: WetInk
+var _shock := Vector4(-9999.0, 0.0, 9.0, 0.0)
 
 
 ## The sheet a level asks for.
@@ -55,6 +66,9 @@ func setup(for_design: WorldDesign) -> void:
 	accent = red()
 	runs = _find_runs()
 	paint()
+	motes = InkMotes.new()
+	motes.z_index = WorldDesign.TERRAIN_Z + 1
+	add_child(motes)
 
 
 ## --- for a sheet to answer ------------------------------------------------------
@@ -64,7 +78,18 @@ func paint() -> void:
 
 
 ## Something fell, over there.
-func startle(_at: Vector2) -> void:
+func startle(at: Vector2) -> void:
+	shake(at, 1.0)
+
+
+## He came down on something at `at`, from high up when `hard` is near 1.
+func land(at: Vector2, hard: float) -> void:
+	shake(at, 0.35 + 0.4 * hard)
+
+
+## What moves and nobody touches: painted anew into `_on` every frame, for who has asked for
+## it with lively().
+func live(_on: WetInk, _seen: Rect2) -> void:
 	pass
 
 
@@ -85,6 +110,75 @@ func _process(delta: float) -> void:
 	_sheet.set_shader_parameter("cam", seen.get_center())
 	_sheet.set_shader_parameter("view", seen.size)
 	_sheet.set_shader_parameter("seconds", seconds)
+	for layer: Dictionary in _far:
+		(layer["node"] as Node2D).position = _behind(seen, layer["pace"], layer["rises"])
+	_sway(delta)
+	motes.wind = lean * 70.0
+	if _life != null:
+		_life.wipe()
+		live(_life, seen)
+
+
+## Where a layer that goes past at `pace` of his own speed has to stand.
+func _behind(seen: Rect2, pace: float, rises: float = 0.8) -> Vector2:
+	var home := Vector2(design.level.data.spawn_point) * TILE
+	return Vector2(seen.get_center().x - home.x, (seen.get_center().y - home.y) * rises) \
+		* (1.0 - pace)
+
+
+func _sway(delta: float) -> void:
+	_shock.z += delta
+	var him := design.game.player
+	var feet := Vector3(him.position.x, him.position.y, him.velocity.x / Tuning.RUN_SPEED)
+	for reeds: InkReeds in _reeds:
+		reeds.blow(lean, seconds)
+		reeds.stir(feet, _shock)
+
+
+## Something goes through the grass from `at`: it lies down away from it, further and further.
+func shake(at: Vector2, how_hard: float) -> void:
+	_shock = Vector4(at.x, at.y, 0.0, how_hard)
+
+
+## The thin things of one length of the level, at depth `z`: one draw call, and none off the
+## screen.
+func bunch(x: float, z: int) -> InkReeds:
+	var which := Vector2i(floori(x / PIECE), z)
+	if not _bunches.has(which):
+		var made := InkReeds.new()
+		made.z_index = z
+		add_child(made)
+		_bunches[which] = made
+		_reeds.append(made)
+	return _bunches[which]
+
+
+## Ink that has dried further back than he is, and goes past him at `pace` (0 stands with the
+## eye, 1 with the ground). It is laid out in its own measure: where it would be if he
+## stood at the start. `rises` 0 is for what stands on something that is drawn in place, as a
+## river's line is.
+func afar(called: String, pace: float, rises: float = 0.8) -> Callable:
+	var node := Node2D.new()
+	node.name = called
+	node.z_index = WorldDesign.BACKDROP_Z + 1
+	add_child(node)
+	_far.append({"node": node, "pace": pace, "rises": rises})
+	var pieces := {}
+	return func(x: float) -> Daub:
+		var which := floori(x / PIECE)
+		if not pieces.has(which):
+			var daub := WetInk.new()
+			node.add_child(daub)
+			pieces[which] = daub
+		return pieces[which]
+
+
+## Asks for live(), at depth `z`.
+func lively(z: int) -> void:
+	_life = WetInk.new()
+	_life.name = "Life"
+	_life.z_index = z
+	add_child(_life)
 
 
 ## The paper itself, behind everything and always over the whole view.
@@ -140,7 +234,7 @@ func dried(called: String, z: int) -> Callable:
 	return func(x: float) -> Daub:
 		var which := floori(x / PIECE)
 		if not pieces.has(which):
-			var daub := Daub.new()
+			var daub := WetInk.new()
 			over.add_child(daub)
 			pieces[which] = daub
 		return pieces[which]
@@ -188,6 +282,20 @@ static func curve(through: PackedVector2Array, steps: int = 5) -> PackedVector2A
 ## A number between 0 and 1 that is always the same for the same `at`.
 static func die(at: float) -> float:
 	return fposmod(sin(at * 78.233) * 43758.5453, 1.0)
+
+
+## What a painter signs with, pressed small into the paper: a frame, and a path that turns in
+## it, which is no word.
+static func seal(on: Daub, at: Vector2, size: float, tone: Color) -> void:
+	on.piece(at, at + Vector2(size, 0.3), at + Vector2(size - 0.2, size),
+		at + Vector2(0.2, size - 0.3), tone)
+	var way := PackedVector2Array([Vector2(0.2, 0.82), Vector2(0.2, 0.2), Vector2(0.8, 0.2),
+		Vector2(0.8, 0.8), Vector2(0.42, 0.8), Vector2(0.42, 0.45), Vector2(0.6, 0.45)])
+	for i: int in way.size() - 1:
+		var a := at + way[i] * size
+		var b := at + way[i + 1] * size
+		var side := (b - a).normalized().orthogonal() * size * 0.045
+		on.piece(a - side, a + side, b + side, b - side, Palette.paper)
 
 
 ## A seal's red. Read from its file: ask once, and keep it for the life of a node.
