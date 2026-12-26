@@ -992,3 +992,8 @@ not built are gone from the page. A finger is a tap, a swipe or a drag only once
 has moved, on this page and on Endless.
 
 **Not verified.** A phone, and a real thumb.
+
+## 0.8.1 (2026-12-26)
+
+**Released** to production on Google Play from 7babebe (code 801), at the owner's word: the page
+of worlds and levels, the calmer China, the rolling credits. The store's text and pictures stay.
