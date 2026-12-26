@@ -2,9 +2,9 @@ extends GutTest
 ## The Adventure is one journey (docs/journey.md): a row of the title screen, a page of
 ## worlds, and The Last Light the first of them (scripts/campaign/campaign.gd).
 ##
-## Held here: the title screen has one row for it, and that opens the worlds wherever the
-## last chapter was left; The Last Light opens into its chapters, which still open one by
-## one and end in the dawn, and from the dawn the way leads to the worlds; the two save
+## Held here: the title screen has one row for it, and that opens the page in whichever world
+## the last chapter was left; The Last Light's chapters still open one by one and end in
+## the dawn, and from the dawn the way leads to the worlds; the two save
 ## files of the builds that had two journeys are read as they are, either one alone too,
 ## and neither is written over the other; and carrying on finds what was played last,
 ## whichever world it is in.
@@ -117,13 +117,6 @@ func _go_into(list: StringName, at: int) -> void:
 	Campaign.journey = Campaign.LONG_WAY
 
 
-func _place_of(id: String) -> int:
-	for index: int in Campaign.count():
-		if String(Campaign.entry(index)["id"]) == id:
-			return index
-	return -1
-
-
 ## --- the shape -----------------------------------------------------------------
 
 func test_the_title_screen_has_one_row_for_it() -> void:
@@ -153,11 +146,8 @@ func test_the_worlds_are_in_the_order_of_the_story() -> void:
 			"%s is drawn as something as soon as it is built" % entry["id"])
 
 
-func test_the_last_light_opens_into_its_chapters() -> void:
+func test_a_first_start_is_on_the_first_chapter() -> void:
 	var page := _page()
-	assert_eq(page.index(), 0, "a first start is on The Last Light")
-	page.confirm()
-	assert_eq(_played.size(), 0, "nothing is played yet")
 	assert_true(Campaign.is_last_light())
 	assert_eq(Campaign.title(), "The Last Light")
 	var ids: Array[String] = []
@@ -166,17 +156,15 @@ func test_the_last_light_opens_into_its_chapters() -> void:
 	assert_eq(ids, CHAPTERS, "no id has changed")
 	page.confirm()
 	assert_eq(_played, [0] as Array[int])
-	page.back()
-	assert_eq(Campaign.journey, Campaign.LONG_WAY, "and back leads to the worlds")
-	assert_eq(page.index(), 0)
 
 
 func test_the_worlds_are_open_and_the_chapters_open_one_by_one() -> void:
 	var page := _page()
-	assert_eq(page.progress().unlocked(), Campaign.count(), "every world")
-	page.confirm()
 	assert_eq(page.progress().unlocked(), 1, "one chapter")
 	assert_eq(page.value_of(1), "LOCKED")
+	for _world: int in Campaign.worlds().size() - 1:
+		page.turn_world(1)
+		assert_eq(page.progress().unlocked(), Campaign.count(), "all of %s" % page.world())
 
 
 ## --- the saves of the builds with two journeys ------------------------------------
@@ -185,24 +173,24 @@ func test_both_old_saves_are_read() -> void:
 	_write(_light, OLD_LIGHT)
 	_write(_worlds, OLD_WORLDS)
 	var page := _page()
-	assert_eq(page.caption(0)[1][0], "2 OF 6 PARTS CLEARED")
-	assert_eq(page.caption(_place_of("comic"))[1][0], "1 OF 6 PARTS CLEARED")
-	assert_eq(page.caption(_place_of("moon"))[1][0],
-		"1 OF %d PARTS CLEARED" % Campaign.parts_of(&"moon").size())
-	assert_eq(page.index(), 0, "the run left at a torch comes first")
-	page.confirm()
+	assert_eq(page.world(), Campaign.LAST_LIGHT, "the run left at a torch comes first")
 	assert_eq(page.value_of(0), "1:02.4")
 	assert_eq(page.value_of(1), "1:40.0")
 	assert_eq(page.index(), 2)
 	assert_true(page.is_resuming(), "at the Aqueduct's torch")
 	assert_eq(page.value_of(3), "LOCKED")
+	page.turn_world(1)
+	assert_eq(page.world(), &"comic")
+	assert_eq(page.index(), 1, "its first part is done")
+	page.turn_world(-2)
+	assert_eq(page.world(), &"moon")
+	assert_eq(page.value_of(0), "1:10.5")
 
 
 func test_the_first_journey_s_save_alone_is_read() -> void:
 	_write(_light, OLD_LIGHT)
 	var page := _page()
-	assert_eq(page.index(), 0)
-	page.confirm()
+	assert_eq(page.world(), Campaign.LAST_LIGHT)
 	assert_eq(page.index(), 2)
 	assert_true(page.is_resuming())
 
@@ -210,11 +198,10 @@ func test_the_first_journey_s_save_alone_is_read() -> void:
 func test_the_second_journey_s_save_alone_is_read() -> void:
 	_write(_worlds, OLD_WORLDS)
 	var page := _page()
-	assert_eq(page.index(), _place_of("comic"), "a world begun before one never entered")
-	assert_eq(page.value_of(0), "NEW", "and its seven open worlds open no chapter")
-	page.move(-page.index())
-	page.confirm()
-	assert_eq(page.progress().unlocked(), 1)
+	assert_eq(page.world(), &"comic", "a world begun before one never entered")
+	page.turn_world(-1)
+	assert_eq(page.world(), Campaign.LAST_LIGHT)
+	assert_eq(page.progress().unlocked(), 1, "and its open worlds open no chapter")
 
 
 func test_playing_either_leaves_the_other_s_records_alone() -> void:
@@ -246,19 +233,18 @@ func test_carrying_on_is_where_he_was_last() -> void:
 	_write(_light, OLD_LIGHT)
 	await _go_into(&"china", 2)
 	var page := _page()
-	assert_eq(page.index(), _place_of("china"), "in China, and not at the Aqueduct's torch")
-	page.confirm()
+	assert_eq(page.world(), &"china", "in China, and not at the Aqueduct's torch")
 	assert_eq(page.index(), 2, "in the part he was in")
 	page.free()
 	await _go_into(Campaign.LAST_LIGHT, 2)
 	page = _page()
-	assert_eq(page.index(), 0, "and back in The Last Light once he has been there")
+	assert_eq(page.world(), Campaign.LAST_LIGHT, "and back there once he has been there")
 
 
 func test_carrying_on_leaves_what_is_done() -> void:
 	_write(_worlds, OLD_WORLDS.replace("moon", "lake")
 		.replace("unlocked=7", "unlocked=7\nlast=\"lake\""))
-	assert_eq(_page().index(), _place_of("comic"), "the Lake is done, the Comic is begun")
+	assert_eq(_page().world(), &"comic", "the Lake is done, the Comic is begun")
 
 
 func test_a_cleared_world_left_at_a_torch_is_gone_on_with() -> void:
@@ -266,7 +252,7 @@ func test_a_cleared_world_left_at_a_torch_is_gone_on_with() -> void:
 		.replace("unlocked=7", "unlocked=7\nlast=\"lake\"")
 		+ "torch=Vector2i(9, 9)\ntorch_time=4.0\n")
 	var page := _page()
-	assert_eq(page.index(), _place_of("lake"))
+	assert_eq(page.world(), &"lake")
 	assert_true(page.is_resuming())
 
 
@@ -277,8 +263,7 @@ func test_who_had_done_the_moon_loses_nothing_of_it() -> void:
 		+ "torch=Vector2i(9, 9)\ntorch_time=4.0\n")
 	Deeds.record(Deeds.GERALD_EARTH)
 	var page := _page()
-	assert_eq(page.index(), _place_of("moon"), "carrying on is where he was")
-	page.confirm()
+	assert_eq(page.world(), &"moon", "carrying on is where he was")
 	assert_eq(page.index(), 0, "at the torch of the part he had taken up again")
 	assert_true(page.is_resuming())
 	assert_eq(page.value_of(0), "1:10.5", "with the time he had")

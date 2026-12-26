@@ -100,7 +100,6 @@ func test_the_title_screen_closes_settings_then_quits() -> void:
 ## --- the pages ----------------------------------------------------------------
 
 func test_the_pages_go_back_one_page() -> void:
-	# Its first page: from a world's parts the way back is to the worlds.
 	Campaign.journey = Campaign.LONG_WAY
 	for path: String in ["res://scenes/chapter_select.tscn", "res://scenes/duel_select.tscn",
 			"res://scenes/wardrobe.tscn", "res://scenes/endless_select.tscn"]:

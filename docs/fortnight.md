@@ -983,3 +983,12 @@ pace of their depth. No snow falls from boughs; a low step of rock stands where 
 credits have a long thank-you that rolls.
 
 **Not verified.** A phone.
+
+## One page for worlds and levels (2026-12-26)
+
+**Changed**, after the owner found the menu hard to navigate. Worlds along the top, the levels of
+the chosen one in a list under them; a world is switched to and never opened. Worlds that are
+not built are gone from the page. A finger is a tap, a swipe or a drag only once it is lifted or
+has moved, on this page and on Endless.
+
+**Not verified.** A phone, and a real thumb.

@@ -2,14 +2,15 @@ class_name EndlessSelect
 extends Control
 ## Where Endless is played: its three places side by side, as pictures.
 ##
-## Built like the wall of chapters (ChapterSelect) and driven the same way, because it is
-## the same question asked of three places instead of six: the chosen picture is wide, its
+## The question the worlds of the Adventure ask (ChapterSelect), of three places with nothing
+## in them to choose, so there is room to hang them large: the chosen picture is wide, its
 ## name, a line about it and the player's record there stand under it. Nothing here is
 ## closed, so there is no lock and no second way in.
 ##
 ## Left and right, or up and down, choose; jump plays; sword or pause go back to the title
-## screen. A tap on a picture chooses it and a tap on the chosen one plays it. The cursor
-## starts on the place that was played last (EndlessPlace.chosen).
+## screen. A swipe chooses the next, a tap on a picture that one, and a tap on the chosen
+## one plays it (UiSwipe). The cursor starts on the place that was played last
+## (EndlessPlace.chosen).
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 const GAME_SCENE := "res://scenes/generated_game.tscn"
@@ -18,6 +19,14 @@ const TITLE := "Endless"
 ## room to see what is on them.
 const CLOSED := 0.24
 const GAP := 1.0
+## From the heading's cap line to the pictures, and how tall they are.
+const PICTURES_DROP := 18.0
+const PICTURES_HEIGHT := 98.0
+## How quickly one opens as the other closes, as a share of the way per second.
+const OPENING := 16.0
+const CHOSEN_LIGHT := 1.0
+const OPEN_LIGHT := 0.78
+const REPEAT_FIRST := 0.42
 
 ## Test seams, set before _ready: where the records are kept, what playing does
 ## (`play.call(place)`), and what going back does.
@@ -31,13 +40,18 @@ var _open: Array[float] = []
 var _records: Array[EndlessRecord] = []
 var _rects: Array[Rect2] = []
 var _repeat := 0.0
-var _hold := 0.0
+var _swipe := UiSwipe.new()
 var _wall: MenuWall
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wall = MenuWall.install(self)
+	var controls := TouchControls.of(self)
+	if controls != null:
+		controls.has_stick = false
+	_swipe.tap = tap
+	_swipe.along = move
 	_index = EndlessPlace.index_of(EndlessPlace.chosen)
 	for at: int in EndlessPlace.count():
 		_open.append(1.0 if at == _index else 0.0)
@@ -99,8 +113,6 @@ func tap(at: Vector2) -> bool:
 		return false
 	for place: int in _rects.size():
 		if _rects[place].has_point(at):
-			# The same thumb is now on the floating stick, and a wobble is no second move.
-			_hold = ChapterSelect.REPEAT_FIRST
 			if place == _index:
 				confirm()
 			else:
@@ -115,15 +127,14 @@ func rect_of(at: int) -> Rect2:
 
 
 func _input(event: InputEvent) -> void:
-	TouchControls.tapped(self, event, tap)
+	_swipe.feed(self, event)
 
 
 func _process(delta: float) -> void:
 	_repeat = maxf(0.0, _repeat - delta)
-	_hold = maxf(0.0, _hold - delta)
 	for at: int in _open.size():
 		_open[at] = lerpf(_open[at], 1.0 if at == _index else 0.0,
-			1.0 - exp(-ChapterSelect.OPENING * delta))
+			1.0 - exp(-OPENING * delta))
 	_hang()
 	queue_redraw()
 	TouchControls.label(self, "PLAY", "BACK")
@@ -133,9 +144,9 @@ func _process(delta: float) -> void:
 		by = signi(int(signf(Input.get_axis("move_up", "move_down"))))
 	if by == 0:
 		_repeat = 0.0
-	elif is_zero_approx(_hold) and is_zero_approx(_repeat):
+	elif is_zero_approx(_repeat):
 		move(by)
-		_repeat = ChapterSelect.REPEAT_FIRST
+		_repeat = REPEAT_FIRST
 
 	if Input.is_action_just_pressed("jump"):
 		confirm()
@@ -144,6 +155,13 @@ func _process(delta: float) -> void:
 
 
 ## --- drawing ----------------------------------------------------------------
+
+## The band the pictures hang in, from one safe edge to the other.
+static func band(view: Vector2) -> Rect2:
+	var safe := UiLayout.safe(view)
+	return Rect2(safe.position.x, UiPage.top(view) + PICTURES_DROP, safe.size.x,
+		PICTURES_HEIGHT)
+
 
 ## Where each picture hangs in `room` with `open` of it opened.
 static func lay_out(room: Rect2, open: Array[float]) -> Array[Rect2]:
@@ -162,11 +180,11 @@ static func lay_out(room: Rect2, open: Array[float]) -> Array[Rect2]:
 
 
 func _hang() -> void:
-	var rects := lay_out(ChapterSelect.band(size), _open)
+	var rects := lay_out(band(size), _open)
 	var pictures: Array[Dictionary] = []
 	for at: int in rects.size():
 		pictures.append(MenuWall.picture(EndlessPlace.at(at)["picture"], rects[at],
-			ChapterSelect.CHOSEN_LIGHT if at == _index else ChapterSelect.OPEN_LIGHT))
+			CHOSEN_LIGHT if at == _index else OPEN_LIGHT))
 	_wall.hang(pictures)
 
 
@@ -176,7 +194,7 @@ func _draw() -> void:
 		return
 	var thumbs := UiPage.thumbs_up(self)
 	UiPage.heading(self, view, TITLE.to_upper())
-	var room := ChapterSelect.band(view)
+	var room := band(view)
 	var settled: Array[float] = []
 	for at: int in EndlessPlace.count():
 		settled.append(1.0 if at == _index else 0.0)

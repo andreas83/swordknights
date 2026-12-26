@@ -132,7 +132,9 @@ need patience, or a computer: write `points=6` (droppings), `14` (theft) or `24`
 
 ## One journey
 
-- Title screen, ADVENTURE: is it clear that The Last Light opens into its chapters?
+- Title screen, ADVENTURE: is it clear that along is the world, and down is the level?
+- Swipe through the worlds: does it ever play something you did not want? Is a swipe too long, or
+  too short?
 - Are your cleared chapters and times from before still there?
 - Leave a world in the middle, close the app, come back: is the cursor where you were?
 

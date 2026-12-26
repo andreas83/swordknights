@@ -12,8 +12,7 @@
 # to be moved with the moment).
 #
 # --bare hides the HUD and --bloodless the blood, because a page is read by a player of
-# any age. Places drawn in the player's theme are taken once for each theme. The two
-# worlds not built yet have the crop of their concept picture that has no HUD in it.
+# any age. Places drawn in the player's theme are taken once for each theme.
 #
 # Needs a display (xvfb-run -a), godot (GODOT_BIN), and Python with Pillow.
 set -euo pipefail
@@ -82,11 +81,6 @@ strip() { # NAME SECONDS
 	done
 }
 
-concept() { # NAME PICTURE LEFT TOP RIGHT BOTTOM
-	wanted "$1" || return 0
-	keep "$1" "$root/docs/worlds/$2" "${@:3}"
-}
-
 chapter sun_terrace 0 0.6
 chapter long_arcade 1 1.0
 chapter aqueduct 2 1.5
@@ -107,16 +101,13 @@ part_of china 3 12.0
 part_of china 4 30.0
 part_of china 5 14.8
 part_of china 6 36.2
-world lake 4 28.7
-world moon 6 22.0
+world lake 3 28.7
+world moon 4 22.0
 part_of moon 2 8.4
 part_of moon 3 3.6
 part_of moon 4 37.6
 part_of moon 5 28.6
 part_of moon 6 79.9
-# Clear of the HUD they were drawn with, and of what lies beside the fight.
-concept egypt 3_egypt.png 400 412 947 720
-concept city_night_2000 5_city_night.png 0 125 690 513
 
 strip tug 1.8
 strip well 1.7

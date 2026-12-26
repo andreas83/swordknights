@@ -102,6 +102,8 @@ const LABELLED: Array[String] = ["jump", "attack"]
 ## --- the duel's stick --- whether the stick is read for a duel's stances
 ## (see "The duel's stick" above). Set by the scenes that duel on a phone.
 @export var stance_stick := false
+## Whether a thumb on the left makes a stick. A page that is swiped has none (UiSwipe).
+var has_stick := true
 
 var _buttons: Array[Dictionary] = []
 var _held: Dictionary = {} # touch index -> action name
@@ -256,7 +258,7 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 			else:
 				_held[event.index] = button["action"]
 				_press(button["action"])
-		elif _stick_index < 0 and point.x < _surface.size.x * 0.55:
+		elif has_stick and _stick_index < 0 and point.x < _surface.size.x * 0.55:
 			_stick_index = event.index
 			_stick_origin = point
 			_stick_point = point

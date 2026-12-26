@@ -150,17 +150,17 @@ func _catalogue() -> Array[Dictionary]:
 			"pose": "", "torch": true},
 		{"name": "chapters_closed", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": 4},
-		# The Adventure's worlds.
+		# The Adventure's worlds, each with its levels.
 		{"name": "worlds", "scene": "res://scenes/chapter_select.tscn", "pose": "",
 			"journey": Campaign.LONG_WAY},
-		{"name": "worlds_china", "scene": "res://scenes/chapter_select.tscn",
-			"pose": "row", "row": 2, "thumbs": true, "journey": Campaign.LONG_WAY},
-		{"name": "worlds_moon", "scene": "res://scenes/chapter_select.tscn",
-			"pose": "row", "row": -1, "journey": Campaign.LONG_WAY},
-		{"name": "worlds_lake", "scene": "res://scenes/chapter_select.tscn",
-			"pose": "row", "row": 4, "journey": Campaign.LONG_WAY},
-		{"name": "parts_china", "scene": "res://scenes/chapter_select.tscn",
+		{"name": "world_comic", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 1, "thumbs": true, "journey": &"comic"},
+		{"name": "world_china", "scene": "res://scenes/chapter_select.tscn",
 			"pose": "row", "row": 2, "thumbs": true, "journey": &"china"},
+		{"name": "world_lake", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "", "thumbs": true, "journey": &"lake"},
+		{"name": "world_moon", "scene": "res://scenes/chapter_select.tscn",
+			"pose": "row", "row": 4, "journey": &"moon"},
 	]
 	if _only == "":
 		return all

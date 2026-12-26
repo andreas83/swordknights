@@ -1,6 +1,6 @@
 extends GutTest
-## A world of the Adventure that is played in several parts: opened from the page of
-## worlds, played through part by part, and kept in the same save without costing anybody
+## A world of the Adventure that is played in several parts: chosen on the page of worlds,
+## played through part by part, and kept in the same save without costing anybody
 ## the clear they had when it was one level (scripts/campaign/campaign.gd).
 
 const SELECT := preload("res://scenes/chapter_select.tscn")
@@ -11,7 +11,6 @@ const PARTS := {
 
 ## Where the Comic is among the worlds.
 const COMIC := 1
-const LAKE := 4
 
 var _path := ""
 var _played: Array[int] = []
@@ -41,11 +40,10 @@ func _page() -> ChapterSelect:
 	return page
 
 
-## On the Comic, the second of the worlds.
-func _page_at_the_comic() -> ChapterSelect:
-	var page := _page()
-	page.move(COMIC - page.index())
-	return page
+## What the worlds come to, side by side.
+func _whole() -> CampaignProgress:
+	Campaign.journey = Campaign.LONG_WAY
+	return CampaignProgress.open(_path)
 
 
 func _clear(ids: Array[String], edition: int = Campaign.EDITIONS[&"comic"]) -> void:
@@ -71,55 +69,57 @@ func test_the_parts_are_entries_drawn_as_their_world() -> void:
 		assert_eq(String(part["year"]), "2006")
 
 
-func test_a_world_of_parts_is_opened_and_left_on_the_same_page() -> void:
-	var page := _page_at_the_comic()
-	page.confirm()
+func test_the_parts_are_there_as_soon_as_the_world_is_chosen() -> void:
+	var page := _page()
+	page.turn_world(COMIC)
 	assert_eq(_played.size(), 0, "nothing is played yet")
 	assert_eq(Campaign.journey, &"comic")
+	assert_eq(page.title_of(2), "THREE")
 	assert_eq(Campaign.title(), "The Comic")
 	page.move(1)
 	page.confirm()
 	assert_eq(_played, [1] as Array[int], "a part is played")
 	page.back()
-	assert_eq(_left, 0, "back leads to the worlds and not to the title")
-	assert_eq(Campaign.journey, Campaign.LONG_WAY)
-	assert_eq(page.index(), COMIC, "with the cursor on the world he was in")
-	page.back()
 	assert_eq(_left, 1)
 
 
-func test_a_world_of_one_level_is_played_at_once() -> void:
+func test_a_world_of_one_level_is_a_list_of_one() -> void:
+	Campaign.journey = &"lake"
 	var page := _page()
-	page.move(LAKE - page.index())
-	assert_eq(page.title_of(page.index()), "THE LAKE")
+	assert_eq(Campaign.count(), 1)
+	assert_eq(page.title_of(0), "THE LAKE")
+	page.move(1)
+	assert_eq(page.index(), 0)
 	page.confirm()
-	assert_eq(_played, [page.index()] as Array[int])
+	assert_eq(_played, [0] as Array[int])
+	assert_eq(Campaign.path_of(&"lake"), Campaign.path_of(Campaign.LONG_WAY),
+		"in the file its record always stood in")
 
 
 func test_who_cleared_the_one_level_has_cleared_the_first_part() -> void:
 	_clear(["comic"])
+	assert_false(_whole().standing_of(COMIC)["cleared"], "the world is not done")
+	assert_eq(_whole().parts_cleared(COMIC), 1)
 	var page := _page()
-	assert_eq(page.value_of(COMIC), "NEW", "the world is not done")
-	assert_eq(page.caption(COMIC)[1][0], "1 OF 3 PARTS CLEARED")
-	assert_eq(page.index(), COMIC, "carrying on is where he has begun")
-	page.confirm()
+	assert_eq(page.world(), &"comic", "carrying on is where he has begun")
 	assert_eq(page.index(), 1, "and carrying on is the second part")
 
 
 func test_a_world_is_cleared_when_all_of_it_is() -> void:
 	_clear(["comic", "comic_2", "comic_3"])
-	var page := _page()
-	assert_eq(page.index(), 0, "carrying on is the first world that is not")
-	assert_eq(page.value_of(COMIC), "1:30.0", "the times add up")
-	assert_string_contains(page.caption(COMIC)[1][0], "RELICS 6/9")
+	var standing := _whole().standing_of(COMIC)
+	assert_true(standing["cleared"])
+	assert_almost_eq(float(standing["best_time"]), 90.0, 0.01, "the times add up")
+	assert_eq([standing["relics"], standing["relics_total"]], [6, 9])
+	assert_eq(_page().world(), Campaign.LAST_LIGHT, "carrying on is the first that is not")
 
 
 func test_a_time_from_levels_since_built_anew_is_let_go() -> void:
 	_clear(["comic", "comic_2", "comic_3"], 1)
-	var page := _page()
-	assert_eq(page.value_of(COMIC), "--", "still cleared, with no time to beat")
-	assert_string_contains(page.caption(COMIC)[1][0], "RELICS 6/9")
+	assert_true(_whole().standing_of(COMIC)["cleared"])
+	assert_eq(_whole().standing_of(COMIC)["relics"], 6)
 	Campaign.journey = &"comic"
+	assert_eq(_page().value_of(0), "--", "still cleared, with no time to beat")
 	var inside := CampaignProgress.open(_path)
 	assert_true(inside.is_cleared("comic_2"))
 	assert_true(inside.record_clear(1, 95.0, 1, 3, 0, 0)["time"], "a longer time is the best")
@@ -150,7 +150,10 @@ func test_a_torch_inside_is_offered_inside() -> void:
 	inside.save()
 	Campaign.journey = Campaign.LONG_WAY
 	var page := _page()
-	assert_false(page.has_torch(COMIC), "not on the page of worlds")
-	assert_eq(page.index(), COMIC, "though the cursor is on its world")
-	page.confirm()
-	assert_true(page.has_torch(0), "but on the part it was reached in")
+	assert_eq(page.world(), &"comic", "the page opens on its world")
+	assert_true(page.has_torch(0), "and on the part it was reached in")
+	page.step(1)
+	assert_eq(page.index(), 0, "down is the other way in first")
+	assert_false(page.is_resuming())
+	page.step(1)
+	assert_eq(page.index(), 1, "and then the next part")

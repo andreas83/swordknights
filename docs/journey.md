@@ -188,10 +188,11 @@ guard: a test that ends in a foreign realm fails, as it does for a theme.
 ## One journey
 
 The title screen has one row, ADVENTURE, and it opens the worlds: The Last Light, the
-Comic, China, Egypt, the Lake, City Night, the Moon.
+Comic, China, the Lake, the Moon. Egypt and City Night come to the page when they can be
+played; until then they are only here.
 
-- **The Last Light is a world of six parts**, chosen as the Comic and China are: it opens into
-  its chapters, and back leads out again. It keeps what is its own: chapters that open one
+- **The Last Light is a world of six parts**, chosen as the Comic and China are: its
+  chapters are listed under the worlds. It keeps what is its own: chapters that open one
   after the other, its hours, the tower in its sky, the player's theme, and the dawn. After
   the dawn the player stands before the worlds.
 - **It has no year.** It is the game's own look and no other game's, so the page says its hour.

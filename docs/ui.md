@@ -273,7 +273,7 @@ route, round it yourself.
 | Settings | `scripts/ui/settings_panel.gd` |
 | The first start's note: 18+, and how much blood | `scripts/ui/gore_note.gd` |
 | Wardrobe | `scripts/ui/wardrobe_screen.gd`, `scripts/ui/figure_preview.gd`, `scenes/wardrobe.tscn` |
-| Chapter select: the worlds, and the parts of one | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
+| Chapter select: the worlds, and the levels of one | `scripts/ui/chapter_select.gd`, `scenes/chapter_select.tscn` |
 | Duel page | `scripts/ui/duel_select.gd`, `scripts/ui/duel_choice.gd`, `scenes/duel_select.tscn` |
 | Level HUD, title and chapter cards, complete overlay | `scripts/ui/hud.gd` |
 | The pause menu, in a level and in a duel | `scripts/ui/pause_menu.gd`; a level's rows and when it opens, `scripts/core/game_pause.gd` |
@@ -585,39 +585,45 @@ the list is shown in the theme the row stands on, so a theme is chosen by lookin
 
 ### Chapter select
 
-The title screen's ADVENTURE opens this page (`scripts/ui/chapter_select.gd`) on the worlds
-of *The Long Way Home*. A world of several parts -- *The Last Light*, the Comic, China --
-is opened and not played: the same page, with its parts in the band and OPEN on the thumb
-button. Back leads out to the worlds, and from there to the title screen. It was a list of names. A name says nothing of a place, and six
-worlds that each look like another game were six lines in one typeface, so now they are
-chosen by looking at them.
+The title screen's ADVENTURE opens this page (`scripts/ui/chapter_select.gd`): the worlds of
+*The Long Way Home* side by side along the top, and the levels of the chosen one in a list under
+them, beside the chosen level's picture.
 
-Every place hangs in one band across the screen, in the order it is played. The chosen
-one is wide and the others are slices of 28 units, as wide as a thumb and four times as
-tall, so nothing is ever scrolled out of sight. Under the band: the name, the hour (or
-the year) with the epigraph, and what the player has done there -- BEST, RELICS, SECRETS
--- or why it cannot be played (CLEAR THE SUN TERRACE TO OPEN IT, STILL BEING BUILT). Each
-line falls back to a shorter phrasing at narrow widths. On each picture its numeral, a
-lozenge for the finale, a lock while it is closed, a tick once it is cleared. A closed
-place hangs in little light but is still visited by the cursor -- what is ahead is part
-of the reason to go on -- and jump on it is the back sound and nothing else. A world not
-built yet has a piece of its concept picture.
+**Along is the world, up and down is the level.** Each direction is one question, on the keys
+and under a finger. It was two pages, worlds and then parts, both chosen along; a second tap on
+a world went into it, so whoever wanted the next world kept opening the one he was on. Now a
+world is only ever switched to, and its levels are there at once. Nothing but a level is played.
+Every world keeps its place in its list while the page is up.
+
+**Only what can be played hangs here** (`Campaign.worlds()`). A world still being built is in
+[`journey.md`](journey.md), and comes to the page with its first level.
+
+**A finger is understood when it is lifted** (`scripts/ui/ui_swipe.gd`). A swipe comes down
+on whatever is there, so a page that answers the touch going down takes every swipe for a tap. A
+swipe of 20 units to the side switches the world, a drag up or down goes through the list a row at a
+time, and only a finger lifted where it came down is a tap. A tap chooses; on the chosen
+level, or the chosen way in, it plays. The big picture and the chosen world do nothing. The page
+has no floating stick (`TouchControls.has_stick`), or the finger would be one as well. Endless is
+swiped the same way.
+
+A row says the level's name and the best time, NEW, or a lock. On the picture stand the hour (or
+the year) with the epigraph, and what the player has done there -- BEST, RELICS, SECRETS -- or
+why it cannot be played (CLEAR THE SUN TERRACE TO OPEN IT). Each line falls back to a shorter
+phrasing at narrow widths. A closed level is still visited by the cursor -- what is ahead is part
+of the reason to go on -- and jump on it is the back sound and nothing else. A world cleared to the
+last level has a tick.
 
 **The cursor starts where the player was last**, in whichever world, while there is something
-left to do there; otherwise on the first place that is open, built and not yet cleared, one
-already begun before the rest (`CampaignProgress.continue_index()`). Carrying on is jump, and
-jump once more where a world has parts. There was a CONTINUE row for that, which named a chapter
-that was in the list a second time. The word is now said where it means something: on a
-place with a torch reached in it, two plates on the picture, CONTINUE (from the torch,
-where the cursor is) and START OVER, which forgets the torch
-([`feel.md`](feel.md), *Checkpoints: the torches*).
+left to do there; otherwise in the first world and on the first level that is open and not yet
+cleared, one already begun before the rest (`CampaignProgress.continue_index()`). Carrying on is
+jump. On a level with a torch reached in it there are two plates on the picture, CONTINUE
+(from the torch, where the cursor is) and START OVER, which forgets the torch
+([`feel.md`](feel.md), *Checkpoints: the torches*); down goes to the second and then to the
+next level.
 
-Left and right walk along the wall; up and down choose between the two ways in, or walk
-too where there is only one. Jump plays, sword or pause go back a page. A tap
-chooses, a tap on the chosen one plays. With the thumb buttons up the words keep clear of
-SWORD, which reaches 110 units in from the right, and the hint goes.
-`tests/unit/test_chapter_select.gd` holds the width of every picture and the fit of every
-line, at 240, 320 and 420 units.
+Jump plays, sword or pause go back to the title screen.
+`tests/unit/test_chapter_select.gd` holds the gestures, the size of everything that is tapped
+and the fit of every line, at 240, 320 and 420 units.
 
 After The Last Light's last entry comes the dawn: one still lit from the east
 (`DawnFrame`, `docs/world.md`, "The dawn"), held, with DAWN over THE SUN

@@ -83,7 +83,7 @@ const TOWER := {
 }
 
 ## Which list all of this is about: LONG_WAY for the worlds, or the id of a world of
-## several parts. The title screen sets the first; a scene started by itself plays The
+## its levels. The title screen sets the first; a scene started by itself plays The
 ## Last Light.
 ## How often the levels of a world have been built anew, for those that have: a best time
 ## belongs to the levels it was run in. Raise it when a world's levels grow or shrink enough
@@ -114,7 +114,22 @@ static func entries_of(which: StringName) -> Array[Dictionary]:
 		return _for_tests.duplicate(true)
 	if which == LONG_WAY:
 		return _worlds()
-	return parts_of(which)
+	var parts := parts_of(which)
+	if parts.is_empty():
+		# A world of one level is a list of one.
+		parts.assign(_worlds().filter(func(world: Dictionary) -> bool:
+			return StringName(world["id"]) == which))
+	return parts
+
+
+## The worlds by id, each a list to choose from.
+static func worlds() -> Array[StringName]:
+	if not _for_tests.is_empty():
+		return [journey]
+	var out: Array[StringName] = []
+	for world: Dictionary in _worlds():
+		out.append(StringName(world["id"]))
+	return out
 
 
 static func _chapters() -> Array[Dictionary]:
@@ -134,8 +149,9 @@ static func _chapters() -> Array[Dictionary]:
 	]
 
 
-## The worlds, in the order of the story. An entry without a file is a world still being
-## built. The Last Light is introduced by its first chapter's hour and epigraph.
+## The worlds that can be played, in the order of the story. One still being built is in
+## docs/journey.md and not here: a page of places is for going to them. The Last Light is
+## introduced by its first chapter's hour and epigraph.
 static func _worlds() -> Array[Dictionary]:
 	return [
 		_entry(String(LAST_LIGHT), "I", "The Last Light", "The last hour of light",
@@ -144,11 +160,9 @@ static func _worlds() -> Array[Dictionary]:
 			"res://levels/world_comic.txt"),
 		_world("china", "III", "China", "Wait for the wind", "2014",
 			"res://levels/world_china.txt"),
-		_world("egypt", "IV", "Egypt", "", "1992"),
-		_world("lake", "V", "The Lake", "The first ice", "2026",
+		_world("lake", "IV", "The Lake", "The first ice", "2026",
 			"res://levels/world_lake.txt"),
-		_world("city_night_2000", "VI", "City Night", "", "2000"),
-		_world("moon", "VII", "The Moon", "The last mirror", "3000",
+		_world("moon", "V", "The Moon", "The last mirror", "3000",
 			"res://levels/world_moon.txt"),
 	]
 
@@ -241,10 +255,14 @@ static func is_last_light() -> bool:
 	return journey == LAST_LIGHT
 
 
-## The list's name, which the chapter select is headed with.
+## The list's name, which the chapter select letters its picture with.
 static func title() -> String:
+	return title_of(journey)
+
+
+static func title_of(list: StringName) -> String:
 	for world: Dictionary in _worlds():
-		if StringName(world["id"]) == journey:
+		if StringName(world["id"]) == list:
 			return String(world["title"])
 	return TITLE
 

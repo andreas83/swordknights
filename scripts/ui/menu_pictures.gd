@@ -7,7 +7,7 @@ extends RefCounted
 ## plays each place and keeps one frame, without a display and without blood, because
 ## a page is seen by a player of any age (PlayerAge). Drawn in advance rather than live
 ## because a title screen has to be there at once, on a phone, and six worlds are six
-## worlds' shaders. A world that is not built yet has a piece of its concept picture.
+## worlds' shaders.
 ##
 ## A place that is drawn in the player's theme has one picture for each theme, and the
 ## one in use is shown. A world with a design of its own has one: it is a place, not a
@@ -45,9 +45,7 @@ const FOCUS := {
 	"moon_4": Vector2(0.60, 0.52),
 	"moon_5": Vector2(0.45, 0.50),
 	"moon_6": Vector2(0.42, 0.55),
-	"egypt": Vector2(0.27, 0.35),
 	"lake": Vector2(0.49, 0.62),
-	"city_night_2000": Vector2(0.80, 0.62),
 	"strip_tug": Vector2(0.36, 0.55),
 	"strip_well": Vector2(0.22, 0.60),
 	"strip_floodgates": Vector2(0.30, 0.60),

@@ -422,10 +422,9 @@ a world of several parts is a list of its own (`Campaign.parts_of()`;
 follows is about its chapters. A chapter is a level file under `levels/` and
 its line in `Campaign`'s `_chapters()` — `id`, numeral, title, epigraph, the hour it
 is set at, and the file. The five chapters and the finale are already listed
-from `docs/campaign.md`, with their files empty: an entry with no file is
-shown on the chapter select as still being built and is never played, so the
-campaign works with only chapter I. Building a chapter is filling in its
-`file`.
+from `docs/campaign.md`. A chapter with no file is shown on the chapter select
+as still being built and is never played; a world with nothing to play is not
+listed at all.
 
 Three things to keep:
 

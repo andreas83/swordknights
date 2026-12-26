@@ -212,8 +212,8 @@ the whole city, with what you must read lifted out of it. A steady clear of
 all six takes a little over four minutes of play; a first one with
 deaths, twenty or so.
 
-The chapter select is a place: it opens where you were last, in whichever world
-that was, and each chapter keeps your best time and the most
+The chapter select has the worlds along the top and the chosen one's levels under them: swipe
+to change the world, go down the list for the level. It opens where you were last, and each chapter keeps your best time and the most
 relics and secrets you have found in it. Clearing a chapter of *The Last Light* opens the next;
 jump on the complete screen plays it, under its own card. There is one
 assist, **longer warnings**, under SETTINGS: every foe's tell and every timed
